@@ -14,7 +14,6 @@ Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulca
 - **En `scripts/` (raíz del producto):**
   - `ayudante.lava` (`v3.2`): **único `.lava` en la raíz**. Menú principal (`1..7`, solo GPAN) que invoca los módulos de `scripts/data/` (incluido `configurador_rutas.lava`) y verifica/instala Python vía `winget` al lanzar `nuevo_sol.py`.
   - `compilar_gpan.bat`: compila `scripts/data/ayudante_paneles.gpan` → `scripts/data/ayudante_paneles.cgp` usando `pc.exe`.
-  - `configurador_rutas.py` (`v1.5`): interfaz Tkinter sin presets para `scripts/config_rutas.txt` (`1. Carpetas de Red` → `2. Carpetas Locales` → `3. Vínculos Cortos mklink /J`) agrupada en **Topografías**, **Plan**, **Geología** y **Otros** (incluye `CAVIDADES_LOCAL`, `EJES_ARCHD_DIR` unificado y `Solidos Plan (.00t)`).
   - `nuevo_sol.py` (`v1.2`) + `rutas.txt` + `updater-ninja.bat`: sincronizador de sólidos con rutas relativas a `SCRIPT_DIR` y log `nuevo_sol.log` (lanzado en modo `--ninja` desde la opción `6` de `ayudante.lava`).
   - `launcher_gui.py` (`v2.1`), `launcher.py` + `launcher.bat`: lanzadores gráfico y consola para scripts Python.
 - **En `scripts/data/` (módulos `.lava`, paneles GPAN e inventarios CSV):**
@@ -56,7 +55,7 @@ Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulca
    - Pendiente: Enriquecer `inventario_bloques.csv` con métricas clave para contexto en el visualizador (y revisar columnas duplicadas por case en `inventario_solidos.csv`).
 4. **Centralizar tareas sobre `.arch_d` / diseño (`herramientas_diseno.lava`):** largo de polilíneas y pendientes, unir líneas (`megajoint.lava` reparado), limpiador de duplicados (port de `limpiador.py`) y auditoría de `(SIN_BLOQUE)`.
 5. ~~**Ensamblar todos los módulos en `ayudante.lava`**~~ *(hecho en `v2.3` con GPAN + `compilar_gpan.bat` en `scripts/`)*.
-6. ~~**Construir Configurador (`configurador_rutas.py` + `config_rutas.txt` + vínculos cortos OneDrive `mklink /J`)**~~ *(hecho en `scripts/configurador_rutas.py` `v1.2`, sin presets, integrado en `ayudante.lava` `v2.3` como opción 8).*
+6. ~~**Construir Configurador (`configurador_rutas.lava` + `config_rutas.txt` + vínculos cortos OneDrive `mklink /J`)**~~ *(hecho en `scripts/data/configurador_rutas.lava` `v1.0` nativo Lava + GPAN; eliminado `configurador_rutas.py` redundante).*
 7. **Integrar Geología y Puntos CSV con filtro espacial XYZ en `visualizar_por_bloque.lava`:**
    - Exportar `Min_X..Max_Z` por bloque desde `generar_inventario.lava` en `inventario_bloques.csv`.
    - Al elegir un `Bloque` en `visualizar_por_bloque.lava`, ofrecer checkboxes opcionales para cargar **Geología (Canaletas/Sondajes)** vía `"Extents"` en `GEOL_DRILL_LOAD` y **Puntos CSV (`TARUGOS`, `Q_BARTON`)** filtrados espacialmente por las coordenadas XYZ del bloque.
