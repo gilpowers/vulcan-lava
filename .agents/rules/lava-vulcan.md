@@ -1,0 +1,17 @@
+# Reglas del Proyecto `vulcan-lava`
+
+1. **Idioma y contexto:** Responder siempre en español, de forma concisa y técnica. Al iniciar trabajo en este proyecto, consultar `CONTEXTO_PROYECTO.md` para conocer el estado actual y las decisiones tomadas.
+2. **Tecnología principal:** Priorizar **Lava (Perl embebido de Maptek Vulcan)** para todos los scripts operativos dentro de Vulcan (por compatibilidad entre versiones sin depender del SDK de Python). Usar Python estándar (`Tkinter`) solo para utilidades externas como `launcher_gui.py` o el futuro `configurador_rutas.py`.
+3. **Documentación oficial de referencia:** Antes de usar clases o métodos de Lava, verificar las firmas reales en `documentacion/File_html/File/Lava/` (`LAVA_CLASSES.HTM`, `LAVA_FUNCTIONS.HTM`, `GPAN.htm`, `File/Macro/`). Nunca inventar clases o métodos no documentados.
+4. **Convenciones de código Lava:**
+   - Usar `use strict; use warnings; use utf8; use Lava;` (y `use Macro;` cuando se use `RunMenu` / `PanelResults`).
+   - Todo script nuevo o modificado debe llevar el **header estándar** (`Nombre`, `Version`, `Objetivo`, `Autor/Fecha`, `Changelog`).
+   - Buscar nombres de templates (`LP`) y atributos (`Bloque`, `Veta`) de forma **case-insensitive** (`lc`/`uc`). Valores como `MIL_W` y `C&F` son bloques válidos.
+   - Cuidar el parámetro de ancho en `$panel->item($label, \$var, $width)` y mantener los textos de `pick_list_data` dentro de ese ancho o comparar por prefijo (`/^1\./`) para evitar truncamiento silencioso.
+   - `Lava::Panel` solo tiene botones `OK` / `Cancel`; usar `logical_button` (checkboxes) o `pick_list_data` para opciones.
+   - Leer rutas configurables desde `%CONFIG` con soporte de archivo externo `config_rutas.txt` (`CLAVE=VALOR`).
+5. **Geología y Sondajes:** No filtrar sondajes por coordenadas de collares (`vulcan::isisdb`); usar el filtro espacial `"Extents"` de `GEOL_DRILL_LOAD` sobre la traza 3D.
+6. **Estructura del proyecto:**
+   - `scripts/`: scripts productivos consolidados y CSVs de inventario (`inventario_solidos.csv`, `inventario_cavidades.csv`, `inventario_objetos.csv`, `inventario_bloques.csv`).
+   - `ejemplos/`: scripts de referencia originales (`macro_basicos/`, `geologia/`, `importar_csv/`, `python/`, `elementos/`).
+   - `documentacion/File_html/`: ayuda oficial de `File.chm` descompilada.

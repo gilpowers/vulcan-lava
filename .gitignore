@@ -1,0 +1,54 @@
+# ==============================================================================
+# .gitignore - vulcan-lava
+# Excluye binarios pesados, copias de red local y datos masivos.
+# Mantiene codigo fuente, reglas, inventarios CSV, GPAN compilado y docs clave.
+# ==============================================================================
+
+# 1. Red simulada local (copia de red laboral)
+scripts/red_simulada/
+
+# 2. Manuales CHM pesados de Maptek Vulcan
+documentacion/File.chm
+documentacion/help/
+
+# 3. HTML descompilado: excluir imagenes/otros y dejar solo Lava, Macro y Python
+documentacion/File_html/*
+!documentacion/File_html/File/
+documentacion/File_html/File/*
+!documentacion/File_html/File/Lava/
+!documentacion/File_html/File/Macro/
+!documentacion/File_html/File/Python/
+
+# 4 y 5. Solidos (.00t) y disenos (.arch_d) de ejemplo
+ejemplos/elementos/Solidos_Oficiales_Budget_2027.tri/
+ejemplos/elementos/6-Ejes/
+
+# 6. Archivos de planificacion pesados (CWH_TOTAL y REPORT MONTH)
+ejemplos/informacion/
+
+# 7 y 8. Datos pesados dentro de ejemplos/python (se mantienen los .py)
+ejemplos/python/ayudante_archived/*.arch_d
+ejemplos/python/ayudante_archived/*_reporte.txt
+ejemplos/python/compila_reporte_csv/*.xlsm
+ejemplos/python/compila_reporte_csv/*.csv
+
+# 9. Scripts de ejemplos/ ya migrados o replicados en scripts/
+ejemplos/Topos_2025_R4.lava
+ejemplos/geologia/
+ejemplos/importar_csv/
+ejemplos/python/subidor.py
+ejemplos/python/launcher.py
+ejemplos/python/launcher.bat
+ejemplos/python/compila_reporte_csv/launcher.bat
+ejemplos/macro_basicos/archivar_layer.lava
+ejemplos/macro_basicos/archivar_layer_unica.lava
+
+# 11. Temporales, logs y configuracion local de rutas por PC
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+scripts/config_rutas.txt
+Thumbs.db
+.DS_Store

@@ -1,0 +1,215 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.arrow</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.arrow</p></td>
+		
+	</tr>
+ </table>
+
+<h1><a name="maptek.vulcan.arrow"></a>maptek.vulcan.arrow</h1>
+<p>Interface for Vulcan design arrows.</p>
+<hr align="center">
+<h5>General</h5>
+<p>class <span class="TeleType">maptek.vulcan.arrow</span></p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">maptek.vulcan.obj</span></p>
+<p>&#160;</p>
+<p><span style="font-weight: bold;">get_start</span><span class="TeleType">(arrow 
+ self)</span> &#8594; point</p>
+<p style="margin-left: 40px;">Gets the arrow starting point.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_start</span><span class="TeleType">(arrow 
+ self, point point)</span></p>
+<p style="margin-left: 40px;">Sets the arrow starting point.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_end</span><span class="TeleType">(arrow 
+ self)</span> &#8594; point</p>
+<p style="margin-left: 40px;">Gets the arrow end point.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_end</span><span class="TeleType">(arrow 
+ self, point point)</span></p>
+<p style="margin-left: 40px;">Sets the arrow end point.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_normal</span><span class="TeleType">(arrow 
+ self)</span> &#8594; point</p>
+<p style="margin-left: 40px;">Gets the arrow normal.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_normal</span><span class="TeleType">(arrow 
+ self, point point)</span></p>
+<p style="margin-left: 40px;">Sets the arrow normal.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_scale</span><span class="TeleType">(arrow 
+ self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">Gets the arrow scale.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_scale</span><span class="TeleType">(arrow 
+ self, std::string const &amp; scale)</span></p>
+<p style="margin-left: 40px;">Sets the arrow scale.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">is_auto_scale</span><span class="TeleType">(arrow 
+ self)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">Returns the arrow auto scale setting.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_auto_scale</span><span class="TeleType">(arrow 
+ self, bool autoscale=True)</span></p>
+<p style="margin-left: 40px;">Sets the arrow auto scale setting.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">is_filled</span><span class="TeleType">(arrow 
+ self)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">Returns the arrow fill setting.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_filled</span><span class="TeleType">(arrow 
+ self, bool filled=True)</span></p>
+<p style="margin-left: 40px;">Sets the arrow fill setting.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_num_facets</span><span class="TeleType">(arrow 
+ self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">Gets the number of facets.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_num_facets</span><span class="TeleType">(arrow 
+ self, int facets)</span></p>
+<p style="margin-left: 40px;">Sets the number of facets.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_scaled_head_length</span><span 
+	 class="TeleType">(arrow self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the scaled head length of the arrow.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_head_length</span><span class="TeleType">(arrow 
+ self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the arrow head length.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_head_length</span><span class="TeleType">(arrow 
+ self, double percentage)</span></p>
+<p style="margin-left: 40px;">Sets the arrow head length.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_scaled_head_width</span><span class="TeleType">(arrow 
+ self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the scaled head width of the arrow.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_head_width</span><span class="TeleType">(arrow 
+ self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the arrow head width.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_head_width</span><span class="TeleType">(arrow 
+ self, double percentage)</span></p>
+<p style="margin-left: 40px;">Sets the arrow head width.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_relative_head_length</span><span 
+	 class="TeleType">(arrow self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the relative arrow head length.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_relative_head_length</span><span 
+	 class="TeleType">(arrow self, double percentage)</span></p>
+<p style="margin-left: 40px;">Sets the relative arrow head length.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_relative_head_width</span><span 
+	 class="TeleType">(arrow self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">Gets the relative arrow head width.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_relative_head_width</span><span 
+	 class="TeleType">(arrow self, double percentage)</span></p>
+<p style="margin-left: 40px;">Sets the relative arrow head width.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">get_arrow_type</span><span class="TeleType">(arrow 
+ self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">Gets the arrow type (2D/3D).</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">set_arrow_type</span><span class="TeleType">(arrow 
+ self, std::string const &amp; type)</span></p>
+<p style="margin-left: 40px;">Sets the arrow type (2D/3D).</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">start</span></p>
+<p style="margin-left: 40px;">Arrow start</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">end</span></p>
+<p style="margin-left: 40px;">Arrow end</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">normal</span></p>
+<p style="margin-left: 40px;">Arrow normal</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">scale</span></p>
+<p style="margin-left: 40px;">Arrow scale</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">num_facets</span></p>
+<p style="margin-left: 40px;">Arrow number of facets</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">head_length</span></p>
+<p style="margin-left: 40px;">Arrow head length</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">head_width</span></p>
+<p style="margin-left: 40px;">Arrow head width</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">relative_head_length</span></p>
+<p style="margin-left: 40px;">Arrow relative head length</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">relative_head_width</span></p>
+<p style="margin-left: 40px;">Arrow relative head width</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">arrow_type</span></p>
+<p style="margin-left: 40px;">Arrow type (2D, 3D)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">auto_scale</span></p>
+<p style="margin-left: 40px;">Arrow auto scale</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-weight: bold;">filled</span></p>
+<p style="margin-left: 40px;">Arrow fill setting</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

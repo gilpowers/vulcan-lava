@@ -1,0 +1,23 @@
+# ==============================================================================
+# Nombre:      borrar_solidos.lava
+# Version:     1.0
+# Objetivo:    Remover/limpiar todas las triangulaciones y underlays cargados
+#              en pantalla mediante FILES_UNDER_REMALL.
+# Autor/Fecha: 2026-12-26 (Estandarizado)
+# Changelog:
+#   - [2026-12-26] v1.0: Macro inicial con header estandarizado.
+# ==============================================================================
+
+# Note: Macros created by this version of Vulcan, may not work as expected in
+#       future versions. Please see the Vulcan Online Help for further details.
+
+use utf8;
+use Macro;
+
+SetActiveWindow("PRIMARY");
+
+RunMenu("FILES_UNDER_REMALL","abort",
+   "FINISH") || die "Macro mismatch.\n";
+
+
+

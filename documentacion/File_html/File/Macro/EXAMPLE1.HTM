@@ -1,0 +1,125 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html version="2.0">
+<head>
+ <meta name="template" content="vulcan master page.htt">
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="topic-check-list" content="Index keywords,Ran Smart Index,First Draft,Added To TOC,Links">
+<meta name="topic-time-estimate" content="1">
+ <meta name="generator" content="Adobe RoboHelp 2019"><!-- Revision : 8c40bfed12b137794780aa17d172d72f -->
+<!-- V4.2 - New documentation - KP - 1 October 2002 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<title>Vulcan : File : Macro Create : Example - Creating a Cube</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Vulcan : File : Macro Create : Example - Creating a Cube</p></td>
+		
+	</tr>
+ </table>
+
+<!--<H1>File</H1>-->
+<h1>Creating a Cube</h1>
+You are going to record a macro that will create a cube when it is played. The recording of this macro is designed to take place on first starting Vulcan, that is you haven't selected a layer in which to create design data.
+<p>From this example you will learn about the Mismatch Macro, Panel Inputs and Get Point variations of the Macro Control toolbar.</p>
+<p>For ease of creating the cube, have a grid displayed on the screen.</p>
+<ol>
+<li>Select the <b>Macro Create</b> option.</li>
+<li>Give your macro a name, that is cube. Remember it is not necessary to add the lava extension.</li>
+<li>From the Macro Control toolbar, select the <b>Abort on macro mismatch</b> option.</li>
+<li>Select the Create Line button from the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/DESIGN.HTM">Design toolbar</a>. Alternatively, you can also select the Line option from the Design &gt; Create submenu.</li>
+<li>The Panel inputs version of the Macro Control toolbar will then be displayed.
+<p class="image" style="font-style: normal;">From this panel, check the <b>Optional panel</b> check box. This selection will mean that a mismatch will not occur, as this panel will only be replayed if the system requires it. You must also choose either the <b>Interactive</b> or <b>Use these values</b> option. If the panel is required and you have selected <b>Interactive</b>, then you will be prompted to complete the panel when replaying the macro, otherwise the values you entered when recording the macro will be used and the panel will not be displayed.</p>
+</li>
+<li>Enter the layer name Cube and the description CubeExample:</li>
+<li>The Get Point version of the Macro Control panel will then be displayed.
+<p class="image" style="font-style: normal;">From this panel, select the <b>Interactive - single point</b> option. This will mean that when the macro is being replayed you will be prompted to indicate a point.</p>
+</li>
+<li>Use the Snap to grids mode to digitise the point.<br>
+<br>
+A grid must be displayed on the screen to use this mode. Click on the Grid Properties button (on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/GRAPHICS.HTM">Windows &gt; Graphics toolbar</a>) to display a grid. If you want to alter the grid properties, that is the colour or the distance between grid lines, then right-click on the button.</li>
+<li>The <b>Relative</b> option on the Macro Control toolbar will then be enabled (no longer be shadowed). Select the <b>Relative</b> option. This will mean that all the points created will be relative to the previously created point.</li>
+<li>Use the Snap to Grids mode to digitise a square. You will need to redigitise the first point to close the square.</li>
+<li>Change the z default value by the side length of the square, that is, if your square has a side length of 100, then increase the default Z value by 100.</li>
+<li>Digitise a square exactly on top of the existing square. Start from the same vertex as you did when you created the original square.</li>
+<li>Right-click once to cancel creating the line.</li>
+<li>Digitise another vertex of the square, that is, not the vertex with which you completed the square.</li>
+<li>Change the default Z value back to its original value.</li>
+<li>Redigitise the vertex. This will create a line between corresponding vertices on the two squares.</li>
+<li>Right-click to cancel creating the line.</li>
+<li>Digitise another vertex.</li>
+<li>Change the default Z value by the side length of the square, that is if your square has a side length of 100, then increase the default Z value by 100.</li>
+<li>Redigitise the vertex.</li>
+<li>Right-click to cancel creating the line.</li>
+<li>Digitise the remaining vertex.</li>
+<li>Change the default Z value back to its original value.</li>
+<li>Redigitise the vertex.</li>
+<li>Right-click twice to cancel creating the line and then to exit the create line option.<br>
+<br>
+Use the rotate icons to view your cube. Remember changes of view are not included in the macro.</li>
+<li>Select the Stop button to stop recording the macro.</li>
+<li>Right-click to exit the Macro Create option.</li>
+</ol>
+<p>To replay your macro:</p>
+<ol>
+<li>Select the <b>Lava</b> option (under the File menu).</li>
+<li>Enter, or select from the drop-down list, your macro name.</li>
+<li>The macro will be played. Any prompts will appear in the Status Bar (as they do for normal Vulcan operations).</li>
+</ol>
+<p>While your macro is running you can use the Stop button on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/MacroControl.htm">Macro Control toolbar</a> to stop it replaying.</p>
+
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

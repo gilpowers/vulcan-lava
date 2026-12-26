@@ -1,0 +1,123 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+ <meta name="template" content="vulcan master page.htt">
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="robots" content="NOODP">
+
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<!-- Revision : f90269b51cd910e03c978a961b6b50a8 -->
+<!-- V4.0 - HS - July 2000 -->
+<!-- V5.0 - Cleaned up HTML - JAH - 13 August 2003 -->
+<!-- V6.0 - Changed "Vulcan::" to "vulcan::" - KLP - 12 Apr 2005 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<title>Lava Programming : Introduction</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">//<![CDATA[
+var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+//]]></script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Lava Programming : Introduction</p></td>
+		
+	</tr>
+ </table>
+
+<!--<H1>Lava Programming</H1>-->
+<h1>Introduction</h1>
+<p>Lava uses many object/class structures to modularise and confine the 
+ details of the implementation of various Vulcan tasks, as well as a 
+ few general functions that may be accessed without a class.</p>
+<p>Generally, class names are prefixed with &quot;Lava::&quot; or &quot;'vulcan::&quot; 
+ and have the first letter in each word capitalised, similarly for the 
+ general Lava functions.</p>
+<p>The class data, and functions thereon, are accessed through the member 
+ functions, which have lowercase names, and are typically called by dereferencing 
+ (-&gt;) an instance of a class. For example:</p>
+<pre>
+<code>
+my $panel = new Lava::Panel();
+$panel-&gt;text(&quot;Hello world&quot;);
+$panel-&gt;execute(&quot;Greeting&quot;) or exit;</code></pre>
+<p>where</p>
+<p><code>Lava::Panel</code> is the class name; <code>$panel</code> is an 
+ instance of the class; <code>text</code> is a member of the &quot;Lava::Panel&quot; 
+ class, called by invoking the <code>$panel</code> instance of the class.</p>
+<p>&quot;vulcan::&quot; classes can be used outside of Vulcan whereas 
+ &quot;Lava::&quot; classes are restricted for use within Vulcan.</p>
+<p>The Lava Programming documentation shows optional arguments in square 
+ brackets []. In many cases, the brackets following the function name are 
+ optional in Perl, as are the brackets surrounding the return values when 
+ only one value is ever returned.</p>
+<p>For each class there is a special constructor function called &quot;new&quot;. 
+ The syntax used to call these functions is slightly different, requiring 
+ the addition of the class name after the &quot;new&quot; identifier.</p>
+<hr align="center">
+<h4>See also:</h4>
+<p><a href="LAVA_FUNCTIONS.HTM">Functions</a><br>
+<a href="LAVA_CLASSES.HTM">Classes</a><br>
+<a href="LAVA_EXAMPLE.HTM">Example</a></p>
+
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

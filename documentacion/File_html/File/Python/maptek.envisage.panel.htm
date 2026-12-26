@@ -1,0 +1,353 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Vulcan : File : Python : maptek.Vulcan.panel</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Vulcan : File : Python : maptek.Vulcan.panel</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan_gui.panel</h1>
+<hr align="center">
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan_gui.panel</span>(*<span 
+	 class="TeleType">args, **kwargs</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;">Interface for building basic Vulcan panels.</p>
+<p>&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">begin_block</span>(<span 
+	 class="TeleType">self, border=False, title</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">border</span> 
+	 (<span class="TeleType">bool</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">title</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+</ul>
+<p style="margin-left: 80px;">Creates a new area on the panel with optional 
+ border and title.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">end_block</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">pan_if</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 80px;">Makes the next element conditional on the 
+ previous element.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">pan_else</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">pan_endif</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">staticline</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 80px;">Line drawn across panel.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">begin_indent</span>(<span 
+	 class="TeleType">self, indent=1</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">indent</span> 
+ (<span class="TeleType">int</span>) </p>
+<p style="margin-left: 80px;">Sets or increases indent used for fields.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">end_indent</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self 
+ (</span><span class="TeleType">panel</span><span style="font-weight: bold;"> 
+ *) </span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">begin_same_line</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) &#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">end_same_line</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) &#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">skip_line</span>(<span 
+	 class="TeleType">self</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) &#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">statictext</span>(<span 
+	 class="TeleType">self, prompt</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">prompt</span> 
+ (<span class="TeleType">std::string const &amp;</span>) </p>
+<p style="margin-left: 80px;">Text placed on the panel.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">editbox</span>(<span 
+	 class="TeleType">self, tag, prompt, defaultVal=None, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;)</span> </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">defaultVal</span> 
+	 (<span class="TeleType">std::string const *</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const *</span>) </p></li>
+</ul>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">numberbox</span>(<span 
+	 class="TeleType">self, tag, prompt, defaultVal=None, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;)</span> </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">defaultVal</span> 
+	 (<span class="TeleType">std::string const *</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const *</span>) </p></li>
+</ul>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">integerbox</span>(<span 
+	 class="TeleType">self, tag, prompt, defaultVal=None, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;)</span> </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">defaultVal</span> 
+	 (<span class="TeleType">std::string const *</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const *</span>) </p></li>
+</ul>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">fileselector</span>(<span 
+	 class="TeleType">self, tag, prompt, filter, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">filter</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const</span> *) </p></li>
+</ul>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 80px;">Combobox with a built in file filter using 
+ wildcard matching.</p>
+<p style="margin-left: 80px;">Example: </p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; # *.bmf 
+ would return any files ending in .bmf</span></p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; pan.fileselector('file', 
+ 'Select a block model', '*.bmf')</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">combobox</span>(<span 
+	 class="TeleType">self, tag, prompt, options, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">options</span> 
+	 (<span class="TeleType">std::vector&lt; std::string,std::allocator&lt; 
+	 std::string &gt; &gt; const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const</span> *) </p></li>
+</ul>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">filterbox</span>(<span 
+	 class="TeleType">self, tag, prompt, filter, width=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">filter</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">width</span> 
+	 (<span class="TeleType">int const</span> *) </p></li>
+</ul>
+<p style="margin-left: 80px;">Combobox with a built in filter, using gpan 
+ filter strings.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">checkbox</span>(<span 
+	 class="TeleType">self, tag, prompt, checked=False</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">checked</span> 
+	 (<span class="TeleType">bool</span>) </p></li>
+</ul>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">radiobutton</span>(<span 
+	 class="TeleType">self, tag, prompt, initial=False, bank=0</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">initial</span> 
+	 (<span class="TeleType">bool</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">bank</span> 
+	 (<span class="TeleType">int const</span>) </p></li>
+</ul>
+<p style="margin-left: 80px;">Radiobutton to pick one of several options. 
+ Only one tag per bank will return '1'.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">colour</span>(<span 
+	 class="TeleType">self, tag, prompt, defaultVal=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">defaultVal</span> 
+	 (<span class="TeleType">int</span> *) </p></li>
+</ul>
+<p style="margin-left: 80px;">Selector for colour using Vulcan colour palette.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">linestyle</span>(<span 
+	 class="TeleType">self, tag, prompt, style=None, thickness=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">style</span> 
+	 (<span class="TeleType">int</span> *) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">thickness</span> 
+	 (<span class="TeleType">int</span> *) </p></li>
+</ul>
+<p style="margin-left: 80px;">Selector for linestyle using Vulcan linestyles.</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">Returns:</span> 
+ [line style, line thickness]</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">Return type:</span> 
+ list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">pattern</span>(<span 
+	 class="TeleType">self, tag, prompt, defaultVal=None</span>)</p>
+<p style="margin-left: 80px;">Parameters: </p>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">tag</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">prompt</span> 
+	 (<span class="TeleType">std::string const &amp;</span>) </p></li>
+	<li><p style="margin-left: 80px;"><span style="font-weight: bold;">defaultVal</span> 
+	 (<span class="TeleType">int</span> *) </p></li>
+</ul>
+<p style="margin-left: 80px;">Selector for pattern using Vulcan patterns.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">display</span>(<span 
+	 class="TeleType">self, values=None</span>) &#8594; bool</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">values</span> 
+ (<span class="TeleType">MVariant</span> *) </p>
+<p style="margin-left: 80px;">Displays the panel. Stores to optional input 
+ dictionary.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_values</span>(<span 
+	 class="TeleType">self</span>) &#8594; MVariant</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">self</span> 
+ (<span class="TeleType">panel</span> *) </p>
+<p style="margin-left: 80px;">Gets the values from the panel (after it 
+ has run).</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_values</span>(<span 
+	 class="TeleType">self, values</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">values</span> 
+ (<span class="TeleType">MVariant &amp;</span>) </p>
+<p style="margin-left: 80px;">Preloads panel key values with input dictionary 
+ values.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">load_spec</span>(<span 
+	 class="TeleType">self, specName</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">specName</span> 
+ (<span class="TeleType">std::string const &amp;</span>) </p>
+<p style="margin-left: 80px;">Loads a specification file into the panel.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">save_spec</span>(<span 
+	 class="TeleType">self, specName</span>)</p>
+<p style="margin-left: 80px;">Parameters: <span style="font-weight: bold;">specName</span> 
+ (<span class="TeleType">std::string const &amp;</span>) </p>
+<p style="margin-left: 80px;">Saves the panel data to a specification file.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px; font-weight: bold;">values</p>
+<p style="margin-left: 80px;">Get/Set for panel values (dict)</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

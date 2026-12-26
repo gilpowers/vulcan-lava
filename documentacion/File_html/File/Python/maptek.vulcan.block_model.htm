@@ -1,0 +1,538 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.block_model</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.block_model</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan.block_model</h1>
+<p>This class allows access to the block model structures within Vulcan.</p>
+<hr align="center">
+<h3>General</h3>
+<p style="margin-left: 0px;"><span style="font-style: italic;">class</span> 
+ <span style="font-weight: bold;">maptek.vulcan.block_model</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: maptek.vulcan.db_common</p>
+<p>&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">open</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; mode, std::string const &amp; env</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">create_regular</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, double 
+ x0, double y0, double z0, double x1, double y1, double z1, int nx, int 
+ ny, int nz</span>) &#8594;&#160;int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">create_irregular</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, double 
+ x0, double y0, double z0, double x1, double y1, double z1, int nx, int 
+ ny, int nz</span>) &#8594;&#160;int</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">create_irregular</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, double 
+ x0, double y0, double z0, double x1, double y1, double z1, int nx, int 
+ ny, int nz, int sub_nx, int sub_ny, int sub_nz</span>) &#8594;&#160;int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">create_strat</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, double 
+ x0, double y0, double z0, double x1, double y1, double z1, int nx, int 
+ ny</span>) &#8594;&#160;int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">translate</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z</span>) 
+ &#8594;&#160;int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">rotate</span>(<span 
+	 class="TeleType">block_model self, double a, double b, double c</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">scale</span>(<span 
+	 class="TeleType">block_model self, double a, double b, double c</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">select</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; selection</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">select_xy_seam</span>(<span 
+	 class="TeleType">block_model self, double x, double y, std::string 
+ const &amp; seam</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">push_select</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; selection</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">pop_select</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">close</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">table_list</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; table_name</span>) 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_numbers</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; table_name</span>) 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_strings</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; table_name</span>) 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_translation_values</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; field_name</span>) 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_field</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; field, 
+ std::string const &amp; table_name</span>) &#160;&#8594;bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_number</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; field, 
+ std::string const &amp; table_name</span>) &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_string</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; field, 
+ std::string const &amp; table_name</span>) &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_index</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_default</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table_name</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_default_string</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table_name</span>) &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_description</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table_name</span>) &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_type</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table_name</span>) &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_predefined</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; table_name</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_table_name</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_table_name</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; table_name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name</span>) 
+ &#8594; double</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get</span>(<span 
+	 class="TeleType">block_model self, int k</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_variable_index</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_string</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name</span>) 
+ &#8594; std::string</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get_string</span>(<span 
+	 class="TeleType">block_model self, int i</span>) &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, double 
+ v</span>)</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; v) put(block_model self, int k, double v</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_string</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; v</span>)</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_string</span>(<span 
+	 class="TeleType">block_model self, int k, std::string const &amp; 
+ v</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">add_block</span>(<span 
+	 class="TeleType">block_model self, double x0, double y0, double z0, 
+ double x1, double y1, double z1</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">move_block</span>(<span 
+	 class="TeleType">block_model self, double x0, double y0, double z0, 
+ double x1, double y1, double z1</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">add_variable</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, std::string 
+ const &amp; type, std::string const &amp; defalt, std::string const &amp; 
+ description</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">delete_variable</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">rewind</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_position</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_position</span>(<span 
+	 class="TeleType">block_model self, double pos</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_key</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; key</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next_key</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_xyz</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z</span>) 
+ &#8594; int</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">find_xyz</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; arg2</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_world_xyz</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z</span>) 
+ &#8594; int</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">find_world_xyz</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; arg2</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_xy_seam</span>(<span 
+	 class="TeleType">block_model self, double x, double y, std::string 
+ const &amp; seam</span>) &#8594; int</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">find_xy_seam</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; p, std::string 
+ const &amp; seam</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_world_xyz_seam</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; p, std::string 
+ const &amp; seam</span>) &#8594; int</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">find_world_xyz_seam</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z, std::string 
+ const &amp; seam</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">to_world</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z</span>) 
+ &#8594; double_list</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">to_world</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; p</span>) 
+ &#8594; Point_type</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">to_model</span>(<span 
+	 class="TeleType">block_model self, double x, double y, double z</span>) 
+ &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">to_model</span>(<span 
+	 class="TeleType">block_model self, Point_type const &amp; p</span>) 
+ &#8594; Point_type</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_extent</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_orientation</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_origin</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_model_origin</span>(<span 
+	 class="TeleType">block_model self, double x0, double y0, double z0</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_model_orientation</span>(<span 
+	 class="TeleType">block_model self, double a1, double a2, double a3</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_n_schemas</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_schema_extent</span>(<span 
+	 class="TeleType">block_model self, int k</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_schema_size</span>(<span 
+	 class="TeleType">block_model self, int k</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">model_schema_dimensions</span>(<span 
+	 class="TeleType">block_model self, int k</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">n_blocks</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">match_extent</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">match_volume</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">block_extent</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">index_model</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_indexed</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">write</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_tb_model</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_matches</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; match_string</span>) 
+ &#8594; ARRAY_RESULT_LONGLONG</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_matches_extent</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; match_string</span>) 
+ &#8594; MATCH_EXTENT_RESULT</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_data_double</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, int 
+ n0</span>) &#8594; ARRAY_RESULT_DOUBLE</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_data_float</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, int 
+ n0</span>) &#8594; ARRAY_RESULT_FLOAT</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_data_string</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, int 
+ n0</span>) &#8594; ARRAY_RESULT_STRING</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_data_double</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, int 
+ n1, int n0</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_data_float</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, int 
+ n1, int n0</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_data_string_list</span>(<span 
+	 class="TeleType">block_model self, std::string const &amp; name, string_list 
+ const &amp; data, int n0</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_regular_indices</span>(<span 
+	 class="TeleType">block_model self</span>) &#8594; ARRAY_RESULT_LONGLONG</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_pandas</span>(<span 
+	 class="TeleType">vars=None, select=None</span>)</p>
+<p style="margin-left: 80px;">Gets block model data as a pandas.DataFrame</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">vars</span> 
+		 – Variable list to get from model. Defaults to all variables if 
+		 None</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">select</span> 
+		 – Selection string to use.</p></li>
+	</ul>
+</ul>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">pandas.DataFrame</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_pandas_extent</span>(vars=None, 
+ select=None)</p>
+<p style="margin-left: 80px;">Gets all matches within an extent.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">vars</span> 
+		 – Variable list to get from model.</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">select</span> 
+		 – Selection string to use.</p></li>
+	</ul>
+</ul>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">Block model within the match extent.</p>
+<h5 style="margin-left: 80px;">Return type:</h5>
+<p style="margin-left: 120px;"><span class="TeleType">pandas.DataFrame</span></p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_data</span>(var, 
+ sel=None)</p>
+<p style="margin-left: 80px;">Gets the values of a set of blocks, or all 
+ blocks if no selection is provided.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">var</span> 
+		 (<span style="font-style: italic;">str</span>) – Variable to get 
+		 data from</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">sel</span> 
+		 – List of block indices to get from such as the return from <span 
+		 style="font-weight: bold;">block_model.get_matches()</span></p></li>
+	</ul>
+</ul>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">NumPy array of all values for the specified 
+ variable.</p>
+<h5 style="margin-left: 80px;">Return type:</h5>
+<p style="margin-left: 120px;"><span class="TeleType">numpy.array()</span></p>
+<p class="panel_title" style="margin-left: 120px;">Example:</p>
+<p style="margin-left: 120px;">&gt;&gt;&gt; <span class="TeleType">matches 
+ = bm.get_matches(&quot;-C &quot;rocktype eq 'oxide'&quot;&quot;)</span></p>
+<p style="margin-left: 120px;">&gt;&gt;&gt; <span class="TeleType">data 
+ = bm.get_data(&quot;au&quot;, matches)</span></p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px; font-weight: bold;">&#160;</p>
+<p style="margin-left: 40px; font-weight: bold;">put_data(var, data, sel=None)</p>
+<p style="margin-left: 80px;">Stores the values of a numpy array into the 
+ block model.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">var</span> 
+		 – Variable to get data from</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">data</span> 
+		 – Data to be stored (numpy array)</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">sel</span> 
+		 – List of block indices to store to such as the return from <span 
+		 style="font-weight: bold;">block_model.get_matches()</span></p></li>
+	</ul>
+</ul>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">None</p>
+<p class="panel_title" style="margin-left: 120px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt;</span> 
+ <span class="TeleType">matches = bm.get_matches(&quot;-C &quot;rocktype 
+ eq 'oxide'&quot;&quot;)</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; bm.put_data(&quot;au&quot;, 
+ data, matches)</span></p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_data_string</span>(var, 
+ data, sel=None)</p>
+<p style="margin-left: 80px;">Stores numpy string array to a block model 
+ string variable.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">var</span>(<span 
+		 class="TeleType">str</span>) – Variable name to write to.</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">data</span>(<span 
+		 class="TeleType">numpy.array</span>) – NumPy array with string 
+		 data</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">sel</span> 
+		 – Selection of block indices to write to (from <span style="font-weight: bold;">get_matches()</span>)</p></li>
+	</ul>
+</ul>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_pandas</span>(dataframe, 
+ vars=None)</p>
+<p style="margin-left: 80px;">Puts a Pandas dataframe into the block model.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<ul style="list-style: disc;">
+	<ul style="list-style: disc;">
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">dataframe</span> 
+		 – DataFrame with block model data</p></li>
+		<li><p style="margin-left: 40px;"><span style="font-weight: bold;">vars</span> 
+		 – Variables to update (optional). DataFrame columns used when 
+		 no var list is provided.</p></li>
+	</ul>
+</ul>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">None</p>
+<p style="margin-left: 120px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_grid</span>(var)</p>
+<p style="margin-left: 80px;">Returns a 3D i/j/k grid of block model values 
+ for a regular block model.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<p style="margin-left: 120px;"><span style="font-weight: bold;">var</span> 
+ – Variable name to get data for.</p>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">3D numpy array with block values in i/j/k 
+ or x/y/z order</p>
+<h5 style="margin-left: 80px;">Return type:</h5>
+<p style="margin-left: 120px;"><span class="TeleType">numpy.array</span></p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_grid</span>(var, 
+ data)</p>
+<p style="margin-left: 80px;">Stores a 3D i/j/k grid of values into a regular 
+ block model.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<p style="margin-left: 120px;"><span style="font-weight: bold;">var</span> 
+ – Variable name to get data for.</p>
+<p style="margin-left: 120px;">(<span class="TeleType">numpy.array</span>(<span 
+	 class="TeleType">data</span>) – 3D numpy array of block model values 
+ for all blocks</p>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">None</p>
+<p>&#160;</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

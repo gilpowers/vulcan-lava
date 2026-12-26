@@ -1,0 +1,194 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.mapio</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.mapio</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan.mapio</h1>
+<p>Proxy of C++ mapio class.</p>
+<hr align="center">
+<h3>General</h3>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.mapio</span>(*<span 
+	 class="TeleType">args, **kwargs</span>)</p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">maptek.vulcan.db_common</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">open</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name, std::string 
+ const mode, std::string const env, std::string const project)</span> &#8594; 
+ int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">select</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; selection)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">close</span>(<span 
+	 class="TeleType">mapio self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">table_list</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_numbers</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_strings</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_field</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">is_field</span><span 
+	 class="TeleType">(mapio self, int const &amp; field_index, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_number</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">is_number</span><span 
+	 class="TeleType">(mapio self, int const &amp; field_index, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_string</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">is_string</span><span 
+	 class="TeleType">(mapio self, int const &amp; field_index, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_table_name</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; std::string</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_table_name</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; rec_type)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name)</span> 
+ &#8594; double</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get</span><span 
+	 class="TeleType">(mapio self, int k)</span> &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_string</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name)</span> 
+ &#8594; std::string</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get_string</span><span 
+	 class="TeleType">(mapio self, int i)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_index</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name, std::string 
+ const &amp; table)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name, double 
+ v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name, std::string 
+ const &amp; v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(mapio self, int k, double v)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_string</span>(<span 
+	 class="TeleType">mapio self, std::string const &amp; name, std::string 
+ const &amp; v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_string</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; name, double 
+ v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_string</span><span 
+	 class="TeleType">(mapio self, int k, std::string const &amp; v)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_position</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_position</span><span 
+	 class="TeleType">(mapio self, double pos)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_key</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; key)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next_key</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_size</span><span 
+	 class="TeleType">(mapio self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">rewind</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">write</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">append</span><span 
+	 class="TeleType">(mapio self)</span> &#8594; int</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,338 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.isisdb</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.isisdb</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan.isisdb</h1>
+<p>Interface for Vulcan Isis databases.</p>
+<hr align="center">
+<h5>General</h5>
+<p style="margin-left: 0px;"><span style="font-style: italic;">class</span> 
+ <span style="font-weight: bold;">maptek.vulcan.isisdb</span>(*<span class="TeleType">args, 
+ **kwargs</span>)</p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">maptek.vulcan.db_common</span></p>
+<p style="margin-left: 0px;">&#160;</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">open</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, std::string 
+ const &amp; mode, std::string const &amp; env)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">select</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; selection)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">close</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">key_list</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">table_list</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_numbers</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_list_strings</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; table_name)</span> 
+ &#8594; string_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_field</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_number</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_string</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_index</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, std::string 
+ const &amp; table)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_table_index</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_default</span><span 
+	 class="TeleType">(isisdb self, int field_id, int table_id)</span> 
+ &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_default_string</span><span 
+	 class="TeleType">(isisdb self, int field_id, int table_id)</span> 
+ &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_table_name</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_subtype</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_table_name</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; rec_type)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name)</span> 
+ &#8594; double</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get</span><span 
+	 class="TeleType">(isisdb self, int field_index)</span> &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_string</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name)</span> 
+ &#8594; std::string</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get_string</span><span 
+	 class="TeleType">(isisdb self, int field_index)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, double 
+ v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, std::string 
+ const &amp; v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put</span><span 
+	 class="TeleType">(isisdb self, int field_index, double v)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_string</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, std::string 
+ const &amp; v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_string</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; name, double 
+ v)</span></p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">put_string</span><span 
+	 class="TeleType">(isisdb self, int field_index, std::string const 
+ &amp; v)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_position</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_position</span><span 
+	 class="TeleType">(isisdb self, double pos)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">find_key</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; key)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next_key</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next_same_key</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">delete_key</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; key)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_key</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">synonym</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; db_type, std::string 
+ const &amp; name)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">field_size</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; field, std::string 
+ const &amp; table_name)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">next</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">rewind</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">write</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">insert_after</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">insert_before</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_buffer</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; std::string</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">append_buffer</span><span 
+	 class="TeleType">(isisdb self, std::string const &amp; table_name, 
+ std::string const &amp; buffer)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">append</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">delete_record</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">has_dsr</span><span 
+	 class="TeleType">(isisdb self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_coordinate</span><span 
+	 class="TeleType">(isisdb self, double depth)</span> &#8594; double_list</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">keys</p>
+<p style="margin-left: 80px;">Generator to move from one key to the next 
+ in an isisdb</p>
+<h5 style="margin-left: 80px;">Yields:</h5>
+<p style="margin-left: 120px;">Database index for each key.</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # Iterates 
+ through all the keys in a database and</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # prints 
+ the key names.</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; for 
+ key in db.keys:</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (db.get_key())</span></p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">this_key</p>
+<p style="margin-left: 80px;">Generator to move through the records of 
+ the current key from the beginning of the key.</p>
+<h5 style="margin-left: 80px;">Yields:</h5>
+<p style="margin-left: 120px;">Database index of the records while moving 
+ through the current key.</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # Prints 
+ the contents of the depth field for the</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # current 
+ key on the table SURVEY</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; for 
+ record in db.this_key:</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;if 
+ db.get_table_name() == &quot;SURVEY&quot;:</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print 
+ (record['DEPTH'])</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">key</span><span 
+	 class="TeleType">(key)</span></p>
+<p style="margin-left: 80px;">This is a generator to loop through the records 
+ in the current or specified key. If no key is provided, it will loop over 
+ the current key records. If a key name is provided, it will move until 
+ that key is found and return the records of that key. If no key is found, 
+ it will raise a NameError.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<p style="margin-left: 120px;"><span style="font-weight: bold;">key</span> 
+ – Key name to be looped (“” = current key)</p>
+<h5 style="margin-left: 80px;">Yields:</h5>
+<p style="margin-left: 120px;">Database index for the specified key</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # Prints 
+ the contents of the depth field for the</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # key 
+ LK177 on the table SURVEY</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; for 
+ record in db.key(&quot;LK177&quot;):</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;if 
+ db.get_table_name() == &quot;SURVEY&quot;:</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print 
+ (record['DEPTH'])</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">this_table</span><span 
+	 class="TeleType">(table)</span></p>
+<p style="margin-left: 80px;">This is a generator to loop in the current 
+ or specified table of the current key. If no table is provided, it will 
+ loop over the current table. If a table name is provided, it will move 
+ until that table is found and return the results of that table. If no 
+ table is found, it will return nothing.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<p style="margin-left: 120px;"><span style="font-weight: bold;">table</span> 
+ – Table name to be looped (“” = current table)</p>
+<h5 style="margin-left: 80px;">Yields:</h5>
+<p style="margin-left: 120px;">Database index for the specified table</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # Prints 
+ the contents of the depth field for the</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # survey 
+ table (on the current key)</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; for 
+ record in db.this_table(&quot;SURVEY&quot;):</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (record['DEPTH'])</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">goto_table</span><span 
+	 class="TeleType">(table)</span></p>
+<p style="margin-left: 80px;">This is a function that will move to a specified 
+ table name by moving to the beginning of the current key and finding the 
+ start of the specified table name. If no table is found, it will raise 
+ NameError.</p>
+<h5 style="margin-left: 80px;">Parameters:</h5>
+<p style="margin-left: 120px;"><span style="font-weight: bold;">table</span> 
+ <span class="TeleType">(str)</span> – Table name to be found</p>
+<h5 style="margin-left: 80px;">Returns:</h5>
+<p style="margin-left: 120px;">True on success and position of current 
+ record is set.</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; # Goes 
+ to a requested table name</span></p>
+<p style="margin-left: 120px;"><span class="TeleType">&gt;&gt;&gt; db.goto_table(&quot;SURVEY&quot;):</span></p>
+<p>&#160;</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

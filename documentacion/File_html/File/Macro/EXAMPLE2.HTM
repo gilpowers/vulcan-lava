@@ -1,0 +1,101 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html version="2.0">
+<head>
+ <meta name="template" content="vulcan master page.htt">
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="topic-check-list" content="First Draft,Index keywords,Ran Smart Index,Added To TOC,Links">
+<meta name="topic-time-estimate" content="1">
+ <meta name="generator" content="Adobe RoboHelp 2019"><!-- Revision : b2b07c9182a749b2950ced356c49f58f -->
+<!-- V4.2 - New documentation - KP - 1 October 2002 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<title>Vulcan : File : Macro Create : Example - Deleting Objects</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Vulcan : File : Macro Create : Example - Deleting Objects</p></td>
+		
+	</tr>
+ </table>
+
+<!--<H1>File</H1>-->
+<h1>Deleting Objects</h1>
+<p>For this example you need to have objects, which are parts of groups, displayed on the screen.</p>
+<ol>
+<li>Select the <b>Macro Create</b> option.</li>
+<li>Give your macro a name, that is delete. Remember it is not necessary to add the lava extension.</li>
+<li>From the Macro Control toolbar select the <b>Abort on macro mismatch</b> option.</li>
+<li>Select the Delete button from the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/MODIFY.HTM">Modify toolbar</a>.</li>
+<li>The Multiple Selection box and the Select Object variant of the Macro Control toolbar are then displayed.
+<p>From the Macro Control toolbar, select the <b>By attribute</b> option. This means that both the attribute that you select (that is Object, Group and Layer, Feature and Layer, Layer, Group, Feature and Name) and the attribute values (that is if you selected group as your attribute and then selected the group named CUBE, then the CUBE group will be deleted every time you run the macro) are used when you replay the macro.</p>
+If you select <b>Interactive</b>, then the multiple selection box is displayed, when the macro is replayed, from which you can choose a method for selecting objects. If you select <b>Interactive by Criteria</b>, then the attribute that you select will be used when the macro is replayed, but you can select the attribute value. For example if you selected layer when creating the macro, when replaying the macro you can select the actual layer to be deleted.</li>
+<li>From the multiple selection box, select <b>Group</b>.</li>
+<li>Select an object from the group that you want to delete.</li>
+<li>Confirm the group selection and the deletion.</li>
+<li>Cancel deleting objects.</li>
+<li>Select the Stop button to stop recording the macro.</li>
+<li>Right-click to exit the Macro Create option.</li>
+<li>Select the Undo button on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/STANDARD.HTM">Standard toolbar</a> to return the objects that you have just deleted. If you do this, then you can test your macro.</li>
+</ol>
+<p>To replay your macro:</p>
+<ol>
+<li>Select the <b>Lava</b> option (under the File menu).</li>
+<li>Enter, or select from the drop-down list, your macro name.</li>
+<li>The macro will be played. Your objects should be deleted.</li>
+</ol>
+While your macro is running you can use the Stop button on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/MacroControl.htm">Macro Control toolbar</a> to stop it replaying. 
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+Cavidades ALHUE-CORE
+C:\Vulcan.RES\Modelo_Cavidades\Alhue_Core.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Alhue core.tri
+
+Cavidades PATAGUAS
+C:\Vulcan.RES\Modelo_Cavidades\Las_Pataguas.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Las_Pataguas.tri
+
+Cavidades MAQUI-CLAVO
+C:\Vulcan.RES\Modelo_Cavidades\Maqui_Clavo.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Maqui_Clavo.tri
+
+Cavidades MARISOL
+C:\Vulcan.RES\Modelo_Cavidades\Marisol.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Marisol.tri
+
+Cavidades MINA ESTE
+C:\Vulcan.RES\Modelo_Cavidades\Mina_Este.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Mina_Este.tri
+
+Cavidades PEUMO
+C:\Vulcan.RES\Modelo_Cavidades\Peumo.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Peumo.tri
+
+Cavidades ROBLE
+C:\Vulcan.RES\Modelo_Cavidades\El_Roble.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Roble.tri
+
+Cavidades TRIBUNA
+C:\Vulcan.RES\Modelo_Cavidades\Tribuna.tri
+\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Tribuna.tri

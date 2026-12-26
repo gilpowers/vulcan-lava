@@ -1,0 +1,2516 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<!-- Revision : 7476b4a535b04a3eea3789dee8fa202f -->
+<!-- V4.5 - Added two new block model classes push_select() and pop_select() -doco as provided by Bruce Ramsay - RNS 31 Jan 2003 -->
+<!-- V5.1 - Added new database class delete_record() - doco as provided by Bruce Ramsay - RNS 28 Feb 2003 -->
+<!-- V5.0 - Cleaned up HTML - JAH - 13 August 2003 -->
+<!-- V6.0 - Updated documentation (job VM2005040117E) - KLP - 12 Apr 2005 -->
+<!-- V6.0 - Changed "Vulcan::" to "vulcan::" - KLP - 12 Apr 2005 -->
+<!-- V6.0 - Changed "use Vulcan" to "use vulcan::" - KLP - 20 Apr 2005 -->
+<!-- V6.0 Help Update - Updated documentation (PE2005090008E) - KLP - 03 Nov 2005 -->
+<!-- V7.0 - Changed point/object name limit from 10 to 40 (project DE2005080070P) - KLP - 27 Feb 2006 -->
+<!-- V7.0 - Updated documentation (job DE2006050250E.1) - KLP - 24 May 2006 -->
+<!-- V7.0 - Updated documentation (requested by E. Gonzalez) - KLP - 01 Aug 2006 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="robots" content="NOODP">
+<meta name="topic-check-list" content="Ran Smart Index">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Lava Programming : Classes</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+<style type="text/css">/*<![CDATA[*/
+sup {
+}
+/*]]>*/</style>
+<script type="text/javascript" language="javascript">//<![CDATA[
+var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+//]]></script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Lava Programming : Classes</p></td>
+		
+	</tr>
+ </table>
+
+<!--<H1>Lava Programming</H1>-->
+<h1>Classes</h1>
+<p>There are three types of classes:</p>
+<ul>
+	<li><a href="#lava">Lava Classes</a> - Can only be used inside Vulcan</li>
+	<li><a href="#TRIANG">Triangulation Class</a> - Can be used outside 
+	 of Vulcan</li>
+	<li><a href="#vulcanclasses">Vulcan Classes</a> - Can be used outside 
+	 of Vulcan</li>
+</ul>
+<p>The documentation for each class includes methods for accessing the 
+ class.</p>
+<h2><a name="lava" id="lava"></a>Lava Classes</h2>
+<p>Always include the Lava module at the top of your Perl script when using 
+ Lava classes.</p>
+<p><code>use Lava;</code></p>
+<p>&#160;</p>
+<p style="margin-top: 0pt; margin-bottom: 0pt; text-decoration: underline; "><a 
+	 href="GPAN.htm">Lava::Gpan</a></p>
+<p style="margin-top: 0pt; margin-bottom: 0pt; text-decoration: underline; "><a 
+	 href="GPAN.htm">Lava::Variant</a></p>
+<p style="margin-bottom: 0pt; margin-top: 0pt;"><a href="LAVA_CLASSES.HTM#PANEL">Lava::Panel</a><br>
+<a href="LAVA_CLASSES.HTM#OBJECT">Lava::Obj</a><br>
+<a href="LAVA_CLASSES.HTM#LINK">Lava::Links</a><br>
+<a href="LAVA_CLASSES.HTM#METADATA">Lava::Metadata</a><br>
+<a href="LAVA_CLASSES.HTM#COORD">Lava::Coord</a><br>
+<a href="LAVA_CLASSES.HTM#TEXT">Lava::Tex</a><a href="#TEXT">t</a><br>
+<a href="LAVA_CLASSES.HTM#SELECT">Lava::Selection</a><br>
+<a href="LAVA_CLASSES.HTM#LAYER">Lava::Layer</a><br>
+<a href="LAVA_CLASSES.HTM#POINT">Lava::Point</a><br>
+<a href="LAVA_CLASSES.HTM#TRISEL">Lava::TriSelection</a><br>
+<a href="LAVA_CLASSES.HTM#CONT">Lava::Contourer</a><br>
+<a href="LAVA_CLASSES.HTM#gfx">Lava::gfx::window</a><br>
+<a href="LAVA_CLASSES.HTM#ATTRIBUTES">Lava::Attributes</a></p>
+<hr width="100%" align="center">
+<h3><a name="Gpan" id="Gpan"></a></h3>
+<h3>Lava::Gpan</h3>
+<p class="MsoNoSpacing">In the Lava module is a Package Variant. It is 
+ the same functionality as the Package Gpan. This also goes for the Vulcan 
+ module Package pvarint. There are a number of functions in Lava::Gpan 
+ for variable manipulation for both the Lava::Variant and vulcan::pvariant 
+ .</p>
+<p class="MsoNoSpacing" style="font-family: 'Courier New', monospace; margin-top: 0pt; 
+	 margin-bottom: 0pt; font-size: 10pt;">// Open, Save</p>
+<p class="MsoNoSpacing" style="font-family: 'Courier New', monospace; margin-top: 0pt; 
+	 margin-bottom: 0pt; font-size: 10pt;">Load_spec(const std::string&amp; 
+ filename);</p>
+<p class="MsoNoSpacing" style="font-family: 'Courier New', monospace; margin-top: 0pt; 
+	 margin-bottom: 0pt; font-size: 10pt;">int save_spec(const std::string&amp; 
+ filename);</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt; mso-spacerun: yes;"><span 
+	 class="LavaScript">&#160;&#160;</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">// Access</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int get_size(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt; mso-bidi-font-style: normal;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">std::string get_string(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">double get_number(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_string(const std::string&amp; tag, const 
+ std::string&amp; value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_number(const std::string&amp; tag, double 
+ value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void remove(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void insert (const std::string&amp; tag, const 
+ int entry_index);</span></p>
+<h3><a name="Variant" id="Variant"></a></h3>
+<h3>Lava::Variant</h3>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">Variant(const std::string&amp; name);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">Variant();</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">// 0 - failed</span><span class="LavaScript" style="mso-spacerun: yes;">&#160;</span><span 
+	 class="LavaScript">&#160;1 - successful</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int load_variant(const std::string&amp; name);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int save_variant(const std::string&amp; name);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">// Access</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int get_size(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">std::string get_string(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">double get_number(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_string(const std::string&amp; tag, const 
+ std::string&amp; value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_number(const std::string&amp; tag, double 
+ value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void remove(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void insert(const std::string&amp; tag, const int 
+ entry_index);</span></p>
+<p>What a “tag” is in the arguments. A tag is the path to the specific 
+ node. &#160;If I have a grid called dataGrid with columns Grade1, Grade2 
+ the path to get size of dataGrid is $numberOfElements = $var-&gt;get_size(“dataGrid”). 
+ To get the first row value for Grade1 would be $value = $var-&gt;get_number(“dataGrid.0.0”). 
+ For Grade2 it would be $value = $var-&gt;get_number(“dataGrid.0.1”).</p>
+<hr width="100%" align="center">
+<p><a name="PANEL" id="PANEL"></a></p>
+<h3>Lava::Panel</h3>
+<p>The Lava::Panel class may be used to create Vulcan panels for acquiring 
+ specific information from the user. Not all Vulcan features are implemented 
+ in version 1.1.</p>
+<p>Only one panel may be &quot;opened&quot; at a time. This is not usually 
+ a problem because panels close themselves after they are executed, when 
+ their instance goes out of scope or when their instance is &quot;recycled&quot;.</p>
+For example: 
+<pre>
+<code>$panel1 = new Panel;
+$panel2 = new Panel; &#160;&#160;# BAD - two panels opened </code></pre>
+But, 
+<pre>
+<code>$panel1 = new Panel;
+$panel1 = new Panel; &#160;# OK, &quot;panel1&quot; is recycled.</code></pre>
+And 
+<pre>
+<code>$panel1 = new Panel;
+$panel1-&gt;execute('Hit me !');
+&#160;&#160;&#160;&#160;
+$panel2 = new Panel; &#160;&#160;&#160;# Ok, panel1 was closed by the execute method.</code></pre>
+<h4>Methods:</h4>
+<pre>
+<code>$panel_instance = new Lava::Panel;
+&#160;&#160;&#160;&#160;$panel_instance : New instance of the Lava::Panel class</code></pre>
+<p>This constructor creates a new Lava::Panel instance and initialises 
+ the required values. It may not be possible to create a new panel if one 
+ is already &quot;open&quot;. See the above class notes for more information.</p>
+<p>The following are items (members) that can be added to your panel using 
+ the <code>$panel-&gt;</code> syntax.</p>
+For example, 
+<pre>
+<code>$panel-&gt;text(&quot;This is some text that will appear on your panel&quot;);
+&#160;&#160;&#160;&#160;text($string [,$flags] )
+&#160;&#160;&#160;&#160;$string : Contains text to appear on panel.
+&#160;&#160;&#160;&#160;$flags &#160;: If this string contains the substring &quot;hi&quot; then the text string will be highlighted. </code></pre>
+This method adds a highlighted text line to the panel. For example, 
+<pre>
+<code>$panel-&gt;text(&quot;This is a line of text&quot;, &quot;hi&quot;);</code>
+</pre>
+will highlight the text. 
+<pre>
+<code>item($label,$reference)
+&#160;&#160;&#160;$label &#160;&#160;&#160;&#160;: String containing label for item.
+&#160;&#160;&#160;$reference : Perl reference to variable for data transfer.</code></pre>
+<p>This method adds a field line to a panel. The label appears to the left 
+ of the area containing the editable variable, which may be text or numeric. 
+ The formatting of the numeric values is left up to Perl.</p>
+<p>A reference to a Perl variable is used to determine the initial value 
+ for the item and, if OK is pressed, it is used to show where the result 
+ should be placed. The reference is most easily generated using the &quot;\&quot; 
+ Perl notation. e.g.:<br>
+</p>
+<pre>
+<code>$my_data = &quot;Fantastic&quot; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Default value
+$panel-&gt;item(&quot;Enter description for Lava&quot;, \$my_data); # second argument to item now has a reference supplied</code></pre>
+On successful completion of the panel, the new description will be stored 
+ in $my_data. Note, the following is incorrect: 
+<pre>
+<code>$panel-&gt;item(&quot;Enter description for Lava&quot;, &quot;Useless&quot;); # Ooops</code>
+</pre>
+because &quot;Useless&quot; is a string, not a reference.<br>
+
+<pre>
+<code>numeric($label, $reference [, $width [, $decimals]] )
+&#160;&#160;&#160;&#160;$label &#160;&#160;&#160;&#160;: String containing label for item.
+&#160;&#160;&#160;&#160;$reference : Perl reference to variable for data transfer.
+&#160;&#160;&#160;&#160;$width &#160;&#160;&#160;&#160;: Width, in characters, of field.
+&#160;&#160;&#160;&#160;$decimals &#160;: Number of decimal places used for representation.</code></pre>
+<p>This method adds a numeric field to a panel. The label appears to the 
+ left of the area containing the editable variable. If no width is supplied, 
+ then a width of 20 is used. If no decimal value is supplied, then 6 decimal 
+ places are used.</p>
+<p>For example,</p>
+<pre>
+<code>$my_value = 21;
+$panel-&gt;numeric(&quot;Enter your age&quot;, \$my_value, 3, 0);</code></pre>
+Creates a numeric field of width 3 and no decimal places. 
+<pre>
+<code>logical_button($label, $reference)
+&#160;&#160;&#160;&#160;$label &#160;&#160;&#160;&#160;: String containing label for item.
+&#160;&#160;&#160;&#160;$reference : Perl reference to variable for data transfer.</code></pre>
+<p>This method adds a check box to a panel.</p>
+<pre>
+<code>colour($label, $reference)
+line($label, $reference)
+pattern($label, $reference)
+&#160;&#160;&#160;&#160;$label &#160;&#160;&#160;&#160;: String containing label for item.
+&#160;&#160;&#160;&#160;$reference : Perl reference to variable for data transfer.</code></pre>
+These 3 related functions add the standard graphical selectors to a panel. 
+ The label is printed to the left of a colour, line or pattern array respectively. 
+ $reference should refer to an integer variable that holds the index of 
+ the graphic type. 
+<pre>
+<code>pick_list($file_type, $filter, $remove_extension)
+&#160;&#160;&#160;&#160;$file_type &#160;&#160;&#160;&#160;&#160;&#160;&#160;: Vulcan files_layout file type (deprecated).
+&#160;&#160;&#160;&#160;$filter &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: List of acceptable file matches.
+&#160;&#160;&#160;&#160;$remove_extension : Whether the extensions should be removed from files in the list.</code></pre>
+<p>This method should be called immediately after the item method to add 
+ a file pick list to the newly created item. The use of $file_type field 
+ is deprecated and should be left empty, i.e.</p>
+<pre>
+<code>$panel-&gt;pick_list(&quot;&quot;, &quot;*.gif;*.png&quot;);</code>
+</pre>
+<p>The above pick_list will contain all of the gif and png files in the 
+ working directory.</p>
+<p>The filter contains a semi-column separated list of possible matching 
+ types and the $remove_extension allows the characters trailing the final 
+ &quot;.&quot; in the file name to be removed. e.g.</p>
+<pre>
+<code>$image = &quot;babe.gif&quot;;
+&#160;&#160;&#160;&#160;$panel-&gt;item(&quot;Enter image name&quot;, \$image);
+&#160;&#160;&#160;&#160;$panel-&gt;pick_list(&quot;&quot;, &quot;*.gif;*.rgb&quot;, 1);</code></pre>
+<p>The above code adds an item requesting an image name to the panel. The 
+ item will have a pick_list containing a list of images (without extensions) 
+ found in the current working directory.</p>
+<pre>
+<code>pick_list_data(@pick_strings)
+&#160;&#160;&#160;&#160;@pick_strings : List of items to appear in pick list</code></pre>
+This method should be called immediately after the item method to add the 
+ given pick list to the newly created item. The @pick_strings array contains 
+ an arbitrary list of items to appear in the pick list. e.g. 
+<pre>
+<code>$panel-&gt;pick_list_data(&quot;aardvark&quot;, &quot;bee&quot;, &quot;cat&quot;, &quot;dog&quot;);
+# Or
+@animals = qw(aardvark bee cat dog);
+$panel-&gt;pick_list_data(@animals);</code></pre>
+<pre>
+<code>$OK = execute($title)
+&#160;&#160;&#160;&#160;$OK &#160;&#160;&#160;: Whether &quot;OK&quot; was pressed (as opposed to Cancel).
+&#160;&#160;&#160;&#160;$title : Title to be placed at the top of the panel.</code></pre>
+<p>This method does most of the work associated with panels. You are actually 
+ presented with this panel when this method is called. If Cancel is pressed 
+ then none of the variables referred to by the panel items will be affected. 
+ If OK is pressed, then the variables referred to by the panel items will 
+ be filled with the data contained in the panel. The method returns whether 
+ you accepted the panel, or whether you wished to cancel.</p>
+<hr align="center">
+<a name="OBJECT" id="OBJECT"></a> 
+<h3>Lava::Obj</h3>
+<p>The Lava::Obj class is the class most fundamental to Vulcan. It can 
+ represent any design database object and its class definition closely 
+ mirrors the internal data storage format. Examples of Vulcan objects can 
+ easily be seen using the option Analyse &gt; Details &gt; List Objects</p>
+<p>All Vulcan objects have a common header type. This header contains:</p>
+<table class="diagram">
+	<col style="width: 18.841%;">
+	<col style="width: 81.159%;">
+	<tr>
+		<td>Name</td>
+		<td>40 alphanumeric characters ( user-definable field).</td>
+	</tr>
+	<tr>
+		<td>Description</td>
+		<td>40 alphanumeric characters ( user-definable field).</td>
+	</tr>
+	<tr>
+		<td>Group</td>
+		<td>40 alphanumeric characters ( user-definable field). Since objects 
+		 may be picked by group, different objects that should be logically 
+		 grouped may be given the same group name for convenience.</td>
+	</tr>
+	<tr>
+		<td>Primitive</td>
+		<td>Different primitives can cause the point data of the object 
+		 to be interpreted differently. If the primitive name starts with 
+		 a '$' sign then special meaning is given:<br>
+		<br>
+		
+		<table >
+			<tr>
+				<td>$CIRCLE</td>
+				<td>The object is actually a circle</td>
+			</tr>
+			<tr>
+				<td>$TRIANG</td>
+				<td>The object is filled with solid triangulations</td>
+			</tr>
+			<tr>
+				<td>$ELLIPSE</td>
+				<td>Ellipses are draw at each point</td>
+			</tr>
+			<tr>
+				<td>$PCURVE</td>
+				<td>Points describe a polynomial curve</td>
+			</tr>
+			<tr>
+				<td>$SCURVE</td>
+				<td>Points describe a spline</td>
+			</tr>
+			<tr>
+				<td>$RHUMB_NAV</td>
+				<td>Navigation curve</td>
+			</tr>
+			<tr>
+				<td>$GREAT_NAV</td>
+				<td>Navigation curve</td>
+			</tr>
+			<tr>
+				<td>$LT_...</td>
+				<td>A Line style curve.</td>
+			</tr>
+		</table>
+		<br>
+		If the name does not start with a '$' sign, then it may refer to 
+		 an entry in the &lt;proj&gt;.pcd (primitive) file. If no entry 
+		 is found, then the primitive may refer to a symbol name.</td>
+	</tr>
+	<tr>
+		<td>Feature</td>
+		<td>This field is set when digitising is done using the &quot;feature&quot; 
+		 method, and is useful for selection when labelling. It may hold 
+		 the string &quot;SYMBOL&quot;, in which case the co-ordinate names 
+		 refer to symbol names. If the Feature is &quot;NO_PLOT&quot;, 
+		 and the object is part of a drafting sheet, then the object will 
+		 not appear on plots.</td>
+	</tr>
+	<tr>
+		<td>Control</td>
+		<td>The control field describes how the text angle is stored. All 
+		 new text objects have this field set to &quot;TXT_NEW&quot;.</td>
+	</tr>
+	<tr>
+		<td>Value</td>
+		<td>The object's (double precision, real) value can take on a variety 
+		 of special and arbitrary meanings depending on the application. 
+		 For example, it is used to describe the angle of &quot;SYMBOL&quot; 
+		 objects and the level of contour strings.</td>
+	</tr>
+	<tr>
+		<td>Colour</td>
+		<td>This holds an index into the design database's colour table.</td>
+	</tr>
+	<tr>
+		<td>Line</td>
+		<td>The Line variable holds both an index into the line type/style 
+		 array and a line thickness. The line type is extracted by taking 
+		 the modulo 10 (remainder after division) of this value and the 
+		 line thickness is this value divided by 10, plus 1.</td>
+	</tr>
+	<tr>
+		<td>Pattern</td>
+		<td>The pattern value applies to closed polygons and is an index 
+		 into the (possibly user-defined) pattern &quot;palette&quot;. 
+		 A value of 0 means unfilled. A value of 1 means solid filled and 
+		 greater values are indices.</td>
+	</tr>
+	<tr>
+		<td>Closed</td>
+		<td>This describes whether the polygon should be connected back 
+		 to the initial point.</td>
+	</tr>
+</table>
+<p>In addition to these header attributes, a Vulcan object may have external 
+ &quot;link&quot; records. These records contain data that have special 
+ meanings according to the &quot;type&quot; field of the record. For certain 
+ types of links, one or more of the following link records are merged into 
+ the original link. These merged links have a type less than 0.</p>
+<p>Type Meaning of Data:</p>
+<table class="diagram">
+	<col style="width: 13.865%;">
+	<col style="width: 86.135%;">
+	<tr>
+		<td>-X</td>
+		<td>This link data belongs to the previous link of type X</td>
+	</tr>
+	<tr>
+		<td>0</td>
+		<td>This link record is to be deleted/ignored</td>
+	</tr>
+	<tr>
+		<td>1</td>
+		<td>Text file link. 
+		<p>Current record = file name<br>
+		Current record +1 = description</p></td>
+	</tr>
+	<tr>
+		<td>2</td>
+		<td>Isis DB link. 
+		<p>Current record = file name<br>
+		Current record +1, first 20 chars = environment<br>
+		Current record +1, second 20 chars = datasheet<br>
+		Current record +2 = dB key (or _NAME or _DESCRIPTION)<br>
+		Current record +3 = description</p></td>
+	</tr>
+	<tr>
+		<td>3</td>
+		<td>Application specific link</td>
+	</tr>
+	<tr>
+		<td>4</td>
+		<td>Execution link 
+		<p>Current record = file name<br>
+		Current record +1 = Command<br>
+		Current record +2 = Args<br>
+		Current record +3 = description</p></td>
+	</tr>
+	<tr>
+		<td>5</td>
+		<td>Macro link 
+		<p>Current record = Name<br>
+		Current record +1 = description<br>
+		Current record +more = macro link specific data</p></td>
+	</tr>
+</table>
+<p>These links may be examined in Vulcan using the Inquire option under 
+ Analyse &gt; Attribute Data</p>
+<p>Although the above information is common to all Vulcan objects, Vulcan 
+ objects have extra information according to their type. Currently, an 
+ Vulcan object may either be a polygon or a text object.</p>
+<p>Polygon objects have an additional (possibly very large) arrays of co-ordinate 
+ information. Each co-ordinate contains the following fields:</p>
+<table class="diagram">
+	<col style="width: 10.29%;">
+	<col style="width: 89.71%;">
+	<tr>
+		<td>X</td>
+		<td>User defined (double precision) co-ordinate value.</td>
+	</tr>
+	<tr>
+		<td>Y</td>
+		<td>User defined (double precision) co-ordinate value.</td>
+	</tr>
+	<tr>
+		<td>Z</td>
+		<td>User defined (double precision) co-ordinate value.</td>
+	</tr>
+	<tr>
+		<td>W</td>
+		<td>User defined (double precision) co-ordinate value. This is 
+		 usually not displayed in the standard 3D view (although it can 
+		 be displayed if the co-ordinate window is defined to do so) and 
+		 takes on different meanings according to the application. For 
+		 example, it refers to the symbol angle when the object is a symbol 
+		 object, but may refer to an ore grade in another application.</td>
+	</tr>
+	<tr>
+		<td>Type</td>
+		<td>16-bit integer field describing the drawing of the object. 
+		 
+		<table class="normal" cellspacing="0px">
+			<col style="width: 22.557%;">
+			<col style="width: 77.443%;">
+			<tr>
+				<td>0 = Move to</td>
+				<td>Set current position to this point. If no drawing is 
+				 done from this point, a marker (usually a cross) will 
+				 be drawn.</td>
+			</tr>
+			<tr>
+				<td>1 = Draw to</td>
+				<td>A line is drawn from the previous point to this point 
+				 in the current colour.</td>
+			</tr>
+			<tr>
+				<td>10&lt;=Type&lt;60</td>
+				<td>Change colour to (Type-10) and &quot;Draw to&quot; 
+				 this point.</td>
+			</tr>
+			<tr>
+				<td>60&lt;=Type</td>
+				<td>Change colour to (Type-60) and &quot;Move to&quot; 
+				 this point.</td>
+			</tr>
+		</table></td>
+	</tr>
+	<tr>
+		<td>Point name</td>
+		<td>The co-ordinate Point name defines a symbol if the object is 
+		 a symbol object, otherwise the application may use the Point name 
+		 for its own purposes.</td>
+	</tr>
+</table>
+<p>Text objects have their own set of additional attributes:</p>
+<table class="diagram">
+	<tr>
+		<td>X</td>
+		<td>X location of text</td>
+	</tr>
+	<tr>
+		<td>Y</td>
+		<td>Y location of text</td>
+	</tr>
+	<tr>
+		<td>Z</td>
+		<td>Z location of text</td>
+	</tr>
+	<tr>
+		<td>W</td>
+		<td>W location of text</td>
+	</tr>
+</table>
+<p>In Lava, these values have been mapped into the polygon co-ordinate 
+ array. That is, to access the text position, you should read/write the 
+ 0<sup>th</sup> co-ordinate value.</p>
+<table class="diagram">
+	<col style="width: 19.565%;">
+	<col style="width: 80.435%;">
+	<tr>
+		<td>Font</td>
+		<td><p>The text font number affects the size, style and type face 
+		 of the generated text, as well as how the other text attributes 
+		 affect the display.</p>
+		<p>Font values:</p>
+		<table class="normal" cellspacing="0px">
+			<col style="width: 35.022%;">
+			<col style="width: 64.978%;">
+			<tr>
+				<td><p>4-7 - Zoom invariant fonts</p></td>
+				<td>&quot;Size&quot; is ignored when drawing, but instead 
+				 the font remains a constant size on the screen, no matter 
+				 what the zoom. Angle has no effect on the display, only 
+				 on the drafting. The plotting size is generated from the 
+				 &quot;size&quot; field, which is in plotter units.</td>
+			</tr>
+			<tr>
+				<td>10-43 - Vector fonts</td>
+				<td>Several different type-faces are available. The size 
+				 of the characters on both the screen and the plots are 
+				 given by the &quot;Height&quot; field, in user co-ordinates. 
+				 The size field is used only for listing purposes.</td>
+			</tr>
+			<tr>
+				<td>44 - Scaled font</td>
+				<td>The &quot;Height&quot; field defines the height. This 
+				 font remains a constant size on all plots, no matter what 
+				 the scale.</td>
+			</tr>
+		</table></td>
+	</tr>
+	<tr>
+		<td>Size</td>
+		<td>For invariant fonts, the size defines the plotting size. For 
+		 all other fonts, it is used for listing purposes only.</td>
+	</tr>
+	<tr>
+		<td>Angle</td>
+		<td>Angle at which text is to be drawn.</td>
+	</tr>
+	<tr>
+		<td>Height</td>
+		<td>Height (real size) of font. Not used for invariant fonts.</td>
+	</tr>
+	<tr>
+		<td>Scale</td>
+		<td>This field is used for listing only.</td>
+	</tr>
+	<tr>
+		<td>Text Data</td>
+		<td>As well as the font definition, text objects have a list of 
+		 strings containing the actual text information.</td>
+	</tr>
+</table>
+<p>The usual method of calculating the font size attributes is to set a 
+ &quot;default&quot; scale, then pick the desired plotting size, then calculate 
+ the height from these two values.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$object_instance = new Lava::Obj(&quot;text&quot;);
+&#160;&#160;&#160;&#160;$object_instance : New instance of the Lava::Obj class</code></pre>
+<p>This constructor creates a new Lava::Obj instance and initialises the 
+ required values. If the optional &quot;text&quot; string is added, then 
+ the object will be a text object, otherwise it will be a polygon object.</p>
+<pre>
+<code>$poly = is_poly()
+&#160;&#160;&#160;&#160;$poly : Whether the object is of type polygon
+$text = is_text()
+&#160;&#160;&#160;&#160;$text : Whether the object is of type text</code></pre>
+<p>The following methods all take the same form. That is, if no parameters 
+ are supplied, then the method returns the specified value. If one parameter 
+ is supplied, then the object attribute is set to the supplied value. The 
+ meanings of the attributes are given above.</p>
+<pre>
+<code>&#160;[$name] &#160;&#160;&#160;&#160;&#160;&#160;&#160;= name([$new_name])
+&#160;[$description] = description([$new_description])
+&#160;[$group] &#160;&#160;&#160;&#160;&#160;&#160;= group([$new_group])
+&#160;[$primitive] &#160;&#160;= primitive([$new_primitive])
+&#160;[$control] &#160;&#160;&#160;&#160;= control([$new_control])
+&#160;[$colour] &#160;&#160;&#160;&#160;&#160;= colour([$new_colour])
+&#160;[$value] &#160;&#160;&#160;&#160;&#160;&#160;= value([$new_value])
+&#160;[$line] &#160;&#160;&#160;&#160;&#160;&#160;&#160;= line([$new_line])
+&#160;[$pattern] &#160;&#160;&#160;&#160;= pattern([$new_pattern])
+&#160;[$closed] &#160;&#160;&#160;&#160;&#160;= closed([$new_closed])
+&#160;[$feature] &#160;&#160;&#160;&#160;= feature([$new_feature])</code></pre>
+<pre>
+<code>($coordinates) = coordinates([$new_co-ordinates])</code>
+</pre>
+<pre>
+<code>$coordinates &#160;&#160;&#160;&#160;: reference to objects co-ordinate set
+$new_coordinates : new reference to objects co-ordinate set</code></pre>
+<p>If a value is supplied, then the objects takes on this co-ordinate set. 
+ If no value is supplied, then a reference to the objects co-ordinate set 
+ is returned. Since it is a reference, any operations on the reference 
+ will equivalently operate on the object. e.g.</p>
+<pre>
+<code>$coords = $obj-&gt;coordinates;
+$coords-&gt;i(0,1,0,0); &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Change the co-ordinates of the 0<sup>th</sup> value in reference</code>
+</pre>
+<p>will actually change the contents of the object. The co-ordinate reference 
+ is valid for both text and polygon objects, but only the 0<sup>th</sup> 
+ co-ordinate value is used by text objects.</p>
+<pre>
+<code>$links = links([$new_links])
+&#160;&#160;&#160;&#160;$links &#160;&#160;&#160;&#160;: reference to links array object
+&#160;&#160;&#160;&#160;$new_links : new reference to links array object</code></pre>
+<p>If a value is supplied, then the objects take on this links array object. 
+ If no value is supplied, then a reference to the links array object is 
+ returned. Since it is a reference, any operations on the reference will 
+ equivalently operate on the object.</p>
+<pre>
+<code>$text = text([$new_text])
+&#160;&#160;&#160;&#160;$text &#160;&#160;&#160;&#160;: reference to text data object
+&#160;&#160;&#160;&#160;$new_text : new reference to text data object</code></pre>
+<p>If a value is supplied, then the objects take on this text data object. 
+ If no value is supplied, then a reference to the text data object is returned. 
+ Since it is a reference, any operations on the reference will equivalently 
+ operate on the object.</p>
+<hr align="center">
+<a name="LINK" id="LINK"></a> 
+<h3>Lava::Links</h3>
+<p>The Lava::Links object encapsulates an array of link records that may 
+ be associated with a Vulcan object. Access to these values currently requires 
+ knowledge of the Link Type &amp; Link Data records described in the Lava::Obj 
+ section, so only advanced users are encouraged to modify these records. 
+ Hopefully, future versions of Lava will have a higher level interface 
+ to these link records.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$link_instance = new Lava::Links
+&#160;&#160;&#160;&#160;$link_instance : newly created instance of a Lava::Links object</code></pre>
+<p>An empty (containing no records) Lava::Links may be created using this 
+ method. This step is usually unnecessary because a Lava::Links object 
+ is automatically created when a Lava::Obj is created, and a reference 
+ to this is usually adequate for all link operations.</p>
+<pre>
+<code>[($type, $data)] = i($i [, $new_type [, $new_data]])
+&#160;&#160;&#160;&#160;$type &#160;&#160;&#160;&#160;: If no $new_type is supplied, then $type is the type of the $ith link
+&#160;&#160;&#160;&#160;$data &#160;&#160;&#160;&#160;: If no $new_type is supplied, then $data is the data of the $ith link
+&#160;&#160;&#160;&#160;$new_type : If supplied, this sets the type field of the ith link record
+&#160;&#160;&#160;&#160;$new_data : If supplied, this sets the data field of the ith link record</code></pre>
+<p>This method may be used to examine or set data associated with the i<sup>th</sup> 
+ link record.<br>
+</p>
+<pre>
+<code>$n = n
+&#160;&#160;
+&#160;&#160;&#160;&#160;$n : Number of valid link records.</code></pre>
+<hr align="center">
+<a name="METADATA" id="METADATA"></a> 
+<h3>Lava::Metadata</h3>
+<p>In Vulcan, the metadata attached to objects is stored in the link records 
+ but in a compressed form. If you want to manipulate the metadata, you 
+ should use the Lava::Metadata class instead of the Lava::Link class. Lava::Metadata 
+ encapsulates an array of key =&gt; value pairs that may be associated 
+ with the Vulcan object. These are normally setup via a template using 
+ the Metadata menu in Vulcan. Although used interchangeably the term metadata 
+ actually refers to attribute data which is data that is associated with 
+ the object rather than data that describes the object.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$metadata_instance = new Lava::Metadata
+&#160;&#160;&#160;&#160;$metadata_instance : newly created instance of a Lava::Metadata object</code></pre>
+<p>An empty (containing no records) Lava::Metadata may be created using 
+ this method. This step is usually unnecessary because a Lava::Metadata 
+ object is automatically created when a Lava::Obj is created, and a reference 
+ to this is usually adequate for all link operations.</p>
+<pre>
+<code>[(key,$value)] = i($i [, $new_key [, $new_value]])
+&#160;&#160;&#160;&#160;$key &#160;&#160;&#160;&#160;&#160;: If no $new_key is supplied, then the $key is the key of the $ith metadata pair
+&#160;&#160;&#160;&#160;$value &#160;&#160;&#160;: If no $new value is supplied, then $value is the value of the $ith metadata pair 
+&#160;&#160;&#160;&#160;$new_key &#160;: If supplied, this sets the key field of the ith metadata pair
+&#160;&#160;&#160;&#160;$new_data : If supplied, this sets the value field of the ith metadata pair</code></pre>
+<p>This method may be used to examine or set data associated with the i<sup>th</sup> 
+ metadata pair.<br>
+</p>
+<pre>
+<code>$n = n
+&#160;
+&#160;&#160;&#160;&#160;$n : Number of metadata pairs.</code></pre>
+<p>This is used to see if there is any metadata.</p>
+<p>The following example prints out the metadata attached to a set of selected 
+ objects.</p>
+<pre>
+<code>use Lava;
+my $s = new Lava::Selection( &quot;for examining metadata&quot;, &quot;multi,shadowed&quot; );
+while ( $s-&gt;has_more() )
+{
+&#160;&#160;&#160;&#160;&#160;# get the metadata from this object
+&#160;&#160;&#160;&#160;&#160;my $metadata &#160;&#160;&#160;&#160;= $s-&gt;metadata();
+&#160;&#160;&#160;&#160;&#160;my $num_metadata = $metadata-&gt;n();
+&#160;&#160;&#160;&#160;&#160;# print them out
+&#160;&#160;&#160;&#160;&#160;foreach my $i (0 .. $num_metadata - 1)
+&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my ($key, $value) = $metadata-&gt;i($i);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot;$key : $value\n&quot;;
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;$s-&gt;next()
+}</code></pre>
+<p>The next example sets metadata to the selected objects:</p>
+<pre>
+<code>use Lava;
+for (
+&#160;&#160;&#160;&#160;my $s = new Lava::Selection(&quot;for setting metadata&quot;, &quot;multi shadowed&quot;);
+&#160;&#160;&#160;&#160;$s-&gt;has_more();
+&#160;&#160;&#160;&#160;$s-&gt;next()
+&#160;&#160;&#160;&#160;)
+{
+&#160;&#160;&#160;&#160;# create some new metadata
+&#160;&#160;&#160;&#160;# if editing the existing metadata, we could also just use $s-&gt;metadata
+&#160;&#160;&#160;&#160;my $new_meta = new Lava::Metadata;
+&#160;&#160;&#160;&#160;$new_meta-&gt;i( 0, &quot;Vulcan&quot;, &quot;Is Great&quot; );
+&#160;&#160;&#160;&#160;# reset and save
+&#160;&#160;&#160;&#160;$s-&gt;metadata($new_meta);
+&#160;&#160;&#160;&#160;$s-&gt;replace();
+}</code></pre>
+<hr align="center">
+<a name="COORD" id="COORD"></a> 
+<h3>Lava::Coord</h3>
+<p>The Lava::Coord object encapsulates an array of co-ordinate records. 
+ See the Lava::Obj section for a description of these records. Text objects 
+ only use the 0<sup>th</sup> co-ordinate record to describe their position.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$coord_instance = new Lava::Coord
+&#160;&#160;&#160;&#160;$coord_instance : newly created instance of a Lava::Coord object</code></pre>
+<p>An empty (containing no records) Lava::Coord may be created using this 
+ method. This step is usually unnecessary because a Lava::Coord object 
+ is automatically created when a Lava::Obj is created, and a reference 
+ to this is usually adequate for all co-ordinate operations.</p>
+<pre>
+<code>[$x, $y, $z, $w, $t, $name] = i($i[, $n_x[, $n_y[, $n_z[, $n_w[, $n_t[, $n_name]]]]]])
+&#160;&#160;&#160;&#160;$x &#160;&#160;&#160;: If $n_x is not supplied, $x = X value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$y &#160;&#160;&#160;: If $n_x is not supplied, $y = Y value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$z &#160;&#160;&#160;: If $n_x is not supplied, $z = Z value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$w &#160;&#160;&#160;: If $n_x is not supplied, $w = W value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$t &#160;&#160;&#160;: If $n_x is not supplied, $t = Type of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$name : If $n_x is not supplied, $name = Name of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$i &#160;&#160;&#160;: Specifies which co-ordinate is being set/examined.
+&#160;&#160;&#160;&#160;$n_x &#160;: If supplied, sets the X value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$n_y &#160;: If supplied, sets the Y value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$n_z &#160;: If supplied, sets the Z value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$n_w &#160;: If supplied, sets the W value of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$n_t &#160;: If supplied, sets the Type of the ith co-ordinate.
+&#160;&#160;&#160;&#160;$n_x &#160;: If supplied, sets the Name of the ith co-ordinate.</code></pre>
+<p>This method may be used to set or examine the i<sup>th</sup> co-ordinate 
+ record. See Lava::Obj section for discussion of the meanings of these 
+ fields.</p>
+<pre>
+<code>$n = n
+&#160;&#160;&#160;&#160;$n : Number of valid co-ordinate records.</code></pre>
+<pre>
+<code>[$name, $size, $angle, $type, $x, $y, $z] = symbol($i[, $n_name[, $n_size[, $n_angle[, $n_type[, $n_x[, $n_y[, $n_z]]]]]]]);
+&#160;&#160;&#160;&#160;$name &#160;&#160;: If $n_name is not supplied, $name is the name of the ith symbol
+&#160;&#160;&#160;&#160;$size &#160;&#160;: If $n_name is not supplied, $size is the size of the ith symbol
+&#160;&#160;&#160;&#160;$angle &#160;: If $n_name is not supplied, $angle is the angle of the ith symbol
+&#160;&#160;&#160;&#160;$type &#160;&#160;: If $n_name is not supplied, $type is the type of the ith symbol
+&#160;&#160;&#160;&#160;$x &#160;&#160;&#160;&#160;&#160;: If $n_name is not supplied, $x is the x position of the ith symbol
+&#160;&#160;&#160;&#160;$y &#160;&#160;&#160;&#160;&#160;: If $n_name is not supplied, $y is the y position of the ith symbol
+&#160;&#160;&#160;&#160;$z &#160;&#160;&#160;&#160;&#160;: If $n_name is not supplied, $z is the z position of the ith symbol
+&#160;
+&#160;&#160;&#160;&#160;$i &#160;&#160;&#160;&#160;&#160;: specifies which symbol is being set/examined
+&#160;&#160;&#160;&#160;$n_name : if specified, changes the name of the ith symbol
+&#160;&#160;&#160;&#160;$n_size : if specified, changes the size of the ith symbol
+&#160;&#160;&#160;&#160;$n_type : if specified, changes the type of the ith symbol
+&#160;&#160;&#160;&#160;$n_x &#160;&#160;&#160;: if specified, changes the x value of the ith symbol
+&#160;&#160;&#160;&#160;$n_y &#160;&#160;&#160;: if specified, changes the y value of the ith symbol
+&#160;&#160;&#160;&#160;$n_z &#160;&#160;&#160;: if specified, changes the z value of the ith symbol</code></pre>
+The symbol method can be used to set a given co-ordinate to represent a 
+ symbol, or can be used to examine the contents of a given co-ordinate 
+ by treating it as a symbol. This method should only be used when the associated 
+ object is known to hold symbols, that is, when the object has the feature 
+ &quot;SYMBOL&quot;. If you wish to create a new object that contains symbols, 
+ first set the feature code using: 
+<pre>
+<code>$obj-&gt;feature(&quot;SYMBOL&quot;);</code>
+</pre>
+before setting the co-ordinates to the desired symbol values. For example, 
+ the following script requests a point, and then creates a symbol at that 
+ point. In this example, the (zero-th) symbol name is &quot;DAM&quot;, 
+ the size is 100, the angle is 90 and the point type is 1. 
+<pre>
+<code>use Lava;
+my $layer = new Lava::Layer;
+if ( $layer-&gt;is_valid() )
+{
+&#160;&#160;&#160;&#160;my $point = new Lava::Point(&quot;Symbol location&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;
+&#160;&#160;&#160;&#160;if ( $point-&gt;get() )
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $obj = new Lava::Obj;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$obj-&gt;feature(&quot;SYMBOL&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$obj-&gt;coordinates-&gt;symbol( 0, &quot;DAM&quot;, 100, 90, 1, $point-&gt;position() );
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$layer-&gt;add($obj);
+&#160;&#160;&#160;&#160;}
+}</code></pre>
+<hr align="center">
+<a name="TEXT" id="TEXT"></a> 
+<h3>Lava::Text</h3>
+<p>The Lava::Text object encapsulates an array of text data, as well as 
+ various text attributes. See the Lava::Obj section for a description of 
+ these data and attributes.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$text_instance = new Lava::Text
+&#160;&#160;&#160;&#160;$text_instance : newly created instance of a Lava::Text object</code></pre>
+<p>A default (containing no line) Lava::Text may be created using this 
+ method. This step is usually unnecessary because a Lava::Text object is 
+ automatically created when a Lava::Obj is created, and a reference to 
+ this is usually adequate for all text operations.</p>
+<p>The following methods all take the same form. That is, if no parameters 
+ are supplied, then the method returns the specified value. If one parameter 
+ is supplied, then the object attribute is set to the supplied value. The 
+ meanings of the attributes are given in Lava::Obj section.</p>
+<pre>
+<code>[$angle] &#160;= angle([$new_angle])
+[$height] = height([$new_height])
+[$size] &#160;&#160;= size([$new_size])
+[$font] &#160;&#160;= font([$new_font])
+[$scale] &#160;= scale([$new_scale])
+$line = i($i[, $new_line])
+&#160;&#160;&#160;&#160;$line &#160;&#160;&#160;&#160;: If $new_line is not supplied, the ith line of text is returned
+&#160;&#160;&#160;&#160;$new_line : If supplied, the ith line of text is set to this value</code></pre>
+<p>This method may be used to set/examine individual lines of text.</p>
+<pre>
+<code>$n = n
+&#160;&#160;&#160;&#160;$n : Number of valid text lines.</code></pre>
+<hr align="center">
+<a name="SELECT" id="SELECT"></a> 
+<h3>Lava::Selection</h3>
+<p>The Lava::Selection object manages the prompting, selection, highlighting, 
+ loading and replacing of Vulcan objects. The first object is requested 
+ as soon as the Lava::Selection object is created. The objects are then 
+ presented one by one to the Lava script for processing, where they may 
+ be examined or manipulated and replaced.</p>
+<table class="Note" cellspacing="0px" width="100%">
+	<col style="width: 100%;">
+	<tr>
+		<td class="hcp5"><p><span class="hcp6">Note.</span> Lava may not 
+		 have more than one Lava::Selection &quot;open&quot; at one time.</p></td>
+	</tr>
+</table>
+<p>A Lava::Selection object closes itself once all selection has been completed, 
+ or when the object is destroyed. There are a number of easy strategies 
+ that may be used to ensure only one Lava::Selection is current at a time. 
+ For example, you can destroy an object by setting it to 0:</p>
+<pre>
+&#160;<code>$selection = 0;</code>
+</pre>
+<p>or you can limit its scope to, say, a subroutine:</p>
+<pre>
+<code>sub my_get
+{
+&#160;&#160;&#160;&#160;$selection = new Lava::Selection(&quot;Select object&quot;, &quot;multi&quot;);
+}
+# There goes the selection!</code></pre>
+<p>or you can &quot;recycle&quot; the same variable name whenever you start 
+ a selection:</p>
+<pre>
+<code>$selection = new Lava::Selection(&quot;Select object&quot;, &quot;multi&quot;);
+$selection = new Lava::Selection(&quot;Select object&quot;, &quot;multi&quot;); # Destroy the old, start a new.</code></pre>
+<p>Selections may be either single or multiple. A single selection simply 
+ requests a single object and then finishes. A multiple selection brings 
+ up the standard Vulcan Multiple Selection box and then returns objects 
+ one by one to the Lava script, which then calls the &quot;next&quot; method 
+ to get subsequent objects. You may also request the selection to shadow 
+ objects as they are selected. This prevents the same object being selected 
+ twice by the selection routines.</p>
+<p>An object's &quot;id&quot; is unique to the object and may be used as 
+ a key for further processing. The id will remain constant, even if the 
+ object is &quot;replace&quot;d. It will change, however, if the object 
+ is shifted to a different layer, deselected or deleted. The layer in which 
+ the selected object resides, can be determined using the layer method. 
+ For example, the following script transfers the layer name, for selected 
+ objects, into the object name.</p>
+<pre>
+<code>use Lava;
+my $s = new Lava::Selection( &quot;To layer-name&quot;, &quot;multi&quot; );
+while ($s-&gt;has_more())
+{ 
+&#160;&#160;&#160;&#160;$s-&gt;name( $s-&gt;layer() );
+&#160;&#160;&#160;&#160;$s-&gt;replace();
+&#160;&#160;&#160;&#160;$s-&gt;next();
+}</code></pre>
+<p>Once an object has been selected, you can examine or set the contents 
+ by using the methods similar to those of Lava::Obj. The difference being 
+ that data is loaded from Vulcan into Lava::Selection on a need-to-know 
+ basis only, saving time if, say, you only need to examine the &quot;description&quot; 
+ field.</p>
+<p>Changes to the selected object may be written back to the database using 
+ the &quot;replace&quot; method. This simply replaces the original object 
+ with the modified version. Again, data is only transferred on a need-to-know 
+ basis. For example, if you change the colour of the object, only the header 
+ record of the object will be replaced.</p>
+<p>The &quot;has_more&quot; and &quot;next&quot; methods are ideally suited 
+ for use in a Perl &quot;for&quot; loop. For example:</p>
+<pre>
+<code>for (
+&#160;&#160;&#160;&#160;&#160;&#160;my $s = new Lava::Selection(&quot;to recolour&quot;, &quot;multi&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;$s-&gt;has_more();
+&#160;&#160;&#160;&#160;&#160;&#160;$s-&gt;next()
+&#160;&#160;&#160;&#160;&#160;&#160;)
+{
+&#160;&#160;&#160;&#160;$s-&gt;colour(32); # change the object's colour
+&#160;&#160;&#160;&#160;$s-&gt;replace(); &#160;# update the object
+}</code></pre>
+Selections may be specified using a layer matching criterion, rather than 
+ requiring the selection to be done with the mouse on the screen. 
+<p>This is done by using the magic first argument &quot;by layer&quot; 
+ to the selection object constructor, and a pattern match which has the 
+ same syntax as the standard Vulcan syntax, i.e. &quot;*&quot; and &quot;?&quot;. 
+ For example, create a selector for everything:</p>
+<pre>
+<code>use Lava;
+$select_all = new Lava::Selection(&quot;by layer&quot;, &quot;*&quot;);</code></pre>
+<p>Or, to reduce the line thickness of drillholes:</p>
+<pre>
+<code>use Lava;
+my $drills = new Lava::Selection(&quot;by layer&quot;,&quot;DIG\$DRILL&quot;);
+while($drills-&gt;has_more()) &#160;&#160;&#160;&#160;&#160;&#160;&#160;
+{
+&#160;&#160;&#160;&#160;$drills-&gt;line(0);
+&#160;&#160;&#160;&#160;$drills-&gt;replace();
+&#160;&#160;&#160;&#160;$drills-&gt;next();
+}</code></pre>
+<table class="Note" cellspacing="0px" width="100%">
+	<col style="width: 100%;">
+	<tr>
+		<td class="hcp5"><p><span class="hcp6">Note.</span> The '$' sign 
+		 has to be escaped by using a backslash if using double quotes.</p></td>
+	</tr>
+</table>
+<h4>Methods:</h4>
+<pre>
+<code>$selection_instance = new Lava::Selection([$prompt[, $flags]])
+&#160;&#160;&#160;&#160;$selection_instance : newly created instance of a Lava::Selection object.
+&#160;&#160;&#160;&#160;$prompt &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: Text with which to prompt the user, or the special string &quot;by layer&quot; in which case the flags refer to a pattern match requesting a set of layers.
+&#160;&#160;&#160;&#160;$flags &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: May contain &quot;multi&quot; &#160;&#160;&#160;- Multiple object selection (not single)
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;shadow&quot; &#160;&#160;- Shadow objects as they are selected.
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;points&quot; &#160;&#160;- Highlight selected object's points</code> &#160;&#160;&#160;&#160;&#160;&#160;&#160;</pre>
+<p>When a Lava::Selection object is created, it immediately prompts the 
+ user for an object. For multiple selections, the prompt follows the text 
+ &quot;select criterion&quot;. The flags field may be used to modify the 
+ behaviour of the selection, as described above.</p>
+<pre>
+<code>$result = has_more
+&#160;&#160;&#160;&#160;$result : Whether the selection object has a valid object.</code></pre>
+<h5>has_more</h5>
+The &quot;has_more&quot; method is used to run through all objects in a 
+ selection. It can be used to detect when the user has finally cancelled 
+ out of the selection routines. If, say, the user selected by layer then 
+ &quot;has_more&quot; would be true while the objects were processed one-by-one 
+ by the Lava script. The user is then automatically presented with the 
+ option for another layer. If she cancels out of this, then she is presented 
+ with the Multiple Selection box. If she then cancels out of this, then 
+ the &quot;has_more&quot; will be false and the selection will be closed. 
+ 
+<h5>next</h5>
+<p>This method goes back to the Vulcan selection routines and waits for 
+ a response from the user, or uses the next object in the selected stack.</p>
+<h5>is_first</h5>
+Determines if the current object is the first selection. 
+<pre>
+<code>$result = is_first
+&#160;&#160;&#160;&#160;$result : Returns whether this is the first selection from the object.</code></pre>
+<h5>id</h5>
+An object's &quot;id&quot; is unique to the object and may be used as a 
+ key for further processing. The id will remain constant, even if the object 
+ is &quot;replace&quot;d. It will change, however, if the object is shifted 
+ to a different layer, deselected or deleted. 
+<pre>
+<code>$id = id
+&#160;&#160;&#160;&#160;$id : Unique integer identifying the selected object.</code></pre>
+<h5>layer</h5>
+This method will return the layer name in which the selected object resides. 
+ 
+<pre>
+<code>$layer_name = layer
+&#160;&#160;&#160;&#160;$layer_name: the layer in which the selected object resides.</code></pre>
+<h5>replace</h5>
+<p>This method replaces the selected object in the Vulcan database with 
+ the data contained in the Lava object.</p>
+<p>The following methods outwardly behave identically to the Lava::Obj 
+ routines of the same name, except that they intelligently load information 
+ from Vulcan as required:</p>
+<p><code>name, description, group, primitive, control, value, colour, line 
+ pattern, closed, is_poly, is_text, links, co-ordinates</code> and <code>text</code></p>
+<hr align="center">
+<a name="LAYER" id="LAYER"></a> 
+<h3>Lava::Layer</h3>
+<p>The Lava::Layer object may be used to create or select a layer, into 
+ which new objects may be added. The way in which the layer is created 
+ depends mainly on the parameters passed to the constructor.</p>
+<p>With no parameters, the Lava::Layer will point to the current layer 
+ if one exists, or prompt the user to make a layer current in a way similar 
+ to most of the Design - Create menu functions. Lava::Layers should always 
+ be checked for validity, using the is_valid method, because there are 
+ many reasons why the user won't or can't open a layer.</p>
+<p>If a layer name is provided to the constructor, then a layer of the 
+ given name is created, selected or made current, depending on the existence 
+ of the layers in the database/work file. The layer may optionally be cleared 
+ of all objects by adding a &quot;clear&quot; flag.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$layer_instance = new Lava::Layer([$name [, $description[, $flags]]])
+&#160;&#160;
+&#160;&#160;&#160;$layer_instance : returned Lava::Layer instance
+&#160;&#160;&#160;$name &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: Name of layer to be created/selected/made current
+&#160;&#160;&#160;$description &#160;&#160;&#160;: Description to apply to new layer
+&#160;&#160;&#160;$flags &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: May contain &#160;&quot;clear&quot; - Clear the layer of objects</code></pre>
+<p>At the time of creation, the Lava::Layer object will attempt to create, 
+ select or make current the given layer. If no layer is given, and no layer 
+ is current, then the user will be prompted to make one current.</p>
+<pre>
+<code>$result = is_valid
+&#160;&#160;&#160;&#160;$result &#160;: Whether the layer was successfully opened.</code></pre>
+<p>The validity of the Lava::Layer should always be checked before any 
+ attempt is made to use the layer because there are many reasons for not 
+ being able to open a layer.</p>
+<pre>
+<code>add($object)
+&#160;&#160;&#160;&#160;$object : Lava::Object to be inserted into layer</code></pre>
+<p>This method adds a Lava::Obj to the given layer. The layer must be a 
+ &quot;valid&quot; layer. See the Lava::Obj section for more details of 
+ Lava::Objects.</p>
+<pre>
+<code>$edited = edited([$new_edited])
+&#160;&#160;&#160;&#160;$edited &#160;&#160;&#160;&#160;: If $new_edited is not provided, this contains the edited status of the layer.
+&#160;&#160;&#160;&#160;$new_edited : Sets the edited status of the layer.</code></pre>
+<p>This method may be used to examine (by not passing $new_edited) or set 
+ the &quot;edited&quot; status of the layer. Only layers that are edited 
+ are saved, so it is advisable to set the layer to edited after adding 
+ an object.</p>
+<hr align="center">
+<a name="POINT" id="POINT"></a> 
+<h3>Lava::Point</h3>
+<p>The Lava::Point object can be used to input 3D data from the user, using 
+ the standard Vulcan picking methods (Indicate, Snap, Keyboard, etc.). 
+ A multiple mode is supported whereby a rubber line is drawn between successive 
+ points if the view is in plan mode.</p>
+<p>This object behaves slightly differently to the other Lava objects in 
+ that it does not prompt for the first point when the object is first created. 
+ This is because every prompt must return a value indicating whether Cancel 
+ was pressed - this extra return value is not neatly incorporated in a 
+ constructor.</p>
+<p>Lava::Point objects support two prompts, one for the first point and 
+ one for subsequent points. Different behaviour may be generated by using 
+ more than one Lava::Point object.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$point_instance = new Lava::Point([$prompt_1 [, $prompt_2]])
+&#160;&#160;$point_instance : new Lava::Point selection object
+&#160;&#160;$prompt_1 &#160;&#160;&#160;&#160;&#160;&#160;: Prompt for first point
+&#160;&#160;$prompt_2 &#160;&#160;&#160;&#160;&#160;&#160;: Prompt for subsequent points</code></pre>
+<p>This simply creates a Lava::Point object and prepares it for selecting 
+ points.</p>
+<pre>
+<code>$result = is_valid
+&#160;&#160;&#160;&#160;$result : Whether a point has been successfully chosen</code></pre>
+<p>The &quot;get&quot; method attempts to get a point from the user. If 
+ successful, the 3D location is stored internally, otherwise false is returned.</p>
+<pre>
+<code>$result = get
+&#160;&#160;&#160;&#160;$result : User has picked a point (i.e. not cancelled)</code></pre>
+<p>The &quot;position&quot; method returns the position of the last point 
+ chosen.</p>
+<pre>
+<code>($x, $y, $z) = position
+&#160;&#160;
+&#160;&#160;&#160;&#160;$x : X position of last chosen point
+&#160;&#160;&#160;&#160;$y : Y position of last chosen point
+&#160;&#160;&#160;&#160;$z : Z position of last chosen point</code></pre>
+<hr align="center">
+<a name="TRISEL" id="TRISEL"></a> 
+<h3>Lava::TriSelection</h3>
+<p>The Lava::TriSelection class is used to select triangulations from the 
+ Vulcan display, and may be used to replace or modify the chosen triangulation 
+ display.</p>
+<p>The selected triangulation may be accessed through its name, or through 
+ the Triangulation structure.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$tsel_instance = new Lava::TriSelection [$prompt]
+&#160;&#160;&#160;&#160;$tsel_instance : Lava::TriSelection object holding the chosen triangulation
+&#160;&#160;&#160;&#160;$prompt &#160;&#160;&#160;&#160;&#160;&#160;&#160;: Selection prompt</code></pre>
+<p>A Lava::TriSelection object is created, the user is prompted to select 
+ a triangulation. The name and ID of this triangulation is then stored 
+ for future reference.</p>
+<pre>
+<code>$result = is_valid
+&#160;&#160;&#160;&#160;$result : Whether the user selected a triangulation</code></pre>
+<p>The validity of the Lava::TriSelection should always be checked, because 
+ there are many reasons why the user may not select a triangulation.</p>
+<pre>
+<code>$name = name
+&#160;&#160;&#160;&#160;$name : Name of chosen triangulation</code> &#160;</pre>
+<p>The index of a triangulation is a unique integer ID that may be used 
+ to identify the triangulation while it remains loaded.</p>
+<pre>
+<code>$index = index
+&#160;&#160;&#160;&#160;$index : Index of triangulation</code></pre>
+<p>When no triangulation object is provided, the &quot;triangulation&quot; 
+ method loads the selected triangulation into a data structure and then 
+ returns a reference to it. The Lava script may access this triangulation 
+ reference as it would a normal triangulation. Changes to the returned 
+ reference will change the data held in the TriSelection object. If an 
+ object reference is provided, then the Lava::TriSelection object takes 
+ a copy of the reference and uses it as its data source.</p>
+<pre>
+<code>$triangulation = triangulation([$new_triangulation])
+&#160;
+&#160;&#160;&#160;&#160;$triangulation &#160;&#160;&#160;&#160;: If $new_triangulation is not provided, a reference to the selected triangulation object is returned.
+&#160;&#160;&#160;&#160;$new_triangulation : When provided, this sets the triangulation data.</code></pre>
+<h5>replace</h5>
+<p>The replace method writes the Lava::TriSelection's object to disk and 
+ then re-loads itself over the top of the originally selected triangulation, 
+ using the original triangulation display attributes.</p>
+<hr align="center">
+<a name="CONT" id="CONT"></a> 
+<h3>Lava::Contourer</h3>
+<p>The Lava::Contourer object may be used to contour triangulations. The 
+ contours come back as objects, suitable for insertion into layers. To 
+ perform contouring, you first create a Lava::Contourer object, with the 
+ name of the triangulation that you want to contour in the constructor.</p>
+<table class="Note" cellspacing="0px" width="100%">
+	<col style="width: 100%;">
+	<tr>
+		<td class="hcp5"><p><span class="hcp6">Note.</span> Only one contourer 
+		 object can exist at one time.</p></td>
+	</tr>
+</table>
+<p>This should not be a problem; just make sure that the contourer variable 
+ goes out of scope, undefine it, or reuse it, as with the selection object.</p>
+<p>Once created, you can get as many contours as required, using the &quot;create_contour&quot; 
+ method.</p>
+<p>For example, the following script allows the user to select a triangulation 
+ from the screen, it then opens a destination layer and appends various 
+ contours at the Z levels selected by the user:</p>
+<pre>
+<code>use Lava;
+# Creating the selection causes the user to be prompted for a triangulation,
+# or, if only one is loaded, picks the only one loaded.
+my $tsel = new Lava::TriSelection();
+# The selection will not be valid if the user cancels it, or if no triangulation is loaded.
+if ( $tsel-&gt;is_valid() )
+{
+&#160;&#160;&#160;&#160;my $valid = 1;
+&#160;&#160;&#160;&#160;# Get the name - we need this to create out the contourer object.
+&#160;&#160;&#160;&#160;my $name = $tsel-&gt;name();
+&#160;&#160;&#160;&#160;# Create contouring object.
+&#160;&#160;&#160;&#160;my $contourer = new Lava::Contourer($name);
+&#160;&#160;&#160;&#160;# Open a layer (select for appending, or create if required)
+&#160;&#160;&#160;&#160;# Hard-wired name, but could be based on triangulation name etc.
+&#160;&#160;&#160;&#160;my $layer = new Lava::Layer(&quot;CONTOURS&quot;);
+&#160;&#160;&#160;&#160;# Select some Z levels ...
+&#160;&#160;&#160;&#160;while ($valid)
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $point = new Lava::Point(&quot;Select level to contour&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$point-&gt;get();
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if ( $valid = $point-&gt;is_valid() )
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my ( $x, $y, $z ) = $point-&gt;position();
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Create the Vulcan object (it will have the default colour etc)
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $obj = $contourer-&gt;create_contour($z);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Could set the various attributes of the object here if you wanted.
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Add object to the layer.
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$layer-&gt;add($obj);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;}
+}</code></pre>
+<h4>Methods:</h4>
+<pre>
+<code>$contour_instance = new Lava::Contourer($name)
+&#160;
+&#160;&#160;&#160;&#160;$contour_instance : returned Lava::Contourer instance.
+&#160;&#160;&#160;&#160;$name &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: name of triangulation to be contoured.
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;
+$obj = $contour-&gt;create_contour($z)
+&#160;&#160;&#160;&#160;$obj : returned object.
+&#160;&#160;&#160;&#160;$z &#160;&#160;: Z level of desired contour.</code></pre>
+<hr align="center">
+<a name="gfx" id="gfx"></a> 
+<h3>Lava::gfx::window</h3>
+<p>The Lava::gfx::window class may be used to access a graphics window. 
+ You can then manipulate the effects and grid properties.</p>
+<h4>Methods:</h4>
+<p>To access the active graphics window:<br>
+</p>
+<pre>
+<code>$w = new Lava::gfx::window;</code>
+</pre>
+<p>To access a specific graphics window:</p>
+<pre>
+<code>$w = new Lava::gfx::window($window_name);</code>
+</pre>
+<p>where $window_name is the name of the window.</p>
+<p>To get an array of window names:</p>
+<pre>
+<code>@windows = Lava::gfx::windows();</code>
+</pre>
+<p>The attributes of a window are 'name', 'effects' and 'grid'.</p>
+<p>To access these attributes:</p>
+<pre>
+<code>$w = new Lava::gfx::window(); #get current window
+print &quot;Active window is &quot; . $w-&gt;{name} . &quot;\n&quot;;</code></pre>
+<p>The 'effects' and 'grid' attributes return a hash reference. The effects 
+ hash matches the effects on the Effects toolbar (although some cannot 
+ be accessed) and the grid matches the dynamic grid settings. Each of these 
+ are described below.</p>
+<p>The toolbar icon corresponding to the effect is displayed beside the 
+ effect name.</p>
+<table class="diagram" style="border-collapse: separate; border-collapse: separate;" 
+		 width="75%" border="1">
+	<tr>
+		<td style="width: 30%;"><b class="hcp4">Effect</b></td>
+		<td style="width: 70%;"><b class="hcp4">Description</b></td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">show_annotations <img src="../../TEXT_TEXT3D.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">When zero (0) annotations are hidden otherwise 
+		 they are displayed.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">refresh_timer<img src="../../TIMER.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">When zero (0) the timer is hidden otherwise 
+		 it is displayed.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">dial_on<img src="../../draw_radar.gif" alt="" border="0"></td>
+		<td style="width: 70%;">Show/hide the direction dial.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">view_rb_stereo<img src="../../RBSTEREO.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Go into/out of red/blue stereo mode.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">callback_enable<img src="../../Effects_Enabledynamicdisplays.gif" alt="" border="0"></td>
+		<td style="width: 70%;">Enable dynamic displays.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">draw_stars<img src="../../DRAW_STARS.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Draw window background.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">draw_extents<img src="../../draw_extent.gif" alt="" border="0"></td>
+		<td style="width: 70%;">Draw boundary boxes around each visible 
+		 graphics object.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">anti-alias<img src="../../ANTI_ALIAS.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Blend the pixels and lines, resulting in 
+		 smoother drawn objects.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">mark_end_on_lines<img src="../../MARK_END_ON_LINES.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Draw small points whenever a line perpendicular 
+		 to the view plane contains points that cannot be seen.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">reduced_zbuffer<img src="../../EFFECTS_DRAWLAYERS.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Draw layers on top of underlays.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">smooth<img src="../../Visibility_MakeTriangulationsSolid.gif" alt="" border="0"></td>
+		<td style="width: 70%;">Use hardware lighting.</td>
+	</tr>
+	<tr>
+		<td style="width: 30%;">daylight_enable<img src="../../ENABLE_SIM.GIF" alt="" border="0"></td>
+		<td style="width: 70%;">Start the daylight simulation.</td>
+	</tr>
+</table>
+<p>For example,</p>
+<pre>
+<code>use Lava;
+&#160;
+my $w = new Lava::gfx::window;
+$w-&gt;{effects}-&gt;{smooth} &#160;&#160;&#160;&#160;&#160;&#160;&#160;= 1; &#160;&#160;&#160;&#160;# use hardware lighting
+$w-&gt;{effects}-&gt;{refresh_timer} = 1; &#160;&#160;&#160;&#160;# display refresh timer</code></pre>
+<table class="diagram" style="border-collapse: separate; border-collapse: separate;" 
+		 width="75%" border="1">
+	<tr>
+		<td style="width: 17%;"><b class="hcp4">Attribute</b></td>
+		<td style="width: 17%;"><b class="hcp4">Type</b></td>
+		<td style="width: 66%;"><b class="hcp4">Description</b></td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">visible</td>
+		<td style="width: 17%;">Boolean</td>
+		<td style="width: 66%;">Show/hide the grid.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">show_x</td>
+		<td style="width: 17%;">Boolean</td>
+		<td style="width: 66%;">Show X (easting) grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">show_y</td>
+		<td style="width: 17%;">Boolean</td>
+		<td style="width: 66%;">Show Y(northing) grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">show_z</td>
+		<td style="width: 17%;">Boolean</td>
+		<td style="width: 66%;">Show Z(level) grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">origin_x</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The origin for the X grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">origin_y</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The origin for the Y grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">origin_z</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The origin for the Z grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">step_x</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The step value for the grid in the X direction.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">step_y</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The step value for the grid in the Y direction.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">step_z</td>
+		<td style="width: 17%;">float</td>
+		<td style="width: 66%;">The step value for the grid in the Z direction.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">annotate_x</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Annotate the X grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">annotate_y</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Annotate the Y grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">annotate_z</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Annotate the Z grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">brightness</td>
+		<td style="width: 17%;">integer</td>
+		<td style="width: 66%;">The level of brightness of the grid lines 
+		 (a value between 0 and 255).</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">colour</td>
+		<td style="width: 17%;">integer</td>
+		<td style="width: 66%;">Colour for the gridlines (rgb value).</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">snap_visible</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">When using grid snapping mode, only snaps 
+		 to the visible grid lines.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">snap_actual</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">When using grid snapping mode, snaps to 
+		 the grid even if the lines are not currently visible.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">type</td>
+		<td style="width: 17%;">string</td>
+		<td style="width: 66%;">Type of Grid (i.e., XY, YZ, XZ, etc.) Refer 
+		 to the <span style="font-weight: bold;">Analyse &gt; Grid &gt; 
+		 Apply</span> for more information.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">label_all</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Label all grid lines in the directions 
+		 where annotations have been requested.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">label_major</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Label only major grid lines in the directions 
+		 where annotations have been requested.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">label_scr</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Place labels in the screen plane.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">label_grd</td>
+		<td style="width: 17%;">boolean</td>
+		<td style="width: 66%;">Place labels in the grid plane.</td>
+	</tr>
+	<tr>
+		<td style="width: 17%;">font_size</td>
+		<td style="width: 17%;">integer</td>
+		<td style="width: 66%;">Size of the font for the grid labels (between 
+		 10 and 30).</td>
+	</tr>
+</table>
+<table class="Note" cellspacing="0px" width="100%">
+	<col style="width: 100%;">
+	<tr>
+		<td class="hcp5"><p><span class="hcp6">Note.</span></p>
+		<ul>
+			<li>snap_visible and snap_actual are mutually exclusive.</li>
+			<li>label_all and label_major are mutually exclusive.</li>
+			<li>label_scr and label_grd are mutually exclusive.</li>
+		</ul></td>
+	</tr>
+</table>
+<p>For example,</p>
+<pre>
+<code>
+use Lava;
+my $w = new Lava::gfx::window;
+$w-&gt;{grid}-&gt;{origin_x} &#160;&#160;&#160;= 70000.0;
+$w-&gt;{grid}-&gt;{origin_y} &#160;&#160;&#160;= 5000.0;
+$w-&gt;{grid}-&gt;{origin_z} &#160;&#160;&#160;= -1000.0;
+$w-&gt;{grid}-&gt;{step_x} &#160;&#160;&#160;&#160;&#160;= 100.0;
+$w-&gt;{grid}-&gt;{step_y} &#160;&#160;&#160;&#160;&#160;= 100.0;
+$w-&gt;{grid}-&gt;{step_z} &#160;&#160;&#160;&#160;&#160;= 100.0;
+$w-&gt;{grid}-&gt;{brightness} &#160;= 255;
+$w-&gt;{grid}-&gt;{label_major} = 1;
+$w-&gt;{grid}-&gt;{visible} &#160;&#160;&#160;&#160;= 1;</code></pre>
+<hr align="center">
+<a name="ATTRIBUTES" id="ATTRIBUTES"></a> 
+<h3>Lava::Attributes</h3>
+<p>Like metadata, attributes are attached to objects and stored within 
+ the link records in a compressed form. To access the attributes of an 
+ object you should use the Lava::Attributes class. Lava::Attributes encapsulates 
+ a hash of templates, and attributes within those templates, that are associated 
+ with an object.</p>
+<h4>Methods:</h4>
+An empty (containing no records) Lava::Attributes may be created using 
+ this method. This step is usually unnecessary because a Lava::Attributes 
+ object is automatically created when a Lava::Obj is created, and a reference 
+ to this is usually adequate for all link operations. 
+<pre>
+<code>$attr_instance = new Lava::Attributes
+&#160;&#160;&#160;&#160;$attr_instance : newly created instance of a Lava::Attributes object</code></pre>
+The &quot;templates&quot; method may be used to get the names of the templates 
+ that are applied to an object. 
+<pre>
+<code>@templates = get_templates();
+&#160;&#160;&#160;&#160;@templates : an array of templates that are applied to an object.</code></pre>
+This method may be used to get the names of the attributes within the given 
+ template that have been applied to an object. Attribute names are only 
+ unique within a given template so you may have multiple attributes with 
+ the same name if they exist under different templates. 
+<pre>
+<code>@attr_names = get_template_attributes($template);
+&#160;&#160;&#160;&#160;@attr_names : an array of the attributes that exist with $template
+&#160;&#160;&#160;&#160;$template &#160;&#160;: the name of the template to get the attribute array from</code></pre>
+The &quot;get&quot; method may be used to get the value of an attribute 
+ that is associated with an object. 
+<pre>
+<code>$value = get($template, $attr);
+&#160;&#160;&#160;&#160;$value &#160;&#160;&#160;: the value of the the attribute $attr
+&#160;&#160;&#160;&#160;$template : the name of the template that $attr is within
+&#160;&#160;&#160;&#160;$attr &#160;&#160;&#160;&#160;: the name of the attribute that we are getting the value for</code></pre>
+The &quot;set&quot; method may be used to change the value of an attribute 
+ that is associated with an object. Note that this method only works for 
+ attributes that exist within a template that has already been applied 
+ to the object. This method will not add a new attribute or template to 
+ an object. 
+<pre>
+<code>set($template, $attr, $value);
+&#160;&#160;&#160;&#160;$value &#160;&#160;&#160;: the value that the attribute will be changed to
+&#160;&#160;&#160;&#160;$template : the name of the template that $attr is within
+&#160;&#160;&#160;&#160;$attr &#160;&#160;&#160;&#160;: the name of the attribute whose value we are changing</code></pre>
+<p>The example below shows how to print out a list of templates that are 
+ associated with an object along with the names and values that exist underneath 
+ the templates for an object.</p>
+<pre>
+<code>use Lava;
+for (
+&#160;&#160;&#160;&#160;my $s = new Lava::Selection &quot;Select object for printing attribute data&quot;;
+&#160;&#160;&#160;&#160;$s-&gt;has_more();
+&#160;&#160;&#160;&#160;$s-&gt;next()
+&#160;&#160;&#160;&#160;)
+{
+&#160;&#160;&#160;&#160;my $attr &#160;&#160;&#160;&#160;&#160;= $s-&gt;attributes();
+&#160;&#160;&#160;&#160;my @templates = $attr-&gt;get_templates();
+&#160;&#160;&#160;&#160;foreach my $template (@templates)
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot;Template: $template\n&quot;;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my @keys = $attr-&gt;get_template_attributes($template);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;foreach my $key (@keys)
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $value = $attr-&gt;get( $template, $key );
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot; Attr: $key: $value\n&quot;;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;}
+}</code></pre>
+<hr align="center">
+<h2><a name="TRIANG" id="TRIANG"></a>Triangulation Class</h2>
+<p>The Triangulation object provides an interface to the Vulcan triangulation 
+ structures. The point and triangle data may be accessed through the member 
+ functions.</p>
+<p>Each triangle consists of 3 vertex indices. These are indices into the 
+ point array, which holds a 3D location for each point. The triangles are 
+ formed by using the three sets of 3D points as vertices.</p>
+<h4>Methods:</h4>
+<pre>
+<code>$triangulation = new Triangulation($name)
+&#160;&#160;&#160;&#160;$triangulation : Returned triangulation object.
+&#160;&#160;&#160;&#160;$name &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: Optional triangulation name.</code></pre>
+<p>The constructor returns a new triangulation object. If a name is provided 
+ then the triangulation of the given name is loaded.</p>
+<pre>
+<code>$result = is_valid
+&#160;&#160;&#160;&#160;$result : Whether a triangulation has been successfully loaded or set.
+$points = points
+&#160;&#160;&#160;&#160;$points : The number of points in the triangulation
+$triangles = triangles
+&#160;&#160;&#160;&#160;$triangles : Number of triangles in the object
+($x, $y, $z) = point($i[, $n_x[, $n_y[, $n_z]]])
+&#160;
+&#160;&#160;$x &#160;&#160;: If $n_x is not supplied, X co-ordinate of ith vertex.
+&#160;&#160;$y &#160;&#160;: If $n_x is not supplied, Y co-ordinate of ith vertex.
+&#160;&#160;$z &#160;&#160;: If $n_x is not supplied, Z co-ordinate of ith vertex.
+&#160;&#160;$i &#160;&#160;: Number of point of interest.
+&#160;&#160;$n_x : New X value for the ith vertex.
+&#160;&#160;$n_y : New Y value for the ith vertex.
+&#160;&#160;$n_z : New Z value for the ith vertex.</code></pre>
+<p>This method can be used to set or examine the location of the i<sup>th</sup> 
+ vertex.</p>
+<pre>
+<code>($v1, $v2 ,$v3) = triangle($i[, $n_v1[, $n_v2[, $n_v3]]])
+&#160;
+&#160;&#160;$v1 &#160;&#160;: If $n_v1 is not supplied, 1st vertex in ith triangle
+&#160;&#160;$v2 &#160;&#160;: If $n_v1 is not supplied, 2nd vertex in ith triangle
+&#160;&#160;$v3 &#160;&#160;: If $n_v1 is not supplied, 3rd vertex in ith triangle
+&#160;&#160;$i &#160;&#160;&#160;: Number of point of interest.
+&#160;&#160;$n_v1 : New vertex index for the 1st vertex in the ith triangle.
+&#160;&#160;$n_v2 : New vertex index for the 2nd vertex in the ith triangle.
+&#160;&#160;$n_v3 : New vertex index for the 3rd vertex in the ith triangle.</code></pre>
+<p>This method reads a triangulation from disk. If no name is supplied, 
+ then the name given to the constructor is used.</p>
+<pre>
+<code>read($name)
+&#160;&#160;&#160;&#160;$name : Name of triangulation to be read.</code></pre>
+<p>This method writes a triangulation to disk. If no name is supplied, 
+ then the name given to the constructor is used. <a name="vulcanclasses" 
+													 id="vulcanclasses"></a></p>
+<pre>
+<code>write($name)
+&#160;
+&#160;&#160;&#160;&#160;$name : Name of triangulation to be written.</code></pre>
+<hr align="center">
+<h2><a name="vulcanclasses"></a>Vulcan Classes</h2>
+<p>Always include the vulcan module at the top of your Perl script when 
+ using Vulcan classes.</p>
+<p><code>use vulcan;</code></p>
+<p style="margin-top: 0pt; margin-bottom: 0pt;"><span style="color: #0000ff; 
+														 text-decoration: underline; ">v</span><a 
+	 href="#Vulcan::pvariant">ulcan::pvariant</a></p>
+<p style="margin-top: 0pt; margin-bottom: 0pt;"><a href="#blockmodel">vulcan::block_model</a><br>
+<a href="#vulcanisis">vulcan::isisdb</a><br>
+<a href="#vulcangrid">vulcan::grid</a><br>
+<a href="#vulcanmapio">vulcan::mapio</a><br>
+<a href="#vulcantriangulation">vulcan::triangulation</a><br>
+<a href="#vulcanattributes">vulcan::tri_attributes</a></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<h3><a name="Vulcan::pvariant" id="Vulcan::pvariant"></a></h3>
+<h3>vulcan::pvariant</h3>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">pvariant(const std::string&amp; name);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">pvariant();</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">0 
+ - failed &#160;1 - successful</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int load_variant(const std::string&amp; name);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">The 
+ most Vulcan spec files are of two types:</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt; margin-left: 40px;">0 
+ - BEGIN$DEF style &#160;&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt; margin-left: 40px;">1-MVarinat 
+ style {…[..{..}..]..}</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">This 
+ package has the ability to load either and to resave as such.</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">get_variant_file_type() 
+ returns to you the type of file.</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int get_variant_file_type();</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">If 
+ you load a spec this just checks if it is successful.</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int is_open();</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">Save</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">This 
+ will save the current variant using the loaded name and type. &#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int save_variant(); &#160;</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">Save 
+ to a specific file</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int save_variant(const std::string&amp; filename);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">Save 
+ as a specifc file and type.</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int save_variant_by_type(const int type, const 
+ std::string&amp; filename);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;&#160;&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">Access</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">Does 
+ this tag exist in the spec</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int has_tag(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">int get_size(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">&#160;</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;">List 
+ of the keys (strings) at a given tag. Helpful in listing multiple definitions 
+ when stored in a single file.</p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">string_list get_keys(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">std::string get_string(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">double get_number(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_string(const std::string&amp; tag, const 
+ std::string&amp; value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void set_number(const std::string&amp; tag, double 
+ value);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void remove_tag(const std::string&amp; tag);</span></p>
+<p class="MsoNoSpacing" style="margin-top: 0pt; margin-bottom: 0pt;"><span 
+	 class="LavaScript">void insert_entry(const std::string&amp; tag, const 
+ int entry_index);</span></p>
+&#160; 
+<br><a name="blockmodel" id="blockmodel"></a> 
+<h3>vulcan::block_model</h3>
+<h4>Methods:</h4>
+<p>The constructor</p>
+<pre>
+<code>$bm = new vulcan::block_model(name, mode);
+&#160;&#160;&#160;&#160;name is the name of the block model
+&#160;&#160;&#160;&#160;mode is &quot;r&quot; to read the block model, &quot;w&quot; to allow writing.</code></pre>
+The &quot;select&quot; method limits the amount of blocks selected. 
+<pre>
+<code>$bm-&gt;select(expression);</code>
+</pre>
+<p>Where expression is a block selection expression which contains the 
+ same switches used by the external block modelling executables such as 
+ BCALC. For example,<br>
+</p>
+<pre>
+<code># Select blocks with solid.00t using proportional volumes
+$bm-&gt;select(&quot;-X -t solid.00t&quot;);
+# or select blocks using a condition
+$bm-&gt;select('-C &quot;density gt 2.5&quot;');</code></pre>
+<p>Caveats when using conditional expressions</p>
+<ul>
+	<li>The syntax used in the expression is detailed in <a href="../../B00INDEX.HTM">Appendix 
+	 B</a> and should not be confused with Perl conditionals.</li>
+	<li>The condition needs to be double quoted and because strings in 
+	 Perl need to be quoted as well some confusion may arise especially 
+	 when using Perl scalars in the expression. To avoid this use Perl's 
+	 qq function e.g.: 
+	<pre>
+<code>$bm-&gt;select( qq{-C &quot;fault eqs \&quot;$fault block\&quot;&quot;} );</code>
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</pre></li>
+</ul>
+<br>
+
+<p><code>$bm-&gt;field_list();</code></p>
+<p>returns a list of field names in the block model.</p>
+<p><code>$bm-&gt;field_list_numbers();</code></p>
+<p>returns a list of numeric valued field names in the block model.</p>
+<p><code>$bm-&gt;field_list_string();</code></p>
+<p>returns a list of string valued field names in the block model.</p>
+<p><code>$bm-&gt;is_field(name);</code></p>
+<p>returns true if name is a field.</p>
+<p><code>$bm-&gt;is_number(name);</code></p>
+<p>returns true if name is a numeric field.</p>
+<p><code>$bm-&gt;is_string(name);</code></p>
+<p>returns true if name is a numeric field.</p>
+<p><code>$bm-&gt;get(name);</code></p>
+<p>returns a numeric field value.</p>
+<p><code>$bm-&gt;get_string(name);</code></p>
+<p>returns a string field value.</p>
+<p><code>$bm-&gt;get_multiple( \@vl );</code></p>
+<p>returns a list of field values.</p>
+<p><code>$bm-&gt;put(name, value);</code></p>
+<p>sets field name to value.</p>
+<p><code>$bm-&gt;put_string(name, value);</code></p>
+<p>sets field name to string value.</p>
+<p><code>$bm-&gt;next();</code></p>
+<p>Move to the next block (writes current block if needed).</p>
+<p><code>$bm-&gt;write();</code></p>
+<p>Writes current block.</p>
+<p><code>$bm-&gt;eof();</code></p>
+<p>Returns true if eof was encountered, i.e., the block model is not currently 
+ positioned on a block.</p>
+<p><code>$bm-&gt;get_position();</code></p>
+<p>Returns current block position.</p>
+<p><code>$bm-&gt;set_position(pos);</code></p>
+<p>Move to the specified position.</p>
+<p><code>$bm-&gt;find_xyz(x,y,z);</code></p>
+<p>Finds a block containing the given (x, y, z) co-ordinate. The co-ordinate 
+ is in block model co-ordinates.</p>
+<p><code>$bm-&gt;find_world_xyz(x,y,z);</code></p>
+<p>Finds a block containing the given (x, y, z) co-ordinate. The co-ordinate 
+ is in real world co-ordinates</p>
+<p><code>$bm-&gt;rewind();</code><br>
+</p>
+<p>Move to the first block.</p>
+<p><code>$bm-&gt;close();</code></p>
+<p>Close the block model.</p>
+<p><code>$bm-&gt;to_world(x,y,z);</code></p>
+<p>Converts a block model co-ordinate to a real world co-ordinate.</p>
+<p><code>$bm-&gt;to_model(x,y,z);</code></p>
+<p>Converts a real world co-ordinate to a block model co-ordinate.</p>
+<p><code>$bm-&gt;model_extent();</code></p>
+<p>Returns the extent of the block model in block model co-ordinates.</p>
+<p><code>$bm-&gt;model_origin();</code></p>
+<p>Returns the origin of the block model in real world co-ordinates.</p>
+<p><code>$bm-&gt;model_orientation();</code></p>
+<p>Returns the rotation angles for the orientation of the block model. 
+ For an unrotated block model these angles are 90, or 0.</p>
+<p><code>$bm-&gt;model_n_schemas();</code></p>
+<p>Returns the number of schemes in the block model.</p>
+<p><code>$bm-&gt;model_schema_extent(k);</code></p>
+<p>Returns the k<sup>th</sup> scheme extent.</p>
+<p><code>$bm-&gt;model_schema_size(k);</code></p>
+<p>Returns the size of the k<sup>th</sup> scheme's blocks. The result is 
+ a list of six numbers; the first three are the x, y and z minimum block 
+ size and the second three the x, y and z maximum block size.</p>
+<p><code>$bm-&gt;match_extent();</code></p>
+<p>Returns the current block's extent. If blocks are being selected proportionally 
+ according to a triangulation, the extent will be smaller than the actual 
+ block extent. The volume of the extent is the same as the volume of the 
+ intersection of the block and triangulation.</p>
+<p><code>$bm-&gt;block_extent();</code></p>
+<p>Returns the current block's extent.</p>
+<p><code>$bm-&gt;push_select(selection);</code></p>
+<p>Saves the current selection and starts a new selection. The block model 
+ is positioned at the first block matching the selection criteria.</p>
+<p><code>$bm-&gt;pop_select();</code></p>
+<p>Restores the previously saved selection. The block model returns to 
+ the block where it was prior to the <code>push_select()</code>. The previous 
+ selection criteria are restored.</p>
+<p>Selections can be nested up to five levels deep. The typical use of 
+ <code>push_select()</code> and <code>pop_select()</code> is to search 
+ a block model for blocks surrounding a block.</p>
+<hr align="center">
+<h4>Example 1</h4>
+<pre>
+<code>use vulcan;
+my $bm = new vulcan::block_model( &quot;n1.bmf&quot;, &quot;r&quot; );
+# Restrict to blocks inside a triangulation
+$bm-&gt;select(&quot;-t abc.00t&quot;);
+for ( ; !$bm-&gt;eof(); $bm-&gt;next() )
+{
+&#160;&#160;&#160;&#160;# Report some values.
+&#160;&#160;&#160;&#160;print $bm-&gt;get(&quot;xworld&quot;),
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot; &quot;, $bm-&gt;get(&quot;yworld&quot;),
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot; &quot;, $bm-&gt;get(&quot;zworld&quot;),
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;\n&quot;;
+}</code></pre>
+<h4>Example 2</h4>
+<pre>
+<code>use vulcan;
+my $bm = new vulcan::block_model( &quot;n1.bmf&quot;, &quot;w&quot; );
+my @fl = $bm-&gt;field_list();
+foreach my $f (@fl)
+{
+&#160;&#160;&#160;&#160;print &quot; &#160;FIELD: $f\n&quot;;
+}
+$bm-&gt;rewind();
+my @vl = ( &quot;density&quot;, &quot;xworld&quot;, &quot;yworld&quot;, &quot;zworld&quot; );
+for ( my $i = 0; !$bm-&gt;eof(); $bm-&gt;next(), $i++ )
+{
+&#160;&#160;&#160;&#160;# Change the density.
+&#160;&#160;&#160;&#160;my $d = 100.0 - $bm-&gt;get(&quot;density&quot;);
+&#160;&#160;&#160;&#160;$bm-&gt;put( &quot;density&quot;, $d );
+&#160;&#160;&#160;&#160;# Report some values.
+&#160;&#160;&#160;&#160;my @v = $bm-&gt;get_multiple( \@vl );
+&#160;&#160;&#160;&#160;print $i, &quot;: &quot;;
+&#160;&#160;&#160;&#160;foreach my $x (@v)
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print $x, &quot; &quot;;
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;print &quot;\n&quot;;
+}</code></pre>
+<h4>Example 3 - using pop_select() and push_select()</h4>
+<pre>
+<code>sub find_nearest_block_value
+{
+&#160;&#160;&#160;&#160;my ( $x, $y, $z ) = @_;
+&#160;&#160;&#160;&#160;# We are assuming that there is some data in the block model. If there is no positive data in the block model, this function will not
+&#160;&#160;&#160;&#160;# terminate. If there is very little positive data in the block model, it will run very slowly.
+&#160;&#160;&#160;&#160;my $best = -9;
+&#160;&#160;&#160;&#160;my $bestd;
+&#160;&#160;&#160;&#160;while ( $best == -9 )
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $sel = sprintf &quot;-b %f %f %f %f %f %f&quot;,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$x - $delta,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$x + $delta,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$y - $delta,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$y + $delta,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$z - $delta,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$z + $delta;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$bm-&gt;push_select($sel);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$bestd = $delta**2;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;while ( !$bm-&gt;eof() )
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $v = $bm-&gt;get($field);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if ( $v &gt;= 0.0 )
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $x1 = $bm-&gt;get(&quot;xcentre&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $y1 = $bm-&gt;get(&quot;ycentre&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $z1 = $bm-&gt;get(&quot;zcentre&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $d &#160;= ( $x - $x1 )**2 + ( $y - $y1 )**2 + ( $z - $z1 )**2;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if ( $d &lt;$bestd )=&quot;&quot; {=&quot;&quot; $best=&quot;$v;&quot; $bestd=&quot;$d;&quot; }=&quot;&quot; $bm-=&quot;&quot;&gt;next();
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$bm-&gt;pop_select();
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if ( $best == -9 )
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# No data found.
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$delta += 3 * $block_size;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;# Make a guess at the next search distance.
+&#160;&#160;&#160;&#160;$delta = sqrt( $bestd + $block_size ) + $block_size;
+&#160;&#160;&#160;&#160;return $best;
+}</code></pre>
+<hr align="center">
+<a name="vulcanisis" id="vulcanisis"></a> 
+<h3>vulcan::isisdb</h3>
+<p>The isisdb Lava interface allows access to Isis databases.</p>
+<h4>Overview</h4>
+<p>An Isis database consists of a sequence of records. Each record has 
+ a type, which specifies to which table in the design the record belongs; 
+ that is, what fields are in the record.</p>
+<p>Records in a database are grouped into objects. An object is the set 
+ of records that belongs to a particular key. A key is the set of values 
+ of the primary key fields in the header table (the first table in the 
+ design). For example, in a drilling database each hole is an object, and 
+ the key is the value of the HOLEID field in the collar record.</p>
+<p>The order of the records in the database is important, as it determines 
+ the objects. An object starts with a single header record (a record whose 
+ type is the first table in the design) and consists of all subsequent 
+ records until the next header record of end of database. The following 
+ diagram depicts the objects and records in an example drilling database.</p>
+<p class="image">Objects and Records in a Drilling Database<br>
+<img src="images/IsisDatabase.png" alt="" style="border-width: 1px; border-style: solid;" width="526" height="319" border="1"></p>
+<h4>Records in an Isis Database</h4>
+<p>Therefore a database can be considered a collection of objects, where 
+ an object is a collection of records and a record is a collection of fields.</p>
+<p>Access to a database is achieved by considering one record at a time. 
+ Therefore at any stage a database has a particular position, called the 
+ <i>current record position</i>. This position may point to a data record 
+ or it may be beyond the data. A position beyond the data is a valid position 
+ known as EOD (end of data), and will occur in the following cases;</p>
+<ol start="1" style="list-style: decimal;">
+	<li>there are no records in the database.</li>
+	<li>a request was made to move to the next record when the database 
+	 was at the final record.</li>
+	<li>a request was made to move to a particular record that doesn't 
+	 exist (e.g. record 0, or record 2000 when there are only 100 records 
+	 in the database).</li>
+</ol>
+<p>When the database is positioned at a particular record, the contents 
+ of that record are automatically read into a buffer, known as the record 
+ buffer. All operations for reading and updating fields are performed on 
+ the record buffer rather than directly on the database.</p>
+<p>After updating fields, the modified buffer can be saved back to the 
+ database. The record buffer can be saved back to the same position from 
+ which it came (that is, the current record position), in which case the 
+ existing record in the database is updated. This will occur automatically 
+ if the database position is moved to another record. The buffer can also 
+ be inserted elsewhere to create a new record in the database. The table 
+ type of the record buffer can also be changed to convert the record to 
+ a different type.</p>
+<h4>Methods:</h4>
+<p><code>$db = new vulcan::isisdb(name, mode, env);</code></p>
+<p>Opens or creates a database.</p>
+<ul class="hcp9">
+	<li><i class="hcp10">name</i> is the name of the database</li>
+	<li><i class="hcp10">mode</i> is &quot;r&quot; to open the database 
+	 for reading only, &quot;w&quot; to allow writing, or &quot;create&quot; 
+	 to create the database</li>
+	<li><i class="hcp10">env</i> is the environment name.</li>
+</ul>
+<code>$db-&gt;is_open();</code> 
+<p>Returns true if the database is open. This method should always be used 
+ immediately after a <b>new vulcan::isisdb()</b> to check whether the database 
+ opened successfully.</p>
+<code>$db-&gt;close();</code> 
+<p>Closes a database. If this is not done before the script exits changes 
+ may be lost.</p>
+<code>$db-&gt;table_list();</code> 
+<p>Returns the list of table names in the design of the database.</p>
+<code>$db-&gt;field_list(table);</code> 
+<p>Returns the list of field names in the given table.</p>
+<code>$db-&gt;field_index(field, table);</code> 
+<p>Returns the index of the field within the table, starting from 1. If 
+ the field does not exist then –1 is returned.</p>
+<code>$db-&gt;field_list_numbers(table);</code> 
+<p>Returns the list of names of all numeric fields in the given table.</p>
+<code>$db-&gt;field_list_strings(table);</code> 
+<p>Returns the list of names of all text fields in the given table.</p>
+<code>$db-&gt;delete_record()</code> 
+<p>Deletes the current record. If the current record is a header record 
+ then all other records in that object will now belong to the previous 
+ object. Therefore, care should be taken to delete the other records, or 
+ instead use <b>delete_key()</b> to remove the entire object. Returns 0 
+ on success.</p>
+<code>$db-&gt;delete_key(key)</code> 
+<p>Deletes all records belonging to the object of the given key. Returns 
+ 0 on success.</p>
+<code>$db-&gt;determine_key()</code> 
+<p>Internally calculates the key of the current object if the current record 
+ is a header record. The object key value can then be retrieved using <b>get_key()</b>. 
+ This procedure is useful when using <b>find_key()</b> with a wildcard 
+ pattern. Calling <b>determine_key()</b> then <b>get_key()</b> will retrieve 
+ the key name of the object that was found.</p>
+<code>$db-&gt;get_key()</code> 
+<p>Returns the key string of the object to which the current record belongs. 
+ The <b>determine_key()</b> method must be called first when the current 
+ record position points to the object’s header record (for example, immediately 
+ after a <b>find_key()</b> call).</p>
+<code>$db-&gt;is_field(field, table);</code> 
+<p>Returns true if the field exists in the given table.</p>
+<code>$db-&gt;is_number(field, table);</code> 
+<p>Returns true if the field is a numeric field in the given table.</p>
+<code>$db-&gt;is_string(field, table);</code> 
+<p>Returns true if the field text field in the given table.</p>
+<code>$db-&gt;get(field);<br>
+$db-&gt;get(index);</code> 
+<p>Returns the value of a numeric field (specified by name or index) from 
+ the record buffer. This method will fail if the field is not numeric.</p>
+<code>$db-&gt;get_string(field);<br>
+$db-&gt;get_string(index);</code> 
+<p>Returns the text value of a field (specified by name or index) from 
+ the record buffer. If the field is numeric, then the text representation 
+ will be returned (e.g. “123.45”).</p>
+<code>$db-&gt;get_multiple( \@vl );</code> 
+<p>Returns an array of values of several numeric fields (specified by a 
+ list of names) from the record buffer. This method will fail if any of 
+ the fields are not numeric.</p>
+<code>$db-&gt;get_multiple_string( \@vl );</code> 
+<p>Returns an array of text values of several fields (specified by a list 
+ of names) from the record buffer. If any of the fields are numeric their 
+ values will be returned as strings (e.g. “123.45”).</p>
+<code>$db-&gt;put(field, value);<br>
+$db-&gt;put(index, value);</code> 
+<p>Sets the value of a numeric field (specified by name or index) in the 
+ record buffer to the given number. This method will fail if the field 
+ is not numeric.</p>
+<code>$db-&gt;put_string(field, value);<br>
+$db-&gt;put_string(index, value);</code> 
+<p>Sets the value of a field (specified by name or index) in the record 
+ buffer to the given string. If the field is numeric, the string is converted 
+ to a number.</p>
+<code>$db-&gt;next();</code> 
+<p>Moves the current record position to the next record, returning 0 if 
+ the resulting position points to a data record (not at the end of data). 
+ If, prior to the move, the record buffer has been modified then the changes 
+ will be automatically written unless a manual write has already been called 
+ (<b>write()</b>, <b>append()</b> or <b>insert()</b> methods).</p>
+<code>$db-&gt;get_table_name();</code> 
+<p>Returns the table name of the record buffer.</p>
+<code>$db-&gt;put_table_name();</code> 
+<p>Sets the table name of the record buffer.</p>
+<code>$db-&gt;write();</code> 
+<p>Writes the record buffer over the current record.</p>
+<code>$db-&gt;append();</code> 
+<p>Appends the record buffer as a new record at the end of the database. 
+ This should only be done when new objects are being written as, in general, 
+ it is difficult to determine to which object the new record will belong 
+ (whichever object is at the end). To add records to an existing object, 
+ use the <b>insert_after()</b> and <b>insert_before()</b> methods.</p>
+<code>$db-&gt;insert_after();</code> 
+<p>Inserts the record buffer as a new record after the current record.</p>
+<code>$db-&gt;insert_before();</code> 
+<p>Inserts the record buffer as a new record before the current record. 
+ Care should be taken with the database position as if the current record 
+ is a header record, then inserting a record before it will add the record 
+ to the previous object.</p>
+<code>$db-&gt;eof();</code> 
+<p>Stands for end of file. Returns true if the current record position 
+ is EOD (end of data).</p>
+<code>$db-&gt;get_position();</code> 
+<p>Returns current record position. This may be used as a bookmark to return 
+ to a position later on.</p>
+<code>$db-&gt;rewind();</code> 
+<p>Sets the current record position to the first record in the database. 
+ If there are no records in the database <b>eof()</b> will return true.</p>
+<code>$db-&gt;set_position(pos);</code> 
+<p>Moves the current record position to the given position. The position 
+ should not be manually constructed but must have come from a previous 
+ <b>get_position()</b> call.</p>
+<code>$db-&gt;find_key(key);</code> 
+<p>Move the current record position to the header record of the given object 
+ key. The key may be a full name or contain wildcards. Valid wildcards 
+ are;</p>
+<ul class="hcp9">
+	<li>* - matches 0 or more characters (e.g. “LK*” will find the first 
+	 key starting with “LK”)</li>
+	<li>% - matches exactly 1 character (e.g. “%%%F” will match the first 
+	 4 character key ending with “F”)</li>
+</ul>
+<p>Returns 0 on success.</p>
+<code>$db-&gt;next_key(key);</code> 
+<p>Move the current record position to the next object (that is, the next 
+ header record in the database). Returns 0 on success.</p>
+<code>$db-&gt;next_same_key();</code> 
+<p>Move the current record position to the next record in the database, 
+ returning 0 if the resulting position points to a data record within the 
+ same object. Otherwise the database will be in an EOD state and <b>eof()</b> 
+ will return true.</p>
+<code>$db-&gt;append_buffer(table, buffer);</code> 
+<p>Appends the given binary string buffer as a new record, of the given 
+ table type, at the end of the database. The record will belong to the 
+ last object in the database, and so this method should only be used when 
+ adding new objects. In conjunction with <b>get_buffer()</b>, this method 
+ allows records to be copied to new objects.</p>
+<code>$db-&gt;get_buffer();</code> 
+<p>Returns a string copy of the record buffer. The returned string is binary 
+ and cannot be manipulated. The table type of the record buffer should 
+ also be retrieved (using <b>get_table_name()</b>) and stored, as both 
+ values are used together with <b>append_buffer()</b>.</p>
+<h4>Example 1: Reading from a Database</h4>
+<pre>
+<code>use vulcan;
+# Open the database for reading
+my $db = new vulcan::isisdb( &quot;thordemo.dhd&quot;, &quot;r&quot; );
+die &quot;Could not open database\n&quot; unless $db-&gt;is_open();
+# Retrieve the list of tables in the design
+my @tables = $db-&gt;table_list();
+# Loop through each table
+foreach my $t (@tables)
+{
+&#160;&#160;&#160;&#160;# Retrieve the list of fields in the table
+&#160;&#160;&#160;&#160;my @fl = $db-&gt;field_list($t);
+&#160;&#160;&#160;&#160;# Print the table and field names
+&#160;&#160;&#160;&#160;print &quot;table $t: fields: &quot;;
+&#160;&#160;&#160;&#160;foreach my $f (@fl)
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot;$f &quot;;
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;print &quot;\n&quot;;
+}
+# Position the database at the first record
+$db-&gt;rewind();
+# Read sequentially through all records
+for ( ; !$db-&gt;eof(); $db-&gt;next() )
+{
+&#160;&#160;&#160;&#160;# Print the HOLEID and DEPTH field values if the record comes from the COLLAR table
+&#160;&#160;&#160;&#160;if ( $db-&gt;get_table_name() eq &quot;COLLAR&quot; )
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print $db-&gt;get_string(&quot;HOLEID&quot;), &quot; &quot;, $db-&gt;get(&quot;DEPTH&quot;), &quot;\n&quot;;
+&#160;&#160;&#160;&#160;}
+}
+# Close the database
+$db-&gt;close();</code></pre>
+<h4>Example 2: Writing to a Database</h4>
+<pre>
+<code>use vulcan;
+# Open the database for reading and writing
+my $db = new vulcan::isisdb( &quot;thordemo.dhd&quot;, &quot;w&quot; );
+die &quot;Could not open database\n&quot; unless $db-&gt;is_open();
+# Find the &quot;L22&quot; hole
+print &quot;L22 not found\n&quot; if $db-&gt;find_key(&quot;L22&quot;);
+# Loop through records of this key
+while ( !$db-&gt;eof() )
+{
+&#160;&#160;&#160;&#160;if ( $db-&gt;get_table_name() eq &quot;ASSAY&quot; )
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# Calculate the width fields for assay records
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my $width = $db-&gt;get(&quot;TO&quot;) - $db-&gt;get(&quot;FROM&quot;);
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$db-&gt;put( &quot;WIDTH&quot;, $width );
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;# Move to next record automatically saves changes
+&#160;&#160;&#160;&#160;$db-&gt;next_same_key();
+}
+# Close the database
+$db-&gt;close();</code></pre>
+<hr align="center">
+<a name="vulcangrid" id="vulcangrid"></a> 
+<h3>vulcan::grid</h3>
+<h4>Methods:</h4>
+<p><code>$gr = new vulcan::grid(name);</code></p>
+<p>Opens the grid.</p>
+<p><code>$gr-&gt;load(name);</code></p>
+<p>Loads a grid into an existing grid.</p>
+<p><code>$gr-&gt;copy(grid);</code></p>
+<p>Assigns a grid.</p>
+<p><code>$gr-&gt;save(name);</code></p>
+<p>Saves a grid as the given name. If name is blank, save the grid as the 
+ same name it was loaded.</p>
+<p><code>$gr-&gt;get_x0();</code></p>
+<p>Returns the lower left x co-ordinate.</p>
+<p><code>$gr-&gt;get_y0();</code></p>
+<p>Returns the lower left y co-ordinate.</p>
+<p><code>$gr-&gt;get_nx();</code></p>
+<p>Returns the size in the x direction.</p>
+<p><code>$gr-&gt;get_ny();</code></p>
+<p>Returns the size in the y direction.</p>
+<p><code>$gr-&gt;get_dx();</code></p>
+<p>Returns grid cell size in the x direction.</p>
+<p><code>$gr-&gt;get_dy();</code></p>
+<p>Returns grid cell size in the y direction.</p>
+<p><code>$gr-&gt;n_data();</code></p>
+<p>Returns the number of grid cells.</p>
+<p><code>$gr-&gt;set_x0(x0);</code></p>
+<p>Sets the grid origin x.</p>
+<p><code>$gr-&gt;set_y0(x0);</code></p>
+<p>Set the grid origin y.</p>
+<p><code>$gr-&gt;set_dx(x0);</code></p>
+<p>Sets the grid cell size in x.</p>
+<p><code>$gr-&gt;set_dy(x0);</code></p>
+<p>Sets the grid cell size in y. At this time, always set dx and dy to 
+ the same value.</p>
+<p><code>$gr-&gt;set_size(nx, ny);</code></p>
+<p>Set the number of grid cells for the x and y directions.</p>
+<p><code>$gr-&gt;load_triangulation($t);</code></p>
+<p>Given that gr has already been positioned and sized with set_x0(), set_y0(), 
+ set_size(), this loads the triangulation by evaluating a surface triangulation 
+ at each grid point.</p>
+<p><code>$gr-&gt;get_x(k);</code></p>
+<p>Returns the x position for grid cell k.</p>
+<p><code>$gr-&gt;get_y(k);</code></p>
+<p>Returns the y position for grid cell k.</p>
+<p><code>$gr-&gt;get_w(k);</code></p>
+<p>Returns the value for grid cell k.</p>
+<p><code>$gr-&gt;get_mask(k);</code></p>
+<p>Returns the mask value for grid cell k.</p>
+<p><code>$gr-&gt;get_elevation(x, y);</code></p>
+<p>Returns the interpolated grid cell elevation for (x, y).</p>
+<p><code>$gr-&gt;get_elevation_mask(x, y);</code></p>
+<p>Returns the interpolated mask (x, y).</p>
+<p><code>$gr-&gt;put_w(k, w);</code></p>
+<p>Defines the value for a grid cell.</p>
+<p><code>$gr-&gt;put_mask(k, w);</code></p>
+<p>Defines the mask for a grid cell.</p>
+<p><code>$gr-&gt;ij_to_pos(i, j);</code></p>
+<p>Returns the grid cell number for a given (i, j) cell co-ordinate.</p>
+<hr align="center">
+<h4>Example</h4>
+<pre>
+<code>use vulcan;
+my $gr = new vulcan::grid(&quot;mckbl1a.srg&quot;);
+print $gr-&gt;get_nx(), &quot; &quot;, $gr-&gt;get_ny(), &quot;\n&quot;;
+my $n &#160;&#160;&#160;= $gr-&gt;get_nx() * $gr-&gt;get_ny();
+my $z &#160;&#160;&#160;= 0.0;
+my $mask = 0;
+for (my $i = 0; $i &lt;$n; $i++=&quot;&quot; )=&quot;&quot; {=&quot;&quot; print=&quot;&quot; $gr-=&quot;&quot;&gt;get_x($i), &quot; &quot;, $gr-&gt;get_y($i), &quot; &quot;, $gr-&gt;get_w($i), &quot;\n&quot;;
+}</code></pre>
+<hr align="center">
+<a name="vulcanmapio" id="vulcanmapio"></a> 
+<h3>vulcan::mapio</h3>
+<h4>Methods:</h4>
+<p><code>$db = new vulcan::mapio(name, mode, env, proj);</code></p>
+<ul class="hcp9">
+	<li><i class="hcp10">name</i> is the name of the file</li>
+	<li><i class="hcp10">mode</i> &quot;r&quot; to read the model, &quot;w&quot; 
+	 to allow writing</li>
+	<li><i class="hcp10">env</i> is the environment. May be blank if the 
+	 database is a .map file</li>
+	<li><i class="hcp10">proj</i> is the project name. May be blank if 
+	 the database is a .map file</li>
+</ul>
+<p><code>$db-&gt;select(expression);</code></p>
+<p>not implemented for mapio.</p>
+<p><code>$db-&gt;table_list();</code></p>
+<p>returns a list of available table types. For mapio this is just a list 
+ containing &quot;data&quot;.</p>
+<p><code>$db-&gt;field_list();</code></p>
+<p>returns a list of field names in the block model.</p>
+<p><code>$db-&gt;field_list_numbers(table);</code></p>
+<p>returns a list of numeric valued field names in the block model.</p>
+<p><code>$db-&gt;field_list_string(table);</code></p>
+<p>returns a list of string valued field names in the block model.</p>
+<p><code>$db-&gt;is_field(name, table);</code></p>
+<p>returns true if name is a field.</p>
+<p><code>$db-&gt;is_number(name, table);</code></p>
+<p>returns true if name is a numeric field.</p>
+<p><code>$db-&gt;is_string(name, table);</code></p>
+<p>returns true if name is a numeric field.</p>
+<p><code>$db-&gt;get(name);</code></p>
+<p>returns a numeric field value from the current table.</p>
+<p><code>$db-&gt;get_string(name);</code></p>
+<p>returns a string field value from the current table.</p>
+<p><code>$db-&gt;get_multiple( \@vl );</code></p>
+<p>returns a list of field values.</p>
+<p><code>$db-&gt;put(name, value);</code></p>
+<p>set field name to value.</p>
+<p><code>$db-&gt;put_string(name, value);</code></p>
+<p>set field name to string value.</p>
+<p><code>$db-&gt;next();</code></p>
+<p>Move to the next block (writes current table if needed).</p>
+<p><code>$db-&gt;get_table_type();</code></p>
+<p>Returns the current table type.</p>
+<p><code>$db-&gt;put_table_type();</code></p>
+<p>Sets the current table type.</p>
+<p><code>$db-&gt;write();</code></p>
+<p>Writes current block.</p>
+<p><code>$db-&gt;append();</code></p>
+<p>append table at end of database.</p>
+<p><code>$db-&gt;eof();</code></p>
+<p>Returns true if eof was encountered, i.e., the database is not currently 
+ positioned on a table.</p>
+<p><code>$db-&gt;get_position();</code></p>
+<p>Returns current table position.</p>
+<p><code>$db-&gt;rewind();</code></p>
+<p>Move to the first table.</p>
+<p><code>$db-&gt;set_position(pos);</code></p>
+<p>Move to the given table position.</p>
+<p><code>$db-&gt;find_key(key);</code></p>
+<p>Position to the given key, usually a group id.</p>
+<p><code>$db-&gt;next_key(key);</code></p>
+<p>Position to the next key.</p>
+<p><code>$db-&gt;next_same_key();</code></p>
+<p>Position to the next table, but set eof if not in the same key.</p>
+<hr align="center">
+<h4>Example</h4>
+<pre>
+<code>use vulcan;
+my $db = new vulcan::mapio( &quot;abcabc.map&quot;, &quot;r&quot; );
+my @recs = $db-&gt;table_list();
+foreach my $r (@recs)
+{
+&#160;&#160;&#160;&#160;my @fl = $db-&gt;field_list($r);
+&#160;&#160;&#160;&#160;print &quot;table $r\n&quot;;
+&#160;&#160;&#160;&#160;foreach my $f (@fl)
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot; &#160;FIELD &quot;, $r, &quot; &quot;, $f, &quot;\n&quot;;
+&#160;&#160;&#160;&#160;}
+}
+for ( ; !$db-&gt;eof(); $db-&gt;next() )
+{
+&#160;&#160;&#160;&#160;print $db-&gt;get(&quot;X&quot;), &quot; &quot;, $db-&gt;get(&quot;Y&quot;), &quot; &quot;, $db-&gt;get(&quot;Z&quot;), &quot; &quot;, $db-&gt;get(&quot;W&quot;), &quot;\n&quot;;
+}</code></pre>
+<hr align="center">
+<a name="vulcantriangulation" id="vulcantriangulation"></a> 
+<h3>vulcan::triangulation</h3>
+<h4>Methods:</h4>
+<p><code>$tr = new vulcan::triangulation(name);</code></p>
+<p>Opens and reads the triangulation.</p>
+<p><code>$tr-&gt;save(name);</code></p>
+<p>Saves the triangulation.</p>
+<p><code>$tr-&gt;is_ok();</code></p>
+<p>Returns true if a triangulation was loaded correctly.</p>
+<p><code>$tr-&gt;n_nodes();</code></p>
+<p>Returns the number of nodes in the triangulation.</p>
+<p><code>$tr-&gt;n_faces();</code></p>
+<p>Returns the number of faces in the triangulation.</p>
+<p><code>$tr-&gt;add_node( x, y, z);</code></p>
+<p>Adds a node to a triangulation.</p>
+<p><code>$tr-&gt;add_face( k1, k2, k3);</code></p>
+<p>Adds a face spanning the nodes k1, k2, and k2.</p>
+<p><code>$tr-&gt;clear();</code></p>
+<p>Removes all nodes and faces.</p>
+<p><code>$tr-&gt;get_elevation( x, y);</code></p>
+<p>For a surface triangulation, returns the elevation at (x, y).</p>
+<p><code>$tr-&gt;get_elevation_mask(x, y);</code></p>
+<p>For a surface triangulation, returns the mask at (x, y). If the returned 
+ mask is 0, there is no surface above (x, y).</p>
+<hr align="center">
+<h4>Example</h4>
+<pre>
+<code>use vulcan;
+my $tr = new vulcan::triangulation(&quot;topo.00t&quot;);
+print $tr-&gt;n_faces(), &quot; &quot;, $tr-&gt;n_nodes(), &quot;\n&quot;;
+print &quot;elevation of point [500, 600] is &quot; , $tr-&gt;get_elevation( 500.0, 600.0 ) , &quot;\n&quot;;</code></pre>
+<hr align="center">
+<a name="vulcanattributes" id="vulcanattributes"></a> 
+<h3>vulcan::tri_attributes</h3>
+<h4>Methods:</h4>
+<p><code>$attr = new vulcan::tri_attributes(file);</code></p>
+<p>Returns a way to access the attributes stored in a triangulation where 
+ <i>file</i> is the full path to the triangulation.</p>
+<p><code>$attr-&gt;is_ok();</code></p>
+<p>Returns true if the input triangulation is ok to edit.</p>
+<p><code><tt class="hcp7">$attr-&gt;put(name, value, type)</tt>;</code></p>
+<p>Add new attribute into the triangulation. Returns true if successful, 
+ false otherwise.</p>
+<p><code>$attr-&gt;clear();</code></p>
+<p>Remove all attributes from the triangulation.</p>
+<p><code><tt class="hcp7">$attr-&gt;delete_key(name)</tt>;</code></p>
+<p>Remove named attribute from the triangulation.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_string(name)</tt>;</code></p>
+<p>Return attributes value in string format.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_type(name)</tt> ;</code></p>
+<p>Return attributes type in string format.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_keys()</tt>;</code></p>
+<p>Return all attributes keys in string format.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_values()</tt>;</code></p>
+<p>Return all attributes values in string format.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_hash()</tt>;</code></p>
+<p>Return all attributes keys and values in a hash map.</p>
+<p><code><tt class="hcp7">$attr-&gt;exists(name)</tt>;</code></p>
+<p>Check if the attribute already exists in triangulation.</p>
+<p><code><tt class="hcp7">$attr-&gt;get_last_error()</tt>;</code></p>
+<p>Returns the last error.</p>
+<p><code><tt class="hcp7">$attr-&gt;save()</tt>;</code></p>
+<p>Save edited attributes into triangulation.</p>
+<hr align="center">
+<h4>Example 1:</h4>
+<pre>
+<code>use vulcan;
+my $attr = new vulcan::tri_attributes(&quot;E:\\fine.00t&quot;);
+unless ( $attr-&gt;is_ok() )
+{
+&#160;&#160;&#160;&#160;die &quot;Unable to load specified triangulation&quot;;
+}
+my $intVal &#160;&#160;= 10;
+my $dlVal &#160;&#160;&#160;= 10.55;
+my $boolVal &#160;= $intVal != $dlVal;
+my $strVal_1 = &quot;10&quot;;
+my $strVal_2 = &quot;10.33&quot;;
+my $strVal_3 = &quot;06/07/2012&quot;;
+print $attr-&gt;get_last_error() unless &#160;$attr-&gt;put( &quot;test1&quot;, $strVal_2, &quot;NOTYPE&quot; );</code></pre>
+<hr align="center">
+<h4>Example 2</h4>
+<p>This script reads a CSV file and assigns specific column contents as 
+ Attributes to triangulation files found on a given folder (Currently hard 
+ coded in the $foldername variable).</p>
+<pre>
+<code>use Lava;
+use vulcan;
+use File::Basename;
+use autodie;
+# Folder where triangulations are stored and CSV file name
+my $csvfile &#160;&#160;&#160;= &quot;tridata.csv&quot;;
+my $foldername = &quot;so_run1_scn4.tri&quot;;
+Lava::Show(&quot;Working ... Please wait&quot;);
+# Read CSV data where columns are: triname,au,cu,type,area,volume,thickness
+open my $if_fh, q{&lt;}, $csvfile;=&quot;&quot; while=&quot;&quot; (&lt;$if_fh=&quot;&quot;&gt;)
+{
+&#160;&#160;&#160;&#160;chomp;
+&#160;&#160;&#160;&#160;# Comma separated split
+&#160;&#160;&#160;&#160;my ($triname, $au, $cu, $type, $area, $volume, $thickness) = split /\s*,\s*/, $_;
+&#160;&#160;&#160;&#160;$data{ $triname }{au} &#160;&#160;&#160;&#160;= $au;
+&#160;&#160;&#160;&#160;$data{ $triname }{cu} &#160;&#160;&#160;&#160;= $cu;
+&#160;&#160;&#160;&#160;$data{ $triname }{type} &#160;&#160;= $type;
+&#160;&#160;&#160;&#160;$data{ $triname }{area} &#160;&#160;= $area;
+&#160;&#160;&#160;&#160;$data{ $triname }{volume} = $volume;
+&#160;&#160;&#160;&#160;$data{ $triname }{tonnes} = $thickness;
+}
+close $if_fh;
+# Cycle through all triangulations in folder and set attributes
+foreach my $trifile ( glob(&quot;$foldername/*.00t&quot;) )
+{
+&#160;&#160;&#160;&#160;my $triname = basename($trifile);
+&#160;&#160;&#160;&#160;if ( exists $data{$triname} )
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;setattributes( $foldername, $triname, $data{$triname}{au}, $data{$triname}{cu}, $data{$triname}{type}, $data{$triname}{'volume'}, $data{$triname}{tonnes});
+&#160;&#160;&#160;&#160;}
+&#160;&#160;&#160;&#160;else
+&#160;&#160;&#160;&#160;{
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print &quot;Data for $triname could not be found\n&quot;;
+&#160;&#160;&#160;&#160;}
+}
+# subroutine to set attributes to triangulations
+sub setattributes
+{
+&#160;&#160;&#160;&#160;my ( $foldername, $triname, $au, $cu, $type, $volume, $tonnes ) = @_;
+&#160;&#160;&#160;&#160;my $tri = new vulcan::tri_attributes(&quot;$foldername/$triname&quot;);
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;FileName&quot;, $triname, &#160;&#160;&#160;&quot;String&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;Folder&quot;, &#160;&#160;$foldername, &quot;String&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;Augrade&quot;, &#160;$au, &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;Double&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;Cugrade&quot;, &#160;$cu, &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;Double&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;OreType&quot;, &#160;$type, &#160;&#160;&#160;&#160;&#160;&#160;&quot;String&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;Volume&quot;, &#160;&#160;$volume, &#160;&#160;&#160;&#160;&quot;Double&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;put( &quot;Tonnes&quot;, &#160;&#160;$tonnes, &#160;&#160;&#160;&#160;&quot;Double&quot; );
+&#160;&#160;&#160;&#160;$tri-&gt;save();
+}</code></pre>
+<hr align="center">
+<h4>See also:</h4>
+<p><a href="LAVA_REFERENCE.HTM">Introduction</a><br>
+<a href="LAVA_FUNCTIONS.HTM">Functions</a><br>
+<a href="LAVA_EXAMPLE.HTM">Example</a><br>
+</p>
+<p>&#160;</p>
+<hr width="90%" align="center">
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

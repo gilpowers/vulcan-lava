@@ -1,0 +1,223 @@
+# ==============================================================================
+# Nombre:      topos_2027_r5.lava
+# Version:     5.2 (2027 R5)
+# Objetivo:    Importar topografias DWG por niveles seleccionados mediante
+#              checkboxes (incluyendo opcion "Seleccionar todo"), con ruta
+#              configurable y limpieza automatica de .00t residuales por delta.
+# Autor/Fecha: FMV-MP / 2026-12-26
+# Changelog:
+#   - R4: Migracion de ruta a servidor \\clflopfs01.yamana.local y limpieza de
+#         espacios en niveles.
+#   - [2026-12-26] R5 (2027): Panel de checkboxes por nivel + "Seleccionar todo";
+#                  ruta compatible con config_rutas.txt; limpieza exacta de .00t
+#                  comparando archivos antes y despues de importar.
+#   - [2026-12-26] v5.1: Soporte GPAN (ayudante_paneles.cgp: topos_niveles en
+#                  4 columnas) con respaldo automatico a Lava::Panel.
+#   - [2026-12-26] v5.2: Solo GPAN; error controlado si falta .cgp compilado.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use Macro;
+use File::Spec;
+use File::Basename qw(dirname);
+
+# ==============================================================================
+# CONFIGURACION DE RUTAS (Compatible con config_rutas.txt)
+# ==============================================================================
+my %CONFIG = (
+    TOPOS_RED => "\\\\clflopfs01.yamana.local\\Topografia\$\\25.-Topografia DWG",
+);
+
+my $archivo_config = File::Spec->catfile(dirname(__FILE__), "config_rutas.txt");
+if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
+    while (my $line = <$fh>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        }
+    }
+    close($fh);
+}
+
+# ==============================================================================
+# LISTA DE NIVELES PREDEFINIDOS
+# ==============================================================================
+my @niveles = qw(
+    540 560 580 590 610 620 650 670 690 700
+    720 740 760 780 795 810 830 840 870 900
+    920 940 955 960 975 990 1000 1020 1040 1060
+    1080 1090 1100 1105 1125 1145 1165 1185 1200
+);
+
+# ==============================================================================
+# PANEL DE CHECKBOXES POR NIVEL + "SELECCIONAR TODO"
+# ==============================================================================
+my %sel_nivel;
+foreach my $n (@niveles) { $sel_nivel{$n} = 0; }
+my $sel_todo = 0;
+my $cgp_file = File::Spec->catfile(dirname(__FILE__), "ayudante_paneles.cgp");
+
+if (!-e $cgp_file) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+my $gp = new Lava::Gpan();
+$gp->set_number("chk_todo", 0);
+foreach my $n (@niveles) {
+    $gp->set_number("chk_$n", 0);
+}
+my $btn = $gp->display_panel($cgp_file, "topos_niveles", "");
+exit 0 unless $btn eq "ok";
+$sel_todo = $gp->get_number("chk_todo");
+foreach my $n (@niveles) {
+    $sel_nivel{$n} = $gp->get_number("chk_$n");
+}
+
+my @niveles_a_importar = $sel_todo
+    ? @niveles
+    : grep { $sel_nivel{$_} } @niveles;
+
+if (!@niveles_a_importar) {
+    Lava::Message("No se selecciono ningun nivel.");
+    exit 0;
+}
+
+# Fecha chilena para descripcion de la layer
+my ($day, $month, $year) = (localtime)[3, 4, 5];
+$year += 1900;
+my @meses = qw(Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic);
+my $current_date      = sprintf("%02d-%s-%d", $day, $meses[$month], $year);
+my $layer_description = "Importado el $current_date";
+
+# ==============================================================================
+# FOTO INICIAL DE ARCHIVOS .00t ANTES DE IMPORTAR
+# ==============================================================================
+sub listar_00t_locales {
+    my %mapa;
+    opendir(my $dh, ".") or return %mapa;
+    while (my $f = readdir($dh)) {
+        $mapa{$f} = 1 if -f $f && $f =~ /\.00t$/i;
+    }
+    closedir($dh);
+    return %mapa;
+}
+
+my %antes_00t = listar_00t_locales();
+
+# ==============================================================================
+# IMPORTACION DE DWG POR NIVEL
+# ==============================================================================
+my $datum0_val = [
+    ["ASCII"], ["AutoCAD (dwg,dxf,dxb)"], ["CSV (Databases)"], ["Datamine"],
+    ["DTED Elevation Data"], ["Easimine"], ["Gemcom"], ["Geocomp"],
+    ["Geosoft"], ["LIDAR"], ["Micromine"], ["MicroStation"],
+    ["MineSight"], ["Minex"], ["Phodat"], ["Surpac"]
+];
+my $datum0_sel = ["0","4","0","0","0","0","0","0","0","0","0","0","0","0","0","0"];
+my $datum1_val = [
+    ["Design Strings/Grids/Triangulations (dwg,dxf,dxb)"],
+    ["Design Strings (dxf)"],
+    ["ICF Tables Setup"],
+    ["Triangulations (dxf)"]
+];
+my $datum1_sel = ["4","0","0","0"];
+
+my ($importados, $faltantes) = (0, 0);
+
+foreach my $layer (@niveles_a_importar) {
+    my $ruta_cad = "$CONFIG{TOPOS_RED}\\$layer";
+    my $cad      = "$ruta_cad\\$layer.dwg";
+
+    if (-d $ruta_cad && -e $cad) {
+        RunMenu("FILES_IMPEXP_IMPORT", "ignore",
+            sub {
+                PanelResults("import",
+                    "button_pressed" => "ok",
+                    "datum0" => { "selection2" => $datum0_sel, "value" => $datum0_val },
+                    "datum1" => { "selection2" => $datum1_sel, "value" => $datum1_val }
+                );
+            },
+            sub {
+                PanelResults("ImportDwg",
+                    "line"           => "",
+                    "button_pressed" => "ok",
+                    "tab_value"      => "advSel_tab",
+                    "options"        => {
+                        "single_layer2"               => "$layer",
+                        "max_tris_per_triangulations" => "500000",
+                        "layer_description1"          => "",
+                        "use_single_layer"            => "1",
+                        "layer_description2"          => "$layer_description",
+                        "use_dgd"                     => "0",
+                        "triangulate_extrusions"      => "0",
+                        "signsx"                      => "0",
+                        "swapxy"                      => "0",
+                        "db_file"                     => "",
+                        "maintain_position"           => "0",
+                        "signsy"                      => "0",
+                        "ignore_units"                => "1",
+                        "signsz"                      => "0",
+                        "single_layer1"               => "",
+                        "split_triangulations"        => "0"
+                    },
+                    "advSel_tab" => {
+                        "is_dgn_file"             => "",
+                        "multiple_files"          => { "selection2" => ["0"], "value" => [["$layer.dwg"]] },
+                        "multiple_selected_files" => { "selection2" => ["0"], "value" => [["$cad"]] },
+                        "dir_selector"            => "$ruta_cad"
+                    }
+                );
+            },
+            sub {
+                PanelResults("MultiLayerLoaderPanel",
+                    "line"           => "",
+                    "button_pressed" => "replace",
+                    "actual_text"    => "Layer $layer already exists.",
+                    "apply_always"   => "1"
+                );
+            },
+            sub {
+                PanelResults("MultipleOverwrite",
+                    "line"           => "",
+                    "button_pressed" => "ok",
+                    "actual_text"    => "Triangulation 0.00t already exists.  Would you like to overwrite 0.00t?",
+                    "apply_always"   => "1"
+                );
+            },
+            sub {
+                PanelResults("import",
+                    "button_pressed" => "cancel",
+                    "datum0" => { "selection2" => $datum0_sel, "value" => $datum0_val },
+                    "datum1" => { "selection2" => $datum1_sel, "value" => $datum1_val }
+                );
+            },
+            "FINISH"
+        );
+        $importados++;
+    } else {
+        $faltantes++;
+    }
+}
+
+# ==============================================================================
+# LIMPIEZA DE .00t RESIDUALES (SOLO LOS NUEVOS CREADOS DURANTE LA IMPORTACION)
+# ==============================================================================
+my %despues_00t = listar_00t_locales();
+my $eliminados  = 0;
+foreach my $f (keys %despues_00t) {
+    if (!$antes_00t{$f}) {
+        unlink $f and $eliminados++;
+    }
+}
+
+Lava::Message(
+    "Topografias 2027 R5 completado:\n" .
+    "- Niveles importados: $importados\n" .
+    "- No encontrados: $faltantes\n" .
+    "- Archivos .00t residuales eliminados: $eliminados"
+);

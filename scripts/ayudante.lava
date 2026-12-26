@@ -1,0 +1,67 @@
+# ==============================================================================
+# Nombre:      ayudante.lava
+# Version:     2.2
+# Objetivo:    Menu principal orquestador (producto) de la suite vulcan-lava.
+#              Usa paneles GPAN (ayudante_paneles.cgp) con error controlado si
+#              aun no ha sido compilado.
+# Autor/Fecha: 2026-12-26
+# Changelog:
+#   - [2026-12-26] v1.0: Prototipo inicial con subpaneles de seleccion.
+#   - [2026-12-26] v2.0: Ensamblado completo con llamadas modulares (do) a
+#                  todos los scripts de scripts/ y soporte GPAN (ayudante_menu).
+#   - [2026-12-26] v2.1: Solo GPAN (sin respaldo Lava::Panel); error controlado
+#                  si falta ayudante_paneles.cgp.
+#   - [2026-12-26] v2.2: Menu principal convertido a botones directos (1 clic)
+#                  y usuario mostrado en editbox readonly (txt_usuario).
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use File::Spec;
+use File::Basename qw(dirname);
+
+my $SCRIPT_DIR = dirname(__FILE__);
+$SCRIPT_DIR = "." if !defined $SCRIPT_DIR || $SCRIPT_DIR eq "";
+my $CGP_FILE   = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+my $usuario    = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
+
+my %MODULOS = (
+    "btn_vis"     => "visualizar_por_bloque.lava",
+    "btn_subidor" => "subidor.lava",
+    "btn_topos"   => "topos_2027_r5.lava",
+    "btn_csv"     => "importar_csv_generico.lava",
+    "btn_geol"    => "geologia_generico.lava",
+    "btn_inv"     => "generar_inventario.lava",
+    "btn_py"      => "launcher_gui.py",
+);
+
+if (!-e $CGP_FILE) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+my $gpan = new Lava::Gpan();
+$gpan->set_string("txt_usuario", $usuario);
+my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
+exit 0 if !defined $btn || $btn eq "cancel" || !exists $MODULOS{$btn};
+
+my $archivo = $MODULOS{$btn};
+my $ruta    = File::Spec->catfile($SCRIPT_DIR, $archivo);
+
+if (!-e $ruta) {
+    Lava::Error("No se encontro el modulo:\n$ruta");
+    exit 0;
+}
+
+if ($archivo =~ /\.py$/i) {
+    system("start", "", "python", $ruta);
+} else {
+    my $ok = do $ruta;
+    if ($@) {
+        Lava::Error("Error de ejecucion en $archivo:\n$@");
+    } elsif (!defined $ok && $!) {
+        Lava::Error("No se pudo cargar $archivo:\n$!");
+    }
+}

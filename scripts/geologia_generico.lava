@@ -1,0 +1,254 @@
+# ==============================================================================
+# Nombre:      geologia_generico.lava
+# Version:     1.4
+# Objetivo:    Modulo unificado de Geologia (Canaletas y Sondajes) con dos
+#              funciones: Actualizar desde red (por fecha de modificacion) y
+#              Cargar en Vulcan (todas o una BD especifica).
+# Autor/Fecha: 2026-12-26
+# Changelog:
+#   - [2026-12-26] v1.0: Unificacion de Actualizar_Canalas 1.py,
+#                  Canaletas_Total 1.lava y allDrillholes3-1.lava en Lava.
+#   - [2026-12-26] v1.1: Soporte GPAN (ayudante_paneles.cgp: geol_menu,
+#                  geol_tipo, geol_bd) con respaldo automatico a Lava::Panel.
+#   - [2026-12-26] v1.2: Solo GPAN; error controlado si falta .cgp compilado.
+#   - [2026-12-26] v1.3: geol_menu y geol_tipo con botones directos; lbl_info
+#                  cambiado a editbox readonly txt_info.
+#   - [2026-12-26] v1.4: Flujo unificado en geol_menu con checkboxes
+#                  (chk_canaletas, chk_sondajes) y 2 botones verticales
+#                  (btn_cargar, btn_act_cargar); eliminado geol_tipo.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use Macro;
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
+use File::Spec;
+use File::Basename qw(dirname);
+
+# ==============================================================================
+# CONFIGURACION DE RUTAS (Valores por defecto; se pueden sobreescribir con
+# config_rutas.txt en la misma carpeta del script)
+# ==============================================================================
+my %CONFIG = (
+    CANALETAS_RED   => "\\\\clflopfs01.yamana.local\\Recursos_Geo\\01_BD_CANALETAS",
+    CANALETAS_LOCAL => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\01_BD_CANALETAS",
+    SONDAJES_RED    => "\\\\clflopfs01.yamana.local\\Recursos_Geo\\02_BD_SONDAJES",
+    SONDAJES_LOCAL  => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\02_BD_SONDAJES",
+);
+
+# Lectura opcional desde archivo externo (formato: CLAVE=VALOR)
+my $archivo_config = File::Spec->catfile(dirname(__FILE__), "config_rutas.txt");
+if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
+    while (my $line = <$fh>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        }
+    }
+    close($fh);
+}
+
+# ==============================================================================
+# SUBRUTINAS AUXILIARES
+# ==============================================================================
+sub listar_isis {
+    my ($carpeta, $patron_regex) = @_;
+    my @archivos;
+    return () unless -d $carpeta;
+
+    opendir(my $dh, $carpeta) or return ();
+    while (my $entry = readdir($dh)) {
+        next if $entry =~ /^\.\.?$/;
+        next unless $entry =~ $patron_regex;
+        push @archivos, $entry;
+    }
+    closedir($dh);
+    return sort @archivos;
+}
+
+sub actualizar_carpeta {
+    my ($etiqueta, $dir_red, $dir_local, $patron_regex) = @_;
+    my ($copiados, $omitidos, $errores) = (0, 0, 0);
+
+    if (!-d $dir_red) {
+        Lava::Error("No se puede acceder a la ruta de red ($etiqueta):\n$dir_red");
+        return (0, 0, 1);
+    }
+
+    mkpath($dir_local) unless -d $dir_local;
+
+    my @isis_files = listar_isis($dir_red, $patron_regex);
+    foreach my $isis (@isis_files) {
+        (my $isix = $isis) =~ s/\.isis$/.isix/i;
+        foreach my $nombre ($isis, $isix) {
+            my $src = File::Spec->catfile($dir_red,   $nombre);
+            my $dst = File::Spec->catfile($dir_local, $nombre);
+            next unless -f $src;
+
+            my $mtime_src = (stat($src))[9] || 0;
+            my $mtime_dst = (-f $dst) ? ((stat($dst))[9] || 0) : -1;
+
+            if (!-f $dst || $mtime_src > $mtime_dst) {
+                if (copy($src, $dst)) {
+                    $copiados++;
+                } else {
+                    $errores++;
+                }
+            } else {
+                $omitidos++;
+            }
+        }
+    }
+    return ($copiados, $omitidos, $errores);
+}
+
+sub abrir_y_cargar_isis {
+    my ($db_path, $line_style, $collar_colour) = @_;
+
+    SetActiveWindow("PRIMARY");
+
+    RunMenu("GEOL_DRILL_OPEN", "abort",
+        sub { SetActiveWindow("PRIMARY"); },
+        sub { SetActiveWindow("PRIMARY"); },
+        sub { SetActiveWindow("PRIMARY"); },
+        sub {
+            PanelResults("GEOL_OpenDB",
+                "odbc_design"         => "",
+                "button_pressed"      => "ok",
+                "smooth"              => "0",
+                "db_file"             => $db_path,
+                "db_type"             => "isis_file",
+                "points_per_interval" => "10"
+            );
+        },
+        "FINISH"
+    ) || die "Error al abrir BD: $db_path\n";
+
+    RunMenu("GEOL_DRILL_LOAD", "abort",
+        sub { SetActiveWindow("PRIMARY"); },
+        sub { SetActiveWindow("PRIMARY"); },
+        sub { SetActiveWindow("PRIMARY"); },
+        sub {
+            PanelResults("GEOL_Loadby",
+                "scale_schema"               => "",
+                "line_style"                 => $line_style,
+                "collar_colour"              => $collar_colour,
+                "save_tri_folder"            => "",
+                "restrict"                   => "0",
+                "method"                     => "Name",
+                "schema"                     => "AU",
+                "load_to_isis"               => "0",
+                "exclusion_file"             => "",
+                "button_pressed"             => "ok",
+                "location_only"              => "0",
+                "one_key"                    => "1",
+                "display_discs"              => "0",
+                "Extents"                    => [ ["", "", "0.000000"], ["", "", "2500.000000"] ],
+                "Conditions1"                => [ ["HOLEID", "*"] ],
+                "section_width"              => "",
+                "save_discs"                 => "0",
+                "Conditions2"                => [ ["", ""], ["", ""], ["", ""] ],
+                "selection_file"             => "",
+                "odbc_cache_warning_visible" => "0",
+                "filter_file"                => "",
+                "filter_name"                => ""
+            );
+        },
+        "FINISH"
+    ) || die "Error al cargar BD: $db_path\n";
+}
+
+# ==============================================================================
+# PANEL PRINCIPAL DE GEOLOGIA
+# ==============================================================================
+my $cgp_file = File::Spec->catfile(dirname(__FILE__), "ayudante_paneles.cgp");
+
+if (!-e $cgp_file) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+my $gp = new Lava::Gpan();
+$gp->set_number("chk_canaletas", 1);
+$gp->set_number("chk_sondajes",  1);
+my $btn = $gp->display_panel($cgp_file, "geol_menu", "");
+exit 0 if !defined $btn || ($btn ne "btn_cargar" && $btn ne "btn_act_cargar");
+
+my $usar_canaletas = $gp->get_number("chk_canaletas");
+my $usar_sondajes  = $gp->get_number("chk_sondajes");
+
+if (!$usar_canaletas && !$usar_sondajes) {
+    Lava::Error("Debe seleccionar al menos Canaletas o Sondajes.");
+    exit 0;
+}
+
+my @tipos_sel;
+if ($usar_canaletas) {
+    push @tipos_sel, {
+        nombre         => "Canaletas",
+        dir_red        => $CONFIG{CANALETAS_RED},
+        dir_local      => $CONFIG{CANALETAS_LOCAL},
+        patron         => qr/\.chn\.isis$/i,
+        line_style     => "20",
+        default_colour => "1",
+    };
+}
+if ($usar_sondajes) {
+    push @tipos_sel, {
+        nombre         => "Sondajes",
+        dir_red        => $CONFIG{SONDAJES_RED},
+        dir_local      => $CONFIG{SONDAJES_LOCAL},
+        patron         => qr/\.(?:son|ddh)\.isis$/i,
+        line_style     => "40",
+        default_colour => "1",
+    };
+}
+
+my @resumen;
+if ($btn eq "btn_act_cargar") {
+    foreach my $t (@tipos_sel) {
+        my ($c, $o, $e) = actualizar_carpeta(
+            $t->{nombre}, $t->{dir_red}, $t->{dir_local}, $t->{patron}
+        );
+        push @resumen, "$t->{nombre} actualizacion: $c copiados, $o sin cambios, $e errores";
+    }
+}
+
+foreach my $t (@tipos_sel) {
+    my @disponibles = listar_isis($t->{dir_local}, $t->{patron});
+    if (!@disponibles) {
+        Lava::Error("No se encontraron archivos ISIS de $t->{nombre} en:\n$t->{dir_local}");
+        next;
+    }
+
+    my @opciones_bd = ("-- TODAS --", @disponibles);
+    my $bd_sel = $opciones_bd[0];
+
+    my $gp_bd = new Lava::Gpan();
+    $gp_bd->set_string("txt_info", "$t->{nombre} (" . scalar(@disponibles) . " disponibles)");
+    $gp_bd->set_string("cmb_bd.list", join("\n", @opciones_bd));
+    $gp_bd->set_string("cmb_bd.edit", $bd_sel);
+    my $btn_bd = $gp_bd->display_panel($cgp_file, "geol_bd", "");
+    next unless defined $btn_bd && $btn_bd eq "ok";
+    $bd_sel = $gp_bd->get_string("cmb_bd");
+
+    my @a_cargar = ($bd_sel eq "-- TODAS --") ? @disponibles : ($bd_sel);
+    foreach my $bd (@a_cargar) {
+        my $ruta_completa = File::Spec->catfile($t->{dir_local}, $bd);
+        my $colour = ($bd =~ /^alhall\.son\.isis$/i) ? "4" : $t->{default_colour};
+        abrir_y_cargar_isis($ruta_completa, $t->{line_style}, $colour);
+    }
+
+    push @resumen, "$t->{nombre} carga: " . scalar(@a_cargar) . " BD cargadas";
+}
+
+SetActiveWindow("PRIMARY");
+if (@resumen) {
+    Lava::Message("Proceso de Geologia completado:\n- " . join("\n- ", @resumen));
+} else {
+    Lava::Message("No se cargaron bases de datos de Geologia.");
+}

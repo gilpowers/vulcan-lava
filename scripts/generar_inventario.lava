@@ -1,0 +1,442 @@
+# ==============================================================================
+# Nombre:      generar_inventario.lava
+# Version:     1.3
+# Objetivo:    Generar inventario completo extrayendo TODOS los atributos de
+#              solidos (.00t, con Anio/Mes) y lineas (layers cargadas), ademas
+#              de cavidades (XYZ 0 m) y cruce por Modelo/Bloque/Topos (+-10 m).
+# Autor/Fecha: 2026-12-26
+# Changelog:
+#   - [2026-12-26] v1.0: Lectura de solidos .00t (Bloque, Base_Z, Techo_Z).
+#   - [2026-12-26] v1.1: Seleccion de layers por checkbox, inventario_objetos.csv
+#                  y cruce por Modelo y Bloque en inventario_bloques.csv.
+#   - [2026-12-26] v1.2: Agregado escaneo de cavidades (excluyendo 'Superficie')
+#                  en inventario_cavidades.csv y cruce espacial 3D (margen 0 m).
+#   - [2026-12-26] v1.3: Extraccion de TODOS los atributos dinamicos de .00t y
+#                  lineas, Year/Mes de solidos, Vetas y columna Bloques_Asociados.
+#   - [2026-12-26] v1.4: Reutiliza inventario_cavidades.csv existente por defecto
+#                  (checkbox opcional para recalcular cavidades grandes).
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use vulcan;
+use File::Spec;
+use File::Basename qw(dirname basename);
+
+# ==============================================================================
+# CONFIGURACION (Compatible con config_rutas.txt)
+# ==============================================================================
+my $SCRIPT_DIR = "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts";
+
+my %CONFIG = (
+    SOLIDOS_DIR          => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\ejemplos\\elementos\\Solidos_Oficiales_Budget_2027.tri",
+    CAVIDADES_DIR        => "D:\\Vulcan_MFL\\Felipe_LP\\MOD_CAV_LITE.tri",
+    INVENTARIO_SOLIDOS   => File::Spec->catfile($SCRIPT_DIR, "inventario_solidos.csv"),
+    INVENTARIO_OBJETOS   => File::Spec->catfile($SCRIPT_DIR, "inventario_objetos.csv"),
+    INVENTARIO_CAVIDADES => File::Spec->catfile($SCRIPT_DIR, "inventario_cavidades.csv"),
+    INVENTARIO_BLOQUES   => File::Spec->catfile($SCRIPT_DIR, "inventario_bloques.csv"),
+    ATTR_BLOQUE          => "Bloque",
+    ATTR_VETA            => "Veta",
+    TOPOS_MARGEN         => 10,
+    CAVIDADES_MARGEN     => 0,
+);
+
+my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
+    while (my $line = <$fh_cfg>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        }
+    }
+    close($fh_cfg);
+}
+
+my @NIVELES_TOPO = qw(
+    540 560 580 590 610 620 650 670 690 700
+    720 740 760 780 795 810 830 840 870 900
+    920 940 955 960 975 990 1000 1020 1040 1060
+    1080 1090 1100 1105 1125 1145 1165 1185 1200
+);
+
+# ==============================================================================
+# SUBRUTINAS
+# ==============================================================================
+sub limpiar_csv {
+    my ($val) = @_;
+    return "" unless defined $val;
+    $val =~ s/[;\r\n]+/ /g;
+    $val =~ s/^\s+|\s+$//g;
+    return $val;
+}
+
+sub normalizar_modelo {
+    my ($nombre, $modelos_00t_ref) = @_;
+    my $limpio = lc($nombre);
+    $limpio =~ s/^aux_ejes_budget_\d+_//;
+    $limpio =~ s/^las_//;
+    $limpio =~ s/_//g;
+
+    foreach my $m (@$modelos_00t_ref) {
+        (my $m_cmp = lc($m)) =~ s/_//g;
+        return $m if $limpio eq $m_cmp;
+    }
+    return $nombre;
+}
+
+sub recolectar_00t {
+    my ($dir, $lista_ref, $excluir_superficie) = @_;
+    opendir(my $dh, $dir) or return;
+    while (my $entry = readdir($dh)) {
+        next if $entry =~ /^\.\.?$/;
+        next if $excluir_superficie && $entry =~ /^superficie$/i;
+        my $full = File::Spec->catfile($dir, $entry);
+        if (-d $full) {
+            recolectar_00t($full, $lista_ref, $excluir_superficie);
+        } elsif (-f $full && $entry =~ /\.00t$/i) {
+            push @$lista_ref, $full;
+        }
+    }
+    closedir($dh);
+}
+
+sub extraer_year_mes {
+    my ($ruta, $dir_modelo) = @_;
+    my $rel = File::Spec->abs2rel($ruta, $dir_modelo);
+    my @parts = File::Spec->splitdir($rel);
+    my $year = (@parts >= 3) ? $parts[0] : "";
+    my $mes  = (@parts >= 3) ? $parts[1] : "";
+    $mes =~ s/\.tri$//i;
+    return ($year, $mes);
+}
+
+sub obtener_atributos_00t {
+    my ($ruta) = @_;
+    my %res;
+    my $attr = new vulcan::tri_attributes($ruta);
+    return %res unless $attr && $attr->is_ok();
+
+    my %hash = $attr->get_hash();
+    foreach my $k (keys %hash) {
+        $res{$k} = limpiar_csv($hash{$k});
+    }
+    return %res;
+}
+
+sub obtener_bbox_xyz {
+    my ($ruta) = @_;
+    my $tri = new Triangulation($ruta);
+    return () unless $tri && $tri->is_valid();
+
+    my $n = $tri->points();
+    return () unless $n > 0;
+
+    my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);
+    for (my $i = 0; $i < $n; $i++) {
+        my ($x, $y, $z) = $tri->point($i);
+        $min_x = $x if !defined($min_x) || $x < $min_x;
+        $max_x = $x if !defined($max_x) || $x > $max_x;
+        $min_y = $y if !defined($min_y) || $y < $min_y;
+        $max_y = $y if !defined($max_y) || $y > $max_y;
+        $min_z = $z if !defined($min_z) || $z < $min_z;
+        $max_z = $z if !defined($max_z) || $z > $max_z;
+    }
+    return ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);
+}
+
+sub cajas_intersectan {
+    my ($b, $c, $margen) = @_;
+    return ($b->{max_x} + $margen >= $c->{min_x} && $b->{min_x} - $margen <= $c->{max_x})
+        && ($b->{max_y} + $margen >= $c->{min_y} && $b->{min_y} - $margen <= $c->{max_y})
+        && ($b->{max_z} + $margen >= $c->{min_z} && $b->{min_z} - $margen <= $c->{max_z});
+}
+
+# ==============================================================================
+# 1. SELECCION DE LAYERS CARGADAS EN VULCAN (CHECKBOXES)
+# ==============================================================================
+my %layers_cargadas;
+for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+    $layers_cargadas{ $s->layer() } = 1;
+}
+my @lista_layers = sort keys %layers_cargadas;
+my @layers_elegidas = ();
+my $recalcular_cav = (-e $CONFIG{INVENTARIO_CAVIDADES}) ? 0 : 1;
+
+if (@lista_layers || -e $CONFIG{INVENTARIO_CAVIDADES}) {
+    my %chk_layer;
+    foreach my $l (@lista_layers) { $chk_layer{$l} = 0; }
+    my $sel_todas_layers = 0;
+
+    my $panel_l = new Lava::Panel;
+    if (@lista_layers) {
+        $panel_l->text("Seleccione las layers cargadas a incluir en el inventario:", "hi");
+        foreach my $l (@lista_layers) {
+            $panel_l->logical_button($l, \$chk_layer{$l});
+        }
+        $panel_l->logical_button("Seleccionar todas las layers", \$sel_todas_layers);
+    }
+    $panel_l->logical_button("Recalcular cavidades .00t (lento; desmarcado reutiliza CSV)", \$recalcular_cav);
+    $panel_l->execute("Inventario - Opciones") or exit 0;
+
+    @layers_elegidas = $sel_todas_layers
+        ? @lista_layers
+        : grep { $chk_layer{$_} } @lista_layers;
+}
+
+# ==============================================================================
+# 2. ESCANEO DE SOLIDOS (.00t) CON TODOS SUS ATRIBUTOS + ANIO/MES
+# ==============================================================================
+if (!-d $CONFIG{SOLIDOS_DIR}) {
+    Lava::Error("No existe la carpeta de solidos:\n$CONFIG{SOLIDOS_DIR}");
+    exit 0;
+}
+
+opendir(my $dh_root, $CONFIG{SOLIDOS_DIR}) or die "No se pudo abrir $CONFIG{SOLIDOS_DIR}\n";
+my @modelos_00t = sort grep {
+    $_ !~ /^\./ && -d File::Spec->catfile($CONFIG{SOLIDOS_DIR}, $_)
+} readdir($dh_root);
+closedir($dh_root);
+
+my %resumen;       # $resumen{$modelo}{$bloque} = { min_z, max_z, bbox, solidos, lineas, vetas => {} }
+my @filas_solidos; # Registros en memoria para alinear columnas dinamicas
+my %claves_tri_attrs;
+my ($total_00t, $total_be) = (0, 0);
+
+foreach my $modelo (@modelos_00t) {
+    my $dir_modelo = File::Spec->catfile($CONFIG{SOLIDOS_DIR}, $modelo);
+    my @archivos;
+    recolectar_00t($dir_modelo, \@archivos, 0);
+
+    foreach my $ruta (sort @archivos) {
+        $total_00t++;
+        my $nombre       = basename($ruta);
+        my ($year, $mes) = extraer_year_mes($ruta, $dir_modelo);
+        my %attrs        = obtener_atributos_00t($ruta);
+
+        my ($bloque, $veta) = ("", "");
+        foreach my $k (keys %attrs) {
+            $claves_tri_attrs{$k} = 1;
+            $bloque = $attrs{$k} if lc($k) eq lc($CONFIG{ATTR_BLOQUE});
+            $veta   = $attrs{$k} if lc($k) eq lc($CONFIG{ATTR_VETA});
+        }
+
+        my $es_be = ($nombre =~ /^BE/i) ? 1 : 0;
+        my @bbox  = obtener_bbox_xyz($ruta);
+        my ($base_z, $techo_z) = ("", "");
+
+        my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
+        $resumen{$modelo}{$blk_key}{solidos}++;
+        $resumen{$modelo}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
+
+        if (@bbox) {
+            my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
+            my $bb = $resumen{$modelo}{$blk_key}{bbox};
+            if (!$bb) {
+                $resumen{$modelo}{$blk_key}{bbox} = {
+                    min_x => $min_x, max_x => $max_x,
+                    min_y => $min_y, max_y => $max_y,
+                    min_z => $min_z, max_z => $max_z,
+                };
+            } else {
+                $bb->{min_x} = $min_x if $min_x < $bb->{min_x};
+                $bb->{max_x} = $max_x if $max_x > $bb->{max_x};
+                $bb->{min_y} = $min_y if $min_y < $bb->{min_y};
+                $bb->{max_y} = $max_y if $max_y > $bb->{max_y};
+                $bb->{min_z} = $min_z if $min_z < $bb->{min_z};
+                $bb->{max_z} = $max_z if $max_z > $bb->{max_z};
+            }
+
+            if ($es_be) {
+                $base_z  = sprintf("%.2f", $min_z);
+                $techo_z = sprintf("%.2f", $max_z);
+                $total_be++;
+                my $cur_min = $resumen{$modelo}{$blk_key}{min_z};
+                my $cur_max = $resumen{$modelo}{$blk_key}{max_z};
+                $resumen{$modelo}{$blk_key}{min_z} = $base_z  if !defined($cur_min) || $base_z < $cur_min;
+                $resumen{$modelo}{$blk_key}{max_z} = $techo_z if !defined($cur_max) || $techo_z > $cur_max;
+            }
+        }
+
+        push @filas_solidos, {
+            modelo => $modelo, year => $year, mes => $mes,
+            archivo => $nombre, ruta => $ruta, es_be => $es_be,
+            base_z => $base_z, techo_z => $techo_z, attrs => \%attrs,
+        };
+    }
+}
+
+my @cols_tri = sort keys %claves_tri_attrs;
+open(my $out_sol, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_SOLIDOS})
+    or die "No se pudo crear $CONFIG{INVENTARIO_SOLIDOS}: $!\n";
+print $out_sol join(";", "Modelo", "Year", "Mes", "Archivo", "Ruta_Completa", "Es_BE", "Base_Z", "Techo_Z", @cols_tri) . "\n";
+foreach my $row (@filas_solidos) {
+    my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_tri;
+    print $out_sol join(";",
+        $row->{modelo}, $row->{year}, $row->{mes}, $row->{archivo},
+        $row->{ruta}, $row->{es_be}, $row->{base_z}, $row->{techo_z}, @vals_attr
+    ) . "\n";
+}
+close($out_sol);
+
+# ==============================================================================
+# 3. ESCANEO O REUTILIZACION DE CAVIDADES (.00t EN MOD_CAV_LITE.tri)
+# ==============================================================================
+my @cavidades = ();
+if (!$recalcular_cav && -e $CONFIG{INVENTARIO_CAVIDADES}) {
+    if (open(my $in_cav, "<:encoding(UTF-8)", $CONFIG{INVENTARIO_CAVIDADES})) {
+        my $hdr = <$in_cav>;
+        while (my $line = <$in_cav>) {
+            $line =~ s/[\r\n]+$//;
+            next if $line eq "";
+            my @c = split(/;/, $line, -1);
+            next unless @c >= 8;
+            push @cavidades, {
+                nombre => $c[0], ruta  => $c[1],
+                min_x  => $c[2], max_x => $c[3],
+                min_y  => $c[4], max_y => $c[5],
+                min_z  => $c[6], max_z => $c[7],
+            };
+        }
+        close($in_cav);
+    }
+}
+elsif (-d $CONFIG{CAVIDADES_DIR}) {
+    my @cav_files;
+    recolectar_00t($CONFIG{CAVIDADES_DIR}, \@cav_files, 1);
+
+    open(my $out_cav, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_CAVIDADES})
+        or die "No se pudo crear $CONFIG{INVENTARIO_CAVIDADES}: $!\n";
+    print $out_cav "Archivo;Ruta_Completa;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
+
+    foreach my $ruta (sort @cav_files) {
+        my @bbox = obtener_bbox_xyz($ruta);
+        next unless @bbox;
+        my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
+        my $nombre = basename($ruta);
+
+        push @cavidades, {
+            nombre => $nombre,
+            ruta   => $ruta,
+            min_x  => $min_x, max_x => $max_x,
+            min_y  => $min_y, max_y => $max_y,
+            min_z  => $min_z, max_z => $max_z,
+        };
+
+        print $out_cav join(";",
+            $nombre, $ruta,
+            sprintf("%.2f", $min_x), sprintf("%.2f", $max_x),
+            sprintf("%.2f", $min_y), sprintf("%.2f", $max_y),
+            sprintf("%.2f", $min_z), sprintf("%.2f", $max_z)
+        ) . "\n";
+    }
+    close($out_cav);
+}
+
+# ==============================================================================
+# 4. ESCANEO DE LINEAS EN LAYERS SELECCIONADAS CON TODOS SUS ATRIBUTOS
+# ==============================================================================
+my @filas_objetos;
+my %claves_obj_attrs;
+my $total_objetos = 0;
+
+foreach my $layer_sel (@layers_elegidas) {
+    my $modelo_norm = normalizar_modelo($layer_sel, \@modelos_00t);
+
+    for (my $s = new Lava::Selection("by layer", $layer_sel); $s->has_more(); $s->next()) {
+        $total_objetos++;
+        my $obj_name = limpiar_csv($s->name());
+        my $desc     = limpiar_csv($s->description());
+        my $group    = limpiar_csv($s->group());
+        my $feature  = limpiar_csv($s->feature());
+        my $value    = limpiar_csv($s->value());
+
+        my %obj_attrs;
+        my ($bloque, $veta) = ("", "");
+
+        my $attr = $s->attributes();
+        if ($attr) {
+            foreach my $tpl ($attr->get_templates()) {
+                foreach my $k ($attr->get_template_attributes($tpl)) {
+                    my $col = "$tpl:$k";
+                    my $val = limpiar_csv($attr->get($tpl, $k));
+                    $obj_attrs{$col} = $val;
+                    $claves_obj_attrs{$col} = 1;
+
+                    $bloque = $val if lc($k) eq lc($CONFIG{ATTR_BLOQUE}) && $val ne "";
+                    $veta   = $val if lc($k) eq lc($CONFIG{ATTR_VETA})   && $val ne "";
+                }
+            }
+        }
+
+        push @filas_objetos, {
+            modelo => $modelo_norm, layer => $layer_sel,
+            obj_name => $obj_name, desc => $desc, group => $group,
+            feature => $feature, value => $value, attrs => \%obj_attrs,
+        };
+
+        my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
+        $resumen{$modelo_norm}{$blk_key}{lineas}++;
+        $resumen{$modelo_norm}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
+    }
+}
+
+my @cols_obj = sort keys %claves_obj_attrs;
+open(my $out_obj, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_OBJETOS})
+    or die "No se pudo crear $CONFIG{INVENTARIO_OBJETOS}: $!\n";
+print $out_obj join(";", "Modelo", "Layer", "Object_Name", "Description", "Group", "Feature", "Value", @cols_obj) . "\n";
+foreach my $row (@filas_objetos) {
+    my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_obj;
+    print $out_obj join(";",
+        $row->{modelo}, $row->{layer}, $row->{obj_name}, $row->{desc},
+        $row->{group}, $row->{feature}, $row->{value}, @vals_attr
+    ) . "\n";
+}
+close($out_obj);
+
+# ==============================================================================
+# 5. RESUMEN POR MODELO Y BLOQUE + VETAS + TOPOS (+-10 m) + CAVIDADES (XYZ 0 m)
+# ==============================================================================
+open(my $out_blk, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_BLOQUES})
+    or die "No se pudo crear $CONFIG{INVENTARIO_BLOQUES}: $!\n";
+print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados\n";
+
+my $margen_topo = $CONFIG{TOPOS_MARGEN};
+my $margen_cav  = $CONFIG{CAVIDADES_MARGEN};
+
+foreach my $modelo (sort keys %resumen) {
+    foreach my $blk (sort keys %{ $resumen{$modelo} }) {
+        my $info    = $resumen{$modelo}{$blk};
+        my $lineas  = $info->{lineas}  || 0;
+        my $solidos = $info->{solidos} || 0;
+        my $min_z   = defined($info->{min_z}) ? $info->{min_z} : "";
+        my $max_z   = defined($info->{max_z}) ? $info->{max_z} : "";
+        my $vetas   = $info->{vetas} ? join(",", sort keys %{ $info->{vetas} }) : "";
+
+        my $topos = "";
+        if ($min_z ne "" && $max_z ne "") {
+            my @match = grep { $_ >= ($min_z - $margen_topo) && $_ <= ($max_z + $margen_topo) } @NIVELES_TOPO;
+            $topos = join(",", @match);
+        }
+
+        my $cavs_str = "";
+        if ($info->{bbox} && @cavidades) {
+            my @cav_match = map { $_->{nombre} }
+                            grep { cajas_intersectan($info->{bbox}, $_, $margen_cav) } @cavidades;
+            $cavs_str = join(",", @cav_match);
+        }
+
+        print $out_blk join(";", $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "") . "\n";
+    }
+}
+close($out_blk);
+
+Lava::Message(
+    "Inventario v1.3 completado:\n" .
+    "- Solidos .00t: $total_00t (BE*: $total_be) | Atributos: " . scalar(@cols_tri) . "\n" .
+    "- Cavidades .00t: " . scalar(@cavidades) . "\n" .
+    "- Lineas (" . scalar(@layers_elegidas) . " layers): $total_objetos | Atributos: " . scalar(@cols_obj) . "\n" .
+    "- Salidas listas en scripts/"
+);

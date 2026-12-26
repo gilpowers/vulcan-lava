@@ -1,0 +1,109 @@
+# ==============================================================================
+# Nombre:      megajoint.lava
+# Version:     1.0 (Pendiente de reparacion)
+# Objetivo:    Unir lineas con puntos coincidentes dentro de una tolerancia
+#              configurable en una seleccion o layer.
+# Autor/Fecha: Asistente AI (2025-09-24) / Estandarizado 2026-12-26
+# Changelog:
+#   - [2025-09-24] v1.0: Version inicial (requiere correccion de API Lava).
+#   - [2026-12-26] v1.0: Header estandarizado.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use vulcan;
+use Macro;
+use Cwd;
+use FileSpec;
+use FileBasename;
+use POSIX qw(strftime);
+
+# Parámetros configurables
+my $tolerancia = 0.2;  # Tolerancia en metros para considerar puntos coincidentes
+
+# Obtener selección activa o pedir layer al usuario
+my $sel = LavaSelection->new();
+if (!$sel->has_more()) {
+    die "No hay selección activa. Por favor seleccione las líneas a unir.\n";
+}
+
+# Función para calcular distancia entre puntos (x1,y1,z1) y (x2,y2,z2)
+sub distancia {
+    my ($x1,$y1,$z1,$x2,$y2,$z2) = @_;
+    return sqrt(($x2 - $x1)**2 + ($y2 - $y1)**2 + ($z2 - $z1)**2);
+}
+
+# Almacenar líneas y sus puntos extremos
+my @lineas = ();
+while ($sel->has_more()) {
+    my $obj = $sel->next();
+    if ($obj->objtype() eq "line") {
+        my $coords = $obj->coordinates();
+        push @lineas, {
+            obj => $obj,
+            start => [$coords->get(0)],
+            end => [$coords->get(-1)]
+        };
+    }
+}
+
+# Array para marcar qué líneas ya fueron usadas en unión
+my %usadas;
+
+# Función para unir coordenadas de líneas
+sub unir_lineas {
+    my ($linea1, $linea2) = @_;
+    my @coords1 = @{$linea1->{obj}->coordinates()->to_array()};
+    my @coords2 = @{$linea2->{obj}->coordinates()->to_array()};
+
+    # Revisar y concatenar coordenadas según puntos coincidentes
+    if (distancia(@{$linea1->{end}}, @{$linea2->{start}}) < $tolerancia) {
+        pop @coords1;  # evitar repetir punto coincidiente
+        return [@coords1, @coords2];
+    }
+    elsif (distancia(@{$linea1->{start}}, @{$linea2->{end}}) < $tolerancia) {
+        pop @coords2;
+        return [@coords2, @coords1];
+    }
+    elsif (distancia(@{$linea1->{start}}, @{$linea2->{start}}) < $tolerancia) {
+        @coords2 = reverse @coords2;
+        pop @coords2;
+        return [@coords2, @coords1];
+    }
+    elsif (distancia(@{$linea1->{end}}, @{$linea2->{end}}) < $tolerancia) {
+        @coords2 = reverse @coords2;
+        pop @coords1;
+        return [@coords1, @coords2];
+    }
+    return undef;
+}
+
+# Unión simple: iterar y unir líneas consecutivas que coincidan
+for (my $i=0; $i<@lineas; $i++) {
+    next if $usadas{$i};
+    my $union_coords = $lineas[$i]->{obj}->coordinates()->to_array();
+
+    for (my $j=0; $j<@lineas; $j++) {
+        next if $i == $j or $usadas{$j};
+        my $nueva_union = unir_lineas($lineas[$i], $lineas[$j]);
+        if ($nueva_union) {
+            $union_coords = $nueva_union;
+            $usadas{$j} = 1;  # marcar línea unida
+        }
+    }
+
+    # Crear nuevo objeto línea con coordenadas unionadas
+    my $nuevo_obj = LavaObj->new("line");
+    $nuevo_obj->coordinates()->set_array($union_coords);
+
+    # Agregar el objeto nuevo a la layer o selección activa
+    # (ajustar según flujo del sistema)
+    layer-addobj($nuevo_obj);
+
+    # Opcional: eliminar u ocultar las líneas originales usadas
+    # $lineas[$i]->{obj}->delete();
+}
+
+print "Script 'megajoint.lava' versión 1 ejecutado. Líneas unidas con tolerancia $tolerancia metros.\n";

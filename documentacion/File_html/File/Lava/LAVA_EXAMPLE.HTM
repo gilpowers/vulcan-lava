@@ -1,0 +1,125 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+ <meta name="template" content="vulcan master page.htt">
+ 
+<!-- Revision : e6e15cbcead8201d0dc7585c82b35efc -->
+<!-- V5.0 - Cleaned up HTML - JAH - 13 August 2003 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="robots" content="NOODP">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Lava Programming : Example</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">
+//<![CDATA[
+var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+//]]>
+</script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Lava Programming : Example</p></td>
+		
+	</tr>
+ </table>
+
+<h1>Example</h1>
+<pre>
+This Lava script performs a colour edit in the same style as the Design &gt; Attribute Edit &gt; Graphics option in Vulcan.  
+The colour from the first selected object is used as the default for the panel that prompts for the colour. This colour is then applied to the remaining objects in the selection.<code>
+use Lava;
+my $colour = 3;
+# The object $s contains a reference to the current selection
+for (
+    my $s = new Lava::Selection( "to recolour", "multi" );
+    $s-&gt;has_more();
+    $s-&gt;next()
+    )
+{
+    # Use the colour from the first object as the default
+    # When no argument is passed to the colour method, its current value is returned.
+    $colour = $s-&gt;colour();
+    # Create panel
+    my $panel = new Lava::Panel;
+    $panel-&gt;colour( "Please enter New colour ", \$colour );
+    # The "|| last" (pronounced "or last") construct is typical of the
+    # shorthand notation available in Perl, and useful for the execute
+    # method:  If the execute method returns true (i.e., OK is pressed) then
+    # the second command ("last") is not required or performed - if
+    # Cancel is pressed then the evaluation of the or statement moves to the
+    # "last" command and the "for(...)" loop terminates.
+    $panel-&gt;execute('Select colour') || last;
+    # By passing an argument to the colour method, the object's colour is set.
+    $s-&gt;colour($colour);
+    # This replaces the object in the database.  Since the coordinates/text
+    # data were never accessed, only the header is updated.
+    $s-&gt;replace();
+}</code>
+</pre>
+<h4>See also:</h4>
+<p><a href="LAVA_REFERENCE.HTM">Introduction</a><br>
+<a href="LAVA_FUNCTIONS.HTM">Functions</a><br>
+<a href="LAVA_CLASSES.HTM">Classes</a></p>
+
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

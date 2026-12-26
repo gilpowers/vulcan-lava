@@ -1,0 +1,73 @@
+# ==============================================================================
+# Nombre:      separador.lava
+# Version:     1.0
+# Objetivo:    Solicitar layer origen y destino mediante Lava::Panel para
+#              seleccionar y mover objetos entre layers.
+# Autor/Fecha: 2026-12-26 (Estandarizado)
+# Changelog:
+#   - [2026-12-26] v1.0: Header estandarizado.
+# ==============================================================================
+
+use strict;
+use warnings;
+use Lava;
+use utf8;
+
+# Preguntar layer origen
+my $layer_origen = "";
+my $panel1 = new Lava::Panel;
+$panel1->text("Ingrese el nombre de la layer ORIGEN:");
+$panel1->item("Layer Origen:", \$layer_origen, 30);
+$panel1->execute("Seleccionar Layer Origen") || exit;
+
+# Preguntar layer destino
+my $layer_destino = "";
+my $panel2 = new Lava::Panel;
+$panel2->text("Ingrese el nombre de la layer DESTINO:");
+$panel2->item("Layer Destino:", \$layer_destino, 30);
+$panel2->execute("Seleccionar Layer Destino") || exit;
+
+# Crear selección por layer origen
+my $selection = new Lava::Selection("by layer", $layer_origen);
+
+# Contar objetos encontrados
+my $count = 0;
+while ($selection->has_more()) {
+    $count++;
+    $selection->next();
+}
+
+Lava::Message("Se encontraron $count objetos en la layer '$layer_origen'.");
+
+if ($count == 0) {
+    Lava::Message("No hay objetos para transferir, finalizando.");
+    exit;
+}
+
+# Confirmar transferencia
+my $confirm = 0;
+my $panel_confirm = new Lava::Panel;
+$panel_confirm->text("¿Desea transferir estos objetos a la layer '$layer_destino'?");
+$panel_confirm->item("Sí (1) / No (0):", \$confirm, 5);
+$panel_confirm->execute("Confirmar Transferencia") || exit;
+
+if (!$confirm) {
+    Lava::Message("Transferencia cancelada.");
+    exit;
+}
+
+# Reiniciar selección para modificación
+$selection = new Lava::Selection("by layer", $layer_origen);
+
+# Transferir objetos a layer destino
+my $transferred = 0;
+while ($selection->has_more()) {
+    $selection->layer($layer_destino);
+    $selection->replace();
+    $selection->next();
+    $transferred++;
+}
+
+Lava::Message("Transferencia completada. $transferred objetos movidos a la layer '$layer_destino'.");
+
+exit;

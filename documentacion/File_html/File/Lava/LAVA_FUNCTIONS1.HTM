@@ -1,0 +1,181 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<!-- Revision : 19cd4604f61dd403cdd11191f526ef16 -->
+<!-- Modified : 12-Aug-2003 EPG VM2003080025U.1 - Add Current_BModel() -->
+<!-- V4.0 - HS - June 2000 -->
+<!-- V5.0 - Applied Job VM2003080025U.2 - JAH - 13 August 2003 -->
+<!-- V7.0 - Corrected documentation - KLP - 11 Sep 2006 -->
+<!-- V7.5 - Corrected documentation (error BR2007100024D) - KLP - 08 Oct 2007 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="topic-check-list" content="Ran Smart Index">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Lava Programming : Functions</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">File</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="00INDEX.HTM">Lava</a> &gt; Functions</p></td>
+		
+	</tr>
+ </table>
+
+<h1>Functions</h1>
+<pre>
+This function determines the current version of Lava.<code>
+$version = Lava::version() 
+&#160;
+&#160;&#160;&#160;&#160;$version : Returns the current revision of Lava.</code>
+&#160;</pre>
+<pre>
+This function returns the current project code.<code>
+$prj = Lava::Project()
+&#160;&#160;&#160;&#160;$prj : returned project code</code></pre>
+<pre>
+This function returns the current environment code.<code>
+$env = Lava::Project_Environment
+&#160;&#160;&#160;&#160;$env : returned environment code</code></pre>
+<pre>
+This function returns the name of the currently opened block model or a null string (if a block model is not open).<code>
+$cbm = Lava::Current_BModel($mode)
+&#160;&#160;&#160;&#160;$cbm &#160;: return name of the currently opened block model (if applicable).
+&#160;&#160;&#160;&#160;$mode : file name mode (0 = returns the whole path, 1 = file name only).</code>
+&#160;&#160;&#160;&#160;Note: $cbm will be set to a null string if there is no block model open.</pre>
+<pre>
+This function returns the name of the currently opened design database or an empty string (if no DGD is opened).<code>
+$dgd = Lava::Current_DGDName($mode)
+&#160;&#160;&#160;&#160;$dgd &#160;: return name of the currently openeddesign database (if applicable).
+&#160;&#160;&#160;&#160;$mode : file name mode (0 or no argument = returns the whole path, 1 = file name only).</code>
+&#160;&#160;&#160;&#160;Note: $dgd will be set to an empty string if there is no DGD open.</pre>
+<pre>
+This function changes the visibility of an object segment ($seg).<code>
+Lava::Object_Visibility($seg, $mode)
+&#160;&#160;&#160;&#160;$seg &#160;: object segment id
+&#160;&#160;&#160;&#160;$mode : visibility mode (0 = visible, 1 = shadow, 2 = invisible)</code>Example:<code>
+my $obj = new Lava::Selection( 'Select object to hide' );
+Lava::Object_Visibility( $obj-&gt;id(), 2 );</code></pre>
+<pre>
+This function takes an polygon object, projects it to another $thickness apart, and creates a triangle solid from the two polygons. The triangle is returned as a Lava::Triangulation<code>
+$tri = Lava::TriSolid_from_Polygon($obj, $thickness, $type)
+&#160;&#160;&#160;&#160;$obj &#160;&#160;&#160;&#160;&#160;&#160;: polygon object to project and turn into a solid triangulation
+&#160;&#160;&#160;&#160;$thickness : thickness of solid
+&#160;&#160;&#160;&#160;$type &#160;&#160;&#160;&#160;&#160;: projection mode (0 = top, 1 = mid, 2 = bottom)
+&#160;&#160;&#160;&#160;$tri &#160;&#160;&#160;&#160;&#160;&#160;: returned Lava::Triangulation</code>Example:<code>
+my $tri_file = 'C:/Temp/solid.00t';
+my $s = new Lava::Selection( 'Select object to triangulate' );
+my $tri = Lava::TriSolid_from_Polygon( $s-&gt;obj(), 500, 2 );
+$tri-&gt;write($tri_file);
+Lava::Show_Triangulation($tri_file);</code></pre>
+<pre>
+This function loads a triangulation (given by $filename) into Vulcan. If $interactive is true then a load panel is displayed, allowing the user to specify the display parameters.<code>
+Lava::Show_Triangulation( $filename,$interactive)
+&#160;&#160;&#160;&#160;$filename &#160;&#160;&#160;: filename of triangulation
+&#160;&#160;&#160;&#160;$interactive : boolean - show an interactive panel when loading triangulation or use defaults</code></pre>
+<pre>
+This function displays the given message in a standard Vulcan text box. The text box is only transitory and will be removed with the next output or input request.<code>
+Lava::Show($message)
+&#160;&#160;&#160;&#160;$message : Text to be displayed.</code></pre>
+<pre>
+This function displays the given message in a standard Vulcan text box. The text box persists until its &quot;Ok&quot; button is pressed.<code>
+Lava::Message($message)
+&#160;&#160;&#160;
+&#160;&#160;&#160;&#160;$message : Text to be displayed.</code></pre>
+<pre>
+This function displays the given message in a standard Vulcan text box, rings an alarm and writes the error message to the usual places. The text box persists until its &quot;Ok&quot; button is pressed.<code>
+Lava::Error($message)
+&#160;
+&#160;&#160;&#160;&#160;$message : Text to be displayed.</code></pre>
+<pre>
+This function buffers the given message to a line of the Vulcan Report Window. If the message is blank, then all buffered lines are flushed and displayed in the Report Window.
+If the given message begins with &quot;H&quot;, then the line is highlighted. This feature may be implemented differently in later versions.<code>
+Lava::Report($message)
+&#160;
+&#160;&#160;&#160;&#160;$message : Line of text to be displayed.</code></pre>
+<p>This function executes a system command and waits for the command to 
+ finish before proceeding. It is provided as an alternative to the Perl 
+ built-in system function, but unlike system(), will hide any spawned windows 
+ in the background. The return value is the exit status of the program 
+ as returned by the wait call (see http://perldoc.perl.org/functions/system.html).</p>
+<p style="font-family: 'Courier New', monospace;">Lava::System($command)</p>
+<p style="font-family: 'Courier New', monospace;">&#160;</p>
+<p style="font-family: 'Courier New', monospace;">&#160;&#160;&#160;&#160;$command 
+ : system command</p>
+<p>&#160;</p>
+<p>This function is an overload of Lava::System, indicated by passing a 
+ second parameter, which can be any value. This overloaded version captures 
+ STDOUT and sets the return value to it.</p>
+<p style="font-family: 'Courier New', monospace;">Lava::System($command, 
+ 1)</p>
+<p style="font-family: 'Courier New', monospace;">&#160;</p>
+<p style="font-family: 'Courier New', monospace;">&#160;&#160;&#160;&#160;$command 
+ : system command</p>
+<p>&#160;</p>
+<div>
+<hr align="center">
+<h2>Related topics</h2>
+<ul style="list-style: inside disc;">
+	<li><a href="LAVA_REFERENCE1.HTM">Introduction</a></li>
+	<li><a href="05LAVA1.HTM">Running a Lava Script</a></li>
+	<li><a href="LAVA_FUNCTIONS1.HTM">Functions</a></li>
+	<li><a href="LAVA_CLASSES1.HTM">Classes</a></li>
+	<li><a href="LAVA_EXAMPLE1.HTM">Example</a></li>
+	<li><a href="GPAN.htm">GPAN</a></li>
+</ul>
+</div>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

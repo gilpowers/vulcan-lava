@@ -1,0 +1,215 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html version="2.0">
+<head>
+<!-- Revision : 427d534831bd0c0ee3240c55a8ba28c1 -->
+<!-- HELPTAG="FILES_PERL_SCRIPT_OLD" -->
+<!-- V3.4 - File/Lava Script - location of scripts - SP - 25 March 1999 -->
+<!-- V4.0 - File/Lava Script - Lava panel logical - HS - 8 August 1999 -->
+<!-- V4.0 - File/Lava Script - Clava - SP - 4 February 2000  -->
+<!-- V5.0 - Reinstated panels (project SY2003040084P) and cleaned up HTML code - KLP - 3 July 2003 -->
+<!-- V5.0 - Added library item - KLP - 18 September 2003 -->
+<!-- V7.0 - Updated documentation (job PE2006080168D.1) - KLP - 11 Sep 2006 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="robots" content="NOODP">
+<meta name="topic-check-list" content="Ran Smart Index">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Vulcan : File : Introduction : Lava</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<style title="hcp" type="text/css">/*<![CDATA[*/
+tr.hcp1 {
+	border-width: 0;
+	border: 0;
+}
+td.hcp2 {
+	border-width: 0;
+	border: 0;
+}
+a.hcp3 {
+	color: #ffffff;
+	font-family: Arial;
+	font-size: 8pt;
+	font-weight: bold;
+	font-style: normal;
+	text-decoration: none;
+}
+span.hcp4 {
+	font-weight: bold;
+}
+p.hcp5 {
+	margin-left: 40px;
+}
+p.hcp6 {
+	margin-left: 40px;
+	font-weight: bold;
+}
+span.hcp7 {
+	font-weight: normal;
+}
+p.hcp8 {
+	margin-left: 0px;
+}
+/*]]>*/</style>
+<script type="text/javascript" language="javascript">//<![CDATA[
+var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+//]]></script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Vulcan : File : Introduction : Lava</p></td>
+		
+	</tr>
+ </table>
+
+<!--<H1>Introduction</H1>-->
+<h1>Lava</h1>
+<p>Use the <span class="hcp4">Lava</span> option to run an existing script 
+ file.</p>
+<p>Lava is a module for the version of the popular scripting language &quot;Perl&quot; 
+ that is built into Vulcan. This version of Perl behaves exactly like standard 
+ Perl5, except that certain functions, which can directly access Vulcan 
+ internals, have been added. The syntax required to access these functions 
+ is provided through the Lava package.</p>
+<p>It is also possible to add (and therefore run) Lava scripts from toolbars. 
+ For more information refer to Tools &gt; Customise. You can also specify, 
+ in the project file (<tt>.dg1</tt>), a Lava script to be run automatically 
+ when Vulcan is started.</p>
+<p>The Lava option also runs Clava (encrypted Lava) scripts. Clava scripts 
+ are a binary version of Lava scripts and have been encrypted so that no 
+ changes can be made to these scripts except by Maptek.</p>
+<p>Perl has become a very popular language, and there is a large amount 
+ of reference material and many publications devoted to the topic. Programmers 
+ wishing to use Lava should first familiarise themselves with Perl through 
+ one of the many books on the topic (e.g. <i>Programming Perl</i> by Larry 
+ Wall, Tom Christiansen, and Randal L. Schwartz <sup><a href="#FOOT">1</a></sup>). 
+ An excellent source of reference material can be found on the Perl Web 
+ Page:</p>
+<p><a href="http://www.perl.com">The Official Perl Web Page</a></p>
+<p>The current version of Lava is 1.1, this is still in development. Many 
+ changes are expected, but almost all of these changes will be extensions 
+ to the functionality or modifications to the internals, so the current 
+ interface should remain supported. However, as with almost all software 
+ products, Lava may quickly evolve in response to user demands requiring 
+ some tolerance to the possibility of the language changing.</p>
+<p>Lava scripts are written as text files and can be edited with your favourite 
+ editor. To make use of the additional functionality provided by Lava, 
+ the directive &quot;use Lava;&quot; or &quot;use vulcan;&quot; should 
+ appear at the top of your file.</p>
+<p>If you wish to use additional Perl modules that you have installed into 
+ your local version of Perl, you may need to direct Perl to the additional 
+ include files using something like:</p>
+<p><code style="font-family: monospace;">BEGIN { unshift(@INC,&quot;/usr/local/bin/Perl/lib&quot;); 
+ }<br>
+use Module A</code></p>
+<p>For additional information on Lava see the <a href="00INDEX.HTM">Lava 
+ Programming</a> documentation.</p>
+<hr width="90%" align="center">
+<h2>Instructions:</h2>
+<ul>
+	<li>Select <b>File &gt; Lava</b> to display the <span class="hcp4">Enter 
+	 script to run</span> <span>panel.</span><br>
+	</li>
+</ul>
+<div style="float: none;">
+	<p class="image"><img src="../../AEnterAcript.gif" alt="" style="border: none;" border="0"></p>
+	<p style="font-weight: bold;">Script name</p>
+	<p class="hcp5">Select or enter the name of the script. The full name 
+	 of the script file is &lt;name&gt;.lava or &lt;name&gt;.clava. Script 
+	 files may be located in:</p>
+	<ul style="list-style: inside disc;">
+		<li><p class="hcp6">Vulcan/bin/lava directory<br>
+		<span class="hcp7">A directory pointed to by the VULCAN_LAVA environment 
+		 variable.</span></p></li>
+		<li><p class="hcp6">client directory<br>
+		<span class="hcp7">A directory pointed to by the CLIENT_LAVA environment 
+		 variable.</span></p></li>
+		<li><p class="hcp6">home directory<br>
+		<span class="hcp7">A directory pointed to by the HOME environment 
+		 variable.</span></p></li>
+		<li><p class="hcp5"><span class="hcp4">current (working) directory</span><br>
+		Scripts located in the current directory can also be run from the 
+		 Vulcan Explorer.</p></li>
+	</ul>
+	<p class="hcp8">The system will look for scripts in that order.</p>
+	<p class="hcp8"><span style="font-weight: bold; color: #008ea5;">For 
+	 example:</span> to run a script named TEST, the system will look first 
+	 in the VULCAN/bin/lava directory, if it is there the system will use 
+	 that script, if it is not, the system will look in the client directory, 
+	 then the home directory and then the current directory.</p>
+	<p class="hcp8">Use the home directory for personal scripts, the current 
+	 directory for project related scripts, and the client directory for 
+	 company/department wide scripts. Scripts in the VULCAN/bin/lava directory 
+	 are usually scripts that are supplied by Maptek and should not be 
+	 modified, even in they are Lava scripts as opposed to Clava scripts. 
+	 Refer to the ReadMe.txt, which is also located in the VULCAN/bin/lava 
+	 directory, for information on the available scripts.</p>
+	<p class="hcp8">Click <span class="hcp4">OK</span><span>.</span></p>
+</div>
+<!-- #include file="/Library/File/Enterscripttorun.inc.htm" -->
+<p><sup><a name="FOOT" id="FOOT">1</a></sup>Programming Perl by Larry Wall, 
+ Tom Christansen, and Randall L. Schwartz, 2nd Edition September 1996, 
+ ISBN: 1-56592-149-6, published by O'Reilly &amp; Associates</p>
+<p>&#160;</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1148 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+ <meta name="template" content="vulcan master page.htt">
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Vulcan : File : Lava : Gantt Lava Scripting Functions</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">File</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="00INDEX.HTM">Lava</a> &gt; Gantt Lava Scripting Functions</p></td>
+		
+	</tr>
+ </table>
+
+<h1>Lava Scripting Support</h1>
+<p>&#160;</p>
+<h2>Gantt module functions by category</h2>
+<p>&#160;</p>
+<p><a href="#Activities_Functions">Error functions</a></p>
+<p><a href="#Project_Setup_functions">Project Setup functions</a></p>
+<p><a href="#Activities_Functions">Activities functions</a></p>
+<p>&#160;</p>
+<hr align="center">
+<h2><a name="Error_functions:" id="Error_functions:"></a>Error functions:</h2>
+<h3>HasError()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Use to determine if the executed function returns an error.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1 if the last action has an error.</p>
+<h3>GetGanttLastError()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the text of last error for a function that has an error.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> The localized string with the error description.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">Gantt::Save(““);</p>
+<p class="ProgramText">if(Gantt::HasError())</p>
+<p class="ProgramText"><span lang="ES-US" xml:lang="ES-US" style="mso-ansi-language: ES-US;">{</span></p>
+<p class="ProgramText"><span lang="ES-US" xml:lang="ES-US" style="mso-ansi-language: ES-US;"><span 
+	 style="mso-spacerun: yes;">&#160;&#160;</span>&#160;$error = Gantt::GetGanttLastError();</span></p>
+<p class="ProgramText"><span lang="ES-US" xml:lang="ES-US" style="mso-ansi-language: ES-US;"><span 
+	 style="mso-spacerun: yes;">&#160;&#160;</span>&#160;$errorMsg = &quot;Gantt 
+ error: $error&quot;;</span></p>
+<p class="ProgramText">}</p>
+<hr align="center">
+<h2><a name="Project_Setup_functions" id="Project_Setup_functions"></a>Project 
+ Setup functions</h2>
+<h2>Activity Type</h2>
+<h3>GetActivityTypeNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the list of activity types available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the activity type names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">@results 
+ = Gantt::GetActivityTypeNames();</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h3>Split()</h3>
+<p><span style="font-family: Calibri, sans-serif; font-style: italic;">Description</span><span 
+	 style="font-family: Calibri, sans-serif; color: Transparent; font-style: italic;">:</span> 
+ <span style="font-family: Arial, sans-serif; line-height: 18.1818px; orphans: auto; 
+		 widows: 1; -webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+		 float: none; color: Transparent;">P</span><span style="font-family: Arial, sans-serif; 
+														 line-height: 18.1818px; 
+														 orphans: auto; 
+														 widows: 1; -webkit-text-stroke-width: 0px; 
+														 display: inline	 ! important ; 
+														 float: none; color: Transparent;">arse 
+ out attributes from a triangulation's name based on the delimiter.</span></p>
+<p style="line-height: 18.1818px; orphans: auto; display: inline	 ! important ; 
+	 color: Transparent; widows: 1; -webkit-text-stroke-width: 0px;"><span 
+	 style="font-family: Calibri, sans-serif; font-weight: bold;">Return 
+ value:</span> <span style="font-family: Arial, sans-serif;">User defined 
+ character.</span></p>
+<h4 style="font-family: Arial, sans-serif; -webkit-text-stroke-width: 0px;">Example:</h4>
+<p><span style="color: rgb(51, 51, 51); line-height: 18.1818px; orphans: auto; 
+		 widows: 1; -webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+		 float: none; font-family: Consolas, monospace; font-style: italic;">@results 
+ = Gantt::SPLIT(attribute, delimeter, bin)</span></p>
+<p><span style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+		 line-height: 18.1818px; orphans: auto; widows: 1; -webkit-text-stroke-width: 0px; 
+		 display: inline	 ! important ; float: none;">In the example 
+ of an attribute called</span> <span style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+									 line-height: 18.1818px; orphans: auto; 
+									 widows: 1; -webkit-text-stroke-width: 0px; 
+									 display: inline	 ! important ; 
+									 float: none; font-weight: bold;">Activity 
+ Name</span> <span style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+					 line-height: 18.1818px; orphans: auto; widows: 1; 
+					 -webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+					 float: none;">and an example name being</span> <span 
+	 style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; line-height: 18.1818px; 
+	 orphans: auto; widows: 1; -webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+	 float: none; font-weight: bold;">3-SE105-EXT-1</span></p>
+<p style="-webkit-text-stroke-width: 0px;"><span style="display: inline	 ! important ; 
+												 float: none;">1. Zone: 
+ SPLIT(</span><span class="error">[ATT:Activity Name]</span><span style="display: inline	 ! important ; 
+	 float: none;">, '-', 1) that would return 3</span></p>
+<p style="widows: 1;"><span style="-webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+							 float: none;">2. Area: SPLIT(</span><span 
+	 class="error" style="-webkit-text-stroke-width: 0px;">[ATT:Activity 
+ Name]</span><span style="-webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+					 float: none;">, '-', 2) that would return SE105</span></p>
+<p style="widows: 1;"><span style="-webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+							 float: none;">3. Type: SPLIT(</span><span 
+	 class="error" style="-webkit-text-stroke-width: 0px;">[ATT:Activity 
+ Name]</span><span style="-webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+					 float: none;">, '-', 3) that would return EXT</span></p>
+<p><span style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+		 line-height: 18.1818px; orphans: auto; widows: 1; -webkit-text-stroke-width: 0px; 
+		 display: inline	 ! important ; float: none;">4. Room: SPLIT(</span><span 
+	 class="error" style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+	 line-height: 18.1818px; orphans: auto; widows: 1; -webkit-text-stroke-width: 0px;">[ATT:Activity 
+ Name]</span><span style="color: rgb(51, 51, 51); font-family: Arial, sans-serif; 
+					 line-height: 18.1818px; orphans: auto; widows: 1; 
+					 -webkit-text-stroke-width: 0px; display: inline	 ! important ; 
+					 float: none;">, '-', 4) that would return 1</span></p>
+<p>&#160;</p>
+<h2>Attributes</h2>
+<h3>GetAttributeNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the list of all attributes available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the attribute names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@results = Gantt::GetAttributeNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Calendar</h2>
+<h3>GetCalendarNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of all calendars available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the calendar names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span lang="ES-US" xml:lang="ES-US" style="font-family: Consolas; 
+								 mso-ansi-language: ES-US;">@results = 
+ Gantt::GetCalendarNames();</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h3><span lang="ES-US" xml:lang="ES-US" style="mso-ansi-language: ES-US;">RemoveCalendar(calendarName)</span></h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a calendar in the project.<span style="mso-spacerun: yes;">&#160;</span>&#160;Note 
+ that some calendars cannot be removed if they are used, like the global 
+ calendar of the project or used by a resource.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span style="mso-spacerun: yes;">&#160;</span><span class="Heading4Char"><span 
+	 style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$result 
+ = Gantt::ApplyCalendar(&quot;Maintenance&quot;);</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h3>ApplyCalendar(calendarName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the global calendar for the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ApplyCalendar(&quot;Default Calendar&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>File</h2>
+<h3>Save(projectName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Save as the project in the projectName file.<span style="mso-spacerun: yes;">&#160;</span>&#160;If 
+ the project name is empty the file will be saved in the original file.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::Save(&quot;LavaDemo.vgantt&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Filter Definition</h2>
+<h3>GetFilterNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of filters available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the filter names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@result = Gantt::GetFilterNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ApplyFilter(filterName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the filter in the project as the current filter.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ApplyFilter(&quot;Ore&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ClearFilter()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Clear the current filter</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ClearFilter();</p>
+<p class="ProgramText">&#160;</p>
+<p class="ProgramText">We can get the same result if we use ApplyFilter 
+ with an empty name.</p>
+<p class="ProgramText">&#160;</p>
+<p class="ProgramText">$result = Gantt::ApplyFilter(&quot;&quot;);</p>
+<p class="ProgramText">&#160;</p>
+<h3><b style="mso-bidi-font-weight: normal;">A</b>ddFilter(filterName, 
+ filterExpression)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Add a filter to the filter collection.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::AddFilter(&quot;No Au&quot;, &quot;[ATT:Au] 
+ = 0&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemoveFilter(filterName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove the named filter from the filter collection in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemoveFilter(&quot;Ore&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Lookup Table Definition</h2>
+<h3>GetLookupTableNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of lookup tables available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the lookup table definition names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@result = Gantt::GetLookupTableNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>AddLookupTable(tableName, tableValues)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Add a new lookup table with its values to the project.</p>
+<p class="MsoNormal">Note: The expression format is defined by the following 
+ rules:</p>
+<p class="MsoNormal">Key lines are separated by return (\n).</p>
+<p class="MsoNormal">Values are separated by tabs (\t).</p>
+<p class="MsoNormal">It is not a requirement that all rows have the same 
+ number of columns</p>
+<h4>For <span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="MsoNormal">Key_1{TAB}Value_11{TAB}Value_12{TAB}value_13{TAB}……..{TAB}Value_1n{ENTER}</p>
+<p class="MsoNormal">Key_2{TAB}Value_21{TAB}Value_22{TAB}value_23{TAB}……..{TAB}Value_xn{ENTER}</p>
+<p class="MsoNormal">Key_3{TAB}Value_31{TAB}Value_32{ENTER}</p>
+<p class="MsoNormal">…</p>
+<p class="MsoNormal">Key_m{TAB}Value_m1{TAB}Value_m2{TAB}value_m3{TAB}……..{TAB}Value_mz{ENTER}</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<h5><em><span style="font-family: Calibri, sans-serif; mso-ascii-theme-font: minor-latin; 
+				 mso-hansi-theme-font: minor-latin; mso-bidi-font-family: 'Times New Roman'; 
+				 mso-bidi-theme-font: minor-bidi;">For this table</span></em></h5>
+<table class="MsoTableGrid" style="border: none; mso-border-alt: solid windowtext .5pt; 
+		 mso-yfti-tbllook: 1184; mso-padding-alt: 0in 5.4pt 0in 5.4pt; 
+		 border-collapse: separate; left: 0px; top: 2574px; height: 120px;" 
+		 cellspacing="0">
+	<tr style="mso-yfti-irow: 0; mso-yfti-firstrow: yes;">
+		<td style="vertical-align: top; border: solid #000000 1.0pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="101"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Key</span></em></p></td>
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-left: none; 
+			 mso-border-left-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="107"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Value1</span></em></p></td>
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-left: none; 
+			 mso-border-left-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="107"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Value2</span></em></p></td>
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-left: none; 
+			 mso-border-left-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="97"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Value3</span></em></p></td>
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-left: none; 
+			 mso-border-left-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="88"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Value4</span></em></p></td>
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-left: none; 
+			 mso-border-left-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="88"><p style="mso-ascii-theme-font: minor-latin; 
+			 mso-hansi-theme-font: minor-latin; font-family: Arial, sans-serif; 
+			 mso-bidi-font-family: 'Times New Roman'; font-weight: bold;"><em><span 
+		 style="mso-bidi-theme-font: minor-bidi;">Value5</span></em></p></td>
+	</tr>
+	<tr style="mso-yfti-irow: 1;">
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-top: none; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="101"><p style="font-family: Arial, sans-serif; 
+			 font-weight: bold;">Key1</p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">0</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">1</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="97"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">2</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">3</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">4</span></em></p></td>
+	</tr>
+	<tr style="mso-yfti-irow: 2;">
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-top: none; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="101"><p style="font-family: Arial, sans-serif; 
+			 font-weight: bold;">Key2</p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">4</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">5</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="97"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">6</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi; 
+							 font-family: Arial, sans-serif;">&#160;</p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi; 
+							 font-family: Arial, sans-serif;">&#160;</p></td>
+	</tr>
+	<tr style="mso-yfti-irow: 3; mso-yfti-lastrow: yes;">
+		<td style="vertical-align: top; border: solid #000000 1.0pt; border-top: none; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-alt: solid windowtext .5pt; 
+			 padding: 0in 5.4pt 0in 5.4pt; padding-left: 0px; padding-top: 0px; 
+			 padding-right: 0px; padding-bottom: 0px;" width="101"><p style="font-family: Arial, sans-serif; 
+			 font-weight: bold;">Key3</p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">78</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="107"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">2.6</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="97"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 font-family: Arial, sans-serif;"><em><span 
+		 style="mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi;">r</span></em></p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi; 
+							 font-family: Arial, sans-serif;">&#160;</p></td>
+		<td style="vertical-align: top; border-top: none; border-left: none; 
+			 border-bottom: solid #000000 1.0pt; border-right: solid #000000 1.0pt; 
+			 mso-border-top-alt: solid windowtext .5pt; mso-border-left-alt: solid windowtext .5pt; 
+			 mso-border-alt: solid windowtext .5pt; padding: 0in 5.4pt 0in 5.4pt; 
+			 padding-left: 0px; padding-top: 0px; padding-right: 0px; padding-bottom: 0px;" 
+			 width="88"><p style="mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+							 mso-bidi-font-family: 'Times New Roman'; mso-bidi-theme-font: minor-bidi; 
+							 font-family: Arial, sans-serif;">&#160;</p></td>
+	</tr>
+</table>
+<p class="MsoNormal">&#160;</p>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$</span></em>tableValues 
+ <em><span style="font-family: Consolas;">=</span></em> &quot;Key1\t0\t1\t2\t3\t4\nKey2\t4\t5\t6\nKey3\t78\t2.6\tr&quot;;</p>
+<p class="ProgramText">$result = Gantt::AddLookupTable(&quot;Table 1&quot;, 
+ <em><span style="font-family: Consolas;">$expression</span></em>);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>GetLookupTableValues(tableName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the values from an existent lookup table in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An string with the lookup table definition values. 
+ The tableValues has the same format as described in AddLookupTable.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::Clear GetLookupTableValues(&quot;Translation&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>SetLookupTableValues(tableName, tableValues)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the values to an existent lookup table.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$</span></em>tableValues 
+ <em><span style="font-family: Consolas;">=</span></em> &quot;Key1\t0\t1\t2\t3\t4\nKey2\t4\t5\t6\nKey3\t78\t2.6\tr&quot;;</p>
+<p class="ProgramText">&#160;</p>
+<p class="ProgramText">$result = Gantt::ClearFilter(&quot;Table 1&quot;, 
+ <em><span style="font-family: Consolas;">$</span></em>tableValues);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemoveLookupTable(tableName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a lookup table from the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemoveLookupTable(&quot;Translation&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Period Definition</h2>
+<h3>GetPeriodNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of period definitions available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the period definition names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@result = Gantt::GetPeriodNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ApplyPeriod(periodName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the current period definition in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ApplyPeriod(&quot;Forecast&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ClearPeriod()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Clear the current period definition in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ClearPeriod();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemovePeriod(periodName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a period definition from the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemovePeriod(&quot;Forecast&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Precedence Group Definition</h2>
+<h3>GetPrecedenceGroupNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of precedence group definitions available in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the Precedence group definition names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::GetPrecedenceGroupNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ApplyPrecedenceGroup(groupName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the current precedence group definition.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ApplyPrecedenceGroup(&quot;Development 
+ to Stoping&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ClearPrecedenceGroup()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Clear the current precedence group definition.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ClearPrecedenceGroup<b style="mso-bidi-font-weight: normal;">()</b>;</p>
+<p class="MsoNormal">&#160;</p>
+<h3>AddPrecedenceGroup(groupName, lineStyle, colour, isApplied)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Add a precedence group definition to the project and set it current. Where:</p>
+<p class="MsoNormal"><i style="mso-bidi-font-style: normal;">groupName</i> 
+ is the name for the new group.</p>
+<p class="MsoNormal"><i style="mso-bidi-font-style: normal;">lineStyle</i> 
+ is a value defining the line style for the precedence in the group. Valid 
+ values are between 0 and 4.</p>
+<p class="MsoNormal"><i style="mso-bidi-font-style: normal;">colour</i> 
+ is an integer from 0 to 65535 equivalent to an RGB color.</p>
+<p class="MsoNormal"><i style="mso-bidi-font-style: normal;">isApplied</i> 
+ is a value 0 or 1 that indicates if the group is applied or not.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::AddPrecedenceGroup(&quot;Group 
+ 1&quot;, 1, 1500, 1);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Report Definition</h2>
+<h3>GetReportNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of available reports in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the report definition names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@result = Gantt::GetReportNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ApplyReport(reportName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the current summary report in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ApplyReport(&quot;Totals&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>ClearReport()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove the current summary report in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::ClearReport();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemoveReport(reportName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a report in the report collection from the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemoveReport(&quot;Totals&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Resource Definition</h2>
+<h3>GetResourceNames()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of available resources in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the resource definition names.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@result = Gantt::GetResourceNames();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemoveResource(resourceName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a resource from the project collection.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemoveResource(&quot;Mucking&quot;);</p>
+<hr align="center">
+<h2><a name="Activities_Functions" id="Activities_Functions"></a>Activities 
+ Functions</h2>
+<p>&#160;</p>
+<h2>Attribute</h2>
+<h3>GetSingleAttributeValue(attrName)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the value of attrName for the selected activity.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> A string with the attribute value.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::GetSingleAttributeValue(&quot;Duration&quot;);</p>
+<p class="ProgramText">&#160;</p>
+<h3>GetAttributeValues(attrNameListReference)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of values corresponding to the list of attribute names for 
+ the selected activity.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> An array with the attribute values, with the same size 
+ of attrNameListReference.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">@fields 
+ = (&quot;Quantity&quot;, &quot;Start&quot;, &quot;Au&quot;, &quot;Cost&quot;);</span></em></p>
+<p class="ProgramText">@results = Gantt::GetAttributeValues(\@fields);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>SetAttributeValue(attrName, attrValue)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Set the value for the attrName on the selected activity.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="MsoNormal" style="font-size: 10.0pt; line-height: 107%; font-family: Consolas;">$result 
+ = Gantt::SetAttributeValue(&quot;Start&quot;, &quot;5/10/2015 8:00&quot;);</p>
+<p class="MsoNormal">&#160;</p>
+<h2>Create an Activity</h2>
+<h3>CreateActivity(id)</h3>
+<p><span style="font-family: Calibri, sans-serif; font-style: italic;">Descirption:</span> 
+ Creates an activity in the project.</p>
+<p><span style="font-family: Calibri, sans-serif; font-style: italic;">Return 
+ value:</span> The activity id if successful. &#160;-1 if the create fails.</p>
+<h4>Example:</h4>
+<p>$activity_id = Gantt::CreateActivity(&quot;new_activity&quot;);</p>
+<p>The first parameter is the name to call the new activity.</p>
+<p>&#160;</p>
+<h2>Edit</h2>
+<h3>RemoveAllActivities()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove all visible activities. Note: if no filter is active, this function 
+ will remove all activities in the project.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">Gantt::ApplyFilter(“waste”);</p>
+<p class="ProgramText">$result = Gantt::RemoveAllActivities();</p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemoveActivity(id)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a single activity reference by id.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::RemoveActivity(500);</p>
+<p class="ProgramText">&#160;</p>
+<h3>RemoveActivities(idListReference)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a list of activities referenced by a list of Id.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">@ids = 
+ (27, 32, 36);</span></em></p>
+<p class="ProgramText" style="font-family: Consolas;"><em>$result = Gantt::RemoveActivities(\@ids);</em></p>
+<p class="ProgramText" style="font-family: Consolas;">&#160;</p>
+<h2 class="ProgramText">Flow</h2>
+<p class="MsoNormal">This group of instruction create a loop between the 
+ visible activities.</p>
+<h3>Rewind()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Go to the first visible activity.</p>
+<h3>Next()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Go to the next visible activity.</p>
+<h3>IsEof()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Return true if the activity is the last visible activity.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> All the functions return the same value: 1&#160;end 
+ of activities,&#160;0&#160;not end of activities.</p>
+<p class="MsoNormal">Note:</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">Gantt::ApplyFilter(&quot;Back 
+ Stoping&quot;);</span></em></p>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$result 
+ = Gantt::Rewind();<span style="mso-spacerun: yes;">&#160;</span></span></em></p>
+<p class="ProgramText"><em><span style="font-family: Consolas;">for(my 
+ $count = 1; !Gantt::IsEof(); Gantt::Next(), $count++)</span></em></p>
+<p class="ProgramText"><em><span style="font-family: Consolas;">{</span></em></p>
+<p class="ProgramText"><em><span style="font-family: Consolas;"><span style="mso-spacerun: yes;">&#160;&#160;</span>&#160;$value 
+ = Gantt::</span></em>GetSingleAttributeValue(&quot;Duration&quot;);</p>
+<p class="ProgramText"><em><span style="font-family: Consolas;"><span style="mso-spacerun: yes;">&#160;&#160;</span>&#160;Printf(“activity 
+ $count duration = $value);</span></em></p>
+<p class="ProgramText"><em><span style="font-family: Consolas;"><span style="mso-spacerun: yes;">&#160;&#160;</span>&#160;Gantt::SetAttributeValue(&quot;Priority&quot;, 
+ &quot;100&quot;);</span></em></p>
+<p class="ProgramText" style="font-family: Consolas;"><em>}</em></p>
+<p class="ProgramText">&#160;</p>
+<h2>Information</h2>
+<h3>GetActivitiesCount(total)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get the activities count in the project.</p>
+<p class="MsoNormal">total is defined as: 0 for only visible activities 
+ or 1 for all activities.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> The number of activities all or visible.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::GetActivitiesCount(1); #all activities.</p>
+<p class="ProgramText">&#160;</p>
+<h2>Precedence</h2>
+<h3>GetPredecessorList(actId)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of predecessors for the activity referenced by its Id.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> A string with the list of precedence with the <em><span 
+	 style="font-size: 10.0pt; line-height: 107%; font-family: Consolas;">following 
+ format:</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">StartActivityId.BarId{TAB}EndActivityId.BarId{TAB}PrecedenceGroupName{ENTER}</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">StartActivityId.BarId{TAB}EndActivityId.BarId{TAB}PrecedenceGroupName{ENTER}</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">...</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$result 
+ = Gantt::GetPredecessorList(&quot;14&quot;);</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h3>GetSuccessorList(actId)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Get a list of successors for the activity referenced by its Id.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> A string with the list of precedence with the <em><span 
+	 style="font-size: 10.0pt; line-height: 107%; font-family: Consolas;">following 
+ format:</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">StartActivityId.BarId{TAB}EndActivityId.BarId{TAB}PrecedenceGroupName{ENTER}</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">StartActivityId.BarId{TAB}EndActivityId.BarId{TAB}PrecedenceGroupName{ENTER}</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">...</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$result 
+ = Gantt::GetSuccessorList(&quot;14&quot;);</span></em></p>
+<p class="ProgramText">&#160;</p>
+<p class="ProgramText"><em><span style="font-family: Consolas;">Note: The 
+ result has the same format as</span></em> GetPredecessorList</p>
+<p class="MsoNormal">&#160;</p>
+<h3>AddPrecedence(actStart, actEnd, type, lag)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Add a precedence between two activities.</p>
+<p class="MsoNormal">The parameters are:</p>
+<p class="MsoNormal"><b style="mso-bidi-font-weight: normal;">actStart:</b> 
+ The start activity of the precedence, with the format actId.BarId</p>
+<p class="MsoNormal"><b style="mso-bidi-font-weight: normal;">actEnd:</b> 
+ The end activity of the precedence, with the format actId.BarId</p>
+<p class="MsoNormal"><b style="mso-bidi-font-weight: normal;">type:</b> 
+ The type of the precedence SS (start-start), SF (start-finish), FF (finish-finish) 
+ or FS (finish-start).</p>
+<p class="MsoNormal"><b style="mso-bidi-font-weight: normal;">lag:</b> 
+ The time lag for the precedence. The unit is defined in the Duration format 
+ of the Project setup.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">result = Gantt::AddPrecedence(&quot;14.2&quot;, 
+ &quot;25&quot;, &quot;SS&quot;, 0);</span></em></p>
+<p class="MsoNormal"><em><span style="font-size: 10.0pt; line-height: 107%; 
+								 font-family: Consolas;">This instruction 
+ will create a precedence between the activity 14 bar 2 to activity 25 
+ (it has only one bar).<span style="mso-spacerun: yes;">&#160;</span>&#160;The 
+ precedence is Start-Start with no lag.</span></em></p>
+<p class="MsoNormal">&#160;</p>
+<h3>RemovePrecedence()</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Remove a precedence between two activities.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText"><em><span style="font-family: Consolas;">$result 
+ = Gantt::RemovePrecedence(&quot;14.2&quot;, &quot;25&quot;);</span></em></p>
+<p>&#160;</p>
+<h2>Selection</h2>
+<h3>SelectActivity(id)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Select a visible activity by its Id. (see column Id in Gantt grid).</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">$result = Gantt::SelectActivity(3);</p>
+<p class="MsoNormal">&#160;</p>
+<h3>SelectActivities(idListReference)</h3>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Description:</span></em> 
+ Select multiple visible activities in Gantt by its Id.</p>
+<p class="MsoNormal"><em><span style="font-family: Calibri, sans-serif; 
+								 mso-ascii-theme-font: minor-latin; mso-hansi-theme-font: minor-latin; 
+								 mso-bidi-font-family: 'Times New Roman'; 
+								 mso-bidi-theme-font: minor-bidi;">Return 
+ value:</span></em> 1&#160;if&#160;it&#160;succeeds,&#160;0&#160;if&#160;it&#160;fails.</p>
+<h4><span class="Heading4Char"><span style="font-style: normal;">Example:</span></span></h4>
+<p class="ProgramText">@ids = (2, 20, 10);</p>
+<p class="ProgramText">$result = Gantt::SelectActivities(\@ids );</p>
+<p class="ProgramText">&#160;</p>
+<p>&#160;</p>
+
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

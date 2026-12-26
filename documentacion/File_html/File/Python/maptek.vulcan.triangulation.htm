@@ -1,0 +1,304 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.triangulation</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.triangulation</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan.triangulation</h1>
+<p>Interface for Vulcan triangulations.</p>
+<hr align="center">
+<h5>General</h5>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.triangulation</span>(*<span 
+	 class="TeleType">args, **kwargs</span>)</p>
+<p style="margin-left: 40px;">Bases: maptek.vulcan.TRI_triangulation_t</p>
+<p>&#160;</p>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.TRI_triangulation_face_t</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">Proxy of C++ TRI_triangulation_face_t class.</p>
+<p>&#160;</p>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.TRI_triangulation_node_t</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">Proxy of C++ TRI_triangulation_node_t class.</p>
+<p>&#160;</p>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.TRI_triangulation_t</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">&#160;</p>
+<h5>Base class for Vulcan triangulations.</h5>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">nodes</span></p>
+<p style="margin-left: 80px;">Generator to move through each node of a 
+ triangulation.</p>
+<p class="panel_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; for node 
+ in tri.nodes:</span></p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (node)</span></p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">faces</span></p>
+<p style="margin-left: 80px;">Generator to move through each facet of a 
+ triangulation.</p>
+<p class="panel_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; for face 
+ in tri.faces:</span></p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (face)</span></p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">node</span></p>
+<p style="margin-left: 80px;">Returns a node from a triangulation using 
+ the syntax tri.node[i]</p>
+<p style="margin-left: 80px;">Returns: Node x/y/z data at a given index</p>
+<p style="margin-left: 80px;">Return type: list</p>
+<p class="diagram_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; for i 
+ in range(tri.n_nodes()):</span></p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (tri.node[i])</span></p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">face</span></p>
+<p style="margin-left: 80px;">Returns a face from a triangulation using 
+ the syntax tri.face[i]</p>
+<p style="margin-left: 80px;">Returns: Facet node connections of a triangulation 
+ at an index</p>
+<p style="margin-left: 80px;">Return type: list</p>
+<p class="panel_title" style="margin-left: 80px;">Example:</p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; for i 
+ in range(tri.n_faces()):</span></p>
+<p style="margin-left: 80px;"><span class="TeleType">&gt;&gt;&gt; &#160;&#160;&#160;&#160;print 
+ (tri.face[i])</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">colour</span></p>
+<p style="margin-left: 80px;">Sets and gets the color of a triangulation.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">load</span><span 
+	 class="TeleType">(TRI_triangulation_t self, std::string const &amp; 
+ _name)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">save</span><span 
+	 class="TeleType">(TRI_triangulation_t self, std::string const _name)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">load_grid</span><span 
+	 class="TeleType">(TRI_triangulation_t self, VGD_grid_t grid)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">update_grid</span><span 
+	 class="TeleType">(TRI_triangulation_t self, VGD_grid_t grid)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">is_ok</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; bool</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">n_nodes</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">n_faces</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_face</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k)</span> &#8594; int_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_node</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k)</span> &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_face</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k, int_list &amp; 
+ l)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_face</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k, int n1, int n2, 
+ int n3)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_node</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k, double_list &amp; 
+ l)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_node</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int k, double x, double 
+ y, double z)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">add_face</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int n1, int n2, int n3)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">add_node</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x, double y, double 
+ z)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">clear</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_colour</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_colour</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int c)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">reorder_faces</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x, double y)</span> 
+ &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation_mask</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x, double y)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevations</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x, double y)</span> 
+ &#8594; double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">face_directio</span>n<span 
+	 class="TeleType">(TRI_triangulation_t self, int k)</span> &#8594; point</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">extent</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; double_double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">voxelize_faces</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">contour</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int z)</span> &#8594; obj_list</p>
+<p style="margin-left: 80px;">Gets the contours of a triangulation at a 
+ specified Z elevation</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">volume</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; double</p>
+<p style="margin-left: 80px;">Returns the volume of a closed triangulation.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">translate</span><span 
+	 class="TeleType">(TRI_triangulation_t self, point translation)</span> 
+ &#8594; bool</p>
+<p style="margin-left: 80px;">Translates a triangulation by an x/y/z shift.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">scale</span><span 
+	 class="TeleType">(TRI_triangulation_t self, point xyz_scale, point 
+ xyz_reference)</span> &#8594; bool</p>
+<p style="margin-left: 80px;">Scales a triangulation by a factor in the 
+ x/y/z directions based on a reference point.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">centroid</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the centroid of a triangulation.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">point_inside</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x, double y, double 
+ z)</span> &#8594; bool</p>
+<p style="margin-left: 80px;">Checks if a point is inside a closed triangulation.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">segment_intersections</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double x0, double y0, 
+ double z0, double x1, double y1, double z1)</span> &#8594; double_double_list</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">solid_from_polygon</span><span 
+	 class="TeleType">(TRI_triangulation_t self, double width, int poly_position)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_vertices</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; ARRAY_RESULT_DOUBLE2</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_faces</span><span 
+	 class="TeleType">(TRI_triangulation_t self)</span> &#8594; ARRAY_RESULT_LONGLONG2</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_vertices</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int n0)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_faces</span><span 
+	 class="TeleType">(TRI_triangulation_t self, int n0)</span></p>
+<p>&#160;</p>
+<p>&#160;</p>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.TRI_face_pair</span></p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">object</span></p>
+<h5 style="margin-left: 40px;">Proxy of C++ TRI_face_pair class.</h5>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">TRI_face_pair_v1_get</span><span 
+	 class="TeleType">(TRI_face_pair self)</span> &#8594; int</p>
+<p style="margin-left: 80px;">v1</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">TRI_face_pair_v2_get</span><span 
+	 class="TeleType">(TRI_face_pair self)</span> &#8594; int</p>
+<p style="margin-left: 80px;">v2</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">TRI_face_pair_face1_get</span><span 
+	 class="TeleType">(TRI_face_pair self)</span> &#8594; int</p>
+<p style="margin-left: 80px;">face1</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">TRI_face_pair_face2_get</span><span 
+	 class="TeleType">(TRI_face_pair self)</span> &#8594; int</p>
+<p style="margin-left: 80px;">face2</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.TRI_neighbors_t</span>(<span 
+	 class="TeleType">n_face: int</span>)</p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">object</span></p>
+<h5 style="margin-left: 40px;">Proxy of C++ TRI_neighbors_t class.</h5>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">add_face</span><span 
+	 class="TeleType">(TRI_neighbors_t self, int f, int va, int vb, int 
+ vc)</span></p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_faces</span><span 
+	 class="TeleType">(TRI_neighbors_t self, int va, int vb, int * f)</span> 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_neighbors</span><span 
+	 class="TeleType">(TRI_neighbors_t self, int f, int * ngb)</span> &#8594; 
+ int</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

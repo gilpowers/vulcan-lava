@@ -1,0 +1,265 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.grid</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.grid</p></td>
+		
+	</tr>
+ </table>
+
+<h1>maptek.vulcan.grid</h1>
+<p>Interface for Vulcan grids.</p>
+<hr align="center">
+<h5>General</h5>
+<p style="margin-left: 0px;"><span style="font-style: italic;">class</span> 
+ <span style="font-weight: bold;">maptek.vulcan.grid</span></p>
+<p style="margin-left: 40px;">Bases: <span class="TeleType">maptek.vulcan.VGD_grid_t</span></p>
+<p>&#160;</p>
+<p style="margin-left: 0px;"><span style="font-style: italic;">class</span> 
+ <span style="font-weight: bold;">maptek.vulcan.VGD_grid_t</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">Proxy of C++ VGD_grid_t class.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">clear</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">load</span>(<span 
+	 class="TeleType">VGD_grid_t self, string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">save</span>(<span 
+	 class="TeleType">VGD_grid_t self, string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">load_esri</span>(<span 
+	 class="TeleType">VGD_grid_t self, string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">save_esri_ascii</span>(<span 
+	 class="TeleType">VGD_grid_t self, string const &amp; name</span>) 
+ &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_x0</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_y0</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_dx</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_dy</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">n_data</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_nx</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_ny</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_x</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_y</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_w</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k, double w</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k, int mask</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">ij_to_pos</span>(<span 
+	 class="TeleType">VGD_grid_t self, int i, int j</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_w</span>(<span 
+	 class="TeleType">VGD_grid_t self, int k</span>) &#8594; double</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get_w</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y, double * w, 
+ int * mask</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_z</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y, double * w, 
+ int * mask</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_w_missing</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y, double * w, 
+ int * mask</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation_missing</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y, double * w, 
+ int * mask</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_elevation_missing_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self, double x, double y, double * w, 
+ int * mask</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_x0</span>(<span 
+	 class="TeleType">VGD_grid_t self, double _x0</span>) &#8594; VGD_grid_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_y0</span>(<span 
+	 class="TeleType">VGD_grid_t self, double _y0</span>) &#8594; VGD_grid_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_dx</span>(<span 
+	 class="TeleType">VGD_grid_t self, float _dx</span>) &#8594; VGD_grid_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_dy</span>(<span 
+	 class="TeleType">VGD_grid_t self, float _dy</span>) &#8594; VGD_grid_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_size</span>(<span 
+	 class="TeleType">VGD_grid_t self, int _nx, int _ny</span>) &#8594; VGD_grid_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">copy</span>(<span 
+	 class="TeleType">VGD_grid_t self, VGD_grid_t right</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">basic_stats</span>(<span 
+	 class="TeleType">VGD_grid_t self, double * average, double * minw, 
+ double * maxw, double * variance, int * count</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_values</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; ARRAY_RESULT_FLOAT</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_values_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; ARRAY_RESULT_LONGLONG</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_x_coordinates</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; ARRAY_RESULT_DOUBLE</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_y_coordinates</span>(<span 
+	 class="TeleType">VGD_grid_t self</span>) &#8594; ARRAY_RESULT_DOUBLE</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_values</span>(<span 
+	 class="TeleType">VGD_grid_t self, int n0</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_values_mask</span>(<span 
+	 class="TeleType">VGD_grid_t self, int n0</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">ok</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">get_grid()</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">get_grid_mask()</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">get_grid_x()</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">get_grid_y()</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">put_grid(data)</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">put_grid_mask(mask)</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">get_pandas()</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">put_pandas(dataframe)</p>
+<p style="font-weight: bold; margin-left: 40px;">&#160;</p>
+<p style="font-weight: bold; margin-left: 40px;">pandas</p>
+<p style="margin-left: 80px;">Pandas DataFrame for vulcan.grid.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p>&#160;</p>
+<p style="margin-left: 0px;"><span style="font-style: italic;">class</span> 
+ <span style="font-weight: bold;">maptek.vulcan.VGD_grid_cell_t</span>(*<span 
+	 class="TeleType">args</span>)</p>
+<p style="margin-left: 40px;">Bases: object</p>
+<p style="margin-left: 40px;">Proxy of C++ VGD_grid_cell_t class.</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_w</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, double _w</span>) &#8594; VGD_grid_cell_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_w(</span><span 
+	 class="TeleType">VGD_grid_cell_t self, double _w</span>) &#8594; VGD_grid_cell_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_mask</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, int _mask</span>) &#8594; VGD_grid_cell_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">put_mask</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, int _mask</span>) &#8594; VGD_grid_cell_t</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_w</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self</span>) &#8594; double</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_mask</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self</span>) &#8594; int</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_w_and_mask</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, float * ww, int * m</span>)</p>
+<p style="margin-left: 40px;">&#160;</p>
+<p style="margin-left: 80px;"><span style="font-weight: bold;">get_w_and_mask</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, double * ww, int * m</span>)</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">copy</span>(<span 
+	 class="TeleType">VGD_grid_cell_t self, VGD_grid_cell_t copy</span>) 
+ &#8594; VGD_grid_cell_t</p>
+<p>&#160;</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

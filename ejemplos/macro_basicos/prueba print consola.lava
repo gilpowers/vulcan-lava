@@ -1,0 +1,23 @@
+# ==============================================================================
+# Nombre:      prueba print consola.lava
+# Version:     1.0
+# Objetivo:    Script minimo de prueba para mostrar mensajes en Vulcan
+#              (Lava::Message) y salida en consola (print).
+# Autor/Fecha: 2026-12-26 (Estandarizado)
+# Changelog:
+#   - [2026-12-26] v1.0: Header estandarizado.
+# ==============================================================================
+
+use strict;
+use Lava;
+
+
+# Mensaje para la salida de la consola de Perl (si está disponible)
+print "El script ha comenzado.\n";
+
+
+# Mensaje para la consola de Vulcan
+Lava::Message("¡Hola, mundo! Esto es un mensaje de prueba.");
+
+# Mensaje para la salida de la consola de Perl (si está disponible)
+print "El script ha finalizado.\n";

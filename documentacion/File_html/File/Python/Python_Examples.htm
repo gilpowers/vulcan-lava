@@ -1,0 +1,1156 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Vulcan : File : Python : Python Examples</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="JavaScript1.2" src="../../ehlpdhtm.js"></script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">File</a> &gt; <a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="Python_Script.htm">Python</a> &gt; Example Scripts</p></td>
+		
+	</tr>
+ </table>
+
+
+<h1><a name="MiniTOCBookMark1"></a>Python Example Scripts</h1>
+<hr align="center">
+<p>Example scripts can be run by entering the text into a script file, 
+ saved with a<span class="TeleType"> &lt;*.py&gt;</span> extension, then 
+ run it in Python by entering <span class="TeleType">python &lt;script 
+ name&gt;.py</span> into the TCSH window.</p>
+<p>Alternatively start Python, then type the text into the Python interpreter 
+ interactively.</p>
+<p class="Notebody"><span style="font-weight: bold;">Note</span> &#160;To 
+ start Python, type the word <span class="TeleType" style="font-weight: bold;">python</span> 
+ at the prompt in the shell window. If using the integrated shell, type 
+ <span class="TeleType" style="font-weight: bold;">python -i</span><span 
+	 class="TeleType">.</span></p>
+ <ul style="text-align:left; font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;"  >
+  <li><a href="#MiniTOCBookMark2" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1 DGD reading/writing</a>
+  <ul style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;"  >
+   <li><a href="#MiniTOCBookMark3" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.1 Imports</a>
+</li>
+   <li><a href="#MiniTOCBookMark4" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.2 Create a dgd</a>
+</li>
+   <li><a href="#MiniTOCBookMark5" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.3 Open existing dgd and add data</a>
+</li>
+   <li><a href="#MiniTOCBookMark6" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.4 Create a closed polygon</a>
+</li>
+   <li><a href="#MiniTOCBookMark7" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.5 Get object details</a>
+</li>
+   <li><a href="#MiniTOCBookMark8" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.6 Reading from a dgd</a>
+</li>
+   <li><a href="#MiniTOCBookMark9" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.7 Editing objects in a dgd</a>
+</li>
+   <li><a href="#MiniTOCBookMark10" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.8 2D text manipulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark11" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.9 3D text manipulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark12" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.10 Polyline manipulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark13" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">1.11 Arrow manipulation</a>
+</li>
+  </ul></li>
+  <li><a href="#MiniTOCBookMark14" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2 Block model manipulation</a>
+  <ul style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;"  >
+   <li><a href="#MiniTOCBookMark15" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.1 Importing the libraries</a>
+</li>
+   <li><a href="#MiniTOCBookMark16" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.2 Open a block model</a>
+</li>
+   <li><a href="#MiniTOCBookMark17" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.3 Get a list of all variables</a>
+</li>
+   <li><a href="#MiniTOCBookMark18" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.4 Block model information</a>
+</li>
+   <li><a href="#MiniTOCBookMark19" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.5 Get the value of a block</a>
+</li>
+   <li><a href="#MiniTOCBookMark20" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.6 Get all values using a loop</a>
+</li>
+   <li><a href="#MiniTOCBookMark21" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.7 All values as a numpy array</a>
+</li>
+   <li><a href="#MiniTOCBookMark22" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.8 All values in a Pandas dataframe</a>
+</li>
+   <li><a href="#MiniTOCBookMark23" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.9 Calculate statistics on a dataframe</a>
+</li>
+   <li><a href="#MiniTOCBookMark24" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.10 Close the block model</a>
+</li>
+   <li><a href="#MiniTOCBookMark25" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.11 Modify a block selection</a>
+</li>
+   <li><a href="#MiniTOCBookMark26" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.12 Sub-block model creation</a>
+</li>
+   <li><a href="#MiniTOCBookMark27" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.13 Reset a variable to default</a>
+</li>
+   <li><a href="#MiniTOCBookMark28" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.14 Block model calculation using NumPy</a>
+</li>
+   <li><a href="#MiniTOCBookMark29" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.15 Block model calculation</a>
+</li>
+   <li><a href="#MiniTOCBookMark30" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">2.14 Looping through a model on a single block basis</a>
+</li>
+  </ul></li>
+  <li><a href="#MiniTOCBookMark31" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3 Vulcan triangulations</a>
+  <ul style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;"  >
+   <li><a href="#MiniTOCBookMark32" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.1 Import libraries</a>
+</li>
+   <li><a href="#MiniTOCBookMark33" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.2 Open an existing triangulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark34" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.3 Get information about triangulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark35" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.4 Get node co-ordinates and face information</a>
+</li>
+   <li><a href="#MiniTOCBookMark36" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.5 Get elevation at a co-ordinate</a>
+</li>
+   <li><a href="#MiniTOCBookMark37" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.6 Create a new triangulation</a>
+</li>
+   <li><a href="#MiniTOCBookMark38" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.7 Add Triangulation attributes</a>
+</li>
+   <li><a href="#MiniTOCBookMark39" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">3.9 Calculate the volume of a triangulation solid</a>
+</li>
+  </ul></li>
+  <li><a href="#MiniTOCBookMark40" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4 GUI Interface</a>
+  <ul style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;"  >
+   <li><a href="#MiniTOCBookMark41" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.1 Picking points on screen</a>
+</li>
+   <li><a href="#MiniTOCBookMark42" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.2 Getting a layer from the GUI</a>
+</li>
+   <li><a href="#MiniTOCBookMark43" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.3 Adding a layer to the GUI</a>
+</li>
+   <li><a href="#MiniTOCBookMark44" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.4 Creating a panel</a>
+</li>
+   <li><a href="#MiniTOCBookMark45" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.5 Process messaging</a>
+</li>
+   <li><a href="#MiniTOCBookMark46" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.6 Selecting objects on screen</a>
+</li>
+   <li><a href="#MiniTOCBookMark47" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.7 Basic Gpan panel</a>
+</li>
+   <li><a href="#MiniTOCBookMark48" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">4.8 Gpan with callbacks</a>
+</li>
+  </ul></li>
+  <li><a href="#MiniTOCBookMark49" style="font-family:Arial;font-size:10pt;font-weight: normal;font-style: normal;text-decoration: underline;">Need more help?</a>
+</li>
+ </ul>
+<hr align="center">
+<h2><a name="MiniTOCBookMark2"></a>1 DGD reading/writing</h2>
+<hr align="center">
+<p>Layers and objects in a DGD can be manipulated without Vulcan being 
+ opened. The following examples illustrate how to do this.</p>
+<h3><a name="MiniTOCBookMark3"></a>1.1 Imports</h3>
+<p class="ScriptCode">Import the following libraries:</p>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">import numpy as np</p>
+<p class="ScriptCode">import pandas as pd</p>
+<h3><a name="MiniTOCBookMark4"></a>1.2 Create a dgd</h3>
+<p>Creates a dgd, adds a layer called DEMO and then adds a single point 
+ at location 0,0,0. The colour of the object can be changed using the set_colour() 
+ method with an integer. The integer represents the colour number in the 
+ Vulcan scd colour pallete.</p>
+<p class="ScriptCode">with vulcan.dgd('pydemo.dgd.isis', 'create') as dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer = vulcan.layer('DEMO') 
+ # create a new layer called DEMO</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj = vulcan.polyline([0,0,0]) 
+ # add a single point</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.name = 'POINT' # change 
+ the name of the point to &quot;POINT&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_colour(1) # change 
+ the colour to colour 1</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer.append(obj) # add to 
+ the layer</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;dgd.append(layer) # add the 
+ layer to the dgd</p>
+<h3><a name="MiniTOCBookMark5"></a>1.3 Open existing dgd and add data</h3>
+<p>This example opens the dgd and layer created previously and adds a line. 
+ The line consists of two points with a line between them created using 
+ the set_connected() method.</p>
+<p class="ScriptCode"># open dgd in write mode</p>
+<p class="ScriptCode">with vulcan.dgd('pydemo.dgd.isis','w') as dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer = dgd.get_layer('DEMO') 
+ # get the &quot;DEMO&quot; layer</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# create a diagonal line</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj = vulcan.polyline([[5,5,5],[10,10,10]])</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.name = 'LINE'</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_colour(3)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# set the line as connected 
+ so it appears as a line</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_connected()</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer.append(obj)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;dgd.save_layer(layer) # save 
+ the modified layer</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark6"></a>1.4 Create a closed polygon</h3>
+<p>Open an existing dgd and layer and add a closed polygon in the shape 
+ of a square.</p>
+<p>This example illustrates the use of the set_closed() method to close 
+ a polygon.</p>
+<p class="ScriptCode">with vulcan.dgd('pydemo.dgd.isis','w') as dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer = dgd.get_layer('DEMO') 
+ # get the &quot;DEMO&quot; layer</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj = vulcan.polyline([[5,0],[7,0],[7,2],[5,2]])</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.name = 'SQUARE'</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_colour(5)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_connected()</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;obj.set_closed()</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer.append(obj)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;dgd.save_layer(layer)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark7"></a>1.5 Get object details</h3>
+<p>This example illustrates how to get details for each object in a layer.</p>
+<p class="ScriptCode">with vulcan.dgd('pydemo.dgd.isis','r') as dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer = dgd.get_layer('DEMO')</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;print('Layer Objects: {0}'.format(layer.num_objects()))</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# in this example only vulcan.polyline 
+ types will</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# have information printed.</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for obj in layer.get_objects([vulcan.polyline]):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;name 
+ = obj.get_name()</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;desc 
+ = obj.description</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;closed 
+ = obj.closed</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print(name, 
+ desc, closed)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark8"></a>1.6 Reading from a dgd</h3>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">#Open the dgd for read access and print all the layers 
+ and all of the objects in it.</p>
+<p class="ScriptCode">with vulcan.dgd(dgd_file_name, &quot;r&quot;) as 
+ dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for layer in dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print 
+ (layer.name)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;for 
+ obj in layer:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print 
+ (obj)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark9"></a>1.7 Editing objects in a dgd</h3>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode"># Open the dgd for write access</p>
+<p class="ScriptCode">with vulcan.dgd(dgd_file_name, &quot;w&quot;) as 
+ dgd:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;my_layer = None</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Find the layer we want</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;lyr_name = &quot;TEMP&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# If it exists, modify an 
+ object in it</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;if dgd.is_layer(lyr_name):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my_layer 
+ = dgd.get_layer(lyr_name)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;idx 
+ = len(my_layer)-1</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if 
+ idx &gt; 0:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;obj 
+ = my_layer[idx]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;obj.name 
+ = &quot;LastObject&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my_layer[idx] 
+ = obj</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;dgd.save_layer(my_layer)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# If the layer doesn't exist, 
+ make one and add it.</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;else:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my_layer 
+ = vulcan.layer(lyr_name)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;obj 
+ = vulcan.polyline([0,0,0])</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;obj.name 
+ = &quot;Origin point&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;my_layer.append(obj)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;dgd.append(my_layer)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark10"></a>1.8 2D text manipulation</h3>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode"># Text can be initialized with input data or not</p>
+<p class="ScriptCode">text = vulcan.text(&quot;Single line&quot;)</p>
+<p class="ScriptCode">text.origin = [78000,6000,0]</p>
+<p class="ScriptCode">text.framed = True</p>
+<p class="ScriptCode">text.angle = 55</p>
+<p class="ScriptCode">text.scale = &quot;1:15000&quot;</p>
+<p class="ScriptCode">text.font = &quot;Arial&quot;</p>
+<p class="ScriptCode">text.height = 0.5</p>
+<p class="ScriptCode">text.width = 0.5</p>
+<p class="ScriptCode">print (text)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;Object (TEXT) ...edited...</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Description: Created 
+ in Python</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Feature &#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Group &#160;&#160;&#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Primitive &#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Value &#160;&#160;&#160;&#160;&#160;: 
+ 0.000000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Colour &#160;&#160;&#160;&#160;: 
+ 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;IsEdited &#160;&#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Type &#160;&#160;&#160;&#160;&#160;&#160;: 
+ TEXT</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Origin &#160;&#160;&#160;&#160;: 
+ (500.000, 500.000, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Angle &#160;&#160;&#160;&#160;&#160;: 
+ 55.000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Scale &#160;&#160;&#160;&#160;&#160;: 
+ 1:500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Height &#160;&#160;&#160;&#160;: 
+ 0.500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Width &#160;&#160;&#160;&#160;&#160;: 
+ 0.500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Font &#160;&#160;&#160;&#160;&#160;&#160;: 
+ Arial</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Box &#160;&#160;&#160;&#160;&#160;&#160;&#160;: 
+ Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Text data &#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: 
+ Single line</p>
+<p class="ScriptCode">print (list(text))</p>
+<p class="ScriptCode"># &gt;&gt;&gt; ['Single line']</p>
+<p class="ScriptCode">text.append(&quot;Second line&quot;)</p>
+<p class="ScriptCode">text.append(&quot;Third line&quot;)</p>
+<p class="ScriptCode">print (list(text))</p>
+<p class="ScriptCode"># &gt;&gt;&gt; ['Single line', 'Second line', 'Third 
+ line']</p>
+<p class="ScriptCode">del(text[1])</p>
+<p class="ScriptCode">print (list(text))</p>
+<p class="ScriptCode"># &gt;&gt;&gt; ['Single line', 'Third line']</p>
+<p class="ScriptCode">1.9 3D text manipulation</p>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark11"></a>1.9 3D text manipulation</h3>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p>&#160;</p>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode"># Text can be initialized with input data or not</p>
+<p class="ScriptCode">text = vulcan.text3d(&quot;Single line&quot;)</p>
+<p class="ScriptCode">text.origin = [78000,6000,0]</p>
+<p class="ScriptCode">text.direction = [0.5,0.5,0.5]</p>
+<p class="ScriptCode">text.normal = [0.5,0.5,0]</p>
+<p class="ScriptCode">text.origin = [0.5,-0.5,0]</p>
+<p class="ScriptCode">text.framed = True</p>
+<p class="ScriptCode">text.angle = 55</p>
+<p class="ScriptCode">text.scale = &quot;1:500&quot;</p>
+<p class="ScriptCode">text.font = &quot;Arial&quot;</p>
+<p class="ScriptCode">text.height = 0.5</p>
+<p class="ScriptCode">text.width = 0.5</p>
+<p class="ScriptCode">text.italic = True</p>
+<p class="ScriptCode">text.mirrored_vertical = True</p>
+<p class="ScriptCode">text.mirrored_horizontal = True</p>
+<p class="ScriptCode">text.horizontal_align = &quot;LEFT&quot;</p>
+<p class="ScriptCode">text.vertical_align = &quot;CENTRE&quot;</p>
+<p class="ScriptCode">print (text)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;Object (TEXT3D) ...edited...</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Description: 
+ Created in Python</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Feature &#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Group &#160;&#160;&#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Primitive 
+ &#160;: </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Value &#160;&#160;&#160;&#160;&#160;: 
+ 0.000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Colour &#160;&#160;&#160;&#160;: 
+ 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;IsEdited &#160;&#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Type &#160;&#160;&#160;&#160;&#160;&#160;: 
+ 3DTEXT</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Origin &#160;&#160;&#160;&#160;: 
+ (0.500, -0.500, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Direction 
+ &#160;: (0.500, 0.500, 0.500)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Normal &#160;&#160;&#160;&#160;: 
+ (0.500, 0.500, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Scale &#160;&#160;&#160;&#160;&#160;: 
+ 1:500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Width &#160;&#160;&#160;&#160;&#160;: 
+ 0.500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Height &#160;&#160;&#160;&#160;: 
+ 0.500</p>
+<p class="ScriptCode"># &gt;&gt;&gt; (H) Mirrored &#160;&#160;: Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; (V) Mirrored &#160;&#160;: Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Italic &#160;&#160;&#160;&#160;: 
+ Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; (H) Position &#160;&#160;: Left</p>
+<p class="ScriptCode"># &gt;&gt;&gt; (V) Position &#160;&#160;: Centre</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Font &#160;&#160;&#160;&#160;&#160;&#160;: 
+ Arial</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Text data 
+ &#160;: 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;: 
+ Single line</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark12"></a>1.10 Polyline manipulation</h3>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">origin = (0 ,0)</p>
+<p class="ScriptCode">size = 10</p>
+<p class="ScriptCode">square_points = ([origin[0] &#160;&#160;&#160;&#160;, 
+ origin[1] &#160;&#160;&#160;&#160;],</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;[origin[0]+size, 
+ origin[1] &#160;&#160;&#160;&#160;],</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;[origin[0]+size, 
+ origin[1]+size],</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;[origin[0] 
+ &#160;&#160;&#160;&#160;, origin[1]+size])</p>
+<p class="ScriptCode">poly = vulcan.polyline(square_points)</p>
+<p class="ScriptCode">poly.set_connected()</p>
+<p class="ScriptCode">poly.closed = True</p>
+<p class="ScriptCode">poly.group = &quot;PLOT_MARKERS&quot;</p>
+<p class="ScriptCode">poly.feature = &quot;SQUARE&quot;</p>
+<p class="ScriptCode">poly.colour = 5</p>
+<p class="ScriptCode">print (poly)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;Object (POLYLINE) ...edited...</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Description: Created 
+ in Python</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Feature &#160;&#160;&#160;: 
+ SQUARE</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Group &#160;&#160;&#160;&#160;&#160;: 
+ PLOT_MARKERS</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Primitive &#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Value &#160;&#160;&#160;&#160;&#160;: 
+ 0.000000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Colour &#160;&#160;&#160;&#160;: 
+ 5</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;IsEdited &#160;&#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Type &#160;&#160;&#160;&#160;&#160;&#160;: 
+ POLYLINE</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Line index : 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Pattern &#160;&#160;&#160;: 
+ 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Closed &#160;&#160;&#160;&#160;: 
+ true</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Points &#160;&#160;&#160;&#160;: 
+ 4</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;0 
+ : ( &#160;0.000, &#160;0.000, 0.000, 0.000) t(0) []</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1 
+ : ( 10.000, &#160;0.000, 0.000, 0.000) t(0) []</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;2 
+ : ( 10.000, 10.000, 0.000, 0.000) t(0) []</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;3 
+ : ( &#160;0.000, 10.000, 0.000, 0.000) t(0) []</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;Link data &#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;0 
+ : type( 17) =&gt; (24262895156382685135231)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;* 
+ : Variant &#160;&#160;=&gt; ()</p>
+<p class="ScriptCode">print(poly.centroid())</p>
+<p class="ScriptCode"># &gt;&gt;&gt; point(5.0,5.0,0.0,0.0,0,'')</p>
+<p class="ScriptCode">### Attributes</p>
+<p class="ScriptCode">attr = poly.attributes</p>
+<p class="ScriptCode">attr[&quot;template&quot;] = { &quot;attrib&quot; 
+ : &quot;value&quot; }</p>
+<p class="ScriptCode">print (poly.attributes)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; {'template': {'attrib': 'value'}}</p>
+<p class="ScriptCode">### Metadata</p>
+<p class="ScriptCode">print (poly.metadata)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; None</p>
+<p class="ScriptCode">poly.metadata['NewMeta'] = &quot;Value&quot;</p>
+<p class="ScriptCode">print (poly.metadata)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; {'NewMeta': 'Value'}</p>
+<p class="ScriptCode">### Section widths</p>
+<p class="ScriptCode">poly.section_widths.front_width = 10</p>
+<p class="ScriptCode">poly.section_widths.back_width = 10</p>
+<p class="ScriptCode">poly.section_widths.enable = True</p>
+<p class="ScriptCode">print (poly.section_widths)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Section widths:</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Enabled &#160;&#160;&#160;&#160;&#160;&#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Front width &#160;&#160;: 10.000000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Back width &#160;&#160;&#160;: 10.000000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Cross sections: 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; Cross points &#160;: 0</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark13"></a>1.11 Arrow manipulation</h3>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">arrow = vulcan.arrow()</p>
+<p class="ScriptCode"># Default type is 3D, Type can be changed by:</p>
+<p class="ScriptCode"># arrow.arrow_type = &quot;2D&quot;</p>
+<p class="ScriptCode">arrow.start = [10,10,0]</p>
+<p class="ScriptCode">arrow.end = [100,75,0]</p>
+<p class="ScriptCode">arrow.filled = True</p>
+<p class="ScriptCode">arrow.num_facets = 20</p>
+<p class="ScriptCode"># Head length/width defaults to relative</p>
+<p class="ScriptCode"># Override by doing the following:</p>
+<p class="ScriptCode"># arrow.head_length = 1</p>
+<p class="ScriptCode"># arrow.head width = 0.5</p>
+<p class="ScriptCode">arrow.relative_head_length = 20 # Percent</p>
+<p class="ScriptCode">arrow.relative_head_width = 10 # Percent</p>
+<p class="ScriptCode">print (arrow)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;Object (ARROW) ...edited...</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Description: 
+ Created in Python</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Feature &#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Group &#160;&#160;&#160;&#160;&#160;: 
+ </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Primitive 
+ &#160;: </p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Value &#160;&#160;&#160;&#160;&#160;: 
+ 0.000000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Colour &#160;&#160;&#160;&#160;: 
+ 0</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;IsEdited &#160;&#160;: 
+ 1</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Type &#160;&#160;&#160;&#160;&#160;&#160;: 
+ Arrow</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Start &#160;&#160;&#160;&#160;&#160;: 
+ (0.000, 0.000, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;End &#160;&#160;&#160;&#160;&#160;&#160;&#160;: 
+ (100.000, 75.000, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Normal &#160;&#160;&#160;&#160;: 
+ (0.000, 0.000, 0.000)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Scale &#160;&#160;&#160;&#160;&#160;: 
+ 1:1250</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Auto Scale 
+ : Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Arrow type 
+ : 3D</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Filled &#160;&#160;&#160;&#160;: 
+ Yes</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Facets &#160;&#160;&#160;&#160;: 
+ 20</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Head Length: 
+ 0.000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Head Width 
+ : 0.000</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Head Length: 
+ 20.000 % relative</p>
+<p class="ScriptCode"># &gt;&gt;&gt; &#160;&#160;&#160;&#160;Head Width 
+ : 10.000 % relative</p>
+<p class="ScriptCode">&#160;</p>
+<hr align="center">
+<h2><a name="MiniTOCBookMark14"></a>2 Block model manipulation</h2>
+<hr align="center">
+<h3><a name="MiniTOCBookMark15"></a>2.1 Importing the libraries</h3>
+<p class="ScriptCode">import pandas as pd</p>
+<p class="ScriptCode">import numpy as np</p>
+<p class="ScriptCode">import matplotlib.pyplot as plt</p>
+<p class="ScriptCode">from maptek.vulcan import vulcan</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark16"></a>2.2 Open a block model</h3>
+<p class="ScriptCode">bm = vulcan.block_model()</p>
+<p class="ScriptCode">bm.open('small.bmf')</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark17"></a>2.3 Get a list of all variables</h3>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">bm.field_list()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark18"></a>2.4 Block model information</h3>
+<p>Extract some common information about the block model</p>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">nblocks = bm.n_blocks()</p>
+<p class="ScriptCode">extent = bm.model_extent()</p>
+<p class="ScriptCode">origin = bm.model_origin()</p>
+<p class="ScriptCode">orientation = bm.model_orientation()</p>
+<p class="ScriptCode">print(&quot;nblocks: {}&quot;.format(nblocks))</p>
+<p class="ScriptCode">print(&quot;extents: {}&quot;.format(extent))</p>
+<p class="ScriptCode">print(&quot;origin: {}&quot;.format(origin))</p>
+<p class="ScriptCode">print(&quot;orientation: {}&quot;.format(orientation))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark19"></a>2.5 Get the value of a block</h3>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">grade = bm.get('au')</p>
+<p class="ScriptCode">print(&quot;First block au value: {}&quot;.format(grade))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark20"></a>2.6 Get all values using a loop</h3>
+<p>Loop through the block model and extract all values for a particular 
+ variable.</p>
+<p class="ScriptCode">def get_all_values(bm,variable):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;bm.rewind() # Go to start 
+ of block model</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;data=[] # Empty list</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;nblocks = bm.n_blocks() # 
+ Get number of blocks in model</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for block in bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;value 
+ = bm.get(variable) # Get value of block</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;data.append(value) 
+ # Append to list</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;bm.next() 
+ # Go to next block</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;return data</p>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">au_vals = get_all_values(bm, 'au')</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark21"></a>2.7 All values as a numpy array</h3>
+<p>Read all values in a variable into a numpy array. Need to have enough 
+ physical memory to read in all the data.</p>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">au = bm.get_data('au')</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark22"></a>2.8 All values in a Pandas dataframe</h3>
+<p>Read all values in a variable into a pandas dataframe. Need to have 
+ enough physical memory to read in all the data.</p>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">data = bm.get_pandas()</p>
+<p class="ScriptCode">data.head()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark23"></a>2.9 Calculate statistics on a dataframe</h3>
+<p>Calculate statistics of the Pandas dataframe using the method describe.</p>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">data = bm.get_pandas()</p>
+<p class="ScriptCode">data.describe()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark24"></a>2.10 Close the block model</h3>
+<p class="ScriptCode">bm = vulcan.block_model('small.bmf')</p>
+<p class="ScriptCode">bm.close()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark25"></a>2.11 Modify a block selection</h3>
+<p class="ScriptCode"># open the block model</p>
+<p class="ScriptCode">bm = vulcancan.block_model('subblock.bmf')</p>
+<p class="ScriptCode"># get all au and cu data inside the given solid i.e. 
+ a selection</p>
+<p class="ScriptCode">data = bm.get_pandas(['au','cu'], '-t solid.00t')</p>
+<p class="ScriptCode"># change the values for the data inside the selection</p>
+<p class="ScriptCode">data.au = 100</p>
+<p class="ScriptCode">data.cu = 50</p>
+<p class="ScriptCode"># write the modified data back to the block model</p>
+<p class="ScriptCode"># the selection is maintained from the previous operation</p>
+<p class="ScriptCode"># so the values are written into the correct locationsa</p>
+<p class="ScriptCode">bm.put_pandas(data, ['au','cu'])</p>
+<p class="ScriptCode"># close the block model</p>
+<p class="ScriptCode">bm.close()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark26"></a>2.12 Sub-block model creation</h3>
+<p>An example of creating a sub-blocked model. 1. The coordinates are in 
+ model coordinates not block. 2. No blocks are created unless they are 
+ explicitly defined. 3. The block model needs to be translated and rotated 
+ into the required world coordinates.</p>
+<p class="ScriptCode">bm = vulcancan.block_model()</p>
+<p class="ScriptCode">xbegin = 0</p>
+<p class="ScriptCode">ybegin = 0</p>
+<p class="ScriptCode">zbegin = 0</p>
+<p class="ScriptCode">xend = 50</p>
+<p class="ScriptCode">yend = 50</p>
+<p class="ScriptCode">zend = 50</p>
+<p class="ScriptCode">x_num_pblock = 5</p>
+<p class="ScriptCode">y_num_pblock = 5</p>
+<p class="ScriptCode">z_num_pblock = 5</p>
+<p class="ScriptCode">x_num_subblock=10</p>
+<p class="ScriptCode">y_num_subblock=10</p>
+<p class="ScriptCode">z_num_subblock=10</p>
+<p class="ScriptCode">bm.create_irregular('subblock.bmf', xbegin, ybegin, 
+ zbegin, xend, yend, zend,</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;x_num_pblock, 
+ y_num_pblock , z_num_pblock,</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;x_num_subblock, 
+ y_num_subblock, z_num_subblock)</p>
+<p class="ScriptCode"># Add variables to block model</p>
+<p class="ScriptCode">bm.add_variable('au','integer','-99','gold')</p>
+<p class="ScriptCode">bm.add_variable('cu','float','-99','copper')</p>
+<p class="ScriptCode">bm.add_variable('lith','name','NA','lith')</p>
+<p class="ScriptCode"># Check number of blocks, there should be none</p>
+<p class="ScriptCode">print('Number of blocks: {0}'.format(bm.n_blocks()))</p>
+<p class="ScriptCode"># move the origin of the block model to 100,100,50</p>
+<p class="ScriptCode">bm.translate(100,100,50)</p>
+<p class="ScriptCode"># actual rotation is bearing=23 but have to subtract 
+ standard vulcancan 90 degrees</p>
+<p class="ScriptCode"># mod 360 constrains the answer to 360 degrees</p>
+<p class="ScriptCode">bearing = (23 - 90)%360</p>
+<p class="ScriptCode">dip = -5</p>
+<p class="ScriptCode">plunge = -20</p>
+<p class="ScriptCode">bm.rotate(dip, plunge, bearing)</p>
+<p class="ScriptCode"># block length = 50/5 = 10</p>
+<p class="ScriptCode">xlen = 10</p>
+<p class="ScriptCode">ylen = 10</p>
+<p class="ScriptCode">zlen = 10</p>
+<p class="ScriptCode"># blocks are added in model space NOT world space</p>
+<p class="ScriptCode"># the block is defined from the lower left of the 
+ 3d cube to the upper right of</p>
+<p class="ScriptCode"># the 3d cube.</p>
+<p class="ScriptCode">for i in range(0, xend, xlen):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for j in range(0, yend, ylen):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;for 
+ k in range(0, zend, zlen):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ calc the min/max block</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;xmin 
+ = i</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;ymin 
+ = j</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;zmin 
+ = k</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;xmax 
+ = i+xlen</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;ymax 
+ = j+ylen</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;zmax 
+ = k+zlen</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ add block to block model</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;bm.add_block(xmin,ymin,zmin,xmax,ymax,zmax)</p>
+<p class="ScriptCode"># Check number of blocks after adding them all</p>
+<p class="ScriptCode">print('Number of blocks: {0}'.format(bm.n_blocks()))</p>
+<p class="ScriptCode">bm.close()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark27"></a>2.13 Reset a variable to default</h3>
+<p class="ScriptCode">import vulcan</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">This script will reset a block model to the variable 
+ default using the NumPy interface.</p>
+<p class="ScriptCode">The var_data variable is a NumPy array with the values 
+ of all the blocks in the block</p>
+<p class="ScriptCode">model. </p>
+<p class="ScriptCode">The .fill function populates all values of that array 
+ with the variable default.</p>
+<p class="ScriptCode">The data is then placed back in the model after being 
+ updated with the new values.</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">with vulcan.block_model('model.bmf', 'w') as bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;var_default = bm.get_field_default('au')</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;var_data = bm['au']</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;var_data.fill(var_default)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;bm['au'] = var_data</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark28"></a>2.14 Block model calculation using NumPy</h3>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">The code below is an example of using NumPy to calculate 
+ the entire model's</p>
+<p class="ScriptCode">values within a single set of statements. NumPy uses 
+ large arrays of data</p>
+<p class="ScriptCode">to make the calculations faster (~4x).</p>
+<p class="ScriptCode">Code with # ** after it means it is syntax for the 
+ NumPy package in Python</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">au_price = 1320</p>
+<p class="ScriptCode">cu_price = 3.02</p>
+<p class="ScriptCode">with vulcan.block_model(model_path, &quot;w&quot;) 
+ as bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Reset the calculated variable</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au_eq = bm[&quot;au_eq&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au_eq.fill(0) &#160;# **</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Get the data to work with</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au = bm[&quot;au_nn&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;cu = bm[&quot;cu_nn&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Set anything with values 
+ less than zero to zero (-99 or -9)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au[au &lt; 0] = 0 &#160;# 
+ **</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;cu[cu &lt; 0] = 0 &#160;# 
+ **</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Calculate the new values</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au_oz = au * (1/31.1035)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;cu_lb = cu * 2240</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Calculate the new equivalent</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;au_eq = (au_oz * au_price 
+ + cu_lb * cu_price) / au_price</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;# Update the values</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;bm[&quot;au_eq&quot;] = au_eq</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark29"></a>2.15 Block model calculation</h3>
+<p class="ScriptCode">from maptek import vulcan</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">The code below does calculation one block at a time 
+ and can be slower</p>
+<p class="ScriptCode">but is generally simpler to use.</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode">au_price = 1320</p>
+<p class="ScriptCode">cu_price = 3.02</p>
+<p class="ScriptCode">with vulcan.block_model(model_path, &quot;w&quot;) 
+ as bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for block in bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ Get the data to work with</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;au 
+ = block[&quot;au_nn&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;cu 
+ = block[&quot;cu_nn&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ Set anything with values less than zero to zero (-99 or -9)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if 
+ au &lt; 0:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;au 
+ = 0</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;if 
+ cu &lt; 0:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;cu 
+ = 0</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ Calculate the new values</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;au_oz 
+ = au * (1/31.1035)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;cu_lb 
+ = cu * 2240</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ Calculate the new equivalent</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;au_eq 
+ = (au_oz * au_price + cu_lb * cu_price) / au_price</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;# 
+ Update the values</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;block[&quot;au_eq&quot;] 
+ = au_eq</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark30"></a>2.14 Looping through a model on a single block basis</h3>
+<p class="ScriptCode">import vulcan</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">with vulcan.block_model('model.bmf') as bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;for block in bm:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;print 
+ ( block['au'] )</p>
+<p class="ScriptCode">&#160;</p>
+<hr align="center">
+<h2><a name="MiniTOCBookMark31"></a>3 Vulcan triangulations</h2>
+<hr align="center">
+<h3><a name="MiniTOCBookMark32"></a>3.1 Import libraries</h3>
+<p class="ScriptCode">import pandas as pd</p>
+<p class="ScriptCode">import numpy as np</p>
+<p class="ScriptCode">import matplotlib.pyplot as plt</p>
+<p class="ScriptCode">from maptek.vulcan import vulcan</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark33"></a>3.2 Open an existing triangulation</h3>
+<p class="ScriptCode">tri = vulcan.triangulation('test.00t')</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark34"></a>3.3 Get information about triangulation</h3>
+<p class="ScriptCode">tri = vulcan.triangulation('test.00t')</p>
+<p class="ScriptCode">nfaces = tri.n_faces()</p>
+<p class="ScriptCode">nnodes = tri.n_nodes()</p>
+<p class="ScriptCode">colour = tri.get_colour()</p>
+<p class="ScriptCode">print(&quot;Number of faces: {}&quot;.format(nfaces))</p>
+<p class="ScriptCode">print(&quot;Number of nodes: {}&quot;.format(nnodes))</p>
+<p class="ScriptCode">print(&quot;Colour: {}&quot;.format(colour))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark35"></a>3.4 Get node co-ordinates and face information</h3>
+<p>Retrieve each nodes co-ordinates as well as the face connection.</p>
+<p class="ScriptCode">tri = vulcan.triangulation('test.00t')</p>
+<p class="ScriptCode">print(&quot;Nodes in Face: {}&quot;.format(tri.get_face(0)))</p>
+<p class="ScriptCode">print(&quot;Node 1 co-ords {}&quot;.format(tri.get_node(0)))</p>
+<p class="ScriptCode">print(&quot;Node 2 co-ords {}&quot;.format(tri.get_node(1)))</p>
+<p class="ScriptCode">print(&quot;Node 3 co-ords {}&quot;.format(tri.get_node(2)))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark36"></a>3.5 Get elevation at a co-ordinate</h3>
+<p class="ScriptCode">tri = vulcan.triangulation('surface.00t')</p>
+<p class="ScriptCode">print(tri.get_elevation(76006,3004))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark37"></a>3.6 Create a new triangulation</h3>
+<p class="ScriptCode">tri2 = vulcan.triangulation('upper.00t')</p>
+<p class="ScriptCode">tri2.add_face(0,1,2)</p>
+<p class="ScriptCode">tri2.add_node(76005.0,3003.0,660.0)</p>
+<p class="ScriptCode">tri2.add_node(76005.0,3013.0,660.0)</p>
+<p class="ScriptCode">tri2.add_node(76025.0,3003.0,660.0)</p>
+<p class="ScriptCode">tri2.save()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark38"></a>3.7 Add Triangulation attributes</h3>
+<p class="ScriptCode">tri = vulcan.tri_attributes('gradeblock.00t')</p>
+<p class="ScriptCode"># Check triangulation is open and ready to add attributes</p>
+<p class="ScriptCode">tri.is_ok()</p>
+<p class="ScriptCode"># Add attributes</p>
+<p class="ScriptCode">tri.put('grade','10.33','Double')</p>
+<p class="ScriptCode">tri.put('oxd','waste','String')</p>
+<p class="ScriptCode">tri.put('int','23','Integer')</p>
+<p class="ScriptCode">tri.put('flagged','1','Boolean')</p>
+<p class="ScriptCode">import time</p>
+<p class="ScriptCode">## convert time to dd/mm/yyyy format</p>
+<p class="ScriptCode">tri.put('date',time.strftime(&quot;%d/%m/%Y&quot;),'String')</p>
+<p class="ScriptCode">data = tri.get_hash() # Get all attribute data as 
+ a python dictionary</p>
+<p class="ScriptCode">print(data) # Print out the data</p>
+<p class="ScriptCode">print(data['grade']) # Extract the grade data</p>
+<p class="ScriptCode">print(data['oxd']) # Extract the oxide data</p>
+<p class="ScriptCode"># return the list of keys in the triangulation</p>
+<p class="ScriptCode">tri.get_keys()</p>
+<p class="ScriptCode"># save the attribute data</p>
+<p class="ScriptCode">tri.save()</p>
+<p class="ScriptCode">3.8 Clear all triangulation attributes</p>
+<p class="ScriptCode">tri = vul.tri_attributes('gradeblock.00t')</p>
+<p class="ScriptCode">tri.clear()</p>
+<p class="ScriptCode">tri.save()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark39"></a>3.9 Calculate the volume of a triangulation solid</h3>
+<p class="ScriptCode">import vulcan</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">with vulcan.triangulation('solid.00t', 'r') as tri:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;print (vulcan.triangulation.volume(tri))</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">&#160;</p>
+<hr align="center">
+<h2><a name="MiniTOCBookMark40"></a>4 GUI Interface</h2>
+<hr align="center">
+<h3><a name="MiniTOCBookMark41"></a>4.1 Picking points on screen</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">from pprint import pprint</p>
+<p class="ScriptCode">pt = vulcan_gui.pick_point()</p>
+<p class="ScriptCode">pts = pt.pick(&quot;Pick some points!&quot;)</p>
+<p class="ScriptCode">pprint (pts, depth=1</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark42"></a>4.2 Getting a layer from the GUI</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">layer_name = &quot;NOT_A_LAYER&quot;</p>
+<p class="ScriptCode">if layer_name in vulcan_gui.globals()[&quot;layers&quot;]:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer = vulcan_gui.get_layer(layer_name)</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;print (&quot;Layer '{}' has 
+ {} objects in it.&quot;.format(layer.name, len(layer)))</p>
+<p class="ScriptCode">else:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;print (&quot;Layer '{}' is 
+ not in the gui&quot;.format(layer_name))</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark43"></a>4.3 Adding a layer to the GUI</h3>
+<p class="ScriptCode">from maptek import vulcan, vulcan_gui</p>
+<p class="ScriptCode"># Create an empty layer</p>
+<p class="ScriptCode">layer = vulcan.layer(&quot;NEW_LAYER&quot;)</p>
+<p class="ScriptCode"># Put data into the layer</p>
+<p class="ScriptCode">center = vulcan.point(0,0,0,0,1,&quot;&quot;)</p>
+<p class="ScriptCode">shift = vulcan.point(5,2,0)</p>
+<p class="ScriptCode">for i in range(5):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;pol = vulcan.polyline()</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;pol.coordinates = [center, 
+ center+shift, center+(shift*2)]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;center.x += 5</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;layer.append(pol)</p>
+<p class="ScriptCode"># Store the layer to the gui, clearing out any old 
+ one</p>
+<p class="ScriptCode">vulcan_gui.add_layer(layer, &quot;CLEAR_IF_EXISTS&quot;)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark44"></a>4.4 Creating a panel</h3>
+<p class="ScriptCode"># &gt;&gt;&gt; [Indicates sample output.]</p>
+<p class="ScriptCode">&#160;</p>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">spec_name = &quot;panel_example_spec.abc&quot;</p>
+<p class="ScriptCode">pan = vulcan_gui.panel(&quot;My Data Input Panel&quot;)</p>
+<p class="ScriptCode">pan.load_spec(spec_name)</p>
+<p class="ScriptCode">pan.statictext(&quot;Enter values below&quot;, bold=True)</p>
+<p class="ScriptCode">pan.editbox(&quot;edit_val&quot;, &quot;Enter some 
+ text&quot;)</p>
+<p class="ScriptCode">pan.editbox(&quot;num_val&quot;, &quot;Enter a number&quot;)</p>
+<p class="ScriptCode">pan.combobox(&quot;combo&quot;, &quot;Pick a letter&quot;, 
+ options=['a','b','c','d'])</p>
+<p class="ScriptCode">pan.display()</p>
+<p class="ScriptCode">pan.save_spec(spec_name)</p>
+<p class="ScriptCode">print (pan.values)</p>
+<p class="ScriptCode"># &gt;&gt;&gt; {'combo': 'a', 'num_val': '12345', 
+ 'edit_val': 'Hello'}</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark45"></a>4.5 Process messaging</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">from time import sleep</p>
+<p class="ScriptCode">vulcan_gui.start_busy_message(&quot;Processing data&quot;)</p>
+<p class="ScriptCode">sleep(2)</p>
+<p class="ScriptCode">vulcan_gui.end_busy_message()</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark46"></a>4.6 Selecting objects on screen</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">sel = vulcan_gui.selection(&quot;data to print&quot;)</p>
+<p class="ScriptCode">sel.criteria = [&quot;LINE&quot;, &quot;POLYGON&quot;]</p>
+<p class="ScriptCode">sel.display_mode = &quot;SHADOW&quot;</p>
+<p class="ScriptCode">for obj in sel:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;print (obj)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark47"></a>4.7 Basic Gpan panel</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">from os import environ, remove</p>
+<p class="ScriptCode">import subprocess</p>
+<p class="ScriptCode">from pathlib import Path</p>
+<p class="ScriptCode">gpan_string = '''</p>
+<p class="ScriptCode">panel example</p>
+<p class="ScriptCode">{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;borders = 10;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;block foo</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;drawbox 
+ = true;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;fileselector 
+ file</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;width 
+ = 50;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Input file&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;browse_title 
+ = &quot;Pick an input file&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;filter 
+ = &quot;__filelist(&quot;&quot;,*.bmf)&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;wildcard 
+ = &quot;Block Model (*.bmf)|*.bmf&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;button ok</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Ok&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;button cancel</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Cancel&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">}</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode"># Compile the gpan file into a cgp file</p>
+<p class="ScriptCode">gpan_file = &quot;example.gpan&quot;</p>
+<p class="ScriptCode">cgp_file = &quot;example.cgp&quot;</p>
+<p class="ScriptCode">with open(gpan_file, &quot;w&quot;) as out:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;out.write(gpan_string)</p>
+<p class="ScriptCode">gpan_compiler = Path(environ[&quot;VULCAN_EXE&quot;], 
+ &quot;pc.exe&quot;)</p>
+<p class="ScriptCode">subprocess.run([str(gpan_compiler), gpan_file], check=True)</p>
+<p class="ScriptCode"># Display the panel</p>
+<p class="ScriptCode">pan = vulcan_gui.gpan()</p>
+<p class="ScriptCode">pan.display(cgp_file, &quot;example&quot;)</p>
+<p class="ScriptCode">print (pan.values)</p>
+<p class="ScriptCode"># Remove the generated gpan files</p>
+<p class="ScriptCode">remove(gpan_file)</p>
+<p class="ScriptCode">remove(cgp_file)</p>
+<p class="ScriptCode">&#160;</p>
+<h3><a name="MiniTOCBookMark48"></a>4.8 Gpan with callbacks</h3>
+<p class="ScriptCode">from maptek import vulcan_gui</p>
+<p class="ScriptCode">from os import environ, remove</p>
+<p class="ScriptCode">import subprocess</p>
+<p class="ScriptCode">from pathlib import Path</p>
+<p class="ScriptCode">gpan_string = '''</p>
+<p class="ScriptCode">panel example</p>
+<p class="ScriptCode">{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;borders = 10;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;block foo</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;drawbox 
+ = true;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;editbox 
+ input</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Input&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;width 
+ = 10;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;quiet_update 
+ = true;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;on_change 
+ = [&quot;user_input&quot;, &quot;$(example)&quot;];</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;forward_callback 
+ = &quot;example&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;editbox 
+ output</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Output&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;width 
+ = 10;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;readonly 
+ = true;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;button 
+ clear</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Clear&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;user_button 
+ = [&quot;clear&quot;, &quot;$(example)&quot;];</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;forward_callback 
+ = &quot;example&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;button ok</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Ok&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;button cancel</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;{</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;label 
+ = &quot;Cancel&quot;;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;}</p>
+<p class="ScriptCode">}</p>
+<p class="ScriptCode">'''</p>
+<p class="ScriptCode"># Compile the gpan file into a cgp file</p>
+<p class="ScriptCode">gpan_file = &quot;example.gpan&quot;</p>
+<p class="ScriptCode">cgp_file = &quot;example.cgp&quot;</p>
+<p class="ScriptCode">with open(gpan_file, &quot;w&quot;) as out:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;out.write(gpan_string)</p>
+<p class="ScriptCode">gpan_compiler = Path(environ[&quot;VULCAN_EXE&quot;], 
+ &quot;pc.exe&quot;)</p>
+<p class="ScriptCode">subprocess.run([str(gpan_compiler), gpan_file], check=True)</p>
+<p class="ScriptCode"># Callback function</p>
+<p class="ScriptCode"># Changes output to match the input or clears the 
+ data</p>
+<p class="ScriptCode">def Callback(data):</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;tag = data[0]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;vals = data[1]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;if tag == &quot;user_input&quot;:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;vals[&quot;output&quot;] 
+ = vals[&quot;input&quot;]</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;elif tag == &quot;clear&quot;:</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;vals[&quot;input&quot;] 
+ = &quot;&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;vals[&quot;output&quot;] 
+ = &quot;&quot;</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;return vals</p>
+<p class="ScriptCode"># Display the gpan file and assign the callbacks</p>
+<p class="ScriptCode">pan = vulcan_gui.gpan()</p>
+<p class="ScriptCode">pan.display(cgp_file, </p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;example&quot;, 
+ </p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;on_change=Callback,</p>
+<p class="ScriptCode">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;user_button=Callback)</p>
+<p class="ScriptCode">print (pan.values)</p>
+<p class="ScriptCode"># Remove the generated gpan files</p>
+<p class="ScriptCode">remove(gpan_file)</p>
+<p class="ScriptCode">remove(cgp_file)</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;"><a name="MiniTOCBookMark49"></a>Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# ==============================================================================
+# Nombre:      cargar_layers.lava
+# Version:     1.0
+# Objetivo:    Macro de ejemplo para seleccionar/cargar layers especificas
+#              (MAQN, 870) mediante FILES_DESIGN_SELECT.
+# Autor/Fecha: 2026-12-26 (Estandarizado)
+# Changelog:
+#   - [2026-12-26] v1.0: Header estandarizado.
+# ==============================================================================
+
+# Note: Macros created by this version of Vulcan, may not work as expected in
+# future versions. Please see the Vulcan Online Help for further details.
+
+use utf8;
+use Macro;
+
+   SetActiveWindow("PRIMARY");
+
+   SetActiveWindow("PRIMARY");
+
+   RunMenu("FILES_DESIGN_SELECT","abort",
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { PanelResults("Select_Layer",
+                "button_pressed" => "ok",
+                "layer" => "MAQN"
+                   ); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { PanelResults("Select_Layer",
+                "button_pressed" => "ok",
+                "layer" => "870"
+                   ); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { SetActiveWindow("PRIMARY"); },
+      sub { PanelResults("Select_Layer",
+                "button_pressed" => "cancel",
+                "layer" => "870"
+                   ); },
+      "FINISH") || die "Macro mismatch.\n";
+
+

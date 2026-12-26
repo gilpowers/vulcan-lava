@@ -1,0 +1,441 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<meta name="template" content="vulcan master page.htt">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Python : Modules : Classes : vulcan.dimension</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Python : Modules : Classes : vulcan.dimension</p></td>
+		
+	</tr>
+ </table>
+
+<h1><a name="Python_Class_maptek.vulcan.dimension" id="Python_Class_maptek.vulcan.dimension"></a>maptek.vulcan.dimension</h1>
+<p>There are several types of dimensions available in Vulcan. The base 
+ dimension object cannot be created, but all of the methods within it are 
+ available in the other classes.</p>
+<hr align="center">
+<h5>Dimension types:</h5>
+<ul style="list-style: disc;">
+	<li><p style="margin-left: 40px;"><a href="#class_maptek.vulcan.dim_angle_">dim_angle</a></p></li>
+	<li><p style="margin-left: 40px;"><a href="#class_maptek.vulcan.dim_arc_">dim_arc</a></p></li>
+	<li><p style="margin-left: 40px;"><a href="#class_maptek.vulcan.dim_line_">dim_line</a></p></li>
+	<li><p style="margin-left: 40px;"><a href="#class_maptek.vulcan.dim_radius_">dim_radius</a></p></li>
+</ul>
+<h5>General</h5>
+<p><span style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.dimension</span><span 
+	 class="TeleType">(*args, **kwargs)</span></p>
+<p style="margin-left: 40px; font-family: Arial, sans-serif;">Bases: <span 
+	 class="TeleType">maptek.vulcan.obj</span></p>
+<h5 style="font-family: Arial, sans-serif; margin-left: 40px;">Base class 
+ for Vulcan design dimensions.</h5>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_font</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; std::string</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension font.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_font</span><span 
+	 class="TeleType">(dimension self, std::string const &amp; name)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension font.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_scaled_text_height</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension scaled text height.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_text_height</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension text height.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_text_height</span><span 
+	 class="TeleType">(dimension self, double height)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension text height.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_text_map_size</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension text map size.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_text_map_size</span><span 
+	 class="TeleType">(dimension self, double size)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension text map size.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_scale</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; std::string</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension scale.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_scale_factor</span><span 
+	 class="TeleType">(dimension self, std::string const unit)</span> &#8594; 
+ double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension scale factor.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_scale</span><span 
+	 class="TeleType">(dimension self, std::string const &amp; scale)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension scale.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_label</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; std::string</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension label.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_label</span><span 
+	 class="TeleType">(dimension self, std::string const &amp; label)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension label.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_tick_offset</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension tick offset.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_tick_offset</span><span 
+	 class="TeleType">(dimension self, double offset)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension tick offset.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_tick_gap</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension tick gap.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_tick_gap</span><span 
+	 class="TeleType">(dimension self, double gap)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension tick gap.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_tick_extent_size</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension tick extent size.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_tick_extent_size</span><span 
+	 class="TeleType">(dimension self, double size)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension tick extent size.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">is_mirrored_horizontally</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; bool</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Returns the 
+ dimension mirror setting (horizontal).</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_mirrored_horizontally</span><span 
+	 class="TeleType">(dimension self, bool mirror=True)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension mirror setting (horizontal).</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">is_mirrored_vertically</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; bool</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Returns the 
+ dimension mirror setting (vertical).</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_mirrored_vertically</span><span 
+	 class="TeleType">(dimension self, bool mirror=True)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension mirror setting (vertical).</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_arrow_length</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension arrow length.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_arrow_length</span><span 
+	 class="TeleType">(dimension self, double length)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension arrow length.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">get_arrow_width</span><span 
+	 class="TeleType">(dimension self)</span> &#8594; double</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Gets the 
+ dimension arrow width.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">set_arrow_width</span><span 
+	 class="TeleType">(dimension self, double width)</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Sets the 
+ dimension arrow width.</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">font</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ font</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">text_height</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ text height</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">text_map_size</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ text map size</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">scale</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ scale</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">label</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ label</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">tick_offset</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ tick offset</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">tick_gap</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ tick gap</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px; font-weight: bold;">tick_extent_size</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ tick extent size</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">mirrored_horizontally</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ mirror (horizontal)</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">mirrored_vertically</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ mirror (vertical)</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">arrow_length</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ arrow length</p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">&#160;</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;"><span style="font-weight: bold;">arrow_width</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 80px;">Dimension 
+ arrow width</p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;">&#160;</p>
+<p><a name="class_maptek.vulcan.dim_angle_" id="class_maptek.vulcan.dim_angle_"></a><span 
+	 style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.dim_angle</span></p>
+<p style="font-family: Arial, sans-serif; margin-left: 40px;">Bases: maptek.vulcan.dimension</p>
+<p class="diagram_title" style="font-family: Arial, sans-serif; margin-left: 40px;"><a 
+	 href="#Python_Class_maptek.vulcan.dimension" style="font-family: Arial, sans-serif;">Top</a></p>
+<h5 style="font-family: Arial, sans-serif; margin-left: 40px;">Interface 
+ for Vulcan design dimension angles.</h5>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_origin</span><span 
+	 class="TeleType">(dim_angle self)</span> <span style="font-family: Arial, sans-serif;">&#8594; 
+ point</span></p>
+<p style="margin-left: 80px;">Gets the dimension origin.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_origin</span><span 
+	 class="TeleType">(dim_angle self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension origin.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_radius</span><span 
+	 class="TeleType">(dim_angle self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension radius.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_radius</span><span 
+	 class="TeleType">(dim_angle self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension radius.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_sweep</span><span 
+	 class="TeleType">(dim_angle self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension sweep.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_sweep</span><span 
+	 class="TeleType">(dim_angle self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension sweep.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">swap_points</span><span 
+	 class="TeleType">(dim_angle self)</span></p>
+<p style="margin-left: 80px;">Swaps the dimension points.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">origin</span></p>
+<p style="margin-left: 80px;">Dimension origin point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">radius</span></p>
+<p style="margin-left: 80px;">Dimension radius point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">sweep</span></p>
+<p style="margin-left: 80px;">Dimension sweep point.</p>
+<p>&#160;</p>
+<p><a name="class_maptek.vulcan.dim_arc_" id="class_maptek.vulcan.dim_arc_"></a><span 
+	 style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.dim_arc</span></p>
+<p style="margin-left: 40px;">Bases: maptek.vulcan.dimension</p>
+<p class="diagram_title"><a href="#Python_Class_maptek.vulcan.dimension">Top</a></p>
+<h5 style="margin-left: 40px;">Interface for Vulcan design dimension arcs.</h5>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_origin</span><span 
+	 class="TeleType">(dim_arc self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension origin.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_origin</span><span 
+	 class="TeleType">(dim_arc self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension origin.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_radius</span><span 
+	 class="TeleType">(dim_arc self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension radius.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_radius</span><span 
+	 class="TeleType">(dim_arc self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension radius.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_sweep</span><span 
+	 class="TeleType">(dim_arc self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension sweep.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_sweep</span><span 
+	 class="TeleType">(dim_arc self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension sweep.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">swap_points</span><span 
+	 class="TeleType">(dim_arc self)</span></p>
+<p style="margin-left: 80px;">Swaps the dimension points.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">origin</span></p>
+<p style="margin-left: 80px;">Dimension origin point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">radius</span></p>
+<p style="margin-left: 80px;">Dimension radius point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">sweep</span></p>
+<p style="margin-left: 80px;">Dimension sweep point.</p>
+<p>&#160;</p>
+<p><a name="class_maptek.vulcan.dim_line_" id="class_maptek.vulcan.dim_line_"></a><span 
+	 style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.dim_line</span></p>
+<p style="margin-left: 40px;">Bases: maptek.vulcan.dimension</p>
+<p class="diagram_title"><a href="#Python_Class_maptek.vulcan.dimension">Top</a></p>
+<h5 style="margin-left: 40px;">Interface for Vulcan design dimension lines.</h5>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_start</span><span 
+	 class="TeleType">(dim_line self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension start.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_start</span><span 
+	 class="TeleType">(dim_line self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension start.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_end</span><span 
+	 class="TeleType">(dim_line self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension end.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_end</span><span 
+	 class="TeleType">(dim_line self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension end.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">midpoint</span><span 
+	 class="TeleType">(dim_line self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension midpoint.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_normal</span><span 
+	 class="TeleType">(dim_line self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension normal.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_normal</span><span 
+	 class="TeleType">(dim_line self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension normal.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">swap_points</span><span 
+	 class="TeleType">(dim_line self)</span></p>
+<p style="margin-left: 80px;">Swaps the dimension points.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">start</span></p>
+<p style="margin-left: 80px;">Dimension start point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">end</span></p>
+<p style="margin-left: 80px;">Dimension end point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">normal</span></p>
+<p style="margin-left: 80px;">Dimension normal direction.</p>
+<p>&#160;</p>
+<p><a name="class_maptek.vulcan.dim_radius_" id="class_maptek.vulcan.dim_radius_"></a><span 
+	 style="font-style: italic;">class</span> <span style="font-weight: bold;">maptek.vulcan.dim_radius</span></p>
+<p style="margin-left: 40px;">Bases: maptek.vulcan.dimension</p>
+<p class="diagram_title"><a href="#Python_Class_maptek.vulcan.dimension">Top</a></p>
+<h5 style="margin-left: 40px;">Interface for Vulcan design dimension radii.</h5>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_start</span><span 
+	 class="TeleType">(dim_radius self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension start.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_start</span><span 
+	 class="TeleType">(dim_radius self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension start.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_end</span><span 
+	 class="TeleType">(dim_radius self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension end.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_end</span><span 
+	 class="TeleType">(dim_radius self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension end.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">get_normal</span><span 
+	 class="TeleType">(dim_radius self)</span> &#8594; point</p>
+<p style="margin-left: 80px;">Gets the dimension normal.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">set_normal</span><span 
+	 class="TeleType">(dim_radius self, point point)</span></p>
+<p style="margin-left: 80px;">Sets the dimension normal.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">swap_points</span><span 
+	 class="TeleType">(dim_radius self)</span></p>
+<p style="margin-left: 80px;">Swaps the dimension points.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">start</span></p>
+<p style="margin-left: 80px;">Dimension start point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">end</span></p>
+<p style="margin-left: 80px;">Dimension end point.</p>
+<p style="margin-left: 80px;">&#160;</p>
+<p style="margin-left: 40px;"><span style="font-weight: bold;">normal</span></p>
+<p style="margin-left: 80px;">Dimension normal direction.</p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

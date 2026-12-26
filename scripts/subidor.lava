@@ -1,0 +1,379 @@
+# ==============================================================================
+# Nombre:      subidor.lava
+# Version:     2.0
+# Objetivo:    Elegir Modelo desde inventario, detectar automaticamente su
+#              layer cargada en Vulcan, archivarla a .arch_d (FILES_DESIGN_ARCHIVE),
+#              elegir Bloque y Motivo, respaldar version previa (_vN), comparar
+#              POLHED y registrar en log_cambios.csv.
+# Autor/Fecha: 2026-12-26
+# Changelog:
+#   - [2026-12-26] v1.0: Primera version en Lava basada en subidor.py v0.4.1,
+#                  agregando respaldo del archivo previo, diff de POLHED y
+#                  registro en log_cambios.csv.
+#   - [2026-12-26] v1.1: Flujo de 2 paneles. Usuario no editable (solo lectura
+#                  via $panel->text). Lista de Bloques cargada dinamicamente
+#                  desde inventario_bloques.csv segun el modelo elegido.
+#   - [2026-12-26] v1.2: Panel 1 simplificado: solo se selecciona el archivo
+#                  .arch_d y el Modelo se deduce automaticamente para cargar
+#                  los Bloques desde el inventario.
+#   - [2026-12-26] v1.3: Soporte GPAN (ayudante_paneles.cgp: subidor_archivo y
+#                  subidor_bloque) con respaldo automatico a Lava::Panel.
+#   - [2026-12-26] v1.4: Solo GPAN; error controlado si falta .cgp compilado.
+#   - [2026-12-26] v1.5: Usuario/Archivo/Modelo en editbox readonly para
+#                  visualizacion confiable en runtime.
+#   - [2026-12-26] v2.0: Nueva logica: elegir Modelo -> detectar layer cargada
+#                  en Vulcan -> elegir Bloque y Motivo -> archivar con
+#                  FILES_DESIGN_ARCHIVE -> diff POLHED, backup y log_cambios.csv.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use Macro;
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
+use File::Spec;
+use File::Basename qw(dirname basename);
+use POSIX qw(strftime);
+
+# ==============================================================================
+# CONFIGURACION (Compatible con config_rutas.txt)
+# ==============================================================================
+my $SCRIPT_DIR = dirname(__FILE__);
+
+my %CONFIG = (
+    SUBIDOR_ORIGEN_DIR  => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\ejemplos\\elementos\\6-Ejes",
+    SUBIDOR_DESTINO_DIR => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts\\red_simulada\\6-Ejes",
+    LOG_CAMBIOS_CSV     => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts\\red_simulada\\log_cambios.csv",
+    INVENTARIO_BLOQUES  => File::Spec->catfile($SCRIPT_DIR, "inventario_bloques.csv"),
+);
+
+my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
+    while (my $line = <$fh_cfg>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        }
+    }
+    close($fh_cfg);
+}
+
+# ==============================================================================
+# SUBRUTINAS
+# ==============================================================================
+sub limpiar_csv {
+    my ($val) = @_;
+    return "" unless defined $val;
+    $val =~ s/[;\r\n]+/ /g;
+    $val =~ s/^\s+|\s+$//g;
+    return $val;
+}
+
+sub generar_ruta_backup {
+    my ($destino_dir, $nombre_archivo) = @_;
+    my $backup_dir = File::Spec->catfile($destino_dir, "backup");
+    mkpath($backup_dir) unless -d $backup_dir;
+
+    my ($base, $ext) = ($nombre_archivo =~ /^(.*?)(\.[^.]+)$/);
+    $base //= $nombre_archivo;
+    $ext  //= "";
+
+    my $fecha = strftime("%Y-%m-%d", localtime);
+    my $cand  = File::Spec->catfile($backup_dir, "${base}_${fecha}${ext}");
+    my $v = 1;
+    while (-e $cand) {
+        $cand = File::Spec->catfile($backup_dir, "${base}_${fecha}_v${v}${ext}");
+        $v++;
+    }
+    return $cand;
+}
+
+sub extraer_polheds {
+    my ($ruta) = @_;
+    my %objetos;
+    return %objetos unless -f $ruta;
+
+    open(my $fh, "<:encoding(UTF-8)", $ruta) or return %objetos;
+    my $actual = "";
+    my @pts    = ();
+    while (my $line = <$fh>) {
+        if ($line =~ /^POLHED:\s+(\S+)/) {
+            $actual = $1;
+            @pts    = ();
+        } elsif ($actual ne "" && $line =~ /^Point:\s*(.+)$/) {
+            my $p = $1;
+            $p =~ s/\s+/ /g;
+            push @pts, $p;
+        } elsif ($actual ne "" && $line =~ /^End:/) {
+            $objetos{$actual} = join("|", @pts);
+            $actual = "";
+            @pts    = ();
+        }
+    }
+    close($fh);
+    return %objetos;
+}
+
+sub leer_bloques_por_modelo {
+    my ($ruta) = @_;
+    my %bloques; # $bloques{$modelo}{$bloque_uc} = 1
+    return %bloques unless -f $ruta;
+
+    open(my $fh, "<:encoding(UTF-8)", $ruta) or return %bloques;
+    my $header = <$fh>; # omitir cabecera
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my @cols = split(/;/, $line, -1);
+        my $modelo = $cols[0] // "";
+        my $bloque = $cols[1] // "";
+        $modelo =~ s/^\s+|\s+$//g;
+        $bloque =~ s/^\s+|\s+$//g;
+        next if $modelo eq "" || $bloque eq "";
+        $bloques{$modelo}{uc($bloque)} = 1;
+    }
+    close($fh);
+    return %bloques;
+}
+
+sub normalizar_modelo {
+    my ($nombre_archivo, $modelos_ref) = @_;
+    my $limpio = lc($nombre_archivo);
+    $limpio =~ s/\.arch_d$//i;
+    $limpio =~ s/^aux_ejes_budget_\d+_//;
+    $limpio =~ s/^las_//;
+    $limpio =~ s/_//g;
+
+    foreach my $m (@$modelos_ref) {
+        (my $m_cmp = lc($m)) =~ s/_//g;
+        return $m if $limpio eq $m_cmp || index($limpio, $m_cmp) >= 0;
+    }
+    return "";
+}
+
+sub detectar_cambios_polhed {
+    my ($ruta_anterior, $ruta_nueva) = @_;
+    return ("(Archivo nuevo)") unless -f $ruta_anterior;
+
+    my %ant = extraer_polheds($ruta_anterior);
+    my %nvo = extraer_polheds($ruta_nueva);
+
+    my @cambiados;
+    foreach my $k (sort keys %nvo) {
+        if (!exists $ant{$k}) {
+            push @cambiados, "+$k";
+        } elsif ($ant{$k} ne $nvo{$k}) {
+            push @cambiados, "*$k";
+        }
+    }
+    foreach my $k (sort keys %ant) {
+        if (!exists $nvo{$k}) {
+            push @cambiados, "-$k";
+        }
+    }
+    return @cambiados ? @cambiados : ("(Sin cambios geometricos en POLHED)");
+}
+
+# ==============================================================================
+# 1. CARGAR INVENTARIO DE BLOQUES Y PANEL 1 (MODELO)
+# ==============================================================================
+my %bloques_por_modelo = leer_bloques_por_modelo($CONFIG{INVENTARIO_BLOQUES});
+my @modelos_inv        = sort keys %bloques_por_modelo;
+
+if (!@modelos_inv) {
+    Lava::Error("No se encontraron modelos en el inventario de bloques:\n$CONFIG{INVENTARIO_BLOQUES}");
+    exit 0;
+}
+
+my $usuario  = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido");
+my $cgp_file = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+
+if (!-e $cgp_file) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+my $modelo_sel = $modelos_inv[0];
+my $gp1 = new Lava::Gpan();
+$gp1->set_string("txt_usuario", $usuario);
+$gp1->set_string("cmb_modelo.list", join("\n", @modelos_inv));
+$gp1->set_string("cmb_modelo.edit", $modelo_sel);
+my $btn1 = $gp1->display_panel($cgp_file, "subidor_modelo", "");
+exit 0 unless defined $btn1 && $btn1 eq "ok";
+$modelo_sel = $gp1->get_string("cmb_modelo");
+
+if (!exists $bloques_por_modelo{$modelo_sel}) {
+    Lava::Error("El modelo '$modelo_sel' no existe en el inventario.");
+    exit 0;
+}
+
+# ==============================================================================
+# 2. DETECTAR LAYER CARGADA EN VULCAN Y NOMBRE DE .arch_d DESTINO
+# ==============================================================================
+my $layer_lp    = "";
+my $layer_fallback = "";
+my %layers_vistas;
+
+for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+    my $ly = $s->layer();
+    next if !defined $ly || $ly eq "" || $layers_vistas{$ly};
+    $layers_vistas{$ly} = 1;
+
+    next unless normalizar_modelo($ly, \@modelos_inv) eq $modelo_sel;
+
+    my $attr = $s->attributes();
+    if ($attr && grep { lc($_) eq "lp" } $attr->get_templates()) {
+        $layer_lp = $ly;
+        last;
+    } elsif ($layer_fallback eq "") {
+        $layer_fallback = $ly;
+    }
+}
+
+my $layer_real = ($layer_lp ne "") ? $layer_lp : $layer_fallback;
+if ($layer_real eq "") {
+    Lava::Error(
+        "No se encontro una layer cargada en Vulcan para el modelo '$modelo_sel'.\n" .
+        "Carga la layer del proyecto en Vulcan antes de ejecutar el subidor."
+    );
+    exit 0;
+}
+
+my $archivo_sel = "";
+if (-d $CONFIG{SUBIDOR_DESTINO_DIR} && opendir(my $dh_dst, $CONFIG{SUBIDOR_DESTINO_DIR})) {
+    my @existentes = sort grep {
+        -f File::Spec->catfile($CONFIG{SUBIDOR_DESTINO_DIR}, $_) && /\.arch_d$/i
+    } readdir($dh_dst);
+    closedir($dh_dst);
+
+    foreach my $f (@existentes) {
+        if (normalizar_modelo($f, \@modelos_inv) eq $modelo_sel) {
+            $archivo_sel = $f;
+            last;
+        }
+    }
+}
+$archivo_sel = lc($layer_real) . ".arch_d" if $archivo_sel eq "";
+
+my @bloques_disp = sort keys %{ $bloques_por_modelo{$modelo_sel} };
+if (!@bloques_disp) {
+    Lava::Error("El modelo '$modelo_sel' no tiene bloques registrados en el inventario.");
+    exit 0;
+}
+
+# --- Panel 2: Seleccion de Bloque del modelo y Motivo (Usuario solo lectura) ---
+my $bloque = $bloques_disp[0];
+my $motivo = "";
+
+my $gp2 = new Lava::Gpan();
+$gp2->set_string("txt_usuario", $usuario);
+$gp2->set_string("txt_archivo", "$layer_real -> $archivo_sel");
+$gp2->set_string("txt_modelo",  $modelo_sel);
+$gp2->set_string("cmb_bloque.list", join("\n", @bloques_disp));
+$gp2->set_string("cmb_bloque.edit", $bloque);
+$gp2->set_string("txt_motivo", "");
+my $btn2 = $gp2->display_panel($cgp_file, "subidor_bloque", "");
+exit 0 unless defined $btn2 && $btn2 eq "ok";
+$bloque = $gp2->get_string("cmb_bloque");
+$motivo = $gp2->get_string("txt_motivo");
+
+$bloque = uc(limpiar_csv($bloque));
+$motivo = limpiar_csv($motivo);
+
+if ($motivo eq "") {
+    Lava::Error("Debe ingresar un motivo del cambio para registrar la actualizacion.");
+    exit 0;
+}
+
+# ==============================================================================
+# 3. ARCHIVAR LAYER DESDE VULCAN, RESPALDAR, COMPARAR POLHED Y SUBIR
+# ==============================================================================
+mkpath($CONFIG{SUBIDOR_ORIGEN_DIR})  unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
+mkpath($CONFIG{SUBIDOR_DESTINO_DIR}) unless -d $CONFIG{SUBIDOR_DESTINO_DIR};
+
+my $ruta_origen  = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR},  $archivo_sel);
+my $ruta_destino = File::Spec->catfile($CONFIG{SUBIDOR_DESTINO_DIR}, $archivo_sel);
+
+unlink $ruta_origen if -e $ruta_origen;
+
+SetActiveWindow("PRIMARY");
+RunMenu("FILES_DESIGN_ARCHIVE", "abort",
+    sub {
+        PanelResults("archivePanel",
+            "button_pressed"           => "ok",
+            "archiveSetup"             => "selLayer",
+            "support_extended_colours" => "1",
+            "inputArchFile"            => $ruta_origen,
+            "archiveVer"               => "ver8"
+        );
+    },
+    sub { SelectObjects($layer_real, "*", "*", "*"); },
+    sub {
+        PanelResults("archivePanel",
+            "button_pressed"           => "cancel",
+            "archiveSetup"             => "selLayer",
+            "support_extended_colours" => "1",
+            "inputArchFile"            => "",
+            "archiveVer"               => "ver8"
+        );
+    },
+    "FINISH"
+) || die "Error al archivar la layer '$layer_real' hacia '$ruta_origen'.\n";
+
+if (!-f $ruta_origen) {
+    Lava::Error("No se genero el archivo archivado desde Vulcan:\n$ruta_origen");
+    exit 0;
+}
+
+my @cambios = detectar_cambios_polhed($ruta_destino, $ruta_origen);
+my $backup_nombre = "(Sin version previa)";
+
+if (-f $ruta_destino) {
+    my $ruta_backup = generar_ruta_backup($CONFIG{SUBIDOR_DESTINO_DIR}, $archivo_sel);
+    if (!copy($ruta_destino, $ruta_backup)) {
+        Lava::Error("No se pudo respaldar la version anterior en:\n$ruta_backup");
+        exit 0;
+    }
+    $backup_nombre = basename($ruta_backup);
+}
+
+if (!copy($ruta_origen, $ruta_destino)) {
+    Lava::Error("Error al copiar el archivo nuevo hacia:\n$ruta_destino");
+    exit 0;
+}
+
+# ==============================================================================
+# 4. REGISTRAR EN log_cambios.csv
+# ==============================================================================
+my $log_dir = dirname($CONFIG{LOG_CAMBIOS_CSV});
+mkpath($log_dir) unless -d $log_dir;
+
+my $escribir_header = !-e $CONFIG{LOG_CAMBIOS_CSV};
+open(my $fh_log, ">>:encoding(UTF-8)", $CONFIG{LOG_CAMBIOS_CSV})
+    or die "No se pudo escribir en $CONFIG{LOG_CAMBIOS_CSV}: $!\n";
+
+print $fh_log "Fecha_Hora;Usuario;Archivo;Bloque;Objetos_Modificados;Motivo;Backup\n" if $escribir_header;
+
+my $fecha_hora = strftime("%Y-%m-%d %H:%M:%S", localtime);
+my $resumen_obj = join(", ", @cambios);
+if (length($resumen_obj) > 300) {
+    $resumen_obj = scalar(@cambios) . " objetos: " . substr($resumen_obj, 0, 280) . "...";
+}
+
+print $fh_log join(";",
+    $fecha_hora, $usuario, $archivo_sel, $bloque, $resumen_obj, $motivo, $backup_nombre
+) . "\n";
+close($fh_log);
+
+Lava::Message(
+    "Subida completada con exito:\n" .
+    "- Layer:   $layer_real\n" .
+    "- Archivo: $archivo_sel\n" .
+    "- Bloque:  $bloque\n" .
+    "- Backup:  $backup_nombre\n" .
+    "- Cambios: " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
+    "- Log:     $CONFIG{LOG_CAMBIOS_CSV}"
+);

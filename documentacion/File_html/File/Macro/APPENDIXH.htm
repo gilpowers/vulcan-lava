@@ -1,0 +1,131 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+ <meta name="template" content="vulcan master page.htt">
+<!-- V4.5 Corrected first example and removed third example - RNS 28 Jan 2003 -->
+<!-- V8.0 - Moved File documentation out of Vulcan_Core - AP - 19 Nov 2007 -->
+<!-- VH_PRINTER_STYLE_SHEET_VH -->
+
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-UK">
+<meta name="topic-check-list" content="Ran Smart Index">
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<!-- Revision : 4bf368650c3cd353388e7f044926dcc5 -->
+<title>Vulcan : Core : Appendix G : Macro File</title>
+<link rel="StyleSheet" href="../../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">//<![CDATA[
+var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+//]]></script>
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+</head>
+
+<body>
+<script type="text/javascript" src="../../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../../GreenGradientImage.jpg">
+		<td style="border: 0px;"><img id="logo1" src="../../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td style="border: 0px;"><img src="../../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a style="font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;" href="../00INDEX.HTM">Home</a> &gt; Vulcan : Core : Appendix G : Macro File</p></td>
+		
+	</tr>
+ </table>
+
+<h1>Macro File</h1>
+<p>Macros are essentially Lava scripts and as such they have the file extension 
+ .lava</p>
+<h4>Collecting text output from the Report Window</h4>
+<p>The following example collects any text output that has been produced 
+ by the Distance option (under the Analyse &gt; Details submenu) and displays 
+ it in the Vulcan Console tab of the Report Window. In this case, the 
+ total length has been collected.</p>
+<pre>
+<code>use Macro;
+&#160;
+RunMenu(
+&#160;&#160;&#160;&#160;'ANL_DETAIL_DIST', &#160;&#160;&#160;&#160;&#160;&#160;'abort',
+&#160;&#160;&#160;&#160;&quot;POINT_INTERACTIVE_SET&quot;, &quot;POINT_CANCEL&quot;,
+&#160;&#160;&#160;&#160;&quot;FINISH&quot;
+) || die &quot;Macro mismatch while running ANL_DETAIL_DIST\n&quot;;
+&#160;
+my @lines = GetReportWindow();
+&#160;
+my ($length) = $lines[1] =~ /Total length =\s*(.*?)\s*Plan/i;
+&#160;
+print &quot;Length measured = $length m\n&quot;;</code></pre>
+<h4>Setting the active window</h4>
+<p>The following example opens a symbol and swaps back to the Primary Window.</p>
+<pre>
+<code>use Macro;
+&#160;
+RunMenu(
+&#160;&#160;&#160;&#160;&quot;SYMBOL_OPEN&quot;,
+&#160;&#160;&#160;&#160;&quot;abort&quot;,
+&#160;&#160;&#160;&#160;sub { SetActiveWindow(&quot;THOR.DG1(*)&quot;); },
+&#160;&#160;&#160;&#160;sub {
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;PanelResults(
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;Load Symbol&quot;,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;line&quot; &#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;=&gt; &quot;&quot;,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;button_pressed&quot; =&gt; &quot;ok&quot;,
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&quot;Symbol name&quot; &#160;&#160;&#160;=&gt; &quot;EYE&quot;
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;);
+&#160;&#160;&#160;&#160;},
+&#160;&#160;&#160;&#160;&quot;FINISH&quot;
+) || die &quot;Macro mismatch while running File &gt; Symbols &gt; Load\n&quot;;
+&#160;
+RunMenu( &quot;WINDOW_SELECT:PRIMARY&quot;, &quot;abort&quot;, &quot;FINISH&quot; )
+&#160;&#160;&#160;&#160;|| die &quot;Macro mismatch while trying to load Primary window\n&quot;;</code></pre>
+
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="font-size: x-small; color: #424242; margin-top: 0.1em;" 
+			 style="font-size: 8pt;">Copyright© 2019 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>
