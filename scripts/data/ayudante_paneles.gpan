@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     1.3
+// Version:     1.6
 // Objetivo:    Especificacion GPAN consolidada para la suite ayudante.lava.
 //              Compilar con scripts\compilar_gpan.bat -> ayudante_paneles.cgp
 // Changelog:
@@ -14,6 +14,14 @@
 //                  Actualizar y Cargar); eliminado geol_tipo.
 //   - [2026-12-26] v1.3: subidor_archivo reemplazado por subidor_modelo
 //                  (cmb_modelo) para elegir Modelo y detectar la layer en Vulcan.
+//   - [2026-12-26] v1.4: Agregado boton 8 (btn_cfg) en ayudante_menu para
+//                  lanzar configurador_rutas.py.
+//   - [2026-12-26] v1.5: Reorganizado ayudante_menu (1..7) con submenu
+//                  act_red_menu (Topos / Planes / CSV), panel planes_sel para
+//                  actualizar .arch_d + log, y nuevo_sol en reemplazo de
+//                  launcher Python.
+//   - [2026-12-26] v1.6: Agregado panel config_rutas (notebook de 3 pestanas:
+//                  Red, Local y Vinculos mklink /J) con 4 grupos.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -49,18 +57,91 @@ panel ayudante_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_vis     { label = "1. Visualizar por Bloque (Inventario)";     expand_x = true; align_left = 1; }
-        button btn_subidor { label = "2. Subir Modelos (.arch_d + Backup + Log)"; expand_x = true; align_left = 1; }
-        button btn_topos   { label = "3. Actualizar Topografias 2027 R5 (DWG)";   expand_x = true; align_left = 1; }
-        button btn_csv     { label = "4. Importar Puntos CSV (Tarugos/Q_Barton)"; expand_x = true; align_left = 1; }
-        button btn_geol    { label = "5. Geologia (Canaletas y Sondajes)";        expand_x = true; align_left = 1; }
-        button btn_inv     { label = "6. Generar / Actualizar Inventario";        expand_x = true; align_left = 1; }
-        button btn_py      { label = "7. Launcher Python (Externos)";             expand_x = true; align_left = 1; }
+        button btn_act_red { label = "1. Actualizar desde la Red (Topos / Planes / CSV)"; expand_x = true; align_left = 1; }
+        button btn_subidor { label = "2. Subir un Diseno (.arch_d + Backup + Log)";       expand_x = true; align_left = 1; }
+        button btn_vis     { label = "3. Visualizar Bloque (Inventario)";                 expand_x = true; align_left = 1; }
+        button btn_geol    { label = "4. Geologia (Canaletas y Sondajes)";                expand_x = true; align_left = 1; }
+        button btn_inv     { label = "5. Generar / Actualizar Inventario";                expand_x = true; align_left = 1; }
+        button btn_nsol    { label = "6. Actualizar Solidos (nuevo_sol --ninja)";         expand_x = true; align_left = 1; }
+        button btn_cfg     { label = "7. Configurador de Rutas (config_rutas.txt)";       expand_x = true; align_left = 1; }
     }
 
     button cancel
     {
         label = "Salir";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1B. SUBMENU: ACTUALIZAR DESDE LA RED (ayudante.lava -> act_red_menu)
+// -----------------------------------------------------------------------------
+panel act_red_menu
+{
+    title = "Actualizar desde la Red";
+    borders = 8;
+    resizable = true;
+
+    block blk_act_red
+    {
+        title = "Seleccione que desea actualizar / importar";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_topos  { label = "1. Topografias 2027 R5 (DWG)";       expand_x = true; align_left = 1; }
+        button btn_planes { label = "2. Planes (.arch_d + Log Cambios)";  expand_x = true; align_left = 1; }
+        button btn_csv    { label = "3. Puntos CSV (Tarugos / Q_Barton)"; expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1C. ACTUALIZAR PLANES (.arch_d) - SELECCION DE MODELO (actualizar_planes.lava)
+// -----------------------------------------------------------------------------
+panel planes_sel
+{
+    title = "Actualizar Planes (.arch_d)";
+    borders = 8;
+    resizable = true;
+
+    block blk_planes
+    {
+        title = "Seleccione Modelo o todos los .arch_d";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_info
+        {
+            label = "Disponible:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
+
+        combobox cmb_plan
+        {
+            label = "Modelo / Plan:";
+            width = 45;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Actualizar y Ver Log";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
     }
 }
 
@@ -525,6 +606,234 @@ panel csv_perfil
 
         button btn_tarugos { label = "TARUGOS (Tarugos mina.csv)";       expand_x = true; }
         button btn_qbarton { label = "Q_BARTON (Mapeos Q de Barton.csv)"; expand_x = true; }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10. CONFIGURADOR DE RUTAS (configurador_rutas.lava) - 3 PESTANAS / 4 GRUPOS
+// -----------------------------------------------------------------------------
+panel config_rutas
+{
+    title = "Configurador de Rutas - vulcan-lava";
+    borders = 8;
+    resizable = true;
+
+    notebook tabs_cfg
+    {
+        expand_x = true;
+        expand_y = true;
+
+        tab tab_red
+        {
+            title = "1. Carpetas de Red";
+
+            block blk_red_topo
+            {
+                title = "1) Topografias";
+                drawbox = true;
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_topos_red
+                {
+                    label = "Topografias DWG (Red):";
+                    browse_title = "Seleccionar carpeta Topografias DWG (Red)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                dirselector ds_cav_dir
+                {
+                    label = "Cavidades .00t (Red):";
+                    browse_title = "Seleccionar carpeta Cavidades .00t (Red)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                fileselector fs_tarugos
+                {
+                    label = "CSV Tarugos (Red):";
+                    browse_title = "Seleccionar archivo CSV Tarugos";
+                    wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+
+            block blk_red_plan
+            {
+                title = "2) Plan";
+                drawbox = true;
+                position = "skip line";
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_ejes_dir
+                {
+                    label = "Ejes .arch_d y log (Red):";
+                    browse_title = "Seleccionar carpeta Ejes .arch_d (Red)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                dirselector ds_solidos_dir
+                {
+                    label = "Solidos Plan (.00t):";
+                    browse_title = "Seleccionar carpeta Solidos Plan (.00t)";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+
+            block blk_red_geol
+            {
+                title = "3) Geologia";
+                drawbox = true;
+                position = "skip line";
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_sond_red
+                {
+                    label = "Sondajes .isis (Red):";
+                    browse_title = "Seleccionar carpeta Sondajes .isis (Red)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                dirselector ds_can_red
+                {
+                    label = "Canaletas .isis (Red):";
+                    browse_title = "Seleccionar carpeta Canaletas .isis (Red)";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+
+            block blk_red_otros
+            {
+                title = "4) Otros";
+                drawbox = true;
+                position = "skip line";
+                expand_x = true;
+                borders = 5;
+
+                fileselector fs_qbarton
+                {
+                    label = "CSV Q_Barton (Red):";
+                    browse_title = "Seleccionar archivo CSV Q_Barton";
+                    wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+        }
+
+        tab tab_local
+        {
+            title = "2. Carpetas Locales";
+
+            block blk_loc_topo
+            {
+                title = "1) Topografias";
+                drawbox = true;
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_cav_local
+                {
+                    label = "Cavidades .00t (Local):";
+                    browse_title = "Seleccionar carpeta Cavidades .00t (Local)";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+
+            block blk_loc_plan
+            {
+                title = "2) Plan";
+                drawbox = true;
+                position = "skip line";
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_sub_origen
+                {
+                    label = "Subidor - Export local:";
+                    browse_title = "Seleccionar carpeta de exportacion local";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+
+            block blk_loc_geol
+            {
+                title = "3) Geologia";
+                drawbox = true;
+                position = "skip line";
+                expand_x = true;
+                borders = 5;
+
+                dirselector ds_sond_local
+                {
+                    label = "Sondajes .isis (Local):";
+                    browse_title = "Seleccionar carpeta Sondajes .isis (Local)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                dirselector ds_can_local
+                {
+                    label = "Canaletas .isis (Local):";
+                    browse_title = "Seleccionar carpeta Canaletas .isis (Local)";
+                    width = 50;
+                    expand_x = true;
+                }
+            }
+        }
+
+        tab tab_links
+        {
+            title = "3. Vinculos Cortos (mklink /J)";
+
+            block blk_links
+            {
+                title = "Crear o eliminar Junction (sin permisos de Admin)";
+                drawbox = true;
+                expand_x = true;
+                inplace_buttons = true;
+                borders = 6;
+
+                dirselector ds_vinc_destino
+                {
+                    label = "Carpeta destino real:";
+                    browse_title = "Seleccionar carpeta destino real (OneDrive)";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                editbox txt_vinc_corto
+                {
+                    label = "Ruta corta del vinculo:";
+                    width = 50;
+                    expand_x = true;
+                }
+
+                button btn_crear_vinc { label = "Crear Vinculo Corto (mklink /J)"; expand_x = true; }
+                button btn_elim_vinc  { label = "Eliminar Vinculo Existente";      expand_x = true; }
+            }
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar config_rutas.txt";
+        default = 1;
     }
 
     button cancel

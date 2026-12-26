@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      subidor.lava
-# Version:     2.0
+# Version:     2.3
 # Objetivo:    Elegir Modelo desde inventario, detectar automaticamente su
 #              layer cargada en Vulcan, archivarla a .arch_d (FILES_DESIGN_ARCHIVE),
 #              elegir Bloque y Motivo, respaldar version previa (_vN), comparar
@@ -24,6 +24,12 @@
 #   - [2026-12-26] v2.0: Nueva logica: elegir Modelo -> detectar layer cargada
 #                  en Vulcan -> elegir Bloque y Motivo -> archivar con
 #                  FILES_DESIGN_ARCHIVE -> diff POLHED, backup y log_cambios.csv.
+#   - [2026-12-26] v2.1: Portabilidad: defaults de %CONFIG relativos a $SCRIPT_DIR.
+#   - [2026-12-26] v2.2: Unificada carpeta destino en EJES_ARCHD_DIR (misma clave
+#                  que visualizar_por_bloque.lava) y log_cambios.csv ubicado
+#                  automaticamente dentro de EJES_ARCHD_DIR.
+#   - [2026-12-26] v2.3: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ e inventario/GPAN desde scripts/data/.
 # ==============================================================================
 
 use strict;
@@ -40,13 +46,13 @@ use POSIX qw(strftime);
 # ==============================================================================
 # CONFIGURACION (Compatible con config_rutas.txt)
 # ==============================================================================
-my $SCRIPT_DIR = dirname(__FILE__);
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    SUBIDOR_ORIGEN_DIR  => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\ejemplos\\elementos\\6-Ejes",
-    SUBIDOR_DESTINO_DIR => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts\\red_simulada\\6-Ejes",
-    LOG_CAMBIOS_CSV     => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts\\red_simulada\\log_cambios.csv",
-    INVENTARIO_BLOQUES  => File::Spec->catfile($SCRIPT_DIR, "inventario_bloques.csv"),
+    SUBIDOR_ORIGEN_DIR => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "local_export"),
+    EJES_ARCHD_DIR     => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
+    INVENTARIO_BLOQUES => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
 );
 
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -189,7 +195,7 @@ if (!@modelos_inv) {
 }
 
 my $usuario  = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido");
-my $cgp_file = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
@@ -243,9 +249,9 @@ if ($layer_real eq "") {
 }
 
 my $archivo_sel = "";
-if (-d $CONFIG{SUBIDOR_DESTINO_DIR} && opendir(my $dh_dst, $CONFIG{SUBIDOR_DESTINO_DIR})) {
+if (-d $CONFIG{EJES_ARCHD_DIR} && opendir(my $dh_dst, $CONFIG{EJES_ARCHD_DIR})) {
     my @existentes = sort grep {
-        -f File::Spec->catfile($CONFIG{SUBIDOR_DESTINO_DIR}, $_) && /\.arch_d$/i
+        -f File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $_) && /\.arch_d$/i
     } readdir($dh_dst);
     closedir($dh_dst);
 
@@ -291,11 +297,12 @@ if ($motivo eq "") {
 # ==============================================================================
 # 3. ARCHIVAR LAYER DESDE VULCAN, RESPALDAR, COMPARAR POLHED Y SUBIR
 # ==============================================================================
-mkpath($CONFIG{SUBIDOR_ORIGEN_DIR})  unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
-mkpath($CONFIG{SUBIDOR_DESTINO_DIR}) unless -d $CONFIG{SUBIDOR_DESTINO_DIR};
+mkpath($CONFIG{SUBIDOR_ORIGEN_DIR}) unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
+mkpath($CONFIG{EJES_ARCHD_DIR})     unless -d $CONFIG{EJES_ARCHD_DIR};
 
-my $ruta_origen  = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR},  $archivo_sel);
-my $ruta_destino = File::Spec->catfile($CONFIG{SUBIDOR_DESTINO_DIR}, $archivo_sel);
+my $ruta_origen  = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel);
+my $ruta_destino = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     $archivo_sel);
+my $log_cambios  = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     "log_cambios.csv");
 
 unlink $ruta_origen if -e $ruta_origen;
 
@@ -332,7 +339,7 @@ my @cambios = detectar_cambios_polhed($ruta_destino, $ruta_origen);
 my $backup_nombre = "(Sin version previa)";
 
 if (-f $ruta_destino) {
-    my $ruta_backup = generar_ruta_backup($CONFIG{SUBIDOR_DESTINO_DIR}, $archivo_sel);
+    my $ruta_backup = generar_ruta_backup($CONFIG{EJES_ARCHD_DIR}, $archivo_sel);
     if (!copy($ruta_destino, $ruta_backup)) {
         Lava::Error("No se pudo respaldar la version anterior en:\n$ruta_backup");
         exit 0;
@@ -346,14 +353,11 @@ if (!copy($ruta_origen, $ruta_destino)) {
 }
 
 # ==============================================================================
-# 4. REGISTRAR EN log_cambios.csv
+# 4. REGISTRAR EN log_cambios.csv (misma carpeta de ejes en red)
 # ==============================================================================
-my $log_dir = dirname($CONFIG{LOG_CAMBIOS_CSV});
-mkpath($log_dir) unless -d $log_dir;
-
-my $escribir_header = !-e $CONFIG{LOG_CAMBIOS_CSV};
-open(my $fh_log, ">>:encoding(UTF-8)", $CONFIG{LOG_CAMBIOS_CSV})
-    or die "No se pudo escribir en $CONFIG{LOG_CAMBIOS_CSV}: $!\n";
+my $escribir_header = !-e $log_cambios;
+open(my $fh_log, ">>:encoding(UTF-8)", $log_cambios)
+    or die "No se pudo escribir en $log_cambios: $!\n";
 
 print $fh_log "Fecha_Hora;Usuario;Archivo;Bloque;Objetos_Modificados;Motivo;Backup\n" if $escribir_header;
 
@@ -375,5 +379,5 @@ Lava::Message(
     "- Bloque:  $bloque\n" .
     "- Backup:  $backup_nombre\n" .
     "- Cambios: " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
-    "- Log:     $CONFIG{LOG_CAMBIOS_CSV}"
+    "- Log:     $log_cambios"
 );

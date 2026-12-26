@@ -1,18 +1,25 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     2.2
+# Version:     3.2
 # Objetivo:    Menu principal orquestador (producto) de la suite vulcan-lava.
 #              Usa paneles GPAN (ayudante_paneles.cgp) con error controlado si
 #              aun no ha sido compilado.
 # Autor/Fecha: 2026-12-26
 # Changelog:
 #   - [2026-12-26] v1.0: Prototipo inicial con subpaneles de seleccion.
-#   - [2026-12-26] v2.0: Ensamblado completo con llamadas modulares (do) a
-#                  todos los scripts de scripts/ y soporte GPAN (ayudante_menu).
-#   - [2026-12-26] v2.1: Solo GPAN (sin respaldo Lava::Panel); error controlado
-#                  si falta ayudante_paneles.cgp.
-#   - [2026-12-26] v2.2: Menu principal convertido a botones directos (1 clic)
-#                  y usuario mostrado en editbox readonly (txt_usuario).
+#   - [2026-12-26] v2.0: Ensamblado completo con llamadas modulares (do).
+#   - [2026-12-26] v2.1: Solo GPAN; error controlado si falta .cgp.
+#   - [2026-12-26] v2.2: Botones directos (1 clic) y txt_usuario readonly.
+#   - [2026-12-26] v2.3: Agregada opcion configurador_rutas.py.
+#   - [2026-12-26] v3.0: Menu reorganizado (1..7): submenu "Actualizar desde la
+#                  Red" (Topos / Planes .arch_d + Log / CSV), reemplazado
+#                  launcher Python por nuevo_sol.py (--ninja).
+#   - [2026-12-26] v3.1: Modulos .lava secundarios, GPAN (.gpan/.cgp) y CSVs de
+#                  inventario movidos a scripts/data/; ayudante.lava, Python y
+#                  .bat permanecen en la raiz de scripts/.
+#   - [2026-12-26] v3.2: Opcion 7 conectada a data/configurador_rutas.lava (GPAN,
+#                  sin Python). Opcion 6 (nuevo_sol) verifica si Python esta
+#                  instalado y ofrece instalarlo via winget en consola aparte.
 # ==============================================================================
 
 use strict;
@@ -22,20 +29,25 @@ use Lava;
 use File::Spec;
 use File::Basename qw(dirname);
 
-my $SCRIPT_DIR = dirname(__FILE__);
-$SCRIPT_DIR = "." if !defined $SCRIPT_DIR || $SCRIPT_DIR eq "";
-my $CGP_FILE   = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+my $SCRIPT_DIR = dirname(File::Spec->rel2abs(__FILE__));
+my $DATA_DIR   = File::Spec->catdir($SCRIPT_DIR, "data");
+my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 my $usuario    = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
 
-my %MODULOS = (
-    "btn_vis"     => "visualizar_por_bloque.lava",
-    "btn_subidor" => "subidor.lava",
-    "btn_topos"   => "topos_2027_r5.lava",
-    "btn_csv"     => "importar_csv_generico.lava",
-    "btn_geol"    => "geologia_generico.lava",
-    "btn_inv"     => "generar_inventario.lava",
-    "btn_py"      => "launcher_gui.py",
-);
+sub ejecutar_modulo_lava {
+    my ($archivo) = @_;
+    my $ruta = File::Spec->catfile($DATA_DIR, $archivo);
+    if (!-e $ruta) {
+        Lava::Error("No se encontro el modulo:\n$ruta");
+        return;
+    }
+    my $ok = do $ruta;
+    if ($@) {
+        Lava::Error("Error de ejecucion en $archivo:\n$@");
+    } elsif (!defined $ok && $!) {
+        Lava::Error("No se pudo cargar $archivo:\n$!");
+    }
+}
 
 if (!-e $CGP_FILE) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
@@ -45,23 +57,51 @@ if (!-e $CGP_FILE) {
 my $gpan = new Lava::Gpan();
 $gpan->set_string("txt_usuario", $usuario);
 my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
-exit 0 if !defined $btn || $btn eq "cancel" || !exists $MODULOS{$btn};
+exit 0 if !defined $btn || $btn eq "cancel";
 
-my $archivo = $MODULOS{$btn};
-my $ruta    = File::Spec->catfile($SCRIPT_DIR, $archivo);
+if ($btn eq "btn_act_red") {
+    my $gp_red = new Lava::Gpan();
+    my $sub_btn = $gp_red->display_panel($CGP_FILE, "act_red_menu", "");
+    exit 0 if !defined $sub_btn || $sub_btn eq "cancel";
 
-if (!-e $ruta) {
-    Lava::Error("No se encontro el modulo:\n$ruta");
-    exit 0;
+    my %SUB_RED = (
+        "btn_topos"  => "topos_2027_r5.lava",
+        "btn_planes" => "actualizar_planes.lava",
+        "btn_csv"    => "importar_csv_generico.lava",
+    );
+    ejecutar_modulo_lava($SUB_RED{$sub_btn}) if exists $SUB_RED{$sub_btn};
 }
-
-if ($archivo =~ /\.py$/i) {
-    system("start", "", "python", $ruta);
-} else {
-    my $ok = do $ruta;
-    if ($@) {
-        Lava::Error("Error de ejecucion en $archivo:\n$@");
-    } elsif (!defined $ok && $!) {
-        Lava::Error("No se pudo cargar $archivo:\n$!");
+elsif ($btn eq "btn_nsol") {
+    my $tiene_python = (system("where python >nul 2>nul") == 0);
+    if (!$tiene_python) {
+        Lava::Message(
+            "Python no esta instalado en este computador.\n" .
+            "Se abrira una ventana para instalar Python 3.13 mediante winget.\n" .
+            "Cuando termine, vuelve a presionar la opcion 6."
+        );
+        system("start", "", "cmd", "/c", "winget install Python.Python.3.13 --source winget && pause");
+        exit 0;
     }
+
+    my $bat = File::Spec->catfile($SCRIPT_DIR, "updater-ninja.bat");
+    my $py  = File::Spec->catfile($SCRIPT_DIR, "nuevo_sol.py");
+    if (-e $bat) {
+        system("start", "", "cmd", "/c", $bat);
+    } elsif (-e $py) {
+        system("start", "", "cmd", "/c", "python", $py, "--ninja");
+    } else {
+        Lava::Error("No se encontro nuevo_sol.py ni updater-ninja.bat en:\n$SCRIPT_DIR");
+    }
+}
+elsif ($btn eq "btn_cfg") {
+    ejecutar_modulo_lava("configurador_rutas.lava");
+}
+else {
+    my %DIRECTOS = (
+        "btn_subidor" => "subidor.lava",
+        "btn_vis"     => "visualizar_por_bloque.lava",
+        "btn_geol"    => "geologia_generico.lava",
+        "btn_inv"     => "generar_inventario.lava",
+    );
+    ejecutar_modulo_lava($DIRECTOS{$btn}) if exists $DIRECTOS{$btn};
 }

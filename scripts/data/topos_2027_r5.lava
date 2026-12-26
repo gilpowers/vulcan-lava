@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      topos_2027_r5.lava
-# Version:     5.2 (2027 R5)
+# Version:     5.3 (2027 R5)
 # Objetivo:    Importar topografias DWG por niveles seleccionados mediante
 #              checkboxes (incluyendo opcion "Seleccionar todo"), con ruta
 #              configurable y limpieza automatica de .00t residuales por delta.
@@ -14,6 +14,8 @@
 #   - [2026-12-26] v5.1: Soporte GPAN (ayudante_paneles.cgp: topos_niveles en
 #                  4 columnas) con respaldo automatico a Lava::Panel.
 #   - [2026-12-26] v5.2: Solo GPAN; error controlado si falta .cgp compilado.
+#   - [2026-12-26] v5.3: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ y ayudante_paneles.cgp desde scripts/data/.
 # ==============================================================================
 
 use strict;
@@ -27,11 +29,14 @@ use File::Basename qw(dirname);
 # ==============================================================================
 # CONFIGURACION DE RUTAS (Compatible con config_rutas.txt)
 # ==============================================================================
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
+
 my %CONFIG = (
-    TOPOS_RED => "\\\\clflopfs01.yamana.local\\Topografia\$\\25.-Topografia DWG",
+    TOPOS_RED => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
 );
 
-my $archivo_config = File::Spec->catfile(dirname(__FILE__), "config_rutas.txt");
+my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh>) {
         $line =~ s/^\s+|\s+$//g;
@@ -59,7 +64,7 @@ my @niveles = qw(
 my %sel_nivel;
 foreach my $n (@niveles) { $sel_nivel{$n} = 0; }
 my $sel_todo = 0;
-my $cgp_file = File::Spec->catfile(dirname(__FILE__), "ayudante_paneles.cgp");
+my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");

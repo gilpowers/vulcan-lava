@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      importar_csv_generico.lava
-# Version:     1.4
+# Version:     1.6
 # Objetivo:    Importador generico de puntos desde archivos CSV hacia Vulcan
 #              mediante ComboBox de perfiles (Tarugos, Q_Barton, etc.).
 # Autor/Fecha: 2026-12-26 (Estandarizado)
@@ -13,6 +13,9 @@
 #                  respaldo automatico a Lava::Panel.
 #   - [2026-12-26] v1.3: Solo GPAN; error controlado si falta .cgp compilado.
 #   - [2026-12-26] v1.4: csv_perfil convertido a botones directos.
+#   - [2026-12-26] v1.5: Portabilidad: $SCRIPT_DIR dinamico con dirname(__FILE__).
+#   - [2026-12-26] v1.6: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ y ayudante_paneles.cgp desde scripts/data/.
 # ==============================================================================
 
 use strict;
@@ -21,6 +24,7 @@ use utf8;
 use Lava;
 use Macro;
 use File::Spec;
+use File::Basename qw(dirname);
 
 # ==============================================================================
 # PARAMETRO PRINCIPAL ("" = mostrar ComboBox al iniciar; o fijar perfil)
@@ -58,7 +62,8 @@ my %PERFILES = (
 # ==============================================================================
 # LECTURA OPCIONAL DESDE config_rutas.txt (CSV_TARUGOS, CSV_Q_BARTON)
 # ==============================================================================
-my $SCRIPT_DIR     = "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts";
+my $DATA_DIR       = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR     = dirname($DATA_DIR);
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh_cfg>) {
@@ -76,7 +81,7 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
 # SELECCION INTERACTIVA CON COMBOBOX SI $objeto_a_importar ESTA VACIO
 # ==============================================================================
 if (!$objeto_a_importar) {
-    my $cgp_file = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+    my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
     if (!-e $cgp_file) {
         Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");

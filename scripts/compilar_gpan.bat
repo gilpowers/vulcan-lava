@@ -51,12 +51,14 @@ if not "%~1"=="" (
     call :compilar "%~1"
 ) else (
     set "ENCONTRADOS=0"
-    for %%F in ("%~dp0*.gpan") do (
-        set "ENCONTRADOS=1"
-        call :compilar "%%~fF"
+    for %%F in ("%~dp0*.gpan" "%~dp0data\*.gpan") do (
+        if exist "%%~fF" (
+            set "ENCONTRADOS=1"
+            call :compilar "%%~fF"
+        )
     )
     if "!ENCONTRADOS!"=="0" (
-        echo [AVISO] No se encontraron archivos .gpan en: %~dp0
+        echo [AVISO] No se encontraron archivos .gpan en: %~dp0 ni en %~dp0data\
     )
 )
 

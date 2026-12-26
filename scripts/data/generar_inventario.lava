@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     1.3
+# Version:     1.6
 # Objetivo:    Generar inventario completo extrayendo TODOS los atributos de
 #              solidos (.00t, con Anio/Mes) y lineas (layers cargadas), ademas
 #              de cavidades (XYZ 0 m) y cruce por Modelo/Bloque/Topos (+-10 m).
@@ -15,6 +15,10 @@
 #                  lineas, Year/Mes de solidos, Vetas y columna Bloques_Asociados.
 #   - [2026-12-26] v1.4: Reutiliza inventario_cavidades.csv existente por defecto
 #                  (checkbox opcional para recalcular cavidades grandes).
+#   - [2026-12-26] v1.5: Portabilidad: $SCRIPT_DIR con dirname(__FILE__), defaults
+#                  relativos a red_simulada y rutas relativas en CSVs.
+#   - [2026-12-26] v1.6: Movido a scripts/data/; CSVs guardados en scripts/data/
+#                  y config_rutas.txt leido desde scripts/.
 # ==============================================================================
 
 use strict;
@@ -28,15 +32,16 @@ use File::Basename qw(dirname basename);
 # ==============================================================================
 # CONFIGURACION (Compatible con config_rutas.txt)
 # ==============================================================================
-my $SCRIPT_DIR = "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts";
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    SOLIDOS_DIR          => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\ejemplos\\elementos\\Solidos_Oficiales_Budget_2027.tri",
-    CAVIDADES_DIR        => "D:\\Vulcan_MFL\\Felipe_LP\\MOD_CAV_LITE.tri",
-    INVENTARIO_SOLIDOS   => File::Spec->catfile($SCRIPT_DIR, "inventario_solidos.csv"),
-    INVENTARIO_OBJETOS   => File::Spec->catfile($SCRIPT_DIR, "inventario_objetos.csv"),
-    INVENTARIO_CAVIDADES => File::Spec->catfile($SCRIPT_DIR, "inventario_cavidades.csv"),
-    INVENTARIO_BLOQUES   => File::Spec->catfile($SCRIPT_DIR, "inventario_bloques.csv"),
+    SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    CAVIDADES_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    INVENTARIO_SOLIDOS   => File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"),
+    INVENTARIO_OBJETOS   => File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"),
+    INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
+    INVENTARIO_BLOQUES   => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
     ATTR_BLOQUE          => "Bloque",
     ATTR_VETA            => "Veta",
     TOPOS_MARGEN         => 10,
@@ -260,9 +265,10 @@ foreach my $modelo (@modelos_00t) {
             }
         }
 
+        my $ruta_rel = File::Spec->abs2rel($ruta, $CONFIG{SOLIDOS_DIR});
         push @filas_solidos, {
             modelo => $modelo, year => $year, mes => $mes,
-            archivo => $nombre, ruta => $ruta, es_be => $es_be,
+            archivo => $nombre, ruta => $ruta_rel, es_be => $es_be,
             base_z => $base_z, techo_z => $techo_z, attrs => \%attrs,
         };
     }
@@ -315,18 +321,19 @@ elsif (-d $CONFIG{CAVIDADES_DIR}) {
         my @bbox = obtener_bbox_xyz($ruta);
         next unless @bbox;
         my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
-        my $nombre = basename($ruta);
+        my $nombre   = basename($ruta);
+        my $ruta_rel = File::Spec->abs2rel($ruta, $CONFIG{CAVIDADES_DIR});
 
         push @cavidades, {
             nombre => $nombre,
-            ruta   => $ruta,
+            ruta   => $ruta_rel,
             min_x  => $min_x, max_x => $max_x,
             min_y  => $min_y, max_y => $max_y,
             min_z  => $min_z, max_z => $max_z,
         };
 
         print $out_cav join(";",
-            $nombre, $ruta,
+            $nombre, $ruta_rel,
             sprintf("%.2f", $min_x), sprintf("%.2f", $max_x),
             sprintf("%.2f", $min_y), sprintf("%.2f", $max_y),
             sprintf("%.2f", $min_z), sprintf("%.2f", $max_z)

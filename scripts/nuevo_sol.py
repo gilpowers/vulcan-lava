@@ -1,7 +1,11 @@
 """
 ==================================================
-        gem_updater - Control de Versiones
+        nuevo_sol (ex gem_updater) - Control de Versiones
 ==================================================
+v.1.2 (2026-12-26)
+- Renombrado a nuevo_sol.py y movido a scripts/.
+- Log actualizado a nuevo_sol.log y rutas resueltas relativas a SCRIPT_DIR.
+
 v.1.1 (2026-02-19)
 - Modificación crítica: Sincronización estrictamente unidireccional (Servidor -> Local).
 - El script NUNCA intentará reemplazar o modificar archivos en el servidor.
@@ -31,12 +35,14 @@ from difflib import SequenceMatcher
 from typing import Dict, List, Optional, Tuple
 from pathlib import Path
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+
 # --- Configuración del logger ---
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler("gem_updater.log", encoding='utf-8'),
+        logging.FileHandler(SCRIPT_DIR / "nuevo_sol.log", encoding='utf-8'),
         logging.StreamHandler()
     ]
 )
@@ -163,7 +169,9 @@ def agrupar_por_base(ruta: str) -> Dict[str, List[FileEntry]]:
 def elegir_mas_reciente(entries: List[FileEntry]) -> FileEntry:
     return max(entries, key=lambda e: e.fecha)
 
-def leer_rutas_desde_txt(archivo: str = "rutas.txt") -> Optional[List[Tuple[str, str, str]]]:
+def leer_rutas_desde_txt(archivo: Optional[str] = None) -> Optional[List[Tuple[str, str, str]]]:
+    if archivo is None:
+        archivo = str(SCRIPT_DIR / "rutas.txt")
     if not os.path.isfile(archivo):
         print(f"\nERROR: No se encontró el archivo '{archivo}'.")
         return None
@@ -301,13 +309,13 @@ def main():
     modo_silencioso = "--silencioso" in args or "--ninja" in args
     modo_asesino = "--asesino" in args or "--ninja" in args
     
-    logging.info("--- Iniciando gem_updater v.1.1 (Solo Descarga) ---")
+    logging.info("--- Iniciando nuevo_sol v.1.2 (Solo Descarga) ---")
     if modo_silencioso:
         logging.info("Modo silencioso activado: Se actualizarán los archivos automáticamente.")
     if modo_asesino:
         logging.info("Modo asesino activado: Los archivos locales obsoletos serán eliminados sin backup.")
 
-    bloques = leer_rutas_desde_txt("rutas.txt")
+    bloques = leer_rutas_desde_txt()
     if not bloques:
         return
 
@@ -333,7 +341,7 @@ def main():
     logging.info(f"Archivos descargados/actualizados: {total_reemplazados}")
     logging.info(f"Errores encontrados: {total_errores}")
     logging.info("=" * 50)
-    logging.info("--- gem_updater finalizado ---")
+    logging.info("--- nuevo_sol finalizado ---")
 
 if __name__ == "__main__":
     main()

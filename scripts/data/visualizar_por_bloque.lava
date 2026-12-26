@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     2.4
+# Version:     2.7
 # Objetivo:    Visualizador integral basado en inventario: permite elegir Modelo,
 #              Bloque, elementos a incluir (Lineas, Solidos .00t, Cavidades,
 #              Topografias +-10 m) y modo (Solo Cargar o Actualizar y Cargar).
@@ -19,6 +19,12 @@
 #                  vis_bloque) con respaldo automatico a Lava::Panel.
 #   - [2026-12-26] v2.3: Solo GPAN; error controlado si falta .cgp compilado.
 #   - [2026-12-26] v2.4: lbl_modelo -> editbox readonly txt_modelo.
+#   - [2026-12-26] v2.5: Portabilidad: $SCRIPT_DIR con dirname(__FILE__),
+#                  soporte SOLIDOS_DIR/CAVIDADES_DIR y rutas relativas en CSVs.
+#   - [2026-12-26] v2.6: Al actualizar .arch_d desde red, incluye los ultimos
+#                  cambios registrados en EJES_ARCHD_DIR\log_cambios.csv.
+#   - [2026-12-26] v2.7: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ e inventario/GPAN desde scripts/data/.
 # ==============================================================================
 
 use strict;
@@ -27,18 +33,22 @@ use utf8;
 use Lava;
 use Macro;
 use File::Spec;
+use File::Basename qw(dirname);
 
 # ==============================================================================
 # CONFIGURACION (Compatible con config_rutas.txt)
 # ==============================================================================
-my $SCRIPT_DIR = "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\scripts";
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    INVENTARIO_BLOQUES   => File::Spec->catfile($SCRIPT_DIR, "inventario_bloques.csv"),
-    INVENTARIO_SOLIDOS   => File::Spec->catfile($SCRIPT_DIR, "inventario_solidos.csv"),
-    INVENTARIO_CAVIDADES => File::Spec->catfile($SCRIPT_DIR, "inventario_cavidades.csv"),
-    TOPOS_RED            => "\\\\clflopfs01.yamana.local\\Topografia\$\\25.-Topografia DWG",
-    EJES_ARCHD_DIR       => "C:\\Users\\felip\\.gemini\\antigravity\\scratch\\vulcan-lava\\ejemplos\\elementos\\6-Ejes",
+    INVENTARIO_BLOQUES   => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
+    INVENTARIO_SOLIDOS   => File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"),
+    INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
+    SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    CAVIDADES_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    TOPOS_RED            => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
+    EJES_ARCHD_DIR       => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
     TEMPLATE_ATTR        => "LP",
     ATTR_BLOQUE          => "Bloque",
 );
@@ -116,6 +126,15 @@ sub leer_inventario_bloques {
     return %datos;
 }
 
+sub resolver_ruta_tri {
+    my ($ruta, $base_dir) = @_;
+    return "" if !defined $ruta || $ruta eq "";
+    if (File::Spec->file_name_is_absolute($ruta)) {
+        return $ruta if -f $ruta;
+    }
+    return File::Spec->catfile($base_dir, $ruta);
+}
+
 sub leer_rutas_solidos_bloque {
     my ($ruta_csv, $modelo_obj, $bloque_uc) = @_;
     my @rutas;
@@ -144,7 +163,7 @@ sub leer_rutas_solidos_bloque {
         my $ruta = $cols[4] // "";
         my $blk  = $cols[$idx_bloque] // "";
         if ($mod eq $modelo_obj && uc($blk) eq $bloque_uc && $ruta ne "") {
-            push @rutas, $ruta;
+            push @rutas, resolver_ruta_tri($ruta, $CONFIG{SOLIDOS_DIR});
         }
     }
     close($fh);
@@ -160,7 +179,9 @@ sub leer_mapa_cavidades {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
         my @cols = split(/;/, $line, -1);
-        $mapa{$cols[0]} = $cols[1] if defined $cols[0] && defined $cols[1] && $cols[1] ne "";
+        if (defined $cols[0] && defined $cols[1] && $cols[1] ne "") {
+            $mapa{$cols[0]} = resolver_ruta_tri($cols[1], $CONFIG{CAVIDADES_DIR});
+        }
     }
     close($fh);
     return %mapa;
@@ -248,7 +269,7 @@ if (!@modelos) {
 }
 
 my $modelo_sel = $modelos[0];
-my $cgp_file   = File::Spec->catfile($SCRIPT_DIR, "ayudante_paneles.cgp");
+my $cgp_file   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
@@ -312,6 +333,25 @@ if ($chk_lineas) {
                         "save_selection" => "0", "use_defaults" => "1",
                         "filter_index" => "0", "readonly" => "0", "dgd_open_on_startup" => "0"
                     ); }, "FINISH");
+
+                my $log_csv = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
+                if (-f $log_csv && open(my $fh_l, "<:encoding(UTF-8)", $log_csv)) {
+                    my $hl = <$fh_l>;
+                    my @hist;
+                    while (my $ln = <$fh_l>) {
+                        $ln =~ s/[\r\n]+$//;
+                        my @c = split(/;/, $ln, -1);
+                        if (defined $c[2] && lc($c[2]) eq lc($f)) {
+                            push @hist, "$c[0] | $c[1] | $c[3] | " . ($c[5] // "");
+                        }
+                    }
+                    close($fh_l);
+                    if (@hist) {
+                        my @ult = reverse @hist;
+                        @ult = @ult[0..2] if @ult > 3;
+                        push @resumen_log, "Ultimos cambios ($f):\n  * " . join("\n  * ", @ult);
+                    }
+                }
                 last;
             }
         }

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      geologia_generico.lava
-# Version:     1.4
+# Version:     1.5
 # Objetivo:    Modulo unificado de Geologia (Canaletas y Sondajes) con dos
 #              funciones: Actualizar desde red (por fecha de modificacion) y
 #              Cargar en Vulcan (todas o una BD especifica).
@@ -16,6 +16,8 @@
 #   - [2026-12-26] v1.4: Flujo unificado en geol_menu con checkboxes
 #                  (chk_canaletas, chk_sondajes) y 2 botones verticales
 #                  (btn_cargar, btn_act_cargar); eliminado geol_tipo.
+#   - [2026-12-26] v1.5: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ y ayudante_paneles.cgp desde scripts/data/.
 # ==============================================================================
 
 use strict;
@@ -39,8 +41,11 @@ my %CONFIG = (
     SONDAJES_LOCAL  => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\02_BD_SONDAJES",
 );
 
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
+
 # Lectura opcional desde archivo externo (formato: CLAVE=VALOR)
-my $archivo_config = File::Spec->catfile(dirname(__FILE__), "config_rutas.txt");
+my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh>) {
         $line =~ s/^\s+|\s+$//g;
@@ -165,7 +170,7 @@ sub abrir_y_cargar_isis {
 # ==============================================================================
 # PANEL PRINCIPAL DE GEOLOGIA
 # ==============================================================================
-my $cgp_file = File::Spec->catfile(dirname(__FILE__), "ayudante_paneles.cgp");
+my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
