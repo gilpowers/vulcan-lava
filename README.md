@@ -1,25 +1,23 @@
-# Proyecto `vulcan-lava` (`ayudante.lava`)
+# Proyecto `vulcan-lava` — **`SuperSeba`** (`scripts/ayudante.lava`)
 
-Espacio de trabajo para centralizar documentación oficial de **Maptek Vulcan (Lava / GPAN)**, scripts de referencia y la suite modular productiva en **Lava (Perl de Vulcan)** + utilidades **Python**.
+Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación minera (LP / MP / CP), visualización integrada por `Modelo`/`Bloque`, control de cambios con `backup/` + `log_cambios.csv`, y gestión **Multi-Plan (`BUDGET`, `FORECAST`, `TRIMESTRAL`)**.
 
-> Para retomar el contexto completo, decisiones técnicas y lista de pendientes, ver [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md).
+> Para retomar el contexto completo, convenciones técnicas, paleta Vulcan (`alh.scd`) y hoja de ruta en **Antigravity Web**, ver [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md).
 
-## Estructura de carpetas
+## Flujo de trabajo (Antigravity Web + Vulcan local)
+1. Editar y versionar el código en **GitHub / Antigravity Web** (`main`, tags `v1.0-estable`, `v1.2`, ...).
+2. En un PC con Maptek Vulcan 12, descomprimir el repositorio y ejecutar **`scripts\publicar.bat`**:
+   - Compila `scripts\ayudante.data\ayudante_paneles.gpan` → `ayudante_paneles.cgp` usando `pc.exe`.
+   - Empaqueta **`scripts\SuperSeba_dist.zip`** (solo producto: `ayudante.lava` + `ayudante.data\*.lava` + `ayudante_paneles.cgp`, sin `config_rutas.txt`, logs ni inventarios personales).
 
-- `scripts/`: Raíz limpia del producto (punto de entrada Lava, utilidades Python y `.bat`):
-  - `ayudante.lava` (`v3.6`): Único `.lava` en la raíz; menú principal orquestador (`1..6`, solo GPAN).
-  - `compilar_gpan.bat`: Compila automáticamente `scripts/data/ayudante_paneles.gpan` → `ayudante_paneles.cgp` con `pc.exe`.
-  - `nuevo_sol.py` (`v1.3`) + `rutas.txt` + `updater-ninja.bat`: Sincronizador unidireccional de sólidos ejecutado desde Windows (busca Python 3.7+, filtro `--modelo`, log `nuevo_sol.log`).
-  - `launcher_gui.py` (`v2.1`), `launcher.py` y `launcher.bat`: Lanzadores gráfico y de consola para scripts Python.
-  - `data/`: Módulos `.lava` secundarios, paneles GPAN e inventarios CSV:
-    - `ayudante_paneles.gpan` (`v1.10`) + `ayudante_paneles.cgp` (`15` paneles).
-    - `configurador_rutas.lava` (`v2.3`), `actualizar_planes.lava` (`v1.3`), `visualizar_por_bloque.lava` (`v2.9`), `generar_inventario.lava` (`v1.6`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.6`).
-    - `inventario_bloques.csv`, `inventario_solidos.csv`, `inventario_cavidades.csv`, `inventario_objetos.csv`, `inventario_resumen_bloques.csv`.
-  - `red_simulada/` *(ignorada en Git)*: Entorno local con copia de archivos de red para pruebas.
-- `ejemplos/`: Scripts de referencia pendientes de migrar y datos de planificación:
-  - `megajoint.lava`, `alinea-v04b.lava`, `Alinea-v0F3.lava`.
-  - `macro_basicos/`: Bloques básicos grabados en Vulcan (`borrar_solidos.lava`, `cargar_layers.lava`, `cargar_tris.lava`, `imp_tribuna.lava`, `juntador.lava`, `separador.lava`, `prueba print consola.lava`).
-  - `python/`: `ayudante_archived/` (`limpiador.py`, `interpretar_arch_d.py`) y `compila_reporte_csv/` (`compila_sabana_v6.3.py`).
-  - `informacion/` *(ignorada en Git)*: `CWH_TOTAL.csv` y los 9 `REPORT MONTH *.csv`.
-- `documentacion/`: Ayuda oficial descompilada en `File_html/File/` (`Lava/`, `Macro/`, `Python/`).
-- `.agents/rules/`: Reglas fijas del proyecto (`lava-vulcan.md`).
+## Estructura del repositorio
+- **`scripts/`** (raíz del producto):
+  - `ayudante.lava` (`v3.9`): Orquestador **`SuperSeba`** (bloques `Configurar → Visualizar → Crear`, botones sin números, 100% GPAN).
+  - `publicar.bat`: Compilador GPAN + generador de `SuperSeba_dist.zip`.
+  - `limites_minas.lava` (`v1.6`) y `limites_bloques.lava` (`v1.4`): Scripts independientes de límites en cota `Z=2500` (+ `Min_Z`/`Max_Z` en bloques).
+  - **`ayudante.data/`**: Módulos `.lava`, GPAN e inventarios:
+    - `ayudante_paneles.gpan` (`v1.19`) + `ayudante_paneles.cgp`.
+    - `configurador_rutas.lava` (`v3.1`), `generar_inventario.lava` (`v2.2`), `actualizar_cavidades.lava` (`v1.1`, port nativo en Lava de `nuevo_sol` sin Python ni `rutas.txt`), `actualizar_planes.lava` (`v1.4`), `visualizar_por_bloque.lava` (`v2.16`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
+- **`ejemplos/`**: Scripts de referencia pendientes de portar (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
+- **`documentacion/`**: Documentación oficial HTML de Maptek Vulcan (`File_html/File/Lava/`, `Macro/`, `Python/` y `View_html/View/CreateSection.htm`).
+- **`.agents/rules/`**: Reglas de desarrollo (`lava-vulcan.md`).
