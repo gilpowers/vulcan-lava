@@ -2,11 +2,14 @@
 
 Documento de referencia para retomar el trabajo en nuevas conversaciones partiendo directamente desde el contenido de la carpeta.
 
-## 1. Objetivo General
-Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulcan)** para automatizar 3 pilares:
-1. **Importación:** topografías `.dwg`, proyectos `.arch_d`, puntos/líneas (`Q_Barton`, `Tarugos`, `Troyas`, `Rutas`), datos de geología (Canaletas/Sondajes `.isis`) y cavidades/sólidos `.00t`.
-2. **Visualización:** aislar objetos por `Modelo` y `Bloque` (Template `LP`, Atributo `Bloque`) cruzando un **inventario CSV** con sólidos `.00t`, cavidades (`MOD_CAV_LITE.tri`, margen `0 m` en XYZ) y topografías (`±10 m` desde `Base_Z`/`Techo_Z` de los sólidos `BE*`).
-3. **Actualización y Control de Cambios:** subir `.arch_d` modificados a la red, respaldar la versión anterior con fecha (`backup/`), detectar `object_name` (`POLHED`) modificados y registrar `Bloque`, `Usuario` (`$ENV{USERNAME}`) y `Motivo` en `log_cambios.csv`, mostrándolo luego al importar modelos.
+## 1. Objetivo General y Filosofía Operativa
+Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulcan)** regida por 3 bloques y una regla estricta de seguridad sobre la red:
+1. **Bloque `Visualizar` (Solo local / nunca modifica la red):** importar topografías `.dwg`, cargar planes `.arch_d`, puntos/líneas (`Q_Barton`, `Tarugos`, `Troyas`, `Rutas`), Geología (Canaletas/Sondajes `.isis`) y visualizar por `Modelo`/`Bloque` (`SOLIDOS_LOCAL`, `CAVIDADES_LOCAL`, cortes, reportes y filtro espacial). Si actualiza desde red, solo copia hacia local.
+2. **Bloque `Crear` (Modifica en la red → SIEMPRE con LOG):** toda operación que escriba en red debe respaldar y registrar trazabilidad (`Usuario`, `Fecha`, `Modelo`, `Bloque`, `Motivo`, `Cambios`):
+   - `Generar / Actualizar Inventario`
+   - `Subir un Diseno` (`.arch_d` + `backup/` + diff `POLHED` + `log_cambios.csv`)
+   - **Futuro `Crear Plan` (exportar sólidos `.00t` y líneas `.arch_d`):** incorporará en los sólidos `.00t` los atributos de conciliación temporal **`Mes_Budget`**, **`Mes_FC`** y **`Mes_Trimestral`** para facilitar la conciliación entre planes directamente en Vulcan y en los inventarios CSV.
+3. **Bloque `Configurar`:** vinculación de rutas red/local (`config_rutas.txt`), vínculos simbólicos `mklink /J` y sincronización de `rutas.txt`.
 
 ---
 
@@ -16,6 +19,7 @@ Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulca
   - `compilar_gpan.bat`: compila `scripts/data/ayudante_paneles.gpan` → `scripts/data/ayudante_paneles.cgp` usando `pc.exe`.
   - `nuevo_sol.py` (`v1.3`) + `rutas.txt` + `updater-ninja.bat`: sincronizador de sólidos ejecutado desde Windows (busca Python 3.7+ automáticamente, log `nuevo_sol.log` y filtro CLI `--modelo <NOMBRE>`).
   - `launcher_gui.py` (`v2.1`), `launcher.py` + `launcher.bat`: lanzadores gráfico y consola para scripts Python.
+  - `limites_minas.lava` (`v1.4`) y `limites_bloques.lava` (`v1.1`): scripts independientes para dibujar en cota `Z=2500` los polígonos cerrados (`$t=1` Draw to, `line=(espesor-1)*10+1`, `pattern(0)`, texto vectorial `font(10)` + `TXT_NEW`) por mina (rectángulo rotado OBB 2D) y por bloque (color y espesor `1..5` según `OZ_AU`, `Object Name = Nombre_Amistoso`, `Description`, `Value = OZ_AU`, `Group = Modelo`).
 - **En `scripts/data/` (módulos `.lava`, paneles GPAN e inventarios CSV):**
   - `ayudante_paneles.gpan` (`v1.14`) + `ayudante_paneles.cgp`: especificación GPAN consolidada (`15` paneles planos, menú `1..6` en 3 bloques titulados *Visualizar / Crear / Configurar*, `vis_bloque` con `cmb_corte`, `chk_canaletas`, `chk_sondajes` y `chk_cavs` desmarcado por defecto).
   - `configurador_rutas.lava` (`v2.3`): **configurador nativo Lava + GPAN** con menú vertical de 3 botones (*Rutas en Red*, *Rutas Locales*, *Vínculos Simbólicos*), orden `1) Canaletas / 2) Sondajes`, `SOLIDOS_LOCAL`, guardado independiente en `config_rutas.txt` y regeneración automática de `scripts/rutas.txt` para `nuevo_sol.py`.
@@ -53,20 +57,32 @@ Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulca
     - Inventarios aislados en `scripts/data/planes/<slot>/` (Topos, Geología y Cavidades siguen globales); `normalizar_modelo` genérico por nombre de mina sin depender del prefijo `budget_2027`.
     - **Comparador mensual (CSV + 3D en Vulcan):** `BUDGET vs TRIMESTRAL`, `FORECAST vs TRIMESTRAL` y `BUDGET vs FORECAST`, con tabla de deltas (`Δ Des`, `Δ Prep`, `Δ Drift`, `Δ Bench`, `Δ Oz Au`, `Δ Ley g/t`, bloques que entran/salen/se desplazan) y superposición espacial de sólidos/ejes por mes o bloque (y cruce por proximidad XYZ).
 
+- **Estándar de atributos limpios en `.00t` para Corto Plazo (futuro `Generar Plan`, validado sobre `3.817` sólidos de `inventario_solidos.csv`):**
+  - **Identificación:** `MODELO`, `BLOQUE` *(nota: `Mina_Este` viene sin `BLOQUE` en los `.00t` actuales)*, `VETA`, `METODO` (`BE`/`DR`), `TIPO` (`SLS`/`LE`), `CALIDAD` (`MINERAL`/`MARGINAL`, 100% en 9/9 modelos; `MATERIAL` es duplicado solo de `Mina_Este`), `RECATEGORY` (`1/2/3`, certeza geológica).
+  - **Geometría estandarizada:** `NIVEL` (piso `Z_min`), `TECHO` (`Z_max` — corrige que `BE` traía `Z_max` y `DR` traía `Z_min`), `SAVGWID` (ancho medio real, 94% en 9/9 modelos; `POTENCIA_MEDIA` es constante `1` solo en `Mina_Este`), `SHEIGHT` (altura, 94% en 9/9).
+  - **Reservas y Leyes:** `TON_RES` (100% en 9/9; `TONNES` es duplicado solo de `Mina_Este`), `AU_RES`, `AG_RES`, `ZN_RES`, `NSR` (+ `OZ_AU` calculado).
+  - **Alertas / Riesgo (si aplican):** `RIESGO_GEO1`, `RIESGO_GEO2`, `CONDICION`.
+  - **Conciliación de planes (nuevos):** `MES_BUDGET`, `MES_FC`, `MES_TRIMESTRAL`.
+  - **Descartados para Corto Plazo:** `AG_1..4`, `AU_1..4`, `TON_1..4`, `ZN_1..4`, `Aux 1..5`, `PASS*`, `VGSKEY` (solo Gantt), duplicados por case y atributos 1/9 exclusivos de `Mina_Este`.
+- **Dibujo de polígonos y texto en Vulcan Lava (`Lava::Obj`):**
+  - En `$coords->i($idx, $x, $y, $z, $w, $t)`: vértice `0` usa `$t = 0` (`Move to`), vértices `1..N` usan `$t = 1` (`Draw to`) y repetir vértice `0` al final para cierre visual.
+  - Estilo y espesor de línea: `$poly->line(($espesor - 1) * 10 + 1)` (tipo `1` = línea sólida, espesores `1..5` → `1, 11, 21, 31, 41`) y `$poly->pattern(0)` (sin relleno).
+  - Texto vectorial visible (`Lava::Obj("text")`): requiere `$txt->control("TXT_NEW")`, `$txt->text()->font(10)`, `height($m)` y `i(0, $texto)`.
+
 ---
 
 ## 4. Lista de Pendientes (por prioridad)
-1. **Validar `visualizar_por_bloque.lava` (`v2.15`) y `generar_inventario.lava` (`v1.8`) en Vulcan:** regenerar inventario para poblar `Min_X..Max_Z` y probar cortes automáticos (`Planta` / `Longitudinal`), informe `mmm-yy` (`Oz Au Tot`, Ley Au g/t, Oz/m), Geología `±50 m` (`Canaletas` / `Sondajes`) y cavidades desmarcadas por defecto.
-2. **Completar importaciones adicionales de `.arch_d`:**
-   - **Hecho (`subidor.lava` `v2.5` + `actualizar_planes.lava` `v1.3`):** Validado en Vulcan.
-   - Pendiente: Sumar importación de `.arch_d` para *Proyectos*, *Troyas* y *Rutas*.
-3. **Reportes y auditoría de inventario (`CWH_TOTAL.csv`):**
-   - **Hecho:** Fechas `YYYY-MM-DD`, `Nombre_Amistoso`, `inventario_mensual_bloques.csv`, `331` CSV en `reportes_bloques/`, formato `mmm-yy`, `Oz Au Tot`, KPIs (Ley Au g/t y Oz/m) y cortes automáticos `VIEW_SEC_CREATE` (`Planta` y `Longitudinal`).
-   - Pendiente: Auditoría de brechas (`385` objetos sin match en `CWH_TOTAL.csv` y actividades `2026`/`2027` sin respaldo en inventario).
-4. **Centralizar tareas sobre `.arch_d` / diseño (`herramientas_diseno.lava`):** largo de polilíneas y pendientes, unir líneas (`megajoint.lava` reparado), limpiador de duplicados (port de `limpiador.py`) y auditoría de `(SIN_BLOQUE)`.
-5. **Integrar Puntos CSV (`TARUGOS`, `Q_BARTON`) con filtro espacial XYZ en `visualizar_por_bloque.lava`** *(Geología Canaletas/Sondajes `±50 m` y `Min_X..Max_Z` ya implementados).*
-6. **Futuro fork / rama `multi-plan`:** implementar arquitectura de 3 slots fijos (`BUDGET`, `FORECAST`, `TRIMESTRAL`) y comparador mensual CSV + 3D en Vulcan manteniendo `main` como versión estable.
-7. **En pausa / Stand-by:**
+1. **Validar en Vulcan los scripts actualizados:**
+   - `generar_inventario.lava` (`v1.8` para poblar `Min_X..Max_Z`) y `visualizar_por_bloque.lava` (`v2.15`: cortes automáticos, reporte `mmm-yy` con `Oz Au Tot`/Ley/Oz por metro, Geología `±50 m` y cavidades desmarcadas).
+   - `limites_minas.lava` (`v1.4`) y `limites_bloques.lava` (`v1.1`) con líneas conectadas, línea sólida/espesores y texto vectorial.
+2. **Integrar generación de polígonos de minas/bloques en `generar_inventario.lava`:** que "Importar Plan Oficial a local" pueda generar automáticamente las layers de referencia (minas y bloques por importancia de `Oz Au`) junto a los CSV.
+3. **Completar importaciones adicionales de `.arch_d`:** sumar importación para *Proyectos*, *Troyas* y *Rutas* *(Subidor `v2.5` y Actualizar Planes `v1.3` ya validados OK)*.
+4. **Integrar Puntos CSV (`TARUGOS`, `Q_BARTON`) con filtro espacial XYZ en `visualizar_por_bloque.lava`** *(Geología Canaletas/Sondajes `±50 m` y `Min_X..Max_Z` ya implementados).*
+5. **Auditoría de brechas del inventario (`CWH_TOTAL.csv`):** revisar los `385` objetos sin match en `CWH_TOTAL.csv`, `Mina_Este` sin `BLOQUE` en `.00t`, y actividades `2026`/`2027` sin respaldo en inventario.
+6. **Centralizar tareas sobre `.arch_d` / diseño (`herramientas_diseno.lava`):** largo de polilíneas y pendientes, unir líneas (`megajoint.lava` reparado), limpiador de duplicados (port de `limpiador.py`) y auditoría de `(SIN_BLOQUE)`.
+7. **Futuro módulo `Generar Plan` (en bloque `Crear`, con LOG en red):** exportar set limpio de sólidos `.00t` y líneas `.arch_d` para **Corto Plazo** con el esquema estandarizado (incluyendo `NIVEL`/`TECHO` normalizados y atributos `MES_BUDGET`, `MES_FC`, `MES_TRIMESTRAL`).
+8. **Futuro fork / rama `multi-plan`:** arquitectura de 3 slots fijos (`BUDGET`, `FORECAST`, `TRIMESTRAL`) y comparador mensual CSV + 3D en Vulcan manteniendo `main` como versión estable.
+9. **En pausa / Stand-by:**
    - `nuevo_sol.py` (`v1.3`, ejecutado desde Windows vía `updater-ninja.bat` / `launcher.bat`): futuras mejoras para versión genérica de actualización de sólidos.
    - Pintar sólidos por Modelo / Bloque / Mes (`Year`, `Mes`).
    - `Bloques_Asociados` en el inventario.
