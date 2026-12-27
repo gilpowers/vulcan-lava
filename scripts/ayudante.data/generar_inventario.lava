@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     3.0
+# Version:     3.1
 # Objetivo:    Importar Plan Oficial en 2 paneles GPAN (imp_plan_menu ->
 #              imp_plan_opts), 100% estable en Maptek Vulcan 11 (sin Lava::Show
 #              ni barras de progreso):
@@ -15,18 +15,14 @@
 #                  Nombre_Amistoso y bounding box XYZ.
 #   - [2026-12-27] v2.0-v2.2: Multi-plan (BUDGET/FC/TRIM), carpetas aisladas
 #                  planes/<SLOT>/ y layer unificada de limites.
-#   - [2026-12-27] v3.0: Lote v1.3 (Vulcan 11):
-#                  * Eliminado Lava::Show() y barras de progreso (fix crash 5%
-#                    en Vulcan 11 por formato printf '%'); log silencioso en disco.
-#                  * Eliminados fallbacks ocultos a red_simulada.
-#                  * Flujo en 2 paneles: imp_plan_menu (elegir plan) +
-#                    imp_plan_opts (checkboxes independientes + aviso proceso largo).
-#                  * Importa .arch_d del plan con FILES_DESIGN_LDARCH antes de
-#                    escanear layers.
-#                  * Descompresion Red -> Local (.7z/.zip via 7z/tar Win11/PS)
-#                    y robocopy para carpetas; escaneo solo desde local.
-#                  * Conversion automatica .xlsx (hoja BD) -> CWH_BD.csv.
-#                  * Layer renombrada a RESUMEN_<PLAN> ("Crear layer resumen del plan").
+#   - [2026-12-27] v3.0: Lote v1.3 (Vulcan 11) - sin Lava::Show, 2 paneles,
+#                  .arch_d, .7z/.zip, .xlsx hoja BD y RESUMEN_<PLAN>.
+#   - [2026-12-27] v3.1: Lote v1.3.1 (Vulcan 11):
+#                  * Fix critico: reemplaza sintaxis indirecta "new Class(...)"
+#                    por "Class->new(...)" (evita Bareword/syntax error con
+#                    use Macro en Vulcan 11).
+#                  * Marcador .solidos_sync.meta para evitar re-descomprimir
+#                    .7z/.zip sin cambios; eval en lectura .00t y log de columnas CWH.
 # ==============================================================================
 
 use strict;
@@ -218,10 +214,10 @@ sub extraer_year_mes {
 sub obtener_atributos_00t {
     my ($ruta) = @_;
     my %res;
-    my $attr = new vulcan::tri_attributes($ruta);
-    return %res unless $attr && $attr->is_ok();
+    my $attr = eval { vulcan::tri_attributes->new($ruta) };
+    return %res unless $attr && eval { $attr->is_ok() };
 
-    my %hash = $attr->get_hash();
+    my %hash = eval { $attr->get_hash() };
     foreach my $k (keys %hash) {
         $res{$k} = limpiar_csv($hash{$k});
     }
@@ -230,10 +226,10 @@ sub obtener_atributos_00t {
 
 sub obtener_bbox_xyz {
     my ($ruta) = @_;
-    my $tri = new Triangulation($ruta);
-    return () unless $tri && $tri->is_valid();
+    my $tri = eval { Triangulation->new($ruta) };
+    return () unless $tri && eval { $tri->is_valid() };
 
-    my $n = $tri->points();
+    my $n = eval { $tri->points() } || 0;
     return () unless $n > 0;
 
     my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);
@@ -321,6 +317,27 @@ sub extraer_archivo_comprimido {
     return (0, "No se pudo descomprimir $archivo (verifique 7-Zip o Windows 11 tar.exe)");
 }
 
+sub extraer_si_cambio {
+    my ($archivo, $sol_local) = @_;
+    my @st = stat($archivo);
+    my $sig = basename($archivo) . "|" . ($st[7] // 0) . "|" . ($st[9] // 0);
+    my $meta_file = File::Spec->catfile($sol_local, ".solidos_sync.meta");
+    if (-f $meta_file && open(my $fhm, "<:encoding(UTF-8)", $meta_file)) {
+        my $prev = <$fhm> // "";
+        close($fhm);
+        $prev =~ s/[\r\n]+$//;
+        if ($prev eq $sig) {
+            return (1, "Solidos ya descomprimidos sin cambios (" . basename($archivo) . ")");
+        }
+    }
+    my ($ok, $tool) = extraer_archivo_comprimido($archivo, $sol_local);
+    if ($ok && open(my $fho, ">:encoding(UTF-8)", $meta_file)) {
+        print $fho "$sig\n";
+        close($fho);
+    }
+    return ($ok, $ok ? "Descomprimido (" . basename($archivo) . ") via $tool -> $sol_local" : $tool);
+}
+
 sub sincronizar_solidos_plan {
     my ($sol_red, $sol_local) = @_;
     return (0, "Ruta de solidos en red no configurada o inaccesible") if !defined($sol_red) || $sol_red eq "" || !-e $sol_red;
@@ -328,8 +345,7 @@ sub sincronizar_solidos_plan {
 
     # Caso 1: archivo .7z o .zip directo
     if (-f $sol_red && $sol_red =~ /\.(?:7z|zip)$/i) {
-        my ($ok, $tool) = extraer_archivo_comprimido($sol_red, $sol_local);
-        return ($ok, $ok ? "Descomprimido via $tool -> $sol_local" : $tool);
+        return extraer_si_cambio($sol_red, $sol_local);
     }
 
     # Caso 2: carpeta que contiene un .7z/.zip y no contiene subcarpetas con .00t
@@ -343,8 +359,7 @@ sub sincronizar_solidos_plan {
         if (@zips && !@subs) {
             my ($pref) = grep { /solidos/i } @zips;
             my $arc = File::Spec->catfile($sol_red, defined($pref) ? $pref : $zips[0]);
-            my ($ok, $tool) = extraer_archivo_comprimido($arc, $sol_local);
-            return ($ok, $ok ? "Descomprimido (" . basename($arc) . ") via $tool -> $sol_local" : $tool);
+            return extraer_si_cambio($arc, $sol_local);
         }
 
         # Caso 3: carpeta descomprimida -> robocopy multihilo (solo nuevos/modificados)
@@ -564,7 +579,7 @@ sub importar_archd_del_plan {
 
     my %antes;
     eval {
-        for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
             $antes{ $s->layer() } = 1;
         }
     };
@@ -593,7 +608,7 @@ sub importar_archd_del_plan {
 
     my %elegidas;
     eval {
-        for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
             my $l = $s->layer();
             next if $l =~ /^(?:LIMITES_|RESUMEN_)/i;
             if (!$antes{$l} || $esperadas_lc{ lc($l) }) {
@@ -712,7 +727,7 @@ sub estilo_por_oz {
 
 sub agregar_poligono_cerrado {
     my ($layer, $name, $desc, $group, $feat, $val, $col, $line_val, $pts_ref, $z) = @_;
-    my $poly = new Lava::Obj;
+    my $poly = Lava::Obj->new;
     $poly->name(truncar_40($name));
     $poly->description(truncar_40($desc));
     $poly->group(truncar_40($group));
@@ -763,7 +778,7 @@ while (1) {
     my ($ok_f, $inf_f) = describir_plan("FC");
     my ($ok_t, $inf_t) = describir_plan("TRIM");
 
-    my $gp1 = new Lava::Gpan();
+    my $gp1 = Lava::Gpan->new();
     $gp1->set_string("txt_info_budget", $inf_b);
     $gp1->set_string("txt_info_fc",     $inf_f);
     $gp1->set_string("txt_info_trim",   $inf_t);
@@ -782,7 +797,7 @@ while (1) {
     $SOL_LOCAL   = $CFG{"${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($DATA_DIR, "planes", $SLOT, "solidos_local");
     $CWH_SRC     = $CFG{"${SLOT}_CWH_CSV"}       || "";
 
-    my $gp2 = new Lava::Gpan();
+    my $gp2 = Lava::Gpan->new();
     $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($SLOT)");
     $gp2->set_string("txt_ruta_ejes", $EJES_SRC  || "(Sin configurar)");
     $gp2->set_string("txt_ruta_sol",  ($SOL_RED || $SOL_LOCAL) || "(Sin configurar)");
@@ -997,7 +1012,7 @@ if ($DO_INV) {
     if (!@layers_para_inv) {
         my %cargadas;
         eval {
-            for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+            for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
                 my $l = $s->layer();
                 next if $l =~ /^(?:LIMITES_|RESUMEN_)/i;
                 $cargadas{$l} = 1;
@@ -1022,7 +1037,7 @@ if ($DO_INV) {
 
     foreach my $layer_sel (@layers_para_inv) {
         my $modelo_norm = normalizar_modelo($layer_sel, \@modelos_00t);
-        for (my $s = new Lava::Selection("by layer", $layer_sel); $s->has_more(); $s->next()) {
+        for (my $s = Lava::Selection->new("by layer", $layer_sel); $s->has_more(); $s->next()) {
             $total_objetos++;
             my $obj_name = limpiar_csv($s->name());
             my $desc     = limpiar_csv($s->description());
@@ -1385,7 +1400,7 @@ if ($DO_LAYER) {
         my $nom_layer = "RESUMEN_" . sanitizar_id(uc($PLAN_NOMBRE));
         log_paso("Paso 5: creando layer resumen del plan '$nom_layer'...");
 
-        my $layer = new Lava::Layer($nom_layer, "Resumen Plan $PLAN_NOMBRE (Minas + Bloques)", "clear");
+        my $layer = eval { Lava::Layer->new($nom_layer, "Resumen Plan $PLAN_NOMBRE (Minas + Bloques)", "clear") };
         if ($layer && $layer->is_valid()) {
             my @colores_mina = (1, 2, 3, 4, 5, 6, 7, 23, 17, 12);
             my $idx_m = 0;
@@ -1406,7 +1421,7 @@ if ($DO_LAYER) {
                 my $alto_t = 25.0;
                 my $tx = $rect->{centro}[0] - (length($mod) * $alto_t * 0.30);
                 my $ty = $rect->{centro}[1] - ($alto_t * 0.50);
-                my $txt = new Lava::Obj("text");
+                my $txt = Lava::Obj->new("text");
                 $txt->name(truncar_40("TXT_$mod"));
                 $txt->group(truncar_40($mod));
                 $txt->feature("LIM_MINA");
