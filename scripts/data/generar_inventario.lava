@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     1.6
+# Version:     1.8
 # Objetivo:    Generar inventario completo extrayendo TODOS los atributos de
 #              solidos (.00t, con Anio/Mes) y lineas (layers cargadas), ademas
 #              de cavidades (XYZ 0 m) y cruce por Modelo/Bloque/Topos (+-10 m).
@@ -19,6 +19,12 @@
 #                  relativos a red_simulada y rutas relativas en CSVs.
 #   - [2026-12-26] v1.6: Movido a scripts/data/; CSVs guardados en scripts/data/
 #                  y config_rutas.txt leido desde scripts/.
+#   - [2026-12-26] v1.7: Genera Nombre_Amistoso (BK - VETA NivelInf-NivelSup),
+#                  cruza CWH_TOTAL.csv (Desarrollo -> Preparacion -> Bench + Au),
+#                  exporta inventario_mensual_bloques.csv y los CSV livianos por
+#                  bloque en scripts/data/reportes_bloques/.
+#   - [2026-12-26] v1.8: Agrega bounding box XYZ (Min_X..Max_Z) por bloque en
+#                  inventario_bloques.csv para cortes automaticos y filtro XYZ.
 # ==============================================================================
 
 use strict;
@@ -26,6 +32,7 @@ use warnings;
 use utf8;
 use Lava;
 use vulcan;
+use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
@@ -38,10 +45,13 @@ my $SCRIPT_DIR = dirname($DATA_DIR);
 my %CONFIG = (
     SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
     CAVIDADES_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    CWH_TOTAL_CSV        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "informacion", "CWH_TOTAL.csv"),
     INVENTARIO_SOLIDOS   => File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"),
     INVENTARIO_OBJETOS   => File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"),
     INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
     INVENTARIO_BLOQUES   => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
+    INVENTARIO_MENSUAL   => File::Spec->catfile($DATA_DIR, "inventario_mensual_bloques.csv"),
+    REPORTES_BLOQUES_DIR => File::Spec->catfile($DATA_DIR, "reportes_bloques"),
     ATTR_BLOQUE          => "Bloque",
     ATTR_VETA            => "Veta",
     TOPOS_MARGEN         => 10,
@@ -229,6 +239,7 @@ foreach my $modelo (@modelos_00t) {
         }
 
         my $es_be = ($nombre =~ /^BE/i) ? 1 : 0;
+        my $es_dr = ($nombre =~ /^DR/i) ? 1 : 0;
         my @bbox  = obtener_bbox_xyz($ruta);
         my ($base_z, $techo_z) = ("", "");
 
@@ -254,6 +265,10 @@ foreach my $modelo (@modelos_00t) {
                 $bb->{max_z} = $max_z if $max_z > $bb->{max_z};
             }
 
+            if ($es_dr) {
+                my $cur_dr = $resumen{$modelo}{$blk_key}{dr_min_z};
+                $resumen{$modelo}{$blk_key}{dr_min_z} = $min_z if !defined($cur_dr) || $min_z < $cur_dr;
+            }
             if ($es_be) {
                 $base_z  = sprintf("%.2f", $min_z);
                 $techo_z = sprintf("%.2f", $max_z);
@@ -262,6 +277,8 @@ foreach my $modelo (@modelos_00t) {
                 my $cur_max = $resumen{$modelo}{$blk_key}{max_z};
                 $resumen{$modelo}{$blk_key}{min_z} = $base_z  if !defined($cur_min) || $base_z < $cur_min;
                 $resumen{$modelo}{$blk_key}{max_z} = $techo_z if !defined($cur_max) || $techo_z > $cur_max;
+                my $cur_be = $resumen{$modelo}{$blk_key}{be_max_z};
+                $resumen{$modelo}{$blk_key}{be_max_z} = $max_z if !defined($cur_be) || $max_z > $cur_be;
             }
         }
 
@@ -404,17 +421,140 @@ foreach my $row (@filas_objetos) {
 close($out_obj);
 
 # ==============================================================================
-# 5. RESUMEN POR MODELO Y BLOQUE + VETAS + TOPOS (+-10 m) + CAVIDADES (XYZ 0 m)
+# 5. CRUCE OPCIONAL CON CWH_TOTAL.csv (DESARROLLO -> PREPARACION -> BENCH + AU)
 # ==============================================================================
+sub parse_csv_coma {
+    my ($line) = @_;
+    my @out;
+    $line =~ s/[\r\n]+$//;
+    while ($line =~ /\G(?: "((?:""|[^"])*)" | ([^,]*) )(?:,|\z)/gx) {
+        my $v = defined($1) ? $1 : $2;
+        $v =~ s/""/"/g if defined $1;
+        push @out, $v;
+        last if pos($line) == length($line) && substr($line, -1) ne ",";
+    }
+    return @out;
+}
+
+sub sanitizar_nombre_archivo {
+    my ($s) = @_;
+    $s =~ s/[\\\/:*?"<>|]+/_/g;
+    $s =~ s/\s+/_/g;
+    $s =~ s/_+/_/g;
+    $s =~ s/^_+|_+$//g;
+    return $s;
+}
+
+my (%cwh_blk, %cwh_mensual);
+my %PREP_TYPES = map { $_ => 1 } qw(DRIFT_EX DRIFT_MG DRIFT_MX);
+
+if (-f $CONFIG{CWH_TOTAL_CSV} && open(my $fh_cwh, "<:encoding(cp1252)", $CONFIG{CWH_TOTAL_CSV})) {
+    my $hdr_line = <$fh_cwh>;
+    my @hdr = parse_csv_coma($hdr_line // "");
+    my %ix;
+    for (my $i = 0; $i < @hdr; $i++) {
+        (my $h = $hdr[$i] // "") =~ s/^\s+|\s+$//g;
+        $ix{$h} = $i;
+    }
+
+    my ($iMod, $iActT, $iAbr, $iBlk, $iTipo, $iSt, $iFn, $iMet, $iTon, $iAu, $iMes, $iMesF) = (
+        $ix{"Modelo"} // 0, $ix{"Activity Type"} // 4, $ix{"ABREVIATURA"} // 11,
+        $ix{"BLOQUE"} // 12, $ix{"TIPO"} // 22, $ix{"Start"} // 8, $ix{"Finish"} // 9,
+        $ix{"METROS"} // 10, $ix{"TON_RES"} // 35, $ix{"OZ_AU"} // 39,
+        $ix{"MES"} // 59, $ix{"Mes_Filtro"} // 61
+    );
+    my $iAnio = 58;
+
+    while (my $ln = <$fh_cwh>) {
+        next if $ln =~ /^\s*$/;
+        my @f = parse_csv_coma($ln);
+        my $m = $f[$iMod] // ""; $m =~ s/^\s+|\s+$//g;
+        my $b = uc($f[$iBlk] // ""); $b =~ s/^\s+|\s+$//g;
+        $b = "(SIN_BLOQUE)" if $b eq "" || $b eq "#NULL!";
+        my $k = "$m|$b";
+
+        my $actT = uc($f[$iActT] // ""); $actT =~ s/^\s+|\s+$//g;
+        my $tipo = uc($f[$iTipo] // ""); $tipo =~ s/^\s+|\s+$//g;
+        my $veta = uc($f[$iAbr]  // ""); $veta =~ s/^\s+|\s+$//g;
+        my $st   = $f[$iSt] // ""; $st =~ s/^\s+|\s+$//g;
+        my $fn   = $f[$iFn] // ""; $fn =~ s/^\s+|\s+$//g;
+        (my $met_s = $f[$iMet] // "0") =~ s/,//g;
+        (my $ton_s = $f[$iTon] // "0") =~ s/,//g;
+        (my $au_s  = $f[$iAu]  // "0") =~ s/,//g;
+        my $met = ($met_s =~ /^-?\d+(?:\.\d+)?$/) ? $met_s + 0 : 0;
+        my $ton = ($ton_s =~ /^-?\d+(?:\.\d+)?$/) ? $ton_s + 0 : 0;
+        my $au  = ($au_s  =~ /^-?\d+(?:\.\d+)?$/) ? $au_s  + 0 : 0;
+
+        my $anio = $f[$iAnio] // ""; $anio =~ s/^\s+|\s+$//g;
+        my $mesN = $f[$iMes]  // ""; $mesN =~ s/^\s+|\s+$//g;
+        my $mesF = $f[$iMesF] // ""; $mesF =~ s/^\s+|\s+$//g;
+        my $mesP = ($mesN =~ /^\d+$/) ? sprintf("%02d", $mesN) : "00";
+
+        my $bi = ($cwh_blk{$k} ||= {
+            vetas_ton => {}, vetas_cnt => {},
+            m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
+            f_met_ini => "", f_met_fin => "", f_sol_ini => "", f_sol_fin => "",
+        });
+        if ($veta ne "") {
+            $bi->{vetas_ton}{$veta} += $ton;
+            $bi->{vetas_cnt}{$veta}++;
+        }
+
+        my ($mDes, $mPrep, $tDr, $tBe) = (0, 0, 0, 0);
+        if ($met > 0) {
+            if ($PREP_TYPES{$actT}) { $mPrep = $met; } else { $mDes = $met; }
+            if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_ini} eq "" || $st lt $bi->{f_met_ini})) { $bi->{f_met_ini} = $st; }
+            if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_fin} eq "" || $fn gt $bi->{f_met_fin})) { $bi->{f_met_fin} = $fn; }
+        }
+        if ($tipo eq "DR" || $actT eq "DRIFT_TON") { $tDr = $ton; }
+        if ($tipo eq "BE" || $tipo eq "B" || $actT eq "BENCH_TON") { $tBe = $ton; }
+        if ($tDr > 0 || $tBe > 0) {
+            if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_ini} eq "" || $st lt $bi->{f_sol_ini})) { $bi->{f_sol_ini} = $st; }
+            if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_fin} eq "" || $fn gt $bi->{f_sol_fin})) { $bi->{f_sol_fin} = $fn; }
+        }
+
+        $bi->{m_des} += $mDes; $bi->{m_prep} += $mPrep;
+        $bi->{t_dr}  += $tDr;  $bi->{t_be}   += $tBe; $bi->{oz_au} += $au;
+
+        if ($anio ne "" && ($mDes > 0 || $mPrep > 0 || $tDr > 0 || $tBe > 0 || $au > 0)) {
+            my $ym = "$anio-$mesP";
+            my $mm = ($cwh_mensual{$k}{$ym} ||= {
+                anio => $anio, mes => $mesP, mes_f => $mesF,
+                m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
+            });
+            $mm->{m_des} += $mDes; $mm->{m_prep} += $mPrep;
+            $mm->{t_dr}  += $tDr;  $mm->{t_be}   += $tBe; $mm->{oz_au} += $au;
+        }
+    }
+    close($fh_cwh);
+}
+
+# ==============================================================================
+# 6. RESUMEN POR MODELO Y BLOQUE + NOMBRE AMISTOSO + CSVs LIVIANOS POR BLOQUE
+# ==============================================================================
+mkpath($CONFIG{REPORTES_BLOQUES_DIR}) unless -d $CONFIG{REPORTES_BLOQUES_DIR};
+
 open(my $out_blk, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_BLOQUES})
     or die "No se pudo crear $CONFIG{INVENTARIO_BLOQUES}: $!\n";
-print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados\n";
+print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados;Nombre_Amistoso;Veta_Principal;Nivel_Inf;Nivel_Sup;Fecha_Metros_Ini;Fecha_Metros_Fin;Fecha_Solidos_Ini;Fecha_Solidos_Fin;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU;Archivo_Reporte;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
+
+open(my $out_men, ">:encoding(UTF-8)", $CONFIG{INVENTARIO_MENSUAL})
+    or die "No se pudo crear $CONFIG{INVENTARIO_MENSUAL}: $!\n";
+print $out_men "Modelo;Bloque;Nombre_Amistoso;Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
 
 my $margen_topo = $CONFIG{TOPOS_MARGEN};
 my $margen_cav  = $CONFIG{CAVIDADES_MARGEN};
+my $rep_creados = 0;
 
 foreach my $modelo (sort keys %resumen) {
-    foreach my $blk (sort keys %{ $resumen{$modelo} }) {
+    my @blks_ord = sort {
+        my ($na) = ($a =~ /(\d+)/);
+        my ($nb) = ($b =~ /(\d+)/);
+        if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
+        return $a cmp $b;
+    } keys %{ $resumen{$modelo} };
+
+    foreach my $blk (@blks_ord) {
         my $info    = $resumen{$modelo}{$blk};
         my $lineas  = $info->{lineas}  || 0;
         my $solidos = $info->{solidos} || 0;
@@ -435,17 +575,87 @@ foreach my $modelo (sort keys %resumen) {
             $cavs_str = join(",", @cav_match);
         }
 
-        print $out_blk join(";", $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "") . "\n";
+        my $k  = "$modelo|$blk";
+        my $bi = $cwh_blk{$k};
+
+        my $veta_p = "";
+        if ($bi && %{ $bi->{vetas_ton} }) {
+            my @ord_t = sort { $bi->{vetas_ton}{$b} <=> $bi->{vetas_ton}{$a} } keys %{ $bi->{vetas_ton} };
+            if ($bi->{vetas_ton}{$ord_t[0]} > 0) {
+                $veta_p = $ord_t[0];
+            } else {
+                my @ord_c = sort { $bi->{vetas_cnt}{$b} <=> $bi->{vetas_cnt}{$a} } keys %{ $bi->{vetas_cnt} };
+                $veta_p = $ord_c[0];
+            }
+        }
+        $veta_p = (split(/,/, $vetas))[0] // "" if $veta_p eq "" && $vetas ne "";
+        $veta_p = "SIN_VETA" if $veta_p eq "";
+
+        my $n_inf = defined($info->{dr_min_z}) ? int($info->{dr_min_z} + 0.5)
+                  : ($info->{bbox} ? int($info->{bbox}{min_z} + 0.5)
+                  : ($min_z ne "" ? int($min_z + 0.5) : ""));
+        my $n_sup = defined($info->{be_max_z}) ? int($info->{be_max_z} + 0.5)
+                  : ($info->{bbox} ? int($info->{bbox}{max_z} + 0.5)
+                  : ($max_z ne "" ? int($max_z + 0.5) : ""));
+        my $rango = ($n_inf ne "" && $n_sup ne "") ? "$n_inf-$n_sup"
+                  : ($n_inf ne "" ? $n_inf : ($n_sup ne "" ? $n_sup : "S/N"));
+        my $nombre_am = "$blk - $veta_p ($rango)";
+
+        my $arch_rep = "";
+        if ($blk ne "(SIN_BLOQUE)" && $cwh_mensual{$k} && %{ $cwh_mensual{$k} }) {
+            $arch_rep = sanitizar_nombre_archivo("$modelo-$blk-${veta_p}_${rango}") . ".csv";
+            my $ruta_rep = File::Spec->catfile($CONFIG{REPORTES_BLOQUES_DIR}, $arch_rep);
+            if (open(my $fh_r, ">:encoding(UTF-8)", $ruta_rep)) {
+                print $fh_r "Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
+                foreach my $ym (sort keys %{ $cwh_mensual{$k} }) {
+                    my $mm = $cwh_mensual{$k}{$ym};
+                    my $row_m = join(";",
+                        $mm->{anio}, $mm->{mes}, $mm->{mes_f},
+                        sprintf("%.2f", $mm->{m_des}), sprintf("%.2f", $mm->{m_prep}),
+                        sprintf("%.2f", $mm->{t_dr}),  sprintf("%.2f", $mm->{t_be}),
+                        sprintf("%.2f", $mm->{oz_au})
+                    );
+                    print $fh_r "$row_m\n";
+                    print $out_men "$modelo;$blk;$nombre_am;$row_m\n";
+                }
+                close($fh_r);
+                $rep_creados++;
+            }
+        }
+
+        my $bb = $info->{bbox};
+        my ($b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz) = $bb
+            ? (
+                sprintf("%.2f", $bb->{min_x}), sprintf("%.2f", $bb->{max_x}),
+                sprintf("%.2f", $bb->{min_y}), sprintf("%.2f", $bb->{max_y}),
+                sprintf("%.2f", $bb->{min_z}), sprintf("%.2f", $bb->{max_z}),
+              )
+            : ("", "", "", "", "", "");
+
+        print $out_blk join(";",
+            $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "",
+            $nombre_am, $veta_p, $n_inf, $n_sup,
+            ($bi ? $bi->{f_met_ini} : ""), ($bi ? $bi->{f_met_fin} : ""),
+            ($bi ? $bi->{f_sol_ini} : ""), ($bi ? $bi->{f_sol_fin} : ""),
+            sprintf("%.2f", $bi ? $bi->{m_des}  : 0),
+            sprintf("%.2f", $bi ? $bi->{m_prep} : 0),
+            sprintf("%.2f", $bi ? $bi->{t_dr}   : 0),
+            sprintf("%.2f", $bi ? $bi->{t_be}   : 0),
+            sprintf("%.2f", $bi ? $bi->{oz_au}  : 0),
+            $arch_rep,
+            $b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz
+        ) . "\n";
     }
 }
 close($out_blk);
+close($out_men);
 
 Lava::Message(
-    "Inventario v1.3 completado:\n" .
+    "Inventario v1.8 completado:\n" .
     "- Solidos .00t: $total_00t (BE*: $total_be) | Atributos: " . scalar(@cols_tri) . "\n" .
     "- Cavidades .00t: " . scalar(@cavidades) . "\n" .
     "- Lineas (" . scalar(@layers_elegidas) . " layers): $total_objetos | Atributos: " . scalar(@cols_obj) . "\n" .
-    "- Salidas listas en scripts/"
+    "- Reportes livianos por bloque: $rep_creados en scripts/data/reportes_bloques/"
 );
 
 1;

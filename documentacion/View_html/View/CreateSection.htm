@@ -1,0 +1,422 @@
+
+<!doctype HTML public "-//W3C//DTD HTML 4.0 Frameset//EN">
+<html>
+<head>
+<!-- Revision : c099a282096968a3d0406489ba5b6982 -->
+<!-- HELPTAG="VIEW_SEC_CREATE" -->
+
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+
+
+
+
+
+
+
+<meta http-equiv="Content-Language" content="en-UK">
+
+
+ <meta name="generator" content="Adobe RoboHelp 2019">
+<title>Vulcan : View : Create Section</title>
+<link rel="StyleSheet" href="../June2014w.css" type="text/css">
+<script type="text/javascript" language="javascript">var strHref = document.location.href;
+var bc1=0;
+var n1 = strHref.toLowerCase().indexOf("642b3b9347ca42c9b00b820c00c373fa=");
+if(n1 != -1)
+{
+bc1 = strHref.substring(n1+33);
+document.location.href = strHref.substring(0, n1);
+}
+</script>
+<style title="hcp" type="text/css">
+<!--
+td.hcp1 { border:0px; }
+a.hcp2 { font-family:Arial;
+font-size:8pt;
+font-weight:normal;
+font-style:normal;
+text-decoration:none;
+background-color:#ddd;
+margin-bottom:0px; }
+span.hcp3 { font-weight:bold; }
+img.hcp4 { border:none; }
+p.hcp5 { font-weight:bold; }
+p.hcp6 { margin-left:40px; }
+span.hcp7 { font-weight:normal; }
+b.hcp8 { font-weight:normal; }
+p.hcp9 { font-weight:bold;
+margin-left:40px; }
+p.hcp10 { font-size:8pt; }
+-->
+</style>
+</head>
+
+<body>
+<script type="text/javascript" src="../ehlpdhtm.js" language="JavaScript1.2"></script>
+
+<table style="margin: 0px; border-collapse: collapse;" width="100%">
+	<tr style="
+width:100%;
+background-attachment:scroll;
+background-image:url('../GreenGradientImage.jpg');
+background-repeat:Repeat-X;
+border-left-width:0;
+border-top-width:0;
+border-right-width:0;
+border-bottom-width:0;
+border:0px;
+border-collapse:collapse;
+margin:0px;" background="../GreenGradientImage.jpg">
+		<td class="hcp1"><img id="logo1" src="../VulcanHelp.png" alt="VulcanHelp" style="border-width: 0; border: 0;" border="0">&#160;</td>
+		<td class="hcp1"><img src="../Maptek_badge.png" alt="Maptek" width="170" height="55" align="right" border="0"> </td>
+	</tr>
+	<tr style="vertical-align: middle; border-collapse: collapse; width: 100%; 
+		 border: 0px; margin: 0px;" bgcolor="#DDDDDD">
+		<td colspan="2" border="0">
+<p style="text-align:left;font-family:Arial;font-size:8pt;font-weight: normal;font-style: normal;text-decoration: none;background-color:#ddd;margin-bottom:0px;"><a href="00INDEX.htm" class="hcp2">Home</a> &gt; <a href="00INDEX.htm" class="hcp2">View</a> &gt; Create Section</p></td>
+		
+	</tr>
+ </table>
+
+<!-- #include file="/Library/Application_Headers/VulcanHeader.inc.htm" -->
+<!--<H1>Create Section</H1>-->
+<h1>Create Section</h1>
+<h5 class="definition">Create a Cross-sectional 3D view</h5>
+<p>Use the <span class="hcp3">Create Section</span> option 
+ to create a cross-sectional 3D view with a specified dip and width of 
+ view.</p>
+<p class="Notebody"><b>Tip</b> Select the <span class="hcp3">Show 
+ Overview</span> <img src="IMAGES/Graphics_ShowOverview.gif" alt="" width="16" height="16" border="0"> button from the Graphics 
+ toolbar to open an overview window showing the Plan location of the section.</p>
+<hr align="center">
+<h2>Instructions</h2>
+<p>On the <b>View</b> menu, click <b>Create Section</b> to display the 
+ <span class="hcp3">Create Section</span> panel.</p>
+<p><img src="../View_CreateSection_Panel.png" alt="" border="0" class="hcp4"></p>
+<h3>Selection Type</h3>
+<p class="hcp5">Create or replace the window's primary section</p>
+<p class="hcp6">Select this option to create a Primary Section. 
+ This option is equivalent to the <span class="hcp3">View 
+ &gt; Change View &gt; Section</span> option with some additional items 
+ for displaying this section, such as being able to select the shadow colour, 
+ and options for the Clipping Planes. The <b>Primary Section</b> will disappear 
+ when you select the <span class="hcp3">Reset</span> <img src="IMAGES/Graphics_ResetView.gif" alt="" width="16" height="16" align="bottom" border="0"> button.</p>
+<p class="hcp6">If you create a new primary section in the 
+ same viewport, then the previous section is replaced. Your view is changed 
+ to be perpendicular to the plane when you create a primary section. This 
+ is why you might like to use the <span class="hcp3">Show 
+ Overview</span> <img src="IMAGES/Graphics_ShowOverview.gif" alt="" width="16" height="16" border="0"> button.</p>
+<p class="Notebody" style="margin-left: 40px;"><b>Notes</b> <span class="hcp7">Only 
+ primary sections can have shadows. The <b class="hcp8">Annotate</b> 
+ check box and <b class="hcp8">Section name</b> text box 
+ will be unavailable if this option is selected.</span></p>
+<p class="hcp5">Create a section through all objects/Create 
+ a section through a single object</p>
+<p class="hcp6">Select this option to create a non-primary 
+ section. The number of non-primary sections that you can create is limited 
+ by the clipping that you require (and possibly by your graphics card's 
+ OpenGL implementation - for more information see the <a href="http://www.opengl.org/">OpenGL 
+ website</a>). Unlike primary sections, your view is not changed to be 
+ perpendicular to the plane when you create a non-primary section.</p>
+<p class="hcp6">Non-primary 
+ sections can be used for intersecting with volumes (or triangulations) 
+ to create intersection highlights. For more information see <span class="hcp3">Highlight 
+ Intersections</span> <img src="IMAGES/INTERSECTION.GIF" alt="" width="16" height="16" align="bottom" border="0">.</p>
+<p class="hcp6">When you <b>create a section through all 
+ objects</b> the clipping plane affects everything. However, when you <b>create 
+ a section through a single object</b> the other objects are not clipped 
+ nor are their intersections with planes calculated.</p>
+<table style="margin-left: 40px; height: 328px; left: 0px; top: 1113px;" 
+		 width="690" cellspacing="0" bgcolor="#B2CE93" border="1">
+	<col style="width: 100%;">
+	<tr>
+		<td><p style="font-family: Arial, sans-serif; font-style: italic; 
+				 font-weight: bold;">Tip!</p>
+		<p style="font-family: Arial, sans-serif;">Sometimes viewing a 
+		 triangulation in section view can be difficult if you happen to 
+		 be viewing the triangulation edge on. To make it easier to see, 
+		 use the <span class="hcp3">Slice</span> toolbar 
+		 icon <span class="hcp3">Line Width</span> to adjust 
+		 the thickness of the intersection line.</p>
+		<p><img src="../View_CreateSection_LineWidthExample.png" alt="" border="0" class="hcp4"></p></td>
+	</tr>
+</table>
+<div>
+<dl>
+	<h3>Primary Section Shadows</h3>
+	<h5>Draw Shadows</h5>
+	<p class="hcp6">Select this check box to shadow the data 
+	 that falls outside the section. Shadows are only displayed if you 
+	 choose to clip <b>By width</b>.</p>
+	<dt class="start" style="margin-left: 40px;">The following options 
+	 are only accessible when the <b>Draw Shadows</b> check box is enabled.</dt>
+	<h5>Backwards width/Forwards width</h5>
+	<p class="hcp6">Specify the width of data that will be 
+	 shadowed out either side of the section. The backwards width and the 
+	 forwards width do not have to be the same value.</p>
+	<h5>Backwards colour/Forwards colour</h5>
+	<p class="hcp6">Specify the colour of the backwards and 
+	 forwards shadows.</p>
+</dl>
+</div>
+<p>&#160;</p>
+<div>
+<h3>Applying a fill pattern when in section view</h3>
+<p class="hcp6"><img src="../View_CreateSection_Panel_SelectPattern_Ex.png" alt="" border="0" class="hcp4"></p>
+<p class="hcp6">You can apply a fill pattern to a triangulation 
+ solid when in section view. The following steps can be done either before 
+ or after you have oriented your screen to section view.</p>
+<p class="hcp6">Start by right-clicking on the solid to display 
+ the context menu.</p>
+<p class="hcp6">Click <span class="hcp3">Properties</span>.</p>
+<p class="hcp6">At the bottom of the <span class="hcp3">Shading</span> 
+ tab, click Pattern and choose the pattern you want to fill your shape.</p>
+<p class="hcp6"><img src="../View_CreateSection_Panel_SelectPattern.png" alt="" border="0" class="hcp4"></p>
+<p class="hcp6">Click <span class="hcp3">OK</span> 
+ to close the <span class="hcp3">Properties</span> panel.</p>
+<p class="hcp6">Next, if the <span class="hcp3">Slice</span> 
+ toolbar is not open, open it by right-clicking on the bottom or right 
+ frame of the Vulcan workspace and selecting <span class="hcp3">Slice</span>.</p>
+<p class="hcp6">Toggle the Pattern Intersection <img src="../View_CreateSection_Panel_PatternIntersectionsIcon.png" alt="" border="0" class="hcp4"> icon on.</p>
+<p class="hcp6">The fill pattern has now been selected and 
+ enabled and you should see when in section view.</p>
+</div>
+<h3>Select Plane By</h3>
+<!-- #include file="/Library/View/SectionClippingPlanes.inc.htm" -->
+<div>
+<dl class="panel">
+	<h3>Clipping Planes</h3>
+	<h5>Clip</h5>
+	<p class="hcp6">Specify the type of clipping plane to 
+	 be used with the section. There are four options: By width, Forwards, 
+	 Backwards or No clipping.</p>
+	<p class="hcp6">If you select <b>By width</b>, then the 
+	 view of your section will only include the width of the section (plus 
+	 any shadows if you have created a primary section). If you select 
+	 <b>Forwards</b>, then the view of your section will include everything 
+	 in front of your section. If you select <b>Backwards</b>, then the 
+	 view of your section will include everything behind your section. 
+	 If you select <b>No clipping</b>, then the view of the section will 
+	 include everything.</p>
+	<p class="hcp6">For more information see <a href="ClippingPlanes.htm">Clipping 
+	 Planes</a>.</p>
+	<h5>Step size</h5>
+	<p class="hcp6">Enter the distance that is moved each 
+	 step when moving the section through space. To move the section through 
+	 space, use the <span class="hcp3">Slice Forward </span><img src="../SLICEP.GIF" alt="" width="16" height="16" border="0"> or <span class="hcp3">Slice Backwards </span><img src="../SLICEM.GIF" alt="" width="16" height="16" border="0"> 
+	 icons on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/SLICING.HTM">Slice</a> 
+	 toolbar.</p>
+	<p class="hcp6">Alternatively, you can also select the 
+	 <span class="hcp3">Align View With Current Slicing Plane</span> 
+	 icon <img src="../slice_select_clip1.png" alt="" width="16" height="16" border="0"> on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/SLICING.HTM">Slice</a> 
+	 toolbar and use the up and down arrows to move through space.</p>
+	<h5>Symmetrical clipping/Asymmetrical clipping</h5>
+	<p class="hcp6">When you choose to create a section <b>By 
+	 width</b> you can specify that the section is symmetrical, that is, 
+	 same distance forwards or backwards, or asymmetrical, that is, different 
+	 distance forward and backwards.</p>
+	<h5>Display grid spacing</h5>
+	<p class="hcp6">Enter the spacing of the grid used to 
+	 represent the plane. To control the display of the grid, whether it 
+	 is visible or invisible, use the Display slider bar on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/SLICING.HTM">Slice</a> 
+	 toolbar.</p>
+	<p class="hcp6">See <a href="ClippingPlanes.htm">Clipping 
+	 Planes</a> for diagrams showing displayed grids.</p>
+	<h5>Display colour</h5>
+	<p class="hcp6">Specify the colour of the grid used to 
+	 represent the plane.</p>
+	<h5>Annotate</h5>
+	<p class="hcp6">Select this check box to annotate a point 
+	 on the section plane. The annotation value will change as you move 
+	 the section through space. The size of the annotation is directly 
+	 proportional to the <b>Display Grid Spacing</b> setting.</p>
+	<h5>Section Name</h5>
+	<p class="hcp6">Enter the name of the section. This name 
+	 will be displayed in the drop-down list on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/SLICING.HTM">Slice</a> 
+	 toolbar.</p>
+</dl>
+</div>
+<!-- #include file="/Library/SelectPlaneBy.inc.htm" -->
+<div>
+<dl class="panel">
+	<h5>Line segment</h5>
+	<p class="hcp6">Select this option to define the plane 
+	 by selecting an existing line and specifying the <b>dip</b>. Only 
+	 design strings may be picked and it is not possible to pick a line 
+	 in an underlay. The direction of the view, and therefore the direction 
+	 of the stepping, depends on the digitised sequence of the line. The 
+	 digitised sequence of the line can be reversed using the <span class="hcp3"><a 
+	 href="Design.chm::/Design/ObjectEdit/Reverse.htm">Design &gt; Object 
+	 Edit &gt; Reverse</a></span> option.</p>
+	<h5>2 Points</h5>
+	<p class="hcp6">Select this option to define the plane 
+	 by digitising two points and specifying the <b>dip</b>. To locate 
+	 a point precisely, use the <span class="hcp3">Snap to 
+	 Objects</span> <img src="../Digitise_SnaptoObjects.gif" alt="" width="16" height="16" align="bottom" border="0"> or <span class="hcp3">Snap to Points </span><img src="../Digitise_SnaptoPoints.gif" alt="" width="16" height="16" align="bottom" border="0"> 
+	 modes on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/DIGITISE.HTM">Digitise</a> 
+	 toolbar. Points may be snapped onto underlays, such as block model 
+	 slices or triangulations. If you use <span class="hcp3">Indicate 
+	 </span>mode <img src="../Digitise_Indicate.gif" alt="" width="16" height="16" border="0"> to select the points, then the points 
+	 have the current default Z value.</p>
+	<h5>Dip</h5>
+	<p class="hcp6">If you choose to select your plane by 
+	 either a line segment or 2 points, then you must indicate a dip. The 
+	 dip is the angle of the section from horizontal. Valid dip angles 
+	 are between -90 and 90.</p>
+	<h5>3 Points</h5>
+	<p class="hcp6">Select this option to define the plane 
+	 by digitising 3 points. To locate a point precisely, use the <span class="hcp3">Snap to Objects </span><img src="../Digitise_SnaptoObjects.gif" alt="" width="16" height="16" align="bottom" border="0"> 
+	 or <span class="hcp3">Snap to Points </span><img src="../Digitise_SnaptoPoints.gif" alt="" width="16" height="16" align="bottom" border="0"> modes on 
+	 the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/DIGITISE.HTM">Digitise</a> 
+	 toolbar. Points may be snapped onto underlays, such as block model 
+	 slices or triangulations.</p>
+	<p class="hcp6">Selecting this option to define explicitly 
+	 the location and orientation of a plane by indicating 3 points. The 
+	 first two points define the bearing of the plane, and the third point 
+	 defines the dip of the plane.</p>
+	<h5>Guide centre line [section is normal to line]</h5>
+	<p class="hcp6">Select this option to define the plane 
+	 by selecting a centre line. W tag of the points of the picked centre 
+	 line can be employed to pass section width.</p>
+	<dt class="start" style="margin-left: 40px;">To achieve the best results 
+	 for the following three methods, <b>Easting, Northing</b> and <b>Level</b>, 
+	 use the <span class="hcp3">Zoom Data Extents icon</span> 
+	 <img src="../Graphics_ZoomDataExtents.gif" alt="" width="16" height="16" border="0"> on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/GRAPHICS.HTM">Graphics</a> 
+	 toolbar, which allows all of the graphics to be viewed.</dt>
+	<h5>Easting</h5>
+	<p class="hcp6">Select this option to enter a specific 
+	 Easting value (X value). There are two ways to enter the Easting value; 
+	 you can enter it directly into the text box, or you can select the 
+	 <b>Digitise</b> icon, which to select a point from the viewing window. 
+	 The resulting section has a constant Easting (X) value.</p>
+	<p class="hcp6">You will be facing in an easterly direction 
+	 when defining the section view.</p>
+	<h5>Northing</h5>
+	<p class="hcp6">Select this option to enter a specific 
+	 Northing value (Y value). There are two ways to enter the Northing 
+	 value; you can enter it directly into the text box, or you can select 
+	 the <b>Digitise</b> icon, which to select a point from the viewing 
+	 window.</p>
+	<p class="hcp6">The resulting section has a constant 
+	 Northing (Y) value.</p>
+	<h5>Level</h5>
+	<p class="hcp6">Select this option to enter a specific 
+	 Level value (Z value). There are two ways to enter the Level value; 
+	 you can enter it directly into the text box, or you can select the 
+	 Digitise icon, which enables you to select a point from the viewing 
+	 window. </p>
+	<p class="hcp6">The resulting section has a constant 
+	 Level (Z) value.</p>
+	<dt class="start" style="margin-left: 40px;">To locate a point precisely, 
+	 use the <span class="hcp3">Snap to Objects </span><img src="../Digitise_SnaptoObjects.gif" alt="" width="16" height="16" align="bottom" border="0"> or <span class="hcp3">Snap to Points</span> 
+	 <img src="../Digitise_SnaptoPoints.gif" alt="" width="16" height="16" align="bottom" border="0"> modes on the <a href="VulcanCore.chm::/Vulcan_Core/Toolbars/DIGITISE.HTM">Digitise</a> 
+	 toolbar. Points may be snapped onto underlays, such as block model 
+	 slices or triangulations. You will need to select this point before 
+	 completing the panel. The panel will collapse while you select the 
+	 point.</dt>
+</dl>
+</div>
+<!-- #include file="/Library/SelectPlaneFacing.inc.htm" -->
+<div>
+<dl class="panel">
+	<h5>Facing</h5>
+	<p class="hcp6">Select the orientation of the section 
+	 view. The drop-down list contains different options depending upon 
+	 what method was used to select the plane (see table below). The first 
+	 choice in the drop-down list is the default orientation.</p>
+	<dd><table class="toolbar" style="margin-left: 0%; left: 0px; top: 0px;" 
+				 width="500">
+		<col style="width: 40.407%;">
+		<col style="width: 59.593%;">
+		<tr>
+			<th>Method</th>
+			<th>Orientation</th>
+		</tr>
+		<tr>
+			<td>Line Segment</td>
+			<td>Point Order <br>
+			Reverse Point Order</td>
+		</tr>
+		<tr>
+			<td>Two Points</td>
+			<td>Left to right<br>
+			Right to left</td>
+		</tr>
+		<tr>
+			<td>Three Points</td>
+			<td>Clockwise<br>
+			Anticlockwise</td>
+		</tr>
+		<tr>
+			<td>Guide centre line</td>
+			<td>Point Order<br>
+			Reverse Point Order</td>
+		</tr>
+		<tr>
+			<td>Easting</td>
+			<td>East<br>
+			West</td>
+		</tr>
+		<tr>
+			<td>Northing</td>
+			<td>North<br>
+			South</td>
+		</tr>
+		<tr>
+			<td>Level</td>
+			<td>Down<br>
+			Up</td>
+		</tr>
+	</table></dd>
+	<dt style="margin-left: 40px;">&#160;</dt>
+</dl>
+</div>
+<p class="hcp5">Auto <img src="../AUTO_ICON.gif" alt="" border="0" class="hcp4"></p>
+<p class="hcp9"><span class="hcp7">Click 
+ the</span> Auto <img src="../AUTO_ICON.gif" alt="" border="0" class="hcp4"> <span class="hcp7">button 
+ to display the</span> Section specification <span class="hcp7">panel.</span></p>
+<p class="hcp9"><img src="../View_CreateSection_Auto.gif" alt="" style="border: Solid 1px #008000;" border="1"></p>
+<p class="hcp9">Section list</p>
+<p style="font-weight: bold; margin-left: 80px;"><span class="hcp7">Select 
+ the Section list from the drop-down menu.</span></p>
+<p class="hcp9">Definition section</p>
+<p style="margin-left: 80px;">Click <span class="hcp3">Definition 
+ section</span> to display the <span class="hcp3"><a href="Section_Definition.htm">Section 
+ definition</a></span> panel.</p>
+<p class="hcp5"><span class="hcp7">Click</span> 
+ <b>OK</b>.</p>
+<p>See also <a href="PrimarySectionShadows.htm">Primary Section Shadows</a>, 
+ <a href="DeleteSections.htm">Deleting Sections</a> and <a href="MoveSections.htm">Move 
+ Sections</a>.</p>
+<p><span>You can toggle between a view of the section and the loaded object 
+ by selecting the</span> <span class="hcp3">Slice Properties</span> 
+ <span><img src="IMAGES/Graphics_ShowSliceProperties.gif" alt="" width="16" height="16" border="0"> button from the Graphics toolbar. 
+ Alternatively, you can also use</span> <span class="hcp3">S</span> 
+ <span>to toggle between the views.</span></p>
+<p><span>In order to return to the original Primary view, you will need 
+ to delete the section through using either the Delete Section option, 
+ or by selecting the</span> <span class="hcp3">Delete Section 
+ View</span> <span><img src="IMAGES/standard_delete_section.gif" alt="" width="16" height="16" border="0"> button from 
+ the Standard toolbar.</span></p>
+ <div style="width: 100%; position: relative;" id="footer">
+	<div style="background-color: #ddd; border-top: 2px #c0c0c0 solid; 
+		 border-bottom: 2px #c0c0c0 solid; margin-top: 5px;">
+		<h2 style="color: #4d9d37;">Need more help?</h2>
+		<p>Go to <a title="open the Maptek Client Support page" href="http://www.maptek.com/support/" 
+					 target="_blank">www.maptek.com/support</a> 
+		 to access the Maptek Client Support page. </p>
+	</div>
+	<div style="float: left; clear: none;">
+		<p "style"="" ="font-size:="" x-small="" ;="" color:="" #424242;="" margin-top:="" 0.1em;"="" class="hcp10">Have feedback on this help topic? 
+		 Share it with us at <a 
+		 href="mailto:vulcandocumentation@maptek.com" style="color: #787878; 
+		 font-size: 8pt;">VulcanDocumentation@maptek.com</a>. </p>
+	</div>
+	<div style="float: right; clear: none;">
+		<p "style"="" ="font-size:="" x-small="" ;="" color:="" #424242;="" margin-top:="" 0.1em;"="" class="hcp10">Copyright© 2018 Maptek Pty Limited </p>
+	</div>
+</div>
+</body>
+</html>

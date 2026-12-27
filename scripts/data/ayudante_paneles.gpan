@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     1.10
+// Version:     1.14
 // Objetivo:    Especificacion GPAN consolidada para la suite ayudante.lava.
 //              Compilar con scripts\compilar_gpan.bat -> ayudante_paneles.cgp
 // Changelog:
@@ -28,6 +28,14 @@
 //   - [2026-12-26] v1.9: Agregado ds_solidos_local en cfg_local (2) Plan).
 //   - [2026-12-26] v1.10: Quitado boton btn_nsol de ayudante_menu (nuevo_sol
 //                  corre solo desde Windows); btn_cfg renumerado a opcion 6.
+//   - [2026-12-26] v1.11: ayudante_menu separado en 3 bloques sin titulo
+//                  (1..3 operacion diaria, 4..5 inventario/subidor, 6 config).
+//   - [2026-12-26] v1.12: Titulos agregados a los 3 bloques de ayudante_menu
+//                  (Visualizar, Crear, Configurar).
+//   - [2026-12-26] v1.13: Agregado combobox cmb_corte en vis_bloque (Sin corte,
+//                  Planta Horizontal, Longitudinal 2 puntos) y ancho de cmb_bloque.
+//   - [2026-12-26] v1.14: Agregados checkboxes chk_canaletas y chk_sondajes
+//                  (filtro espacial +-50 m) en vis_bloque.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -54,9 +62,9 @@ panel ayudante_menu
         }
     }
 
-    block blk_menu
+    block blk_menu_1
     {
-        title = "Seleccione un modulo (1 clic)";
+        title = "Visualizar";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -64,10 +72,32 @@ panel ayudante_menu
         borders = 6;
 
         button btn_act_red { label = "1. Actualizar desde la Red (Topos / Planes / CSV)"; expand_x = true; align_left = 1; }
-        button btn_subidor { label = "2. Subir un Diseno (.arch_d + Backup + Log)";       expand_x = true; align_left = 1; }
+        button btn_geol    { label = "2. Geologia (Canaletas y Sondajes)";                expand_x = true; align_left = 1; }
         button btn_vis     { label = "3. Visualizar Bloque (Inventario)";                 expand_x = true; align_left = 1; }
-        button btn_geol    { label = "4. Geologia (Canaletas y Sondajes)";                expand_x = true; align_left = 1; }
-        button btn_inv     { label = "5. Generar / Actualizar Inventario";                expand_x = true; align_left = 1; }
+    }
+
+    block blk_menu_2
+    {
+        title = "Crear";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_inv     { label = "4. Generar / Actualizar Inventario";                expand_x = true; align_left = 1; }
+        button btn_subidor { label = "5. Subir un Diseno (.arch_d + Backup + Log)";       expand_x = true; align_left = 1; }
+    }
+
+    block blk_menu_3
+    {
+        title = "Configurar";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
         button btn_cfg     { label = "6. Configurador de Rutas (config_rutas.txt)";       expand_x = true; align_left = 1; }
     }
 
@@ -214,7 +244,7 @@ panel vis_bloque
         combobox cmb_bloque
         {
             label = "Bloque:";
-            width = 30;
+            width = 40;
             mandatory = true;
             expand_x = true;
         }
@@ -243,7 +273,7 @@ panel vis_bloque
         checkbox chk_cavs
         {
             label = "Cavidades interceptadas (.00t)";
-            initial = true;
+            initial = false;
         }
 
         checkbox chk_topos
@@ -252,10 +282,38 @@ panel vis_bloque
             initial = true;
         }
 
+        checkbox chk_canaletas
+        {
+            label = "Geologia: Canaletas (+-50 m del bloque)";
+            initial = false;
+        }
+
+        checkbox chk_sondajes
+        {
+            label = "Geologia: Sondajes (+-50 m del bloque)";
+            initial = false;
+        }
+
         checkbox chk_actualizar
         {
             label = "Actualizar desde red antes de cargar";
             initial = false;
+        }
+    }
+
+    block blk_corte
+    {
+        title = "Vista / Corte automatico";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        combobox cmb_corte
+        {
+            label = "Corte:";
+            width = 30;
+            expand_x = true;
         }
     }
 
@@ -368,7 +426,7 @@ panel subidor_bloque
         combobox cmb_bloque
         {
             label = "Bloque:";
-            width = 30;
+            width = 40;
             mandatory = true;
             expand_x = true;
         }

@@ -1,0 +1,1172 @@
+ El volumen de la unidad D es Felipe SSD
+ El n£mero de serie del volumen es: 10E8-B027
+
+ Directorio de D:\Vulcan_MFL\Budget_2027
+
+2026-12-26  10:51 PM    <DIR>          .
+2026-12-25  11:34 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          01.Plan_Entregables
+2026-12-26  10:51 PM                 0 lista_budget.txt
+2026-12-26  10:50 PM                27 Nuevo Documento de texto.bat
+               2 archivos             27 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-26  10:51 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          1-Plan Minero
+2026-12-25  11:33 PM    <DIR>          2-Alimentacion_Planta
+2026-12-25  11:33 PM    <DIR>          3-Carga HYP
+2026-12-25  11:33 PM    <DIR>          4-Produccion Planta
+2026-12-25  11:33 PM    <DIR>          5-Plan Minero Detalle_Sector
+2026-12-25  11:33 PM    <DIR>          6-Ejes
+2026-12-25  11:33 PM    <DIR>          7-Solidos
+2026-12-25  11:33 PM    <DIR>          8-Otros
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\1-Plan Minero
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Plan_Budget_Escenario_4_OFICIAL
+2026-04-01  08:51 AM               165 ~$Master_Report_Plan_Forecast_3+9_2026_V5.xlsm
+               1 archivos            165 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\1-Plan Minero\Plan_Budget_Escenario_4_OFICIAL
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-11-16  03:59 PM         1,296,659 Formato_Resumen_Plan_Budget_2027_Escenario_4_OFICIAL.xlsx
+2026-11-16  03:32 PM        12,231,279 Master_Report_Plan_Budget_2027_V2.7_Escenario_4_V2_EST_MTS.xlsm
+               2 archivos     13,527,938 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\2-Alimentacion_Planta
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  07:50 PM           173,188 Alimentacion_Planta_Budget_2027_Escenario_1.xlsx
+2026-09-15  07:52 PM            60,774 Alimentacion_Planta_Budget_2027_Escenario_2.xlsx
+2026-09-22  06:47 PM           170,737 Alimentacion_Planta_Budget_2027_Escenario_3.xlsx
+2026-12-26  10:48 PM           346,640 Alimentaci¢n Planta _ Budget 2027 _ Escenarios 1 & 2.eml
+               4 archivos        751,339 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\3-Carga HYP
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-22  07:24 PM         2,697,351 Carga_HYP_S1.xlsx
+2026-09-22  07:24 PM         2,527,197 Carga_HYP_S2.xlsx
+2026-09-22  07:29 PM         2,958,914 Carga_HYP_S3.xlsx
+2026-12-26  10:48 PM         4,095,205 RE_ Carga HYP _ Producci¢n Planta - Budget 2027.eml
+               4 archivos     12,278,667 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\4-Produccion Planta
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-11-16  03:31 PM           118,165 1.- Budget producci¢n 2027 - OFICIAL.xlsx
+2026-12-25  11:33 PM    <DIR>          PRELIMINARES
+               1 archivos        118,165 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\4-Produccion Planta\PRELIMINARES
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-22  09:49 AM            46,660 1.- Budget producci¢n 2027 -  S1 con ENAMI.xlsx
+2026-09-21  09:20 AM            48,787 1.- Budget producci¢n 2027 -  S1 sin ENAMI.xlsx
+2026-09-22  09:55 AM            46,821 1.- Budget producci¢n 2027 -  S2 con ENAMI.xlsx
+2026-09-21  09:20 AM            41,240 1.- Budget producci¢n 2027 -  S2 sin ENAMI.xlsx
+2026-09-23  01:36 PM            47,959 1.- Budget producci¢n 2027 -  S3 con ENAMI.xlsx
+2026-09-23  01:36 PM            42,963 1.- Budget producci¢n 2027 -  S3.xlsx
+2026-12-25  11:33 PM    <DIR>          Escenarios_S4_S5_S6_Sensibilidad
+2026-12-26  10:48 PM           307,472 RE_ Alimentaci¢n Planta _ Budget 2027 _ Escenarios 1 & 2.eml
+               7 archivos        581,902 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\4-Produccion Planta\PRELIMINARES\Escenarios_S4_S5_S6_Sensibilidad
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-10-05  12:14 PM            47,877 1.- Budget producci¢n 2027 -  S4 con ENAMI.xlsx
+2026-10-05  12:14 PM            44,084 1.- Budget producci¢n 2027 -  S4.xlsx
+2026-10-05  12:14 PM            48,056 1.- Budget producci¢n 2027 -  S5 con ENAMI.xlsx
+2026-10-05  12:14 PM            44,037 1.- Budget producci¢n 2027 -  S5.xlsx
+2026-10-05  12:14 PM            47,995 1.- Budget producci¢n 2027 -  S6 con ENAMI.xlsx
+2026-10-05  12:14 PM            44,210 1.- Budget producci¢n 2027 -  S6.xlsx
+2026-12-26  10:48 PM           500,189 RE_ Alimentaci¢n Planta _ Budget 2027 _ Escenario 3.eml
+               7 archivos        776,448 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\5-Plan Minero Detalle_Sector
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Detalle_CWH
+2026-12-26  03:47 AM    <DIR>          Plan_Detalle_Activity_by_period
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\5-Plan Minero Detalle_Sector\Detalle_CWH
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-23  11:22 AM         3,568,405 CWH_PLAN_BUDGET_2027.xlsx
+2026-09-27  04:00 PM           524,951 Solidos_2026_2027.BAT
+2026-09-28  10:38 AM        12,448,367 Tabla_Resumen_CWH_Majority_Budget_2027_V1.xlsx
+               3 archivos     16,541,723 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\5-Plan Minero Detalle_Sector\Plan_Detalle_Activity_by_period
+
+2026-12-26  03:47 AM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-01  09:38 AM         9,096,277 Plan_Detalle_Activity_By_Period_Budget_2027_V0.xlsx
+2026-11-30  11:39 AM         8,933,666 Plan_Detalle_Activity_By_Period_Budget_2027_V0_Proyectos_Capital.xlsx
+2026-12-25  11:33 PM    <DIR>          REPORT_MONTH
+               2 archivos     18,029,943 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\5-Plan Minero Detalle_Sector\Plan_Detalle_Activity_by_period\REPORT_MONTH
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-26  03:47 AM    <DIR>          ..
+2026-09-23  07:41 PM           853,746 REPORT MONTH ALHUE CORE.csv
+2026-09-23  07:18 PM           380,577 REPORT MONTH FANTASMA.csv
+2026-09-23  07:22 PM         1,305,831 REPORT MONTH MAQUI.csv
+2026-09-23  07:24 PM           897,559 REPORT MONTH MARISOL.csv
+2026-09-24  11:44 AM         1,523,747 REPORT MONTH MINA ESTE.csv
+2026-09-23  07:44 PM           749,028 REPORT MONTH PATAGUAS.csv
+2026-09-23  05:27 PM           977,120 REPORT MONTH PEUMO.csv
+2026-09-23  07:31 PM           218,210 REPORT MONTH PVSUR.csv
+2026-09-23  07:15 PM           437,926 REPORT MONTH TRIBUNA.csv
+               9 archivos      7,343,744 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\6-Ejes
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-24  09:14 AM         1,495,169 aux_ejes_budget_2027_alhue_core.arch_d
+2026-09-24  09:17 AM           676,519 aux_ejes_budget_2027_fantasma.arch_d
+2026-09-24  09:15 AM         1,556,774 aux_ejes_budget_2027_las_pataguas.arch_d
+2026-09-24  09:17 AM         2,205,721 aux_ejes_budget_2027_maqui.arch_d
+2026-09-24  09:16 AM         1,862,545 aux_ejes_budget_2027_marisol.arch_d
+2026-09-24  09:13 AM         1,817,576 aux_ejes_budget_2027_mina_este.arch_d
+2026-09-24  09:13 AM         1,541,728 aux_ejes_budget_2027_peumo.arch_d
+2026-09-24  09:16 AM           476,499 aux_ejes_budget_2027_pvsur.arch_d
+2026-09-24  09:18 AM         1,474,928 aux_ejes_budget_2027_tribuna.arch_d
+2026-09-27  04:15 PM           589,195 Ejes_Plan_Budget_2027_OFICIAL.7z
+              10 archivos     13,696,654 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\7-Solidos
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-27  04:25 PM         3,704,868 Solidos_Oficiales_Budget_2027.tri.7z
+               1 archivos      3,704,868 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Calculo Flota Equipos
+2026-12-25  11:33 PM    <DIR>          Revision_Bloques_2028_PENDIENTE
+2026-12-25  11:33 PM    <DIR>          Sondajes_Validacion_Budget_2027
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-22  07:58 PM         4,874,726 Flota_Equipos_Plan_Budget_2026_V1.xlsx
+2026-12-25  11:33 PM    <DIR>          Indicadores_Planes_Anteriores
+2025-10-21  07:40 PM         5,949,610 KPIs Equipos Mina (Asarco).xlsx
+2026-12-25  11:33 PM    <DIR>          KPI_Camiones
+2026-12-25  11:33 PM    <DIR>          Listado_Equipos
+2026-09-22  07:55 PM        12,213,145 Master_Report_Plan_Budget_2027_V2.7_Escenario_1.xlsm
+               3 archivos     23,037,481 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\Indicadores_Planes_Anteriores
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-02-25  04:32 PM         2,856,785 2024 Mine Budget MFL_rev1_mantencion.pptx
+2025-02-25  04:32 PM            23,045 Budget Disponibilidad 2025Rev1.xlsx
+2026-12-26  10:48 PM         7,401,030 C†lculo Flota Equipos _ Budget 2025 _ Plan Base V1.eml
+2025-02-25  04:32 PM         5,389,492 Flota_Equipos_Budget_2025_Plan_V1.xlsx
+2025-02-25  04:32 PM         5,038,515 Flota_Equipos_Forecast_3_9_2024_V2.xlsx
+2025-02-25  04:32 PM            23,907 Forcast DF abril- mayo 2024 REV1.xlsx
+               6 archivos     20,732,774 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Report
+2025-10-21  05:53 PM           173,403 Resumen_KPI_Camiones_V1.xlsx
+               1 archivos        173,403 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          2024
+2026-12-25  11:33 PM    <DIR>          2025
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          01-Enero
+2026-12-25  11:33 PM    <DIR>          02-Febrero
+2026-12-25  11:33 PM    <DIR>          03-Marzo
+2026-12-25  11:33 PM    <DIR>          04-Abril
+2026-12-25  11:33 PM    <DIR>          05-Mayo
+2026-12-25  11:33 PM    <DIR>          06-Junio
+2026-12-25  11:33 PM    <DIR>          07-Julio
+2026-12-25  11:33 PM    <DIR>          08-Agosto
+2026-12-25  11:33 PM    <DIR>          09-Septiembre
+2026-12-25  11:33 PM    <DIR>          10.-Octubre
+2026-12-25  11:33 PM    <DIR>          11.-Noviembre
+2026-12-25  11:33 PM    <DIR>          12.-Diciembre
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\01-Enero
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-02-08  11:21 AM           873,880 01-Control Diario Geovita_Ene-24_Cgd.0.xlsm
+2024-01-08  07:32 AM               165 ~$01-Control Diario Geovita_Ene-24_Cgd.0.xlsm
+               2 archivos        874,045 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\02-Febrero
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-03-14  07:21 PM           861,264 02-Control Diario Geovita_Feb-24_Cgd.0.xlsm
+2024-03-15  06:48 PM            15,360 Thumbs.db
+               2 archivos        876,624 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\03-Marzo
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-04-17  06:46 PM           858,053 03-Control Diario Geovita_Mar-24_Cgd.0.xlsm
+2024-03-05  08:01 PM               165 ~$03-Control Diario Geovita_Mar-24_Cgd.0.xlsm
+               2 archivos        858,218 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\04-Abril
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-05-13  12:58 PM           852,365 04-Control Diario Geovita_Abril-24_Cgd.0.xlsm
+               1 archivos        852,365 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\05-Mayo
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-06-10  07:38 PM           851,982 05-Control Diario Geovita_Mayo-24_Cgd.0.xlsm
+               1 archivos        851,982 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\06-Junio
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-07-17  05:40 PM           852,134 06-Control Diario Geovita_junio-24_Cgd.0.xlsm
+2024-06-26  09:21 PM               165 ~$06-Control Diario Geovita_junio-24_Cgd.0.xlsm
+               2 archivos        852,299 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\07-Julio
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-08-13  06:05 PM           860,955 07-Control Diario Geovita_julio-24_Cgd (version 2).xlsb.xlsm
+2024-08-13  09:09 PM            20,480 Thumbs.db
+2024-07-30  09:10 AM               165 ~$07-Control Diario Geovita_julio-24_Cgd (version 2).xlsb.xlsm
+               3 archivos        881,600 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\08-Agosto
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-09-11  06:22 PM           861,509 08-Control Diario Geovita_Ago-24_Cgd.0.xlsm
+2024-09-29  09:15 AM            22,528 Thumbs.db
+2024-08-14  08:46 AM               165 ~$08-Control Diario Geovita_Ago-24_Cgd.0.xlsm
+               3 archivos        884,202 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\09-Septiembre
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-10-09  12:37 PM           848,596 09-Control Diario Geovita_Sep-24_Cgd.0.xlsm
+2024-09-24  08:10 AM               165 ~$09-Control Diario Geovita_Sep-24_Cgd.0.xlsm
+               2 archivos        848,761 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\10.-Octubre
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-11-21  03:59 PM           863,778 10-Control Diario Geovita_Oct-24_Cgd.0.xlsm
+2024-11-27  08:15 PM            20,992 Thumbs.db
+2024-10-01  11:22 AM               165 ~$10-Control Diario Geovita_Oct-24_Cgd.0.xlsm
+               3 archivos        884,935 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\11.-Noviembre
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2024-12-19  04:00 PM           858,239 11-Control Diario Geovita_Nov-24_Cgd.0.xlsm
+2024-12-25  08:06 PM            13,824 Thumbs.db
+2024-11-08  07:59 AM               165 ~$11-Control Diario Geovita_Nov-24_Cgd.0.xlsm
+               3 archivos        872,228 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2024\12.-Diciembre
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-01-02  07:35 AM           852,359 12-Control Diario Geovita_Dic-24_Cgd.0.xlsm
+2024-12-23  07:39 PM               165 ~$12-Control Diario Geovita_Dic-24_Cgd.0.xlsm
+               2 archivos        852,524 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          01-Enero
+2026-12-25  11:33 PM    <DIR>          02-Febrero
+2026-12-25  11:33 PM    <DIR>          03-Marzo
+2026-12-25  11:33 PM    <DIR>          04-Abril
+2026-12-25  11:33 PM    <DIR>          05-Mayo
+2026-12-25  11:33 PM    <DIR>          06-Junio
+2026-12-25  11:33 PM    <DIR>          07-Julio
+2026-12-25  11:33 PM    <DIR>          08-Agosto
+2026-12-25  11:33 PM    <DIR>          09-Septiembre
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\01-Enero
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-02-11  08:28 PM           860,387 01-Control Diario Geovita_Ene-25_Cgd.xlsm
+2025-02-19  12:40 PM            13,312 Thumbs.db
+2025-01-13  08:13 AM               165 ~$01-Control Diario Geovita_Ene-25_Cgd.xlsm
+               3 archivos        873,864 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\02-Febrero
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-03-18  01:35 PM           857,493 01-Control Diario Geovita _Feb-25_Cgd.xlsm
+2025-03-20  08:17 PM            13,824 Thumbs.db
+2025-02-13  08:03 AM               165 ~$Copia de 01-Control Diario. Geovita_Feb-25_Cgd.xlsm
+               3 archivos        871,482 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\03-Marzo
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-04-15  08:28 PM           851,927 01-Control Diario Geovita _Marz-25_Cgd.xlsm
+2025-03-02  04:43 PM               165 ~$01-Control Diario Geovita _Marz-25_Cgd.xlsm
+2025-02-13  08:03 AM               165 ~$Copia de 01-Control Diario. Geovita_Feb-25_Cgd.xlsm
+               3 archivos        852,257 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\04-Abril
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-05-01  11:18 AM           849,714 01-Control Diario Geovita _Abr-25_Cgd.xlsm
+2025-04-04  08:08 PM               165 ~$01-Control Diario Geovita _Abr-25_Cgd.xlsm
+2025-03-02  04:43 PM               165 ~$01-Control Diario Geovita _Marz-25_Cgd.xlsm
+2025-02-13  08:03 AM               165 ~$Copia de 01-Control Diario. Geovita_Feb-25_Cgd.xlsm
+               4 archivos        850,209 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\05-Mayo
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-06-10  05:31 PM           848,894 01-Control Diario Geovita _May-25_Cgd.xlsm
+2025-05-04  09:06 PM               165 ~$01-Control Diario Geovita _May-25_Cgd.xlsm
+               2 archivos        849,059 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\06-Junio
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-07-01  07:52 PM           845,511 01-Control Diario Geovita _Jun-25_Cgd.xlsm
+2025-06-01  09:06 PM               165 ~$01-Control Diario Geovita _Jun-25_Cgd.xlsm
+               2 archivos        845,676 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\07-Julio
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-08-20  01:37 PM           853,415 01-Control Diario Geovita _Jul-25_Cgd.xlsb.xlsm
+2025-07-02  08:34 PM               165 ~$01-Control Diario Geovita _Jul-25_Cgd.xlsm
+               2 archivos        853,580 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\08-Agosto
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-09-01  04:16 PM           852,618 01-Control Diario Geovita _Agos-25_Cgd (version 1).xlsb.xlsm
+2025-08-27  08:30 PM           850,845 01-Control Diario Geovita _Agos-25_Cgd.xlsm
+2025-08-07  09:10 AM               165 ~$01-Control Diario Geovita _Agos-25_Cgd.xlsb.xlsm
+2025-07-31  08:52 AM               165 ~$01-Control Diario Geovita _Jul-25_Cgd.xlsb.xlsm
+2025-07-02  08:34 PM               165 ~$01-Control Diario Geovita _Jul-25_Cgd.xlsm
+               5 archivos      1,703,958 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\KPI_Camiones\Report\2025\09-Septiembre
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-10-01  07:39 PM           850,868 09-Control Diario Geovita _Sep-25_Cgd.xlsm
+2025-09-30  08:12 AM               165 ~$09-Control Diario Geovita _Sep-25_Cgd.xlsm
+               2 archivos        851,033 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Calculo Flota Equipos\Listado_Equipos
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2025-10-21  08:01 PM            13,142 Flota Equipos MFL - 24-03-2025.xlsx
+2025-07-29  02:50 PM            13,595 LISTADO DE EQUIPO EN OBRA - GEOVITA.xlsx
+               2 archivos         26,737 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Revision_Bloques_2028_PENDIENTE
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-23  08:58 AM           142,332 Detalle_Bloques_Report.xlsx
+2026-12-25  11:33 PM    <DIR>          Reportes
+               1 archivos        142,332 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Revision_Bloques_2028_PENDIENTE\Reportes
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-16  08:21 AM            12,839 Reporte_3+9+12_mina_este_V9_MANDAN_26.csv
+2026-09-16  05:21 PM            12,296 Reporte_Budget_Alhue_2027_V12_C&F.csv
+2026-09-16  08:10 AM            15,717 Reporte_LPA_Budget27_v9_ALEX_CUC.csv
+2026-09-16  09:04 AM            11,612 Report_Plan_Budget_2027_Fantasma_V6_BLOQUE_LAS_LAURAS_INFERIOR.csv
+2026-09-16  10:39 AM            13,374 Report_Plan_Budget_2027_Los_Patos_V1.csv
+2026-09-16  09:16 AM            13,474 Report_Plan_Budget_2027_Maqui_V11_BLOQUE_MAQUI_NORTE_INFERIDOS.csv
+2026-09-16  08:35 AM            15,054 Report_Plan_Budget_2027_Marisol_V8_BLOQUE_LORENA_PEQUE_INFERIOR.csv
+               7 archivos         94,366 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          00_Estaciones_Sondajes_Validacion
+2026-12-25  11:33 PM    <DIR>          00_Reservas_Validacion_Budget
+2026-12-25  11:33 PM    <DIR>          00_Trazas_Produccion
+2026-09-29  01:19 PM    <DIR>          01_Inspecciones
+2026-09-29  01:19 PM    <DIR>          02_Status_Programa_Sondajes
+2026-12-25  11:33 PM    <DIR>          03_Resultado_Sondajes
+2026-12-25  11:33 PM    <DIR>          04_Update_Programa_Validacion
+2026-12-15  07:19 PM            46,166 PLAN DE COMPROBACI‡N DE RESERVAS_2027_V0.xlsx
+2026-12-15  06:52 PM         6,495,053 Plan de perforaci¢n Producci¢n_2027_V0.pptx
+               2 archivos      6,541,219 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Estaciones_Sondajes_Validacion
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-11-09  10:37 AM            10,870 CAM_ENSANCHE_DLP_836.00t
+2026-11-09  10:36 AM            10,896 CAM_ENSANCHE_MILA_850.00t
+2026-11-05  01:12 PM            19,682 CAM_HALLAZGO_1173.00t
+2026-11-10  10:51 AM            10,625 CAM_HELENA_972.00t
+2026-11-09  11:38 AM            13,672 CAM_MAQUI_866.00t
+2026-11-10  12:25 PM            13,434 CAM_SORPRESA_922.00t
+2026-11-18  09:35 AM            10,879 CAM_VICTORIA_976.00t
+2026-11-24  10:53 AM            70,735 ENSANCHE_1020_LUI.00t
+2025-09-11  11:57 AM            28,864 est_sond_mry_1121.dwg
+               9 archivos        189,657 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Reservas_Sondajes_Validacion_Budget_2027
+2026-09-29  03:24 PM           131,096 Reservas_Sondajes_Validacion_Budget_2027.7z
+2026-09-27  03:53 PM            18,483 Sondajes_Bk.bat
+2026-09-27  03:53 PM            19,076 Sondajes_Modelos.bat
+               3 archivos        168,655 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Marisol
+2026-12-25  11:33 PM    <DIR>          Mina_Este
+2026-12-25  11:33 PM    <DIR>          Pataguas
+2026-12-25  11:33 PM    <DIR>          Peumo
+2026-12-25  11:33 PM    <DIR>          Tribuna
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Marisol
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          BK_28
+2026-12-25  11:33 PM    <DIR>          BK_56
+2026-12-25  11:33 PM    <DIR>          BK_57
+2026-12-25  11:33 PM    <DIR>          BK_64
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Marisol\BK_28
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-05  03:03 PM            12,656 BE_PEQ_0683_0000245_205.00t
+2026-09-05  03:03 PM            12,663 BE_PEQ_0683_0000250_215.00t
+               2 archivos         25,319 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Marisol\BK_56
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-05  03:03 PM            12,652 BE_PEQ_0753_0000315_383.00t
+2026-09-05  03:03 PM            12,671 BE_PEQ_0753_0000320_401.00t
+2026-09-05  03:03 PM            12,660 BE_PEQ_0753_0000325_421.00t
+2026-09-05  03:03 PM            12,663 BE_PEQ_0753_0000330_439.00t
+2026-09-05  03:03 PM            12,651 BE_PEQ_0753_0000335_457.00t
+2026-09-05  03:03 PM            12,656 BE_PEQ_0753_0000340_474.00t
+2026-09-05  03:03 PM            12,626 DR_PEQ_0743_0000310_119.00t
+2026-09-05  03:03 PM            12,628 DR_PEQ_0743_0000315_127.00t
+2026-09-05  03:03 PM            12,635 DR_PEQ_0743_0000320_136.00t
+2026-09-05  03:03 PM            12,625 DR_PEQ_0743_0000325_146.00t
+2026-09-05  03:03 PM            12,636 DR_PEQ_0743_0000330_155.00t
+2026-09-05  03:03 PM            12,640 DR_PEQ_0743_0000335_161.00t
+2026-09-05  03:03 PM            12,642 DR_PEQ_0743_0000340_166.00t
+2026-09-05  03:03 PM            12,638 DR_PEQ_0753_0000315_128.00t
+2026-09-05  03:03 PM            12,627 DR_PEQ_0753_0000320_137.00t
+2026-09-05  03:03 PM            12,635 DR_PEQ_0753_0000325_148.00t
+2026-09-05  03:03 PM            12,635 DR_PEQ_0753_0000330_157.00t
+2026-09-05  03:03 PM            12,632 DR_PEQ_0753_0000335_162.00t
+2026-09-05  03:03 PM            12,621 DR_PEQ_0753_0000340_167.00t
+              19 archivos        240,173 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Marisol\BK_57
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-05  03:03 PM            12,679 BE_PEQ_0765_0000315_385.00t
+2026-09-05  03:03 PM            12,651 BE_PEQ_0765_0000320_403.00t
+2026-09-05  03:03 PM            12,662 BE_PEQ_0765_0000330_440.00t
+2026-09-05  03:03 PM            12,641 BE_PEQ_0765_0000335_458.00t
+2026-09-05  03:03 PM            12,649 BE_PEQ_0765_0000340_475.00t
+2026-09-05  03:03 PM            12,619 DR_PEQ_0765_0000315_130.00t
+2026-09-05  03:03 PM            12,629 DR_PEQ_0765_0000320_139.00t
+2026-09-05  03:03 PM            12,627 DR_PEQ_0765_0000325_150.00t
+2026-09-05  03:03 PM            12,625 DR_PEQ_0765_0000330_158.00t
+2026-09-05  03:03 PM            12,633 DR_PEQ_0765_0000340_168.00t
+              10 archivos        126,415 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Marisol\BK_64
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-05  03:03 PM            12,638 BE_BAN2_0827_0001225_16.00t
+2026-09-05  03:03 PM            12,654 BE_BAN2_0827_0001230_22.00t
+2026-09-05  03:03 PM            12,671 BE_BAN2_0827_0001235_29.00t
+2026-09-05  03:03 PM            12,646 BE_BAN2_0827_0001245_44.00t
+2026-09-05  03:03 PM            12,682 BE_BAN2_0827_0001250_48.00t
+2026-09-05  03:03 PM            12,695 BE_BAN2_0827_0001255_52.00t
+2026-09-05  03:03 PM            12,661 BE_BAN2_0827_0001260_55.00t
+2026-09-05  03:03 PM            12,644 BE_BAN2_0827_0001265_57.00t
+2026-09-05  03:03 PM            12,634 DR_BAN2_0813_0001225_5.00t
+2026-09-05  03:03 PM            12,612 DR_BAN2_0813_0001230_9.00t
+2026-09-05  03:03 PM            12,633 DR_BAN2_0813_0001235_12.00t
+2026-09-05  03:03 PM            12,644 DR_BAN2_0813_0001245_19.00t
+2026-09-05  03:03 PM            12,625 DR_BAN2_0813_0001250_21.00t
+2026-09-05  03:03 PM            12,638 DR_BAN2_0813_0001255_22.00t
+2026-09-05  03:03 PM            12,625 DR_BAN2_0813_0001260_23.00t
+2026-09-05  03:03 PM            12,626 DR_BAN2_0813_0001265_24.00t
+              16 archivos        202,328 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          BK_10025
+2026-12-25  11:33 PM    <DIR>          BK_10026
+2026-12-25  11:33 PM    <DIR>          BK_10027
+2026-12-25  11:33 PM    <DIR>          BK_10028
+2026-12-25  11:33 PM    <DIR>          BK_10029
+2026-12-25  11:33 PM    <DIR>          BK_10030
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10025
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1084_0000710_77.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000715_88.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000720_97.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000745_142.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000750_154.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000760_173.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000765_181.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000790_235.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000795_248.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000800_260.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000805_271.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000815_293.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1084_0000820_305.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1100_0000740_133.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1100_0000745_143.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1100_0000750_155.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1100_0000755_166.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1100_0000760_174.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1100_0000765_182.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1100_0000770_190.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000705_20.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000710_25.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000715_30.00t
+2026-09-21  06:38 PM            10,875 DR_MANDAN_1068_0000740_57.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000745_64.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000750_72.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000755_76.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1068_0000760_79.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000765_83.00t
+2026-09-21  06:38 PM            10,884 DR_MANDAN_1068_0000790_101.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000795_107.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000800_115.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000805_123.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000810_129.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000815_136.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1068_0000820_142.00t
+2026-09-21  06:38 PM            10,875 DR_MANDAN_1084_0000755_77.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1084_0000760_80.00t
+              38 archivos        264,282 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10026
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000700_54.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000705_66.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000710_76.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000715_87.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000725_106.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000730_116.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000735_125.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000740_132.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1068_0000745_141.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1068_0000750_153.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000755_164.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000760_172.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000765_180.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000775_199.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000780_210.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1068_0000785_223.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000790_234.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000795_247.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000800_259.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000810_281.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1068_0000815_292.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1068_0000820_304.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1052_0000700_15.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000705_19.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000710_24.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000715_29.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000720_34.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000725_39.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000740_56.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000745_63.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000750_71.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000755_75.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000760_78.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000765_82.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000770_84.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000775_88.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000780_92.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000785_96.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1052_0000790_100.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000795_106.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000800_114.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000805_122.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000810_128.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000815_135.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000820_141.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1052_0000825_147.00t
+              46 archivos        304,416 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10027
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000690_26.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000695_38.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000700_50.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000705_62.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000710_72.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000715_83.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000725_104.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000730_114.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000735_123.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000740_130.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000745_139.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000750_151.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000755_162.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000760_170.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000765_178.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000790_231.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000795_245.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000805_268.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000810_279.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000815_290.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000820_302.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1036_0000825_314.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000685_17.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1052_0000690_28.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1052_0000695_40.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1052_0000700_52.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000710_74.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000715_85.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000720_95.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000725_105.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000730_115.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000735_124.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000740_131.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000745_140.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000755_163.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000760_171.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000765_179.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000770_188.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000775_198.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000780_209.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000790_233.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000795_246.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000800_258.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000805_269.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000810_280.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000815_291.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000820_303.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1052_0000825_315.00t
+2026-09-21  06:38 PM            10,874 DR_MANDAN_1036_0000690_4.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000695_9.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000700_14.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000705_18.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000710_23.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1036_0000715_28.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000720_33.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000725_38.00t
+2026-09-21  06:38 PM            10,875 DR_MANDAN_1036_0000730_43.00t
+2026-09-21  06:38 PM            10,878 DR_MANDAN_1036_0000735_49.00t
+2026-09-21  06:38 PM            10,883 DR_MANDAN_1036_0000740_55.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000745_62.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000750_70.00t
+2026-09-21  06:38 PM            10,872 DR_MANDAN_1036_0000765_81.00t
+2026-09-21  06:38 PM            10,883 DR_MANDAN_1036_0000780_91.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1036_0000785_95.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000790_99.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000795_105.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000800_113.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1036_0000805_121.00t
+2026-09-21  06:38 PM            10,877 DR_MANDAN_1036_0000810_127.00t
+              69 archivos        486,590 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10028
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000685_16.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000690_25.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000695_36.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000705_60.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000710_70.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000715_81.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1020_0000720_92.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000725_102.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000730_112.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000735_122.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000740_129.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000750_150.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000690_3.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000695_8.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000700_13.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000705_17.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000710_22.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000715_27.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000720_32.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000725_37.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000730_42.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000735_48.00t
+2026-09-21  06:38 PM            10,889 DR_MANDAN_1020_0000740_54.00t
+2026-09-21  06:38 PM            10,884 DR_MANDAN_1020_0000745_61.00t
+              24 archivos        167,453 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10029
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000790_230.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000795_244.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000800_256.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000810_278.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000815_289.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1020_0000820_301.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000795_104.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000800_112.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000805_120.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000810_126.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1020_0000815_134.00t
+2026-09-15  08:17 AM             6,576 DR_MANDAN_1020_0000820_140.00t
+2026-09-21  06:38 PM            10,880 DR_MANDAN_1020_0000825_146.00t
+              13 archivos         90,320 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Mina_Este\BK_10030
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000690_24.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000695_35.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000700_47.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1004_0000705_58.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000710_68.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000720_90.00t
+2026-09-15  08:17 AM             6,576 BE_MANDAN_1004_0000725_100.00t
+2026-09-15  08:17 AM             6,624 BE_MANDAN_1004_0000730_110.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000690_2.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000695_7.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000700_12.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000705_16.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000710_21.00t
+2026-09-15  08:17 AM             6,624 DR_MANDAN_1004_0000715_26.00t
+2026-09-21  06:38 PM            10,880 DR_MANDAN_1004_0000720_31.00t
+2026-09-21  06:38 PM            10,888 DR_MANDAN_1004_0000725_36.00t
+2026-09-21  06:38 PM            10,888 DR_MANDAN_1004_0000730_41.00t
+2026-09-21  06:38 PM            10,877 DR_MANDAN_1004_0000735_47.00t
+              18 archivos        136,173 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Pataguas
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          BK_63
+2026-12-25  11:33 PM    <DIR>          BK_64
+2026-12-25  11:33 PM    <DIR>          BK_65
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Pataguas\BK_63
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-08  06:48 PM             5,256 BE_DLE_0834_0000875_875.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0834_0000880_892.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0834_0000885_910.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0834_0000890_926.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0834_0000895_939.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000830_792.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000835_801.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000840_809.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000850_823.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000855_831.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000860_838.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000865_849.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000870_861.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000880_893.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000885_911.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000890_927.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0841_0000895_940.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000840_810.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000845_816.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000850_824.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000855_832.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000860_839.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000865_850.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000870_862.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000875_877.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000880_894.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000890_928.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000895_941.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0854_0000900_951.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0824_0000880_477.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0824_0000885_486.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000835_416.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000840_423.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000850_434.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000855_440.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000860_445.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000865_452.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000870_459.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000875_468.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000880_478.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000885_487.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000890_494.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000895_501.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0841_0000900_507.00t
+              44 archivos        231,264 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Pataguas\BK_64
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000880_895.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000885_913.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000890_929.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000895_942.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000900_952.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0864_0000905_961.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000870_863.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000875_878.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000880_896.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000890_930.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000895_943.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000900_953.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000905_962.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000915_980.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0874_0000920_989.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000870_864.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000875_879.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000880_897.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000885_915.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000890_931.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000895_944.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000900_954.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000905_963.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000910_972.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000915_981.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0879_0000920_990.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000870_460.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000875_469.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000880_479.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000885_488.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000890_495.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000895_502.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000900_508.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000905_514.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000910_522.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000915_530.00t
+2026-09-08  06:48 PM             5,256 DR_DLE_0864_0000920_537.00t
+              37 archivos        194,472 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Pataguas\BK_65
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000870_866.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000875_881.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000880_899.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000905_965.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000910_974.00t
+2026-09-08  06:48 PM             5,256 BE_DLE_0900_0000915_983.00t
+               6 archivos         31,536 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Peumo
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          BK_10
+2026-12-25  11:33 PM    <DIR>          BK_12
+2026-12-25  11:33 PM    <DIR>          BK_25
+2026-12-25  11:33 PM    <DIR>          BK_26
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Peumo\BK_10
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-02  07:43 PM            10,548 BE_FHALL_0902_0000520_323.00t
+2026-09-02  07:43 PM            10,553 BE_FHALL_0902_0000525_331.00t
+2026-09-02  07:43 PM            10,548 BE_FHALL_0902_0000530_338.00t
+2026-09-02  07:43 PM            10,537 BE_FHALL_0902_0000535_344.00t
+2026-09-02  07:43 PM            10,556 BE_FHALL_0914_0000520_324.00t
+2026-09-02  07:43 PM            10,559 BE_FHALL_0914_0000525_332.00t
+2026-09-02  07:43 PM            10,547 BE_FHALL_0914_0000530_339.00t
+2026-09-02  07:43 PM            10,555 BE_FHALL_0914_0000535_345.00t
+2026-09-02  07:43 PM            10,507 DR_FHALL_0902_0000520_229.00t
+2026-09-02  07:43 PM            10,533 DR_FHALL_0902_0000525_234.00t
+2026-09-02  07:43 PM            10,505 DR_FHALL_0902_0000530_239.00t
+              11 archivos        115,948 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Peumo\BK_12
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-02  07:43 PM            10,540 BE_CENS_0993_0000425_16.00t
+2026-09-02  07:43 PM            10,541 BE_CENS_0993_0000430_21.00t
+2026-09-02  07:43 PM            10,548 BE_CENS_0993_0000435_25.00t
+2026-09-02  07:43 PM            10,525 BE_CENS_0993_0000440_29.00t
+2026-09-02  07:43 PM            10,546 BE_CENS_0993_0000445_34.00t
+2026-09-02  07:43 PM            10,541 BE_CENS_0993_0000450_40.00t
+2026-09-02  07:43 PM            10,529 BE_CENS_0993_0000455_45.00t
+2026-09-02  07:43 PM            10,538 BE_CENS_0993_0000460_51.00t
+2026-09-02  07:43 PM            10,538 BE_CENS_0993_0000465_55.00t
+2026-09-02  07:43 PM            10,515 BE_CENS_0993_0000470_59.00t
+2026-09-02  07:43 PM            10,546 BE_CENS_0993_0000475_63.00t
+2026-09-02  07:43 PM            10,533 BE_CENS_0993_0000480_67.00t
+2026-09-02  07:43 PM            10,533 BE_CENS_0993_0000485_68.00t
+2026-09-02  07:43 PM            10,556 BE_CENS_0993_0000490_69.00t
+2026-09-02  07:43 PM            10,553 BE_CENS_0999_0000425_17.00t
+2026-09-02  07:43 PM            10,544 BE_CENS_0999_0000430_22.00t
+2026-09-02  07:43 PM            10,555 BE_CENS_0999_0000435_26.00t
+2026-09-02  07:43 PM            10,552 BE_CENS_0999_0000440_30.00t
+2026-09-02  07:43 PM            10,547 BE_CENS_0999_0000445_35.00t
+2026-09-02  07:43 PM            10,503 DR_CENS_0983_0000440_22.00t
+2026-09-02  07:43 PM            10,529 DR_CENS_0983_0000445_25.00t
+2026-09-02  07:43 PM            10,520 DR_CENS_0983_0000450_30.00t
+2026-09-02  07:43 PM            10,523 DR_CENS_0983_0000455_34.00t
+              23 archivos        242,355 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Peumo\BK_25
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-02  07:43 PM            10,523 BE_HALL1_1170_0000320_322.00t
+2026-09-02  07:43 PM            10,521 BE_HALL1_1170_0000325_346.00t
+2026-09-02  07:43 PM            10,521 BE_HALL1_1170_0000330_376.00t
+2026-09-02  07:43 PM            10,525 BE_HALL1_1170_0000360_522.00t
+2026-09-02  07:43 PM            10,523 BE_HALL1_1170_0000365_543.00t
+2026-09-02  07:43 PM            10,539 BE_HALL1_1170_0000370_560.00t
+2026-09-02  07:43 PM            10,536 BE_HALL1_1170_0000375_574.00t
+2026-09-02  07:43 PM            10,538 BE_HALL1_1170_0000380_587.00t
+2026-09-02  07:43 PM            10,471 BE_HALL1_1170_0000385_599.00t
+2026-09-02  07:43 PM            10,531 BE_HALL1_1170_0000390_616.00t
+2026-09-02  07:43 PM            10,522 BE_HALL1_1180_0000325_347.00t
+2026-09-02  07:43 PM            10,516 BE_HALL1_1180_0000330_377.00t
+2026-09-02  07:43 PM            10,520 BE_HALL1_1180_0000335_407.00t
+2026-09-02  07:43 PM            10,521 BE_HALL1_1180_0000340_435.00t
+2026-09-02  07:43 PM            10,516 BE_HALL1_1180_0000345_460.00t
+2026-09-02  07:43 PM            10,536 BE_HALL1_1180_0000350_484.00t
+2026-09-02  07:43 PM            10,522 BE_HALL1_1180_0000355_504.00t
+2026-09-02  07:43 PM            10,531 BE_HALL1_1180_0000360_523.00t
+2026-09-02  07:43 PM            10,524 BE_HALL1_1180_0000365_544.00t
+2026-09-02  07:43 PM            10,526 BE_HALL1_1180_0000370_561.00t
+2026-09-02  07:43 PM            10,522 BE_HALL1_1180_0000375_575.00t
+2026-09-02  07:43 PM            10,518 BE_HALL1_1180_0000380_588.00t
+2026-09-02  07:43 PM            10,512 BE_HALL1_1180_0000385_600.00t
+2026-09-02  07:43 PM            10,538 BE_HALL1_1180_0000390_617.00t
+2026-09-02  07:43 PM            10,507 DR_HALL1_1154_0000315_120.00t
+2026-09-02  07:43 PM            10,495 DR_HALL1_1154_0000320_132.00t
+2026-09-02  07:43 PM            10,496 DR_HALL1_1170_0000320_133.00t
+2026-09-02  07:43 PM            10,511 DR_HALL1_1170_0000325_143.00t
+2026-09-02  07:43 PM            10,513 DR_HALL1_1170_0000330_155.00t
+2026-09-02  07:43 PM            10,507 DR_HALL1_1170_0000335_168.00t
+2026-09-02  07:43 PM            10,513 DR_HALL1_1170_0000340_180.00t
+2026-09-02  07:43 PM            10,510 DR_HALL1_1170_0000345_190.00t
+2026-09-02  07:43 PM            10,515 DR_HALL1_1170_0000350_197.00t
+2026-09-02  07:43 PM            10,514 DR_HALL1_1170_0000355_203.00t
+2026-09-02  07:43 PM            10,496 DR_HALL1_1170_0000360_209.00t
+2026-09-02  07:43 PM            10,519 DR_HALL1_1170_0000365_214.00t
+2026-09-02  07:43 PM            10,503 DR_HALL1_1170_0000370_217.00t
+2026-09-02  07:43 PM            10,507 DR_HALL1_1170_0000375_222.00t
+              38 archivos        399,658 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Peumo\BK_26
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-02  07:43 PM            10,524 BE_HALL1_1148_0000305_252.00t
+2026-09-02  07:43 PM            10,530 BE_HALL1_1148_0000310_273.00t
+2026-09-02  07:43 PM            10,531 BE_HALL1_1148_0000315_296.00t
+2026-09-02  07:43 PM            10,526 BE_HALL1_1148_0000320_320.00t
+2026-09-02  07:43 PM            10,521 BE_HALL1_1154_0000310_274.00t
+2026-09-02  07:43 PM            10,524 BE_HALL1_1154_0000315_297.00t
+2026-09-02  07:43 PM            10,525 BE_HALL1_1154_0000320_321.00t
+               7 archivos         73,681 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Tribuna
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          BK_1
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Reservas_Validacion_Budget\Reservas_Sondajes_Validacion_Budget_2027\Tribuna\BK_1
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-08-31  04:16 PM            22,264 BE_SOR_0871_0000585_296.00t
+2026-08-31  04:16 PM            22,266 BE_SOR_0871_0000590_304.00t
+2026-08-31  04:16 PM            22,240 BE_SOR_0871_0000600_325.00t
+2026-08-31  04:16 PM            22,242 BE_SOR_0871_0000605_337.00t
+2026-08-31  04:16 PM            22,197 BE_SOR_0871_0000610_348.00t
+2026-08-31  04:16 PM            22,221 BE_SOR_0871_0000615_359.00t
+2026-08-31  04:16 PM            22,266 BE_SOR_0871_0000620_372.00t
+2026-08-31  04:16 PM            22,224 BE_SOR_0871_0000625_385.00t
+2026-08-31  04:16 PM            22,224 BE_SOR_0871_0000630_399.00t
+2026-08-31  04:16 PM            22,226 BE_SOR_0871_0000635_413.00t
+              10 archivos        222,370 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\00_Trazas_Produccion
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-11-24  11:02 AM            28,128 TRAZAS_1020_LUI.dwg
+2026-11-23  07:52 PM            28,608 TRAZAS_1121_KRT.dwg
+2026-11-24  03:17 PM            28,384 TRAZAS_1141_peu.dwg
+2026-11-25  01:15 PM            29,376 TRAZAS_749_CANT.dwg
+2026-11-25  02:38 PM            28,384 TRAZAS_750_PEQUE.dwg
+2026-11-24  12:45 PM            28,128 TRAZAS_838_PVS.dwg
+2026-11-05  05:52 PM            29,120 TRAZAS_CENT_986.dwg
+2026-11-05  06:13 PM            28,384 TRAZAS_DLP_836.dwg
+2026-10-27  12:23 PM            28,864 TRAZAS_HALL_1173.dwg
+2026-11-10  10:38 AM            28,384 TRAZAS_HELENA_972.dwg
+2026-11-09  11:42 AM            29,120 TRAZAS_MAQUI_866.dwg
+2026-11-09  10:33 AM            28,384 TRAZAS_MILA_850.dwg
+2026-11-10  08:27 AM            28,640 TRAZAS_POLV_919.dwg
+2026-11-18  03:06 PM            28,864 TRAZAS_POLV_989.dwg
+2026-11-09  10:39 AM            28,864 TRAZAS_PRAT_981.dwg
+2026-11-09  06:39 PM            28,384 TRAZAS_RUBI_980.dwg
+2026-11-05  03:58 PM            29,120 TRAZAS_SORPRESA_866.dwg
+2026-11-18  11:52 AM            28,864 TRAZAS_SSOR3_922.dwg
+2026-11-18  10:07 AM            28,384 TRAZAS_VIC_976.dwg
+2026-11-18  05:51 PM            28,128 TRAZA_PEQ_750.dwg
+              20 archivos        572,512 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\01_Inspecciones
+
+2026-09-29  01:19 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\02_Status_Programa_Sondajes
+
+2026-09-29  01:19 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\03_Resultado_Sondajes
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-25  11:33 PM    <DIR>          Centenario_990_984
+2026-12-25  11:33 PM    <DIR>          Manda_Norte_1084_992
+2026-12-25  11:33 PM    <DIR>          Sorpresa_871_861
+               0 archivos              0 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\03_Resultado_Sondajes\Centenario_990_984
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-26  10:49 PM           596,308 Avance 990-984 Centenario .eml
+2026-12-03  10:20 AM           121,176 cent986.son.isis
+2026-12-03  10:20 AM             2,048 cent986.son.isix
+               3 archivos        719,532 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\03_Resultado_Sondajes\Manda_Norte_1084_992
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-02  08:23 AM           213,248 loprat_1045.son.isis
+2026-12-02  08:23 AM             2,048 loprat_1045.son.isix
+2026-12-26  10:49 PM         1,119,224 Sondajes confirmaci¢n Manda (Lo Prat 1045).eml
+               3 archivos      1,334,520 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\03_Resultado_Sondajes\Sorpresa_871_861
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-12-26  10:49 PM           287,083 Avance 871 Sorpresa.eml
+2026-11-30  11:44 AM           188,632 sorpresa.son.isis
+2026-11-30  11:44 AM             2,048 sorpresa.son.isix
+               3 archivos        477,763 bytes
+
+ Directorio de D:\Vulcan_MFL\Budget_2027\01.Plan_Entregables\8-Otros\Sondajes_Validacion_Budget_2027\04_Update_Programa_Validacion
+
+2026-12-25  11:33 PM    <DIR>          .
+2026-12-25  11:33 PM    <DIR>          ..
+2026-09-29  03:23 PM            37,274 Reservas Budget 2027 - Sondajes_Validacion_V0.xlsx
+               1 archivos         37,274 bytes
+
+     Total de archivos en la lista:
+             600 archivos    164,095,462 bytes
+             242 dirs  186,105,659,392 bytes libres

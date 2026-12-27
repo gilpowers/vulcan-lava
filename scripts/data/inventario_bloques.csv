@@ -1,344 +1,344 @@
-Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados
-Alhue_Core;(SIN_BLOQUE);BERC,BERE,BERS,BERW,LPN,LPS,MAL,MRY,PVOC,RAF2,RAF3,SMAL,SMIL,SRAF2;83;0;;;;;
-Alhue_Core;0;MIL;3;0;;;;;
-Alhue_Core;BK_1;LPS,PRATS;3;3;;;;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;
-Alhue_Core;BK_10;LPN;0;4;847.40;857.70;840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;
-Alhue_Core;BK_100;BERC,MIL,RAF2,SRAF2;13;31;907.70;973.10;900,920,940,955,960,975;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_101;PRATS;0;3;839.40;847.40;830,840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;
-Alhue_Core;BK_103;LPN,LPN4;1;4;1030.10;1036.10;1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_104;PVOC;0;1;778.00;785.40;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;
-Alhue_Core;BK_105;SMIL;0;12;798.80;804.80;795,810;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_106;SMIL;1;0;;;;;
-Alhue_Core;BK_108;SMIL;1;0;;;;;
-Alhue_Core;BK_109;LPN;0;4;847.40;857.70;840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t;
-Alhue_Core;BK_10_1;SPRAT,SPRATS;5;6;839.40;857.70;830,840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_10_2;PRATS;1;2;847.40;857.70;840;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_11;MIL,SMIL;2;17;781.10;794.80;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_111;LPN;2;0;;;;;
-Alhue_Core;BK_116;MAL,MRY;3;18;1096.60;1106.60;1090,1100,1105;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;
-Alhue_Core;BK_117;HMTZ;10;0;;;;;
-Alhue_Core;BK_118;HMTZ;4;0;;;;;
-Alhue_Core;BK_12;MIL,SMIL;1;15;765.50;777.10;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_13;SMIL;6;7;769.50;777.10;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_14;SMIL;0;14;781.10;794.80;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_17;BERW;0;8;865.00;875.40;870;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_18;BERW;14;17;879.40;885.40;870;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_2;LPS;7;0;;;;;
-Alhue_Core;BK_20;BERE;8;15;879.40;903.70;870,900;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_21;PVOC;6;0;;;;;
-Alhue_Core;BK_22;SPRAT8;2;0;;;;;
-Alhue_Core;BK_26;LPS;11;20;954.10;980.80;955,960,975,990;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_29;BERW;7;7;969.39;989.70;960,975,990;Cav_Berta_30noviembre2026.00t,Cav_La-Chascona_31marzo2024.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_3;PRATS;12;23;948.10;954.10;940,955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;
-Alhue_Core;BK_30;BERC;3;0;;;;;
-Alhue_Core;BK_32;BERW;3;0;;;;;
-Alhue_Core;BK_33;BERW;3;0;;;;;
-Alhue_Core;BK_34;BERW;4;0;;;;;
-Alhue_Core;BK_35;HMTZ,PVON;6;9;924.00;941.30;920,940;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_36;HMTZ,RAF3;2;0;;;;;
-Alhue_Core;BK_39;BERE;2;5;907.70;918.70;900,920;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_4;PRATS;7;20;954.10;963.10;955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;
-Alhue_Core;BK_41;BERC;2;0;;;;;
-Alhue_Core;BK_42;BERC;15;0;;;;;
-Alhue_Core;BK_43;LPN;1;17;1005.70;1036.10;1000,1020,1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_44;BERC,LPN,LPS;4;9;1015.70;1026.10;1020;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t;
-Alhue_Core;BK_45;BERC,MIL;5;21;990.80;1026.10;990,1000,1020;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_46;BERS,BERW;4;17;1026.40;1048.40;1020,1040;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Tea_30septiembre2024.00t;
-Alhue_Core;BK_47;BERW;1;3;1038.40;1048.40;1040;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_48;BERS;2;12;1058.40;1076.80;1060,1080;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_49;BERS,SBER;10;19;1052.40;1076.80;1060,1080;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Alhue_Core;BK_50;BERS;1;6;1052.40;1058.40;1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_51;LPN;7;15;1030.10;1059.40;1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_52;LPS,MIL;4;5;1036.10;1046.40;1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_53;MAL;1;7;1051.30;1069.80;1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_54;BER,RAF2;11;6;1065.30;1087.60;1060,1080,1090;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_55;MRY;2;0;;;;;
-Alhue_Core;BK_56;SMAL;4;3;;;;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_57;LPN;3;2;1059.40;1069.80;1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_58;LPS,MRY;1;1;;;;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;
-Alhue_Core;BK_59;RAF2;1;0;;;;;
-Alhue_Core;BK_6;LPN;5;9;927.50;944.10;920,940;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_60;RAF2;4;0;;;;;
-Alhue_Core;BK_62;RAF2;2;0;;;;;
-Alhue_Core;BK_63;BERS;1;0;;;;;
-Alhue_Core;BK_64;BERS;2;0;;;;;
-Alhue_Core;BK_65;PVOC,RAF2;4;0;;;;;
-Alhue_Core;BK_66;PVOC;2;0;;;;;
-Alhue_Core;BK_67;MAL;9;14;1106.60;1127.90;1100,1105,1125;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;
-Alhue_Core;BK_68;MAL,MRY;3;16;1096.60;1127.90;1090,1100,1105,1125;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Alhue_Core;BK_69;MRY;3;0;;;;;
-Alhue_Core;BK_71;RAF2,RAF3;4;0;;;;;
-Alhue_Core;BK_72;MAL;5;9;1127.90;1147.30;1125,1145;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Alhue_Core;BK_73;MAL,MRY;1;4;1141.30;1147.30;1145;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Alhue_Core;BK_74;MAL;14;1;;;;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Alhue_Core;BK_75;LPN;0;6;948.10;954.10;940,955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_76;LPN;12;37;927.50;954.10;920,940,955,960;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_77;LPN;1;0;;;;;
-Alhue_Core;BK_78;LPN;3;0;;;;;
-Alhue_Core;BK_8;LPS;6;1;;;;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t;
-Alhue_Core;BK_80;LPN,PRATS;7;18;861.70;891.20;870,900;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_81;SPRAT;4;6;861.70;867.70;870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_82;PRATS;1;2;861.70;867.70;870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_83;MIL;3;0;;;;;
-Alhue_Core;BK_86;MIL;2;7;861.70;877.20;870;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_87;PVOC;1;13;765.20;774.00;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;
-Alhue_Core;BK_88;MIL;3;0;;;;;
-Alhue_Core;BK_89;MIL;4;0;;;;;
-Alhue_Core;BK_9;PRAT,PRATS;3;23;819.40;835.40;810,830,840;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;
-Alhue_Core;BK_90;LPN;2;0;;;;;
-Alhue_Core;BK_93;LPS,LPS3;3;8;967.10;980.80;960,975,990;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_94;MIL,SRAF2;9;19;965.60;979.60;960,975;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;BK_95;SMIL;4;5;927.50;944.10;920,940;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Karina_Panchita_30noviembre2026.00t;
-Alhue_Core;BK_96;SMAL;10;5;;;;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Alhue_Core;BK_97;SPVO3;0;4;1077.00;1085.70;1080,1090;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;
-Alhue_Core;BK_98;BERS,PVOC;2;0;;;;;
-Alhue_Core;C&F;MIL,Mil;244;141;;;;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;
-Alhue_Core;MIL_W;MIL,Mil;5;3;836.86;862.60;830,840,870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;
-Fantasma;BK_1;LAU;133;164;939.00;1003.00;940,955,960,975,990,1000;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Laurita_31enero2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Laurita_30noviembre2026.00t;
-Fantasma;BK_15;FAN;20;38;970.00;993.00;960,975,990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Fantasma;BK_16;FAN;3;14;993.00;1017.00;990,1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Fantasma;BK_17;FAN;3;33;1007.00;1029.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Fantasma;BK_18;FAN;0;3;1007.00;1017.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Fantasma;BK_19;FAN;5;6;1007.00;1017.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Fantasma;BK_2;LAU;89;0;;;;;
-Fantasma;BK_20;FAN;7;14;1053.00;1059.00;1060;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Fantasma;BK_21;FAN;9;25;1059.00;1079.00;1060,1080;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Fantasma;BK_22;FAN;7;16;1097.00;1113.00;1090,1100,1105;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Fantasma;BK_23;FAN;6;18;1103.00;1123.00;1100,1105,1125;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Fantasma;BK_25;FAN;18;0;;;;;
-Fantasma;BK_26;FAN;12;0;;;;;
-Fantasma;BK_27;FAN;4;0;;;;;
-Fantasma;BK_28;FAN-LE;3;0;;;;;
-Fantasma;BK_99;LAU;1;0;;;;;
-Maqui;0;AURO,HELE,JPA,MAQC2,MAQC2-LE,MAQN,MILA,MILA-LE,PVOM,PVOM-LE,SMAQ2,SMAQ3,SMAQ3-LE,SMAQ3N,SMILA,SVAL1,VAL,VAL-LE;433;0;;;;;
-Maqui;BK_10;MILA;14;0;;;;;
-Maqui;BK_11;MAQC2;14;23;759.40;770.90;760,780;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Cantillana_31mayo2024.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_12;MAQC2,MAQN;40;49;844.20;908.30;840,870,900;Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;
-Maqui;BK_14;SMAQ3N;11;16;746.20;756.20;740,760;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;
-Maqui;BK_15;SMAQ3N;15;0;;;;;
-Maqui;BK_16;SMAQ3N,SMAQ3N-LE;12;0;;;;;
-Maqui;BK_17;MAQN;18;0;;;;;
-Maqui;BK_18;MAQN-LE;15;0;;;;;
-Maqui;BK_19;MAQN-LE;2;0;;;;;
-Maqui;BK_20;MAQN,MAQN-LE;107;17;;;;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;
-Maqui;BK_200;LPAT;15;0;;;;;
-Maqui;BK_21;SMAQ3;17;0;;;;;
-Maqui;BK_24;SMAQ3;8;7;829.50;853.60;830,840;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_25;MILA;12;14;668.00;677.00;670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Maqui;BK_26;MILA;25;40;656.00;677.00;650,670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Maqui;BK_27;MILA;25;0;;;;;
-Maqui;BK_28;MILA;56;1;;;;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Maqui;BK_30;MAQC2;8;4;931.60;956.40;940,955,960;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_Luis_Ricky_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t;
-Maqui;BK_31;MAQC2;8;11;1024.20;1036.60;1020,1040;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t;
-Maqui;BK_32;MAQC2;0;16;839.50;853.60;830,840;Cav_Rafael_30noviembre2026.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_33;MAQC2;0;4;839.50;845.50;830,840;Cav_Rafael_30noviembre2026.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_34;SVAL1;12;0;;;;;
-Maqui;BK_35;SVAL1,VAL;10;0;;;;;
-Maqui;BK_36;SVAL6;10;8;1015.00;1023.00;1020;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Valeria_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,Cav_Fantasma_30noviembre2026.00t;
-Maqui;BK_37;SVAL1,VAL;23;0;;;;;
-Maqui;BK_38;AURO;5;0;;;;;
-Maqui;BK_39;HELE;5;0;;;;;
-Maqui;BK_40;HELE;0;5;1006.00;1014.00;1000,1020;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Helena_31octubre2025.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Valeria_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,Cav_Helena_31diciembre2025.00t;
-Maqui;BK_41;MAQC2,MAQC2-LE;6;16;759.40;770.90;760,780;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t;
-Maqui;BK_42;MAQC2;0;3;727.50;739.80;720,740;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t;
-Maqui;BK_43;MAQN;7;12;830.20;840.20;830,840;Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;
-Maqui;BK_44;MAQC2;4;6;727.50;739.80;720,740;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t;
-Maqui;BK_45;PVOM;2;4;767.00;780.00;760,780;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Valeria_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Lissette_30noviembre2026.00t;
-Maqui;BK_46;MILA;8;24;857.30;870.30;870;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Maqui;BK_47;MILA;0;9;738.00;762.00;740,760;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Maqui;BK_5;MILA;30;36;1038.20;1066.20;1040,1060;Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_6;MILA;20;0;;;;;
-Maqui;BK_7;MILA;3;26;965.40;977.60;960,975;Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_8;MILA;4;11;981.60;994.00;975,990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;
-Maqui;BK_9;MILA;11;24;814.20;849.00;810,830,840;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Cantillana_31mayo2024.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,CAV_CIRCULAR_850_20220819_PRELIMINAR.00t;
-Marisol;0;720,BAN1,BAN2,BAN4,CAN,LOR,MAR,PEQ;505;0;;;;;
-Marisol;BK_1000;MAR-LE;32;0;;;;;
-Marisol;BK_115;PEQ;2;0;;;;;
-Marisol;BK_24;PEQ;7;0;;;;;
-Marisol;BK_25;PEQ;8;0;;;;;
-Marisol;BK_26;PEQ;22;0;;;;;
-Marisol;BK_27;PEQ;15;14;687.00;697.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Marisol;BK_28;PEQ;13;14;673.00;683.00;670,690;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Marisol;BK_29;PEQ;24;0;;;;;
-Marisol;BK_30;BAN1,BAN4,PEQ;0;26;686.00;697.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Marisol;BK_31;BAN4;0;6;686.00;696.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Marisol;BK_56;PEQ;0;19;747.00;753.00;740,760;Cav_Bandolera_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Marisol;BK_57;PEQ;0;10;757.00;765.00;760;Cav_Bandolera_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Marisol;BK_64;BAN2;0;16;817.00;827.00;810,830;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t;
-Marisol;BK_7;PEQ;5;0;;;;;
-Marisol;BK_70;LOR,PEQ;186;0;;;;;
-Marisol;BK_72;BAN1;0;7;887.00;899.00;900;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-Marisol;BK_90;LOR,MAR;3;56;651.57;673.25;650,670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Lorena_31octubre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;
-Mina_Este;(SIN_BLOQUE);AURO,CIR,ESTRELLA,HGO,HLOS,HME,HMEN,HMES,KAR,LHMEN,LISI,LISIN,LISS,LUI4,MAN,MANDAN,PAN,PVOS,RAF,RAF2,RKY,SCIR3,SCIR4,SHGO,SIRAM,SMAN,SMRAF,SPVOS,SRAF,SVAL1,SVCI,VAL,VCI,VCN,VCS,VCS2;0;1135;741.80;1100.30;740,760,780,795,810,830,840,870,900,920,940,955,960,975,990,1000,1020,1040,1060,1080,1090,1100,1105;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_La-Chascona_31marzo2024.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Bandolera_30noviembre2026.00t,Cav_Helena_31octubre2025.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Valeria_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,1_.00t,2_.00t,3_.00t,4_.00t,LISSETTE_990.00t,NP-CAV_AURORA_1000_20230705.00t,Cav_Cadena_30Junio2025.00t,Cav_Circular_31octubre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_Karina_Panchita_30noviembre2026.00t,Cav_Laurita_31enero2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_Luis_Ricky_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,CAV_CIRCULAR_850_20220819_PRELIMINAR.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Helena_31diciembre2025.00t,Cav_Laurita_30noviembre2026.00t;
-PVSur;BK_1;CHARRA;3;11;861.00;873.00;870;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;
-PVSur;BK_10;SPVS15;2;0;;;;;
-PVSur;BK_11;SPVS1;14;0;;;;;
-PVSur;BK_12;SPVS15;2;0;;;;;
-PVSur;BK_13;SPVS1;16;0;;;;;
-PVSur;BK_14;PVS1;4;0;;;;;
-PVSur;BK_16;CHARRA;105;0;;;;;
-PVSur;BK_17;PVS1;11;0;;;;;
-PVSur;BK_2;PVS1;3;6;825.00;837.00;830,840;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PVS_31octubre2026.00t,Cav_Marisol_30noviembre2026.00t;
-PVSur;BK_3;SPVS15,SPVS28;4;11;911.00;921.00;920;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PVS_31octubre2026.00t,Cav_PedroValencia_31octubre2025.00t;
-PVSur;BK_4;SPVS15;9;0;;;;;
-PVSur;BK_5;PVS1;11;0;;;;;
-PVSur;BK_6;PVS1,SPVS1;5;0;;;;;
-PVSur;BK_7;SPVS1;16;0;;;;;
-PVSur;BK_8;SPVS15;3;0;;;;;
-PVSur;BK_9;SPVS15;15;0;;;;;
-Pataguas;(SIN_BLOQUE);DLE;4;0;;;;;
-Pataguas;BK_1;DLE;47;49;688.00;700.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_10;LPAN;7;0;;;;;
-Pataguas;BK_103;DLE;2;5;936.00;948.00;940,955;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_105;SLPA;0;6;;;;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_109;SLPA;2;0;;;;;
-Pataguas;BK_13;DALEX;37;0;;;;;
-Pataguas;BK_14;DALEX;5;0;;;;;
-Pataguas;BK_15;CUC,DALEX;39;7;;;;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_16;CUC;19;0;;;;;
-Pataguas;BK_17;DALEX;12;3;;;;;
-Pataguas;BK_18;CUC;6;0;;;;;
-Pataguas;BK_19;CUC;8;1;;;;;
-Pataguas;BK_2;DLE,LPAN;23;27;704.00;716.00;700,720;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_20;CUC;2;0;;;;;
-Pataguas;BK_21;CUC;3;0;;;;;
-Pataguas;BK_22;DALEX;6;0;;;;;
-Pataguas;BK_23;DALEX;6;0;;;;;
-Pataguas;BK_24;CUC,DALEX;16;0;;;;;
-Pataguas;BK_25;CUC;5;0;;;;;
-Pataguas;BK_26;CUC;6;0;;;;;
-Pataguas;BK_27;DALEX;8;0;;;;;
-Pataguas;BK_28;DALEX;6;0;;;;;
-Pataguas;BK_29;DALEX;8;0;;;;;
-Pataguas;BK_3;DLE;0;18;688.00;700.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_30;DALEX;7;0;;;;;
-Pataguas;BK_31;DALEX;8;0;;;;;
-Pataguas;BK_32;CUC;2;0;;;;;
-Pataguas;BK_33;DALEX;29;0;;;;;
-Pataguas;BK_34;DALEX;9;0;;;;;
-Pataguas;BK_35;DALEX;11;0;;;;;
-Pataguas;BK_36;DALEX;10;0;;;;;
-Pataguas;BK_37;DALEX;30;0;;;;;
-Pataguas;BK_38;DALEX;9;0;;;;;
-Pataguas;BK_39;DALEX;14;0;;;;;
-Pataguas;BK_4;DLE;36;57;672.00;684.00;670,690;;
-Pataguas;BK_40;DALEX;2;0;;;;;
-Pataguas;BK_41;DALEX;22;0;;;;;
-Pataguas;BK_42;DALEX;1;0;;;;;
-Pataguas;BK_43;SLPA;5;0;;;;;
-Pataguas;BK_48;LPAN;1;0;;;;;
-Pataguas;BK_49;SLPA;6;0;;;;;
-Pataguas;BK_5;DLE;21;34;656.00;668.00;650,670;;
-Pataguas;BK_50;SLPA;7;9;920.00;932.00;920,940;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_51;DLE;4;6;920.00;932.00;920,940;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_52;SLPA;4;0;;;;;
-Pataguas;BK_53;SLPA;30;0;;;;;
-Pataguas;BK_55;DLE;7;0;;;;;
-Pataguas;BK_56;SDLE;10;0;;;;;
-Pataguas;BK_57;DLE;2;0;;;;;
-Pataguas;BK_58;SDLE;2;0;;;;;
-Pataguas;BK_6;LPAN,SLPA;11;16;696.00;708.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_60;DLE;7;0;;;;;
-Pataguas;BK_61;DLE;9;15;828.00;841.00;830,840;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_62;SLPA;13;24;784.00;800.00;780,795,810;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_63;DLE;22;44;828.00;854.00;830,840;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_64;DLE;13;37;854.00;879.30;870;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_65;DLE;11;6;891.30;900.00;900;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;
-Pataguas;BK_7;SLPA;7;0;;;;;
-Pataguas;BK_8;LPAN;61;0;;;;;
-Peumo;0;CEN1,CEN2,CIP,ESP1,FER,FHALL,GAS,HALL1,HALL1-LE,LPOL,LPOL-LE,MEG,PEU,PEU-LE,POL1,SESP1,SESP3,SESP4,SESP7,SHALL3;296;0;;;;;
-Peumo;BK_1;POL3;97;0;;;;;
-Peumo;BK_10;FHALL;5;11;891.70;913.70;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_11;FHALL;8;14;960.90;987.00;955,960,975,990;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_12;CENS;11;23;987.00;999.30;990,1000;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Peumo;BK_13;PEU,SPEU;3;8;926.40;950.10;920,940,955,960;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t;
-Peumo;BK_14;PEU,SPEU;0;12;954.10;960.10;955,960;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_15;MEG;5;7;914.00;922.60;920;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t;
-Peumo;BK_16;PEU;8;13;914.40;922.40;920;Cav_Rafael_30noviembre2026.00t,Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_17;PEU;3;0;;;;;
-Peumo;BK_18;CIP;8;0;;;;;
-Peumo;BK_19;CIP;7;0;;;;;
-Peumo;BK_2;POL3;14;0;;;;;
-Peumo;BK_20;CIP,SESP3;4;0;;;;;
-Peumo;BK_21;CIP;16;0;;;;;
-Peumo;BK_22;POL1;9;0;;;;;
-Peumo;BK_23;LPOL,POL1;2;9;897.00;908.20;900;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_24;PEU;8;23;1113.40;1164.00;1105,1125,1145,1165;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_25;HALL1;9;38;1157.50;1179.50;1165,1185;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Peumo;BK_26;HALL1;3;7;1142.00;1153.50;1145;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;
-Peumo;BK_27;HALL1;2;0;;;;;
-Peumo;BK_28;HALL9,HALL9-LE;7;0;;;;;
-Peumo;BK_29;TEA;9;16;961.00;975.50;955,960,975;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_3;GAS;7;0;;;;;
-Peumo;BK_30;DOM;6;12;1013.90;1027.20;1020;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_31;POL1;1;12;997.30;1019.90;990,1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_32;FHALL;31;0;;;;;
-Peumo;BK_33;PEU;5;0;;;;;
-Peumo;BK_34;SCENS;8;13;921.00;927.00;920;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_35;CEN2;10;15;915.50;923.50;920;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_36;CEN2;13;0;;;;;
-Peumo;BK_37;CEN2;2;0;;;;;
-Peumo;BK_39;LOB,LOB-LE;18;55;911.50;983.50;920,940,955,960,975,990;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Sorpresa_30noviembre2026.00t;
-Peumo;BK_4;DOM;12;8;960.70;982.50;955,960,975,990;Cav_Rafael_30noviembre2026.00t,Cav_Dominique_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_40;TEA;0;13;1050.50;1057.30;1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_41;MEG;4;0;;;;;
-Peumo;BK_42;PEUS;15;20;890.70;912.80;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_43;FHALL;11;20;891.70;902.10;900;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_5;SESP3;4;3;959.30;967.00;955,960,975;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;
-Peumo;BK_50;FHALL;1;14;891.70;923.70;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Dominique_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_51;PEU;0;8;1080.00;1086.80;1080,1090;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_52;PEU;1;9;995.00;1007.00;990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Espino&Cipres_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;
-Peumo;BK_53;CEN1;2;3;1010.30;1016.70;1020;Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Sorpresa_30noviembre2026.00t;
-Peumo;BK_54;CEN2;2;4;1003.30;1013.80;1000,1020;Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;
-Peumo;BK_56;TEA;1;3;979.50;987.50;975,990;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_57;FHALL;0;5;1022.70;1034.20;1020,1040;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_58;CEN2,FER;1;7;1017.80;1050.70;1020,1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t,Cav_Sorpresa_30noviembre2026.00t;
-Peumo;BK_6;CIP;19;39;950.80;966.80;955,960,975;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;
-Peumo;BK_8;HALL1;0;14;1039.00;1057.00;1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_9;HALL1,HALL9;7;10;1070.50;1085.50;1080,1090;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;
-Peumo;BK_99;HALL1;3;0;;;;;
-Tribuna;(SIN_BLOQUE);;42;0;;;;;
-Tribuna;BK_1;SOR;117;47;865.20;897.90;870,900;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_11;RUBI;16;0;;;;;
-Tribuna;BK_12;TRIB;3;6;1034.00;1040.00;1040;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_13;RUBI;26;0;;;;;
-Tribuna;BK_14;VIC,VIC-LE;42;0;;;;;
-Tribuna;BK_15;VIC,VIC-LE;9;12;939.30;961.90;940,955,960;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_16;PORT;27;0;;;;;
-Tribuna;BK_17;VIC;17;16;901.50;922.50;900,920;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_18;SVIC;19;15;880.60;886.60;;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_19;SVIC;0;3;854.20;864.20;870;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_2;SOR;24;0;;;;;
-Tribuna;BK_20;VIC;1;5;854.20;886.60;870;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_21;RUBI;22;0;;;;;
-Tribuna;BK_22;RUBI;4;0;;;;;
-Tribuna;BK_23;RUBI;28;0;;;;;
-Tribuna;BK_24;TRIB;4;0;;;;;
-Tribuna;BK_25;AFRIA;38;0;;;;;
-Tribuna;BK_26;AFRIA;4;0;;;;;
-Tribuna;BK_27;AFRIA;6;0;;;;;
-Tribuna;BK_28;STRIB2,TRIB-LE;22;0;;;;;
-Tribuna;BK_29;SSOR3,SSOR3-LE;76;11;901.90;909.20;900;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_3;LOBN;10;10;925.50;933.50;920,940;Cav_Lo-Balta_30noviembre2026.00t,Cav_Sorpresa_30noviembre2026.00t;
-Tribuna;BK_30;VIC;12;0;;;;;
-Tribuna;BK_31;SOR;8;0;;;;;
-Tribuna;BK_32;SOR-LE;10;0;;;;;
-Tribuna;BK_33;STRIB2;6;0;;;;;
-Tribuna;BK_34;TRIBS;10;0;;;;;
-Tribuna;BK_35;TRIBS;12;0;;;;;
-Tribuna;BK_36;VIC;2;0;;;;;
-Tribuna;BK_37;VIC;8;0;;;;;
-Tribuna;BK_38;TRIB,TRIB-LE;12;0;;;;;
-Tribuna;BK_4;LOBN;14;9;925.50;942.50;920,940;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Sorpresa_30noviembre2026.00t;
-Tribuna;BK_40;SOR;2;0;;;;;
-Tribuna;BK_41;SOR-LE;7;0;;;;;
-Tribuna;BK_42;SSOR3;2;0;;;;;
-Tribuna;BK_43;SSOR3;4;0;;;;;
-Tribuna;BK_44;SVIC;20;0;;;;;
-Tribuna;BK_45;VIC-LE;10;0;;;;;
-Tribuna;BK_46;VIC;2;0;;;;;
-Tribuna;BK_5;LOBN;8;0;;;;;
-Tribuna;BK_6;LOBN;6;6;905.00;912.00;900,920;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;
-Tribuna;BK_7;SOR;4;6;919.20;928.20;920;Cav_Sorpresa_30noviembre2026.00t;
-Tribuna;BK_8;TRIB,TRIB-LE;22;25;968.80;995.50;960,975,990,1000;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
-Tribuna;BK_9;TRIB;2;7;941.80;951.20;940,955,960;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;
+Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados;Nombre_Amistoso;Veta_Principal;Nivel_Inf;Nivel_Sup;Fecha_Metros_Ini;Fecha_Metros_Fin;Fecha_Solidos_Ini;Fecha_Solidos_Fin;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU;Archivo_Reporte
+Alhue_Core;0;MIL;3;0;;;;;;0 - MIL (S/N);MIL;;;2026-10-01;2045-01-08;;;7.84;14.26;0.00;0.00;0.00;Alhue_Core-0-MIL_S_N.csv
+Alhue_Core;BK_1;LPS,PRATS;3;3;;;;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;;BK_1 - PRATS (982);PRATS;;982;2026-12-10;2027-01-26;2027-01-21;2045-01-01;53.27;9.89;648.66;695.44;102.00;Alhue_Core-BK_1-PRATS_982.csv
+Alhue_Core;BK_2;LPS;7;0;;;;;;BK_2 - LPS (981);LPS;;981;2027-11-01;2028-01-02;2028-01-05;2028-01-19;53.45;25.10;0.00;3487.13;453.00;Alhue_Core-BK_2-LPS_981.csv
+Alhue_Core;BK_3;PRATS;12;23;948.10;954.10;940,955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;;BK_3 - PRATS (948-954);PRATS;948;954;2026-12-22;2027-03-29;2027-03-02;2027-04-19;60.47;88.68;1513.54;2873.19;280.00;Alhue_Core-BK_3-PRATS_948-954.csv
+Alhue_Core;BK_4;PRATS;7;20;954.10;963.10;955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t;;BK_4 - PRATS (954-963);PRATS;954;963;2027-01-08;2027-04-04;2027-03-15;2027-04-22;44.12;95.41;648.66;4450.78;369.00;Alhue_Core-BK_4-PRATS_954-963.csv
+Alhue_Core;BK_6;LPN;5;9;927.50;944.10;920,940;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_6 - LPN (928-944);LPN;928;944;2026-12-25;2027-04-28;2027-04-23;2027-05-08;23.52;42.69;216.22;1720.73;150.00;Alhue_Core-BK_6-LPN_928-944.csv
+Alhue_Core;BK_8;LPS;6;1;;;;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t;;BK_8 - LPS (991);LPS;;991;2026-09-02;2027-12-24;2027-12-21;2028-01-22;28.93;11.52;219.18;2281.45;280.00;Alhue_Core-BK_8-LPS_991.csv
+Alhue_Core;BK_9;PRAT,PRATS;3;23;819.40;835.40;810,830,840;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_9 - PRATS (819-835);PRATS;819;835;2026-12-01;2027-02-14;2027-02-14;2045-01-01;113.00;44.63;648.66;7219.48;745.00;Alhue_Core-BK_9-PRATS_819-835.csv
+Alhue_Core;BK_10;LPN;0;4;847.40;857.70;840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;;BK_10 - LPN (847-858);LPN;847;858;;;2027-02-05;2027-02-09;0.00;0.00;0.00;1333.65;246.00;Alhue_Core-BK_10-LPN_847-858.csv
+Alhue_Core;BK_10_1;SPRAT,SPRATS;5;6;839.40;857.70;830,840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_10_1 - SPRAT (839-858);SPRAT;839;858;2026-11-17;2027-02-24;2027-01-14;2027-01-20;0.00;30.24;0.00;1644.14;116.00;Alhue_Core-BK_10_1-SPRAT_839-858.csv
+Alhue_Core;BK_10_2;PRATS;1;2;847.40;857.70;840;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_10_2 - PRATS (847-858);PRATS;847;858;2026-12-08;2026-12-20;2027-01-11;2027-01-14;0.00;12.23;0.00;1076.06;126.00;Alhue_Core-BK_10_2-PRATS_847-858.csv
+Alhue_Core;BK_11;MIL,SMIL;2;17;781.10;794.80;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_11 - MIL (781-795);MIL;781;795;2027-08-01;2027-08-13;2027-08-07;2027-09-08;0.00;12.32;216.22;10232.38;661.00;Alhue_Core-BK_11-MIL_781-795.csv
+Alhue_Core;BK_12;MIL,SMIL;1;15;765.50;777.10;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_12 - MIL (766-777);MIL;766;777;2027-05-20;2027-06-28;2027-07-01;2027-08-13;0.00;39.80;226.89;7430.55;506.00;Alhue_Core-BK_12-MIL_766-777.csv
+Alhue_Core;BK_13;SMIL;6;7;769.50;777.10;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_13 - SMIL (770-777);SMIL;770;777;2027-08-07;2027-09-03;2027-08-15;2045-01-01;0.00;27.34;1045.63;1063.18;148.00;Alhue_Core-BK_13-SMIL_770-777.csv
+Alhue_Core;BK_14;SMIL;0;14;781.10;794.80;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_14 - SMIL (781-795);SMIL;781;795;;;2027-09-19;2027-10-04;0.00;0.00;0.00;5384.50;468.00;Alhue_Core-BK_14-SMIL_781-795.csv
+Alhue_Core;BK_17;BERW;0;8;865.00;875.40;870;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_17 - BERW (865-875);BERW;865;875;;;2027-06-20;2027-07-03;0.00;0.00;0.00;3153.10;211.00;Alhue_Core-BK_17-BERW_865-875.csv
+Alhue_Core;BK_18;BERW;14;17;879.40;885.40;870;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_18 - BERW (879-885);BERW;879;885;2026-12-01;2027-02-28;2027-01-25;2045-01-01;72.32;90.39;2164.38;2272.98;333.00;Alhue_Core-BK_18-BERW_879-885.csv
+Alhue_Core;BK_20;BERE;8;15;879.40;903.70;870,900;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_20 - BERE (879-904);BERE;879;904;2027-04-01;2027-06-09;2027-05-31;2027-06-19;83.96;40.41;1081.10;2896.84;891.00;Alhue_Core-BK_20-BERE_879-904.csv
+Alhue_Core;BK_21;PVOC;6;0;;;;;;BK_21 - PVOC (875);PVOC;;875;2027-11-01;2028-02-19;2028-02-22;2028-04-03;213.21;0.00;0.00;14176.18;2234.00;Alhue_Core-BK_21-PVOC_875.csv
+Alhue_Core;BK_22;SPRAT8;2;0;;;;;;BK_22 - SPRAT8 (902);SPRAT8;;902;2030-01-01;2030-02-02;2030-02-05;2030-02-12;0.00;40.01;0.00;1895.55;130.00;Alhue_Core-BK_22-SPRAT8_902.csv
+Alhue_Core;BK_26;LPS;11;20;954.10;980.80;955,960,975,990;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_26 - LPS (954-981);LPS;954;981;2027-01-27;2027-04-06;2027-03-17;2027-04-19;66.27;80.95;864.88;3497.49;713.00;Alhue_Core-BK_26-LPS_954-981.csv
+Alhue_Core;BK_29;BERW;7;7;969.39;989.70;960,975,990;Cav_Berta_30noviembre2026.00t,Cav_La-Chascona_31marzo2024.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_29 - BERW (969-990);BERW;969;990;2027-11-01;2028-01-20;2027-12-26;2028-03-05;301.53;15.37;0.00;5648.16;847.00;Alhue_Core-BK_29-BERW_969-990.csv
+Alhue_Core;BK_30;BERC;3;0;;;;;;BK_30 - BERC (962);BERC;;962;2028-01-02;2028-02-09;2028-02-12;2028-02-21;15.31;36.66;0.00;3396.44;337.00;Alhue_Core-BK_30-BERC_962.csv
+Alhue_Core;BK_32;BERW;3;0;;;;;;BK_32 - BERW (1000);BERW;;1000;2028-01-01;2028-02-27;2028-02-29;2028-03-05;69.24;9.69;0.00;1729.16;177.00;Alhue_Core-BK_32-BERW_1000.csv
+Alhue_Core;BK_33;BERW;3;0;;;;;;BK_33 - BERW (962);BERW;;962;2028-01-01;2028-01-25;2028-01-28;2028-01-31;20.91;12.64;0.00;1181.87;159.00;Alhue_Core-BK_33-BERW_962.csv
+Alhue_Core;BK_34;BERW;4;0;;;;;;BK_34 - BERW (980);BERW;;980;2028-01-01;2028-01-20;2028-01-31;2045-01-01;29.60;14.35;899.21;1830.38;434.00;Alhue_Core-BK_34-BERW_980.csv
+Alhue_Core;BK_35;HMTZ,PVON;6;9;924.00;941.30;920,940;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_35 - PVON (924-941);PVON;924;941;2027-09-15;2045-02-11;2027-09-26;2045-01-01;72.95;33.87;641.70;2636.25;247.00;Alhue_Core-BK_35-PVON_924-941.csv
+Alhue_Core;BK_36;HMTZ,RAF3;2;0;;;;;;BK_36 - RAF2 (962);RAF2;;962;2045-01-01;2045-03-20;2045-01-01;2045-05-13;155.90;0.00;0.00;7094.12;1756.00;Alhue_Core-BK_36-RAF2_962.csv
+Alhue_Core;BK_39;BERE;2;5;907.70;918.70;900,920;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_39 - BERE (908-919);BERE;908;919;2027-05-04;2027-05-22;2027-06-15;2027-06-21;19.56;0.00;432.44;526.62;114.00;Alhue_Core-BK_39-BERE_908-919.csv
+Alhue_Core;BK_41;BERC;2;0;;;;;;BK_41 - SBER (980);SBER;;980;2045-04-07;2045-04-18;2028-02-17;2045-05-01;0.00;11.06;216.22;3654.81;292.00;Alhue_Core-BK_41-SBER_980.csv
+Alhue_Core;BK_42;BERC;15;0;;;;;;BK_42 - BERC (1000);BERC;;1000;2045-01-01;2045-05-04;2045-01-01;2045-05-27;74.22;76.52;2161.43;7227.29;800.00;Alhue_Core-BK_42-BERC_1000.csv
+Alhue_Core;BK_43;LPN;1;17;1005.70;1036.10;1000,1020,1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_43 - LPN (1006-1036);LPN;1006;1036;2027-03-01;2027-03-05;2027-03-08;2027-03-21;0.00;4.29;0.00;4521.46;674.00;Alhue_Core-BK_43-LPN_1006-1036.csv
+Alhue_Core;BK_44;BERC,LPN,LPS;4;9;1015.70;1026.10;1020;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t;;BK_44 - LPN (1016-1026);LPN;1016;1026;2027-09-18;2027-11-07;2027-11-10;2027-11-17;96.24;30.50;0.00;3582.86;647.00;Alhue_Core-BK_44-LPN_1016-1026.csv
+Alhue_Core;BK_45;BERC,MIL;5;21;990.80;1026.10;990,1000,1020;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_45 - MIL (991-1026);MIL;991;1026;2027-06-22;2027-11-03;2027-11-19;2028-01-19;103.95;56.32;2973.64;54424.38;4781.00;Alhue_Core-BK_45-MIL_991-1026.csv
+Alhue_Core;BK_46;BERS,BERW;4;17;1026.40;1048.40;1020,1040;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_46 - BERS (1026-1048);BERS;1026;1048;2027-07-03;2027-09-06;2027-09-02;2027-09-29;37.34;70.43;0.00;9418.69;767.00;Alhue_Core-BK_46-BERS_1026-1048.csv
+Alhue_Core;BK_47;BERW;1;3;1038.40;1048.40;1040;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_47 - BERW (1038-1048);BERW;1038;1048;2026-10-07;2026-10-13;2027-01-09;2027-01-12;0.00;5.67;0.00;1154.94;131.00;Alhue_Core-BK_47-BERW_1038-1048.csv
+Alhue_Core;BK_48;BERS;2;12;1058.40;1076.80;1060,1080;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_48 - BERS (1058-1077);BERS;1058;1077;2026-09-16;2026-11-02;2026-11-04;2026-11-14;42.27;17.07;864.88;2542.62;319.00;Alhue_Core-BK_48-BERS_1058-1077.csv
+Alhue_Core;BK_49;BERS,SBER;10;19;1052.40;1076.80;1060,1080;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_49 - BERS (1052-1077);BERS;1052;1077;2026-09-15;2026-12-25;2026-11-10;2027-01-09;46.01;53.10;216.22;4343.90;193.00;Alhue_Core-BK_49-BERS_1052-1077.csv
+Alhue_Core;BK_50;BERS;1;6;1052.40;1058.40;1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_50 - BERS (1052-1058);BERS;1052;1058;2027-07-23;2027-08-08;2027-08-11;2027-08-13;0.00;16.10;644.28;740.08;84.00;Alhue_Core-BK_50-BERS_1052-1058.csv
+Alhue_Core;BK_51;LPN;7;15;1030.10;1059.40;1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_51 - LPN (1030-1059);LPN;1030;1059;2027-05-01;2027-08-12;2027-07-22;2027-09-17;97.59;36.67;864.88;2948.71;479.00;Alhue_Core-BK_51-LPN_1030-1059.csv
+Alhue_Core;BK_52;LPS,MIL;4;5;1036.10;1046.40;1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_52 - LPS (1036-1046);LPS;1036;1046;2027-02-01;2027-08-18;2027-09-11;2027-09-16;115.16;25.63;0.00;1741.46;174.00;Alhue_Core-BK_52-LPS_1036-1046.csv
+Alhue_Core;BK_53;MAL;1;7;1051.30;1069.80;1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_53 - MAL (1051-1070);MAL;1051;1070;2027-04-05;2027-04-22;2027-08-19;2027-08-26;0.00;17.46;0.00;2343.12;169.00;Alhue_Core-BK_53-MAL_1051-1070.csv
+Alhue_Core;BK_54;BER,RAF2;11;6;1065.30;1087.60;1060,1080,1090;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_54 - RAF2 (1065-1088);RAF2;1065;1088;2026-09-05;2045-01-06;2026-10-22;2026-11-01;99.79;67.73;0.00;3517.21;224.00;Alhue_Core-BK_54-RAF2_1065-1088.csv
+Alhue_Core;BK_55;MRY;2;0;;;;;;BK_55 - MAL (1093);MAL;;1093;2027-05-29;2027-07-22;2028-04-19;2028-05-07;81.38;0.00;0.00;6468.47;1256.00;Alhue_Core-BK_55-MAL_1093.csv
+Alhue_Core;BK_56;SMAL;4;3;;;;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_56 - SMAL (1101);SMAL;;1101;2027-04-19;2027-05-07;2027-04-27;2045-01-02;0.00;18.81;649.75;5219.70;405.00;Alhue_Core-BK_56-SMAL_1101.csv
+Alhue_Core;BK_57;LPN;3;2;1059.40;1069.80;1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_57 - LPN (1059-1070);LPN;1059;1070;2027-04-13;2027-05-12;2027-09-17;2027-09-19;17.62;26.31;0.00;743.54;141.00;Alhue_Core-BK_57-LPN_1059-1070.csv
+Alhue_Core;BK_58;LPS,MRY;1;1;;;;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;;BK_58 - SMAL (1083);SMAL;;1083;2027-01-25;2027-04-03;2027-05-18;2028-05-19;102.06;0.00;216.22;2190.72;191.00;Alhue_Core-BK_58-SMAL_1083.csv
+Alhue_Core;BK_59;RAF2;1;0;;;;;;BK_59 - RAF2 (1108);RAF2;;1108;2032-01-01;2032-01-20;2045-01-01;2045-02-13;29.58;0.00;648.66;1359.90;128.00;Alhue_Core-BK_59-RAF2_1108.csv
+Alhue_Core;BK_60;RAF2;4;0;;;;;;BK_60 - RAF2 (1075);RAF2;;1075;2032-01-01;2032-02-23;2032-02-18;2032-03-01;50.85;17.70;432.44;1259.84;160.00;Alhue_Core-BK_60-RAF2_1075.csv
+Alhue_Core;BK_62;RAF2;2;0;;;;;;BK_62 - RAF2 (1151);RAF2;;1151;2032-01-01;2032-03-01;2032-03-04;2032-03-11;27.07;40.00;648.66;2745.20;135.00;Alhue_Core-BK_62-RAF2_1151.csv
+Alhue_Core;BK_63;BERS;1;0;;;;;;BK_63 - BERS (1133);BERS;;1133;2032-01-25;2032-04-25;2035-01-01;2045-01-02;136.50;0.00;648.66;2570.87;121.00;Alhue_Core-BK_63-BERS_1133.csv
+Alhue_Core;BK_64;BERS;2;0;;;;;;BK_64 - BERS (1125);BERS;;1125;2032-01-29;2032-03-06;2035-01-01;2045-01-15;21.15;20.87;1297.32;1401.79;135.00;Alhue_Core-BK_64-BERS_1125.csv
+Alhue_Core;BK_65;PVOC,RAF2;4;0;;;;;;BK_65 - PVOC (1123);PVOC;;1123;2032-01-01;2032-02-08;2032-02-05;2045-01-25;35.18;10.12;432.44;3718.24;184.00;Alhue_Core-BK_65-PVOC_1123.csv
+Alhue_Core;BK_66;PVOC;2;0;;;;;;BK_66 - PVOC (1178);PVOC;;1178;2032-06-10;2032-07-20;2032-09-06;2032-09-15;12.53;30.05;1297.24;3064.46;102.00;Alhue_Core-BK_66-PVOC_1178.csv
+Alhue_Core;BK_67;MAL;9;14;1106.60;1127.90;1100,1105,1125;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;;BK_67 - MAL (1107-1128);MAL;1107;1128;2027-08-05;2027-10-01;2027-10-05;2045-01-01;21.07;40.59;864.88;3886.32;309.00;Alhue_Core-BK_67-MAL_1107-1128.csv
+Alhue_Core;BK_68;MAL,MRY;3;16;1096.60;1127.90;1090,1100,1105,1125;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;BK_68 - MAL (1097-1128);MAL;1097;1128;2027-08-01;2027-10-04;2027-10-07;2028-04-09;57.13;38.18;0.00;6081.92;482.00;Alhue_Core-BK_68-MAL_1097-1128.csv
+Alhue_Core;BK_69;MRY;3;0;;;;;;BK_69 - MAL (1116);MAL;;1116;2027-06-02;2027-07-05;2028-04-09;2028-04-19;50.93;0.00;0.00;3416.05;620.00;Alhue_Core-BK_69-MAL_1116.csv
+Alhue_Core;BK_71;RAF2,RAF3;4;0;;;;;;BK_71 - RAF2 (1191);RAF2;;1191;2032-01-01;2032-08-27;2032-09-01;2032-09-21;293.07;69.81;2594.64;6835.15;357.00;Alhue_Core-BK_71-RAF2_1191.csv
+Alhue_Core;BK_72;MAL;5;9;1127.90;1147.30;1125,1145;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;BK_72 - MAL (1128-1147);MAL;1128;1147;2027-09-12;2027-11-28;2027-10-29;2027-12-07;60.94;40.05;432.44;1972.71;214.00;Alhue_Core-BK_72-MAL_1128-1147.csv
+Alhue_Core;BK_73;MAL,MRY;1;4;1141.30;1147.30;1145;Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;BK_73 - MAL (1141-1147);MAL;1141;1147;2027-07-17;2027-08-08;2027-08-18;2027-08-20;32.98;0.00;215.64;608.26;106.00;Alhue_Core-BK_73-MAL_1141-1147.csv
+Alhue_Core;BK_74;MAL;14;1;;;;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;BK_74 - MAL (1167);MAL;;1167;2027-08-01;2028-03-07;2027-12-27;2028-04-08;165.62;135.23;1945.98;8466.82;1139.00;Alhue_Core-BK_74-MAL_1167.csv
+Alhue_Core;BK_75;LPN;0;6;948.10;954.10;940,955,960;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_75 - LPN (948-954);LPN;948;954;;;2027-05-04;2027-05-09;0.00;0.00;0.00;955.59;65.00;Alhue_Core-BK_75-LPN_948-954.csv
+Alhue_Core;BK_76;LPN;12;37;927.50;954.10;920,940,955,960;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_76 - LPN (928-954);LPN;928;954;2027-04-06;2027-05-18;2027-04-11;2045-01-01;0.00;78.23;1945.93;6137.43;683.00;Alhue_Core-BK_76-LPN_928-954.csv
+Alhue_Core;BK_77;LPN;1;0;;;;;;BK_77 - LPN (924);LPN;;924;2035-01-01;2035-01-11;2035-01-14;2035-01-18;0.00;10.27;0.00;1308.39;78.00;Alhue_Core-BK_77-LPN_924.csv
+Alhue_Core;BK_78;LPN;3;0;;;;;;BK_78 - PRATS (877);PRATS;;877;2040-01-01;2040-01-24;2040-01-25;2040-02-04;32.77;13.32;0.00;1861.44;150.00;Alhue_Core-BK_78-PRATS_877.csv
+Alhue_Core;BK_80;LPN,PRATS;7;18;861.70;891.20;870,900;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_80 - LPN (862-891);LPN;862;891;2026-10-01;2026-12-23;2026-12-18;2027-01-11;165.04;39.48;432.44;5551.17;1068.00;Alhue_Core-BK_80-LPN_862-891.csv
+Alhue_Core;BK_81;SPRAT;4;6;861.70;867.70;870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_81 - SPRAT (862-868);SPRAT;862;868;2026-12-01;2027-02-12;2026-11-21;2045-01-01;38.40;14.80;1073.77;1769.53;197.00;Alhue_Core-BK_81-SPRAT_862-868.csv
+Alhue_Core;BK_82;PRATS;1;2;861.70;867.70;870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_82 - PRATS (862-868);PRATS;862;868;2026-11-03;2026-11-10;2026-11-10;2026-11-14;0.00;6.53;216.22;390.76;51.00;Alhue_Core-BK_82-PRATS_862-868.csv
+Alhue_Core;BK_83;MIL;3;0;;;;;;BK_83 - MIL (891);MIL;;891;2045-01-01;2045-01-21;2045-01-24;2045-02-09;8.12;18.62;275.73;5582.24;571.00;Alhue_Core-BK_83-MIL_891.csv
+Alhue_Core;BK_86;MIL;2;7;861.70;877.20;870;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_86 - MIL (862-877);MIL;862;877;2027-01-01;2027-01-14;2027-01-17;2027-01-21;0.00;20.32;0.00;1347.00;88.00;Alhue_Core-BK_86-MIL_862-877.csv
+Alhue_Core;BK_87;PVOC;1;13;765.20;774.00;760,780;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;;BK_87 - PVOC (765-774);PVOC;765;774;2027-05-26;2027-06-08;2027-06-11;2027-08-28;0.00;13.74;216.22;4360.19;325.00;Alhue_Core-BK_87-PVOC_765-774.csv
+Alhue_Core;BK_88;MIL;3;0;;;;;;BK_88 - MIL (847);MIL;;847;2035-01-01;2035-01-26;2035-01-06;2035-02-06;0.00;25.50;491.81;2775.29;244.00;Alhue_Core-BK_88-MIL_847.csv
+Alhue_Core;BK_89;MIL;4;0;;;;;;BK_89 - MIL (868);MIL;;868;2035-01-06;2035-01-27;2035-01-11;2035-02-21;0.00;21.29;827.19;5260.63;411.00;Alhue_Core-BK_89-MIL_868.csv
+Alhue_Core;BK_90;LPN;2;0;;;;;;BK_90 - LPN (902);LPN;;902;2035-01-01;2035-01-11;2030-02-15;2035-01-13;0.00;10.30;422.29;2529.00;257.00;Alhue_Core-BK_90-LPN_902.csv
+Alhue_Core;BK_93;LPS,LPS3;3;8;967.10;980.80;960,975,990;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_93 - LPS3 (967-981);LPS3;967;981;2027-03-05;2027-03-21;2027-03-11;2027-04-22;0.00;16.07;432.44;1094.95;110.00;Alhue_Core-BK_93-LPS3_967-981.csv
+Alhue_Core;BK_94;MIL,SRAF2;9;19;965.60;979.60;960,975;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_94 - SRAF2 (966-980);SRAF2;966;980;2027-01-01;2027-03-01;2027-02-04;2045-01-06;26.97;44.16;2081.29;6653.30;580.00;Alhue_Core-BK_94-SRAF2_966-980.csv
+Alhue_Core;BK_95;SMIL;4;5;927.50;944.10;920,940;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Karina_Panchita_30noviembre2026.00t;;BK_95 - SMIL (928-944);SMIL;928;944;2027-10-01;2045-01-07;2027-10-12;2027-10-20;10.19;15.95;225.65;2864.31;313.00;Alhue_Core-BK_95-SMIL_928-944.csv
+Alhue_Core;BK_96;SMAL;10;5;;;;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;BK_96 - SMAL (1109);SMAL;;1109;2027-07-07;2027-09-04;2027-08-10;2028-05-02;28.38;40.02;1083.28;2899.44;260.00;Alhue_Core-BK_96-SMAL_1109.csv
+Alhue_Core;BK_97;SPVO3;0;4;1077.00;1085.70;1080,1090;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t;;BK_97 - SPVO3 (1077-1086);SPVO3;1077;1086;;;2026-11-01;2026-11-04;0.00;0.00;534.48;876.98;141.00;Alhue_Core-BK_97-SPVO3_1077-1086.csv
+Alhue_Core;BK_98;BERS,PVOC;2;0;;;;;;BK_98 - BERS (1101);BERS;;1101;2032-02-02;2045-01-06;2045-01-09;2045-01-12;21.10;5.05;0.00;830.09;37.00;Alhue_Core-BK_98-BERS_1101.csv
+Alhue_Core;BK_100;BERC,MIL,RAF2,SRAF2;13;31;907.70;973.10;900,920,940,955,960,975;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;BK_100 - MIL (908-973);MIL;908;973;2027-03-16;2027-06-05;2027-05-13;2045-01-01;72.65;128.12;1492.51;15949.55;1202.00;Alhue_Core-BK_100-MIL_908-973.csv
+Alhue_Core;BK_101;PRATS;0;3;839.40;847.40;830,840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Manda_30noviembre2026.00t;;BK_101 - PRATS (839-847);PRATS;839;847;;;2027-02-09;2027-02-12;0.00;0.00;0.00;1284.89;195.00;Alhue_Core-BK_101-PRATS_839-847.csv
+Alhue_Core;BK_103;LPN,LPN4;1;4;1030.10;1036.10;1040;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_103 - LPN4 (1030-1036);LPN4;1030;1036;2027-09-08;2027-09-15;2027-11-17;2027-11-19;17.18;0.00;0.00;705.40;39.00;Alhue_Core-BK_103-LPN4_1030-1036.csv
+Alhue_Core;BK_104;PVOC;0;1;778.00;785.40;780,795;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;;BK_104 - PVOC (778-785);PVOC;778;785;;;2027-08-20;2040-01-16;0.00;0.00;0.00;1267.74;185.00;Alhue_Core-BK_104-PVOC_778-785.csv
+Alhue_Core;BK_105;SMIL;0;12;798.80;804.80;795,810;Cav_Millenium_PVO_30noviembre2026.00t,Cav_HME_Halo_30septiembre2026.00t;;BK_105 - SMIL (799-805);SMIL;799;805;;;2027-09-04;2040-01-14;0.00;0.00;897.87;2688.77;254.00;Alhue_Core-BK_105-SMIL_799-805.csv
+Alhue_Core;BK_106;SMIL;1;0;;;;;;BK_106 - SMIL (805);SMIL;;805;2040-01-01;2040-01-06;2040-01-09;2040-01-14;0.00;5.18;216.22;709.16;52.00;Alhue_Core-BK_106-SMIL_805.csv
+Alhue_Core;BK_108;SMIL;1;0;;;;;;BK_108 - SMIL (847);SMIL;;847;2030-01-01;2030-01-26;2030-01-29;2030-02-01;0.00;25.28;0.00;1204.25;92.00;Alhue_Core-BK_108-SMIL_847.csv
+Alhue_Core;BK_109;LPN;0;4;847.40;857.70;840;Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t;;BK_109 - LPN (847-858);LPN;847;858;;;2027-01-17;2027-01-20;0.00;0.00;0.00;1169.01;106.00;Alhue_Core-BK_109-LPN_847-858.csv
+Alhue_Core;BK_111;LPN;2;0;;;;;;BK_111 - BERW (943);BERW;;943;2026-12-12;2027-02-02;2045-01-01;2045-01-02;45.56;19.87;0.00;1221.53;96.00;Alhue_Core-BK_111-BERW_943.csv
+Alhue_Core;BK_116;MAL,MRY;3;18;1096.60;1106.60;1090,1100,1105;Cav_Berta_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t;;BK_116 - MAL (1097-1107);MAL;1097;1107;2027-05-07;2027-06-03;2027-05-28;2027-10-19;26.29;32.26;0.00;5789.58;369.00;Alhue_Core-BK_116-MAL_1097-1107.csv
+Alhue_Core;BK_117;HMTZ;10;0;;;;;;BK_117 - HMTZ (1100);HMTZ;;1100;2032-01-01;2045-01-05;2032-01-11;2045-01-01;0.00;55.56;867.07;2183.23;172.00;Alhue_Core-BK_117-HMTZ_1100.csv
+Alhue_Core;BK_118;HMTZ;4;0;;;;;;BK_118 - HMTZ (1119);HMTZ;;1119;2032-01-01;2032-01-27;2032-01-17;2032-02-23;0.00;26.45;433.48;4836.95;317.00;Alhue_Core-BK_118-HMTZ_1119.csv
+Alhue_Core;(SIN_BLOQUE);BERC,BERE,BERS,BERW,LPN,LPS,MAL,MRY,PVOC,RAF2,RAF3,SMAL,SMIL,SRAF2;83;0;;;;;;(SIN_BLOQUE) - BERC (S/N);BERC;;;2026-10-06;2045-04-22;;;607.04;492.71;0.00;0.00;0.00;
+Alhue_Core;C&F;MIL,Mil;244;141;;;;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t;;C&F - MIL (S/N);MIL;;;2026-09-16;2045-01-06;2026-09-18;2045-01-03;282.31;854.22;42614.50;0.00;3737.00;Alhue_Core-C&F-MIL_S_N.csv
+Alhue_Core;MIL_W;MIL,Mil;5;3;836.86;862.60;830,840,870;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t;;MIL_W - MIL (837-863);MIL;837;863;2026-09-05;2026-10-11;2026-10-11;2028-08-22;53.64;21.73;0.00;28668.13;1867.00;Alhue_Core-MIL_W-MIL_837-863.csv
+Fantasma;BK_1;LAU;133;164;939.00;1003.00;940,955,960,975,990,1000;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Laurita_31enero2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Laurita_30noviembre2026.00t;;BK_1 - LAU (939-1003);LAU;939;1003;2026-09-01;2030-02-25;2026-08-01;2038-01-01;445.74;643.21;21312.58;33079.11;6068.00;Fantasma-BK_1-LAU_939-1003.csv
+Fantasma;BK_2;LAU;89;0;;;;;;BK_2 - LAU (935);LAU;;935;2027-10-01;2028-08-02;2028-01-10;2038-01-02;549.05;421.34;9961.99;17149.99;3400.00;Fantasma-BK_2-LAU_935.csv
+Fantasma;BK_15;FAN;20;38;970.00;993.00;960,975,990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_15 - FAN (970-993);FAN;970;993;2026-10-12;2027-03-17;2026-12-24;2035-01-01;122.02;133.84;2653.46;7534.05;760.00;Fantasma-BK_15-FAN_970-993.csv
+Fantasma;BK_16;FAN;3;14;993.00;1017.00;990,1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_16 - FAN (993-1017);FAN;993;1017;2027-01-19;2027-04-17;2027-04-27;2027-06-01;64.45;60.48;433.46;3228.79;280.00;Fantasma-BK_16-FAN_993-1017.csv
+Fantasma;BK_17;FAN;3;33;1007.00;1029.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_17 - FAN (1007-1029);FAN;1007;1029;2027-01-19;2027-04-24;2027-05-02;2027-05-30;74.82;74.99;1750.33;7370.47;646.00;Fantasma-BK_17-FAN_1007-1029.csv
+Fantasma;BK_18;FAN;0;3;1007.00;1017.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_18 - FAN (1007-1017);FAN;1007;1017;;;2027-04-11;2027-04-15;0.00;0.00;0.00;974.19;64.00;Fantasma-BK_18-FAN_1007-1017.csv
+Fantasma;BK_19;FAN;5;6;1007.00;1017.00;1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_19 - FAN (1007-1017);FAN;1007;1017;2027-02-01;2027-03-10;2027-02-27;2027-04-11;29.58;18.32;439.68;1197.88;139.00;Fantasma-BK_19-FAN_1007-1017.csv
+Fantasma;BK_20;FAN;7;14;1053.00;1059.00;1060;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_20 - FAN (1053-1059);FAN;1053;1059;2026-09-19;2026-12-12;2026-11-19;2026-12-31;66.91;59.99;635.86;1823.53;176.00;Fantasma-BK_20-FAN_1053-1059.csv
+Fantasma;BK_21;FAN;9;25;1059.00;1079.00;1060,1080;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_21 - FAN (1059-1079);FAN;1059;1079;2026-09-16;2026-12-06;2026-10-24;2026-12-30;34.63;53.27;1081.10;4576.87;424.00;Fantasma-BK_21-FAN_1059-1079.csv
+Fantasma;BK_22;FAN;7;16;1097.00;1113.00;1090,1100,1105;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_22 - FAN (1097-1113);FAN;1097;1113;2026-11-15;2027-03-04;2027-01-18;2027-03-29;57.47;60.46;648.66;2567.09;296.00;Fantasma-BK_22-FAN_1097-1113.csv
+Fantasma;BK_23;FAN;6;18;1103.00;1123.00;1100,1105,1125;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_23 - FAN (1103-1123);FAN;1103;1123;2026-11-15;2027-01-26;2026-12-31;2027-03-24;39.46;37.44;864.88;3998.76;496.00;Fantasma-BK_23-FAN_1103-1123.csv
+Fantasma;BK_25;FAN;18;0;;;;;;BK_25 - FAN (1160);FAN;;1160;2038-02-02;2038-04-06;2038-02-27;2038-04-30;28.56;80.49;2810.86;6194.32;2068.00;Fantasma-BK_25-FAN_1160.csv
+Fantasma;BK_26;FAN;12;0;;;;;;BK_26 - FAN (1160);FAN;;1160;2038-01-01;2038-04-06;2038-03-14;2038-05-15;85.86;60.32;1513.54;2829.19;383.00;Fantasma-BK_26-FAN_1160.csv
+Fantasma;BK_27;FAN;4;0;;;;;;BK_27 - FAN (1175);FAN;;1175;2038-01-01;2038-02-15;2038-05-01;2038-05-06;29.70;20.08;0.00;1577.41;158.00;Fantasma-BK_27-FAN_1175.csv
+Fantasma;BK_28;FAN-LE;3;0;;;;;;BK_28 - FAN (1112);FAN;;1112;2042-01-01;2042-06-23;2042-09-17;2042-10-04;173.25;0.00;0.00;4898.29;746.00;Fantasma-BK_28-FAN_1112.csv
+Fantasma;BK_99;LAU;1;0;;;;;;BK_99 - FAN (S/N);FAN;;;2026-09-01;2026-09-11;;;12.80;0.00;0.00;0.00;0.00;Fantasma-BK_99-FAN_S_N.csv
+Maqui;0;AURO,HELE,JPA,MAQC2,MAQC2-LE,MAQN,MILA,MILA-LE,PVOM,PVOM-LE,SMAQ2,SMAQ3,SMAQ3-LE,SMAQ3N,SMILA,SVAL1,VAL,VAL-LE;433;0;;;;;;0 - MILA (S/N);MILA;;;2030-01-01;2045-07-07;;;4254.12;2872.44;0.00;0.00;0.00;Maqui-0-MILA_S_N.csv
+Maqui;BK_5;MILA;30;36;1038.20;1066.20;1040,1060;Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_5 - MILA (1038-1066);MILA;1038;1066;2026-09-12;2045-01-27;2026-10-22;2045-02-04;105.11;172.22;4652.55;12032.06;1671.00;Maqui-BK_5-MILA_1038-1066.csv
+Maqui;BK_6;MILA;20;0;;;;;;BK_6 - MILA (1066);MILA;;1066;2030-01-01;2030-07-10;2030-07-13;2045-01-01;150.08;107.96;3330.65;7075.62;511.00;Maqui-BK_6-MILA_1066.csv
+Maqui;BK_7;MILA;3;26;965.40;977.60;960,975;Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_7 - MILA (965-978);MILA;965;978;2026-12-17;2027-03-17;2027-02-11;2027-04-09;125.57;5.99;432.28;5047.53;340.00;Maqui-BK_7-MILA_965-978.csv
+Maqui;BK_8;MILA;4;11;981.60;994.00;975,990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_8 - MILA (982-994);MILA;982;994;2027-02-11;2027-03-12;2027-03-07;2027-04-10;17.82;15.16;1081.10;1396.13;125.00;Maqui-BK_8-MILA_982-994.csv
+Maqui;BK_9;MILA;11;24;814.20;849.00;810,830,840;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Cantillana_31mayo2024.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,CAV_CIRCULAR_850_20220819_PRELIMINAR.00t;;BK_9 - MILA (814-849);MILA;814;849;2026-09-05;2026-12-14;2026-11-18;2027-01-03;87.60;45.58;2802.80;5813.72;755.00;Maqui-BK_9-MILA_814-849.csv
+Maqui;BK_10;MILA;14;0;;;;;;BK_10 - MILA (879);MILA;;879;2026-10-04;2045-01-21;2031-04-05;2045-01-02;228.84;43.96;1299.50;11033.01;1187.00;Maqui-BK_10-MILA_879.csv
+Maqui;BK_11;MAQC2;14;23;759.40;770.90;760,780;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Cantillana_31mayo2024.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_11 - MAQC2 (759-771);MAQC2;759;771;2027-02-01;2030-03-11;2027-03-17;2045-01-01;94.36;66.29;1731.26;3982.50;414.00;Maqui-BK_11-MAQC2_759-771.csv
+Maqui;BK_12;MAQC2,MAQN;40;49;844.20;908.30;840,870,900;Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;;BK_12 - MAQN (844-908);MAQN;844;908;2027-01-01;2030-03-26;2027-01-12;2045-01-01;52.97;209.24;7874.59;9703.04;1006.00;Maqui-BK_12-MAQN_844-908.csv
+Maqui;BK_14;SMAQ3N;11;16;746.20;756.20;740,760;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;;BK_14 - SMAQ3N (746-756);SMAQ3N;746;756;2027-04-14;2027-06-18;2027-05-09;2027-07-08;0.00;98.76;1513.54;2586.81;264.00;Maqui-BK_14-SMAQ3N_746-756.csv
+Maqui;BK_15;SMAQ3N;15;0;;;;;;BK_15 - SMAQ3N (812);SMAQ3N;;812;2045-02-11;2045-07-08;2045-05-16;2045-07-23;87.02;87.87;2162.20;3551.16;428.00;Maqui-BK_15-SMAQ3N_812.csv
+Maqui;BK_16;SMAQ3N,SMAQ3N-LE;12;0;;;;;;BK_16 - SMAQ3N (798);SMAQ3N;;798;2030-01-01;2030-06-06;2030-05-02;2030-06-21;85.95;83.23;1202.18;3440.61;474.00;Maqui-BK_16-SMAQ3N_798.csv
+Maqui;BK_17;MAQN;18;0;;;;;;BK_17 - MAQN (840);MAQN;;840;2030-01-01;2045-01-16;2030-02-17;2045-01-01;29.39;164.26;1959.37;7213.45;524.00;Maqui-BK_17-MAQN_840.csv
+Maqui;BK_18;MAQN-LE;15;0;;;;;;BK_18 - MAQN (1032);MAQN;;1032;2045-01-01;2045-06-16;2045-04-25;2045-12-12;223.70;62.43;2036.44;7379.99;796.00;Maqui-BK_18-MAQN_1032.csv
+Maqui;BK_19;MAQN-LE;2;0;;;;;;BK_19 - MAQN (798);MAQN;;798;2045-01-13;2045-03-14;2045-03-17;2045-03-21;0.00;60.26;0.00;1194.67;82.00;Maqui-BK_19-MAQN_798.csv
+Maqui;BK_20;MAQN,MAQN-LE;107;17;;;;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;;BK_20 - MAQN (1054);MAQN;;1054;2027-09-01;2045-02-07;2027-11-04;2029-04-08;971.05;420.86;12472.98;20333.12;3163.00;Maqui-BK_20-MAQN_1054.csv
+Maqui;BK_21;SMAQ3;17;0;;;;;;BK_21 - SMAQ3 (820);SMAQ3;;820;2026-09-01;2045-01-06;2026-09-21;2045-01-02;3.62;75.28;0.00;3816.48;291.00;Maqui-BK_21-SMAQ3_820.csv
+Maqui;BK_24;SMAQ3;8;7;829.50;853.60;830,840;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_24 - SMAQ3 (830-854);SMAQ3;830;854;2026-09-24;2026-11-17;2026-10-30;2045-01-02;80.40;43.42;432.44;3420.01;321.00;Maqui-BK_24-SMAQ3_830-854.csv
+Maqui;BK_25;MILA;12;14;668.00;677.00;670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_25 - MILA (668-677);MILA;668;677;2026-09-01;2027-01-16;2026-12-27;2027-01-31;116.69;45.35;1392.33;3697.50;404.00;Maqui-BK_25-MILA_668-677.csv
+Maqui;BK_26;MILA;25;40;656.00;677.00;650,670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_26 - MILA (656-677);MILA;656;677;2026-09-14;2027-07-21;2027-04-22;2027-09-14;296.33;108.95;1515.72;10424.65;625.00;Maqui-BK_26-MILA_656-677.csv
+Maqui;BK_27;MILA;25;0;;;;;;BK_27 - MILA (628);MILA;;628;2030-01-01;2045-02-25;2030-04-04;2030-09-13;87.70;201.13;3244.36;6994.42;704.00;Maqui-BK_27-MILA_628.csv
+Maqui;BK_28;MILA;56;1;;;;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_28 - MILA (802);MILA;;802;2027-09-01;2028-06-21;2027-12-31;2028-07-07;354.80;245.46;5701.07;14051.96;1076.00;Maqui-BK_28-MILA_802.csv
+Maqui;BK_30;MAQC2;8;4;931.60;956.40;940,955,960;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_Luis_Ricky_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t;;BK_30 - MAQC2 (932-956);MAQC2;932;956;2026-09-01;2026-09-20;2026-08-01;2045-01-01;4.64;35.12;2594.64;5794.98;700.00;Maqui-BK_30-MAQC2_932-956.csv
+Maqui;BK_31;MAQC2;8;11;1024.20;1036.60;1020,1040;Cav_Rafael_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t;;BK_31 - MAQC2 (1024-1037);MAQC2;1024;1037;2026-09-01;2026-10-01;2026-09-16;2026-10-13;42.79;31.23;1302.11;2653.53;237.00;Maqui-BK_31-MAQC2_1024-1037.csv
+Maqui;BK_32;MAQC2;0;16;839.50;853.60;830,840;Cav_Rafael_30noviembre2026.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_32 - MAQC2 (840-854);MAQC2;840;854;;;2026-11-25;2045-01-01;0.00;0.00;0.00;4291.98;436.00;Maqui-BK_32-MAQC2_840-854.csv
+Maqui;BK_33;MAQC2;0;4;839.50;845.50;830,840;Cav_Rafael_30noviembre2026.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t;;BK_33 - MAQC2 (840-846);MAQC2;840;846;;;2026-12-08;2026-12-11;0.00;0.00;0.00;926.51;96.00;Maqui-BK_33-MAQC2_840-846.csv
+Maqui;BK_34;SVAL1;12;0;;;;;;BK_34 - SVAL1 (1075);SVAL1;;1075;2030-01-01;2030-03-03;2030-03-06;2045-01-01;0.00;61.02;648.66;3881.70;329.00;Maqui-BK_34-SVAL1_1075.csv
+Maqui;BK_35;SVAL1,VAL;10;0;;;;;;BK_35 - VAL (1059);VAL;;1059;2030-01-01;2030-04-16;2030-04-13;2045-01-03;99.58;55.94;0.00;5598.60;568.00;Maqui-BK_35-VAL_1059.csv
+Maqui;BK_36;SVAL6;10;8;1015.00;1023.00;1020;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Valeria_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,Cav_Fantasma_30noviembre2026.00t;;BK_36 - SVAL6 (1015-1023);SVAL6;1015;1023;2026-11-01;2027-03-14;2027-03-17;2045-01-01;44.76;45.08;216.22;1588.32;133.00;Maqui-BK_36-SVAL6_1015-1023.csv
+Maqui;BK_37;SVAL1,VAL;23;0;;;;;;BK_37 - SVAL1 (968);SVAL1;;968;2030-01-01;2045-03-06;2030-05-30;2045-01-01;334.83;87.99;1513.54;3485.53;590.00;Maqui-BK_37-SVAL1_968.csv
+Maqui;BK_38;AURO;5;0;;;;;;BK_38 - AURO (1068);AURO;;1068;2030-01-01;2030-09-03;2030-08-04;2030-09-25;177.80;111.28;216.22;5726.59;740.00;Maqui-BK_38-AURO_1068.csv
+Maqui;BK_39;HELE;5;0;;;;;;BK_39 - HELE (1062);HELE;;1062;2030-02-05;2030-04-10;2030-04-13;2030-04-23;35.04;54.30;0.00;2935.35;234.00;Maqui-BK_39-HELE_1062.csv
+Maqui;BK_40;HELE;0;5;1006.00;1014.00;1000,1020;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Helena_31octubre2025.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Valeria_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,Cav_Helena_31diciembre2025.00t;;BK_40 - HELE (1006-1014);HELE;1006;1014;;;2027-05-01;2027-05-04;0.00;0.00;0.00;940.92;89.00;Maqui-BK_40-HELE_1006-1014.csv
+Maqui;BK_41;MAQC2,MAQC2-LE;6;16;759.40;770.90;760,780;Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t;;BK_41 - MAQC2 (759-771);MAQC2;759;771;2026-10-01;2026-11-15;2026-11-18;2045-01-02;27.47;14.74;0.00;5515.89;657.00;Maqui-BK_41-MAQC2_759-771.csv
+Maqui;BK_42;MAQC2;0;3;727.50;739.80;720,740;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Circular_31octubre2026.00t,Cav_Lissette_30noviembre2026.00t;;BK_42 - MAQC2 (728-740);MAQC2;728;740;;;2026-11-01;2026-11-02;0.00;0.00;0.00;1272.85;104.00;Maqui-BK_42-MAQC2_728-740.csv
+Maqui;BK_43;MAQN;7;12;830.20;840.20;830,840;Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t;;BK_43 - MAQN (830-840);MAQN;830;840;2027-04-15;2027-06-17;2027-05-18;2027-07-07;27.54;43.01;918.14;2657.02;251.00;Maqui-BK_43-MAQN_830-840.csv
+Maqui;BK_44;MAQC2;4;6;727.50;739.80;720,740;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t;;BK_44 - MAQC2 (728-740);MAQC2;728;740;2027-05-15;2027-06-16;2027-06-05;2027-06-25;16.96;13.52;671.61;1717.20;159.00;Maqui-BK_44-MAQC2_728-740.csv
+Maqui;BK_45;PVOM;2;4;767.00;780.00;760,780;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Valeria_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Lissette_30noviembre2026.00t;;BK_45 - PVOM (767-780);PVOM;767;780;2027-01-20;2027-02-15;2027-02-20;2027-02-27;25.87;0.00;0.00;2108.79;171.00;Maqui-BK_45-PVOM_767-780.csv
+Maqui;BK_46;MILA;8;24;857.30;870.30;870;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_46 - MILA (857-870);MILA;857;870;2027-09-01;2027-10-31;2027-10-06;2027-11-27;0.00;72.03;1514.63;7217.06;414.00;Maqui-BK_46-MILA_857-870.csv
+Maqui;BK_47;MILA;0;9;738.00;762.00;740,760;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_47 - MILA (738-762);MILA;738;762;;;2027-10-01;2027-10-12;0.00;0.00;0.00;3551.78;289.00;Maqui-BK_47-MILA_738-762.csv
+Maqui;BK_200;LPAT;15;0;;;;;;BK_200 - LPAT (S/N);LPAT;;;2027-11-01;2031-11-29;;;981.51;0.00;0.00;0.00;0.00;Maqui-BK_200-LPAT_S_N.csv
+Marisol;0;720,BAN1,BAN2,BAN4,CAN,LOR,MAR,PEQ;505;0;;;;;;0 - MAR (S/N);MAR;;;2026-09-01;2045-08-20;;;6278.89;2865.66;0.00;0.00;0.00;Marisol-0-MAR_S_N.csv
+Marisol;BK_7;PEQ;5;0;;;;;;BK_7 - PEQ (663);PEQ;;663;2028-05-01;2028-09-03;2028-10-17;2045-01-01;0.00;95.14;216.22;3246.04;220.00;Marisol-BK_7-PEQ_663.csv
+Marisol;BK_24;PEQ;7;0;;;;;;BK_24 - PEQ (624);PEQ;;624;2029-01-12;2029-05-06;2029-05-09;2029-05-22;18.98;129.98;0.00;3614.29;257.00;Marisol-BK_24-PEQ_624.csv
+Marisol;BK_25;PEQ;8;0;;;;;;BK_25 - PEQ (638);PEQ;;638;2028-10-14;2029-02-24;2028-11-16;2029-03-16;8.71;150.54;688.44;5218.54;436.00;Marisol-BK_25-PEQ_638.csv
+Marisol;BK_26;PEQ;22;0;;;;;;BK_26 - PEQ (652);PEQ;;652;2028-06-26;2029-01-01;2028-08-10;2029-01-26;78.73;191.59;2378.42;6559.65;728.00;Marisol-BK_26-PEQ_652.csv
+Marisol;BK_27;PEQ;15;14;687.00;697.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_27 - PEQ (687-697);PEQ;687;697;2026-09-01;2045-01-12;2026-09-12;2026-10-29;8.64;80.51;2594.64;3453.17;789.00;Marisol-BK_27-PEQ_687-697.csv
+Marisol;BK_28;PEQ;13;14;673.00;683.00;670,690;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_28 - PEQ (673-683);PEQ;673;683;2027-07-01;2027-12-21;2027-10-24;2028-01-05;146.14;117.71;1297.32;3565.62;490.00;Marisol-BK_28-PEQ_673-683.csv
+Marisol;BK_29;PEQ;24;0;;;;;;BK_29 - PEQ (669);PEQ;;669;2028-04-01;2028-09-26;2028-06-20;2045-01-01;70.61;193.20;3027.08;6085.27;713.00;Marisol-BK_29-PEQ_669.csv
+Marisol;BK_30;BAN1,BAN4,PEQ;0;26;686.00;697.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_30 - PEQ (686-697);PEQ;686;697;;;2027-07-10;2027-09-15;0.00;0.00;2200.49;3970.55;475.00;Marisol-BK_30-PEQ_686-697.csv
+Marisol;BK_31;BAN4;0;6;686.00;696.00;690,700;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_31 - BAN4 (686-696);BAN4;686;696;;;2027-08-01;2027-08-06;0.00;0.00;0.00;1465.40;120.00;Marisol-BK_31-BAN4_686-696.csv
+Marisol;BK_56;PEQ;0;19;747.00;753.00;740,760;Cav_Bandolera_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_56 - PEQ (747-753);PEQ;747;753;;;2027-07-31;2027-08-28;0.00;0.00;2810.86;1105.68;395.00;Marisol-BK_56-PEQ_747-753.csv
+Marisol;BK_57;PEQ;0;10;757.00;765.00;760;Cav_Bandolera_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_57 - PEQ (757-765);PEQ;757;765;;;2027-07-31;2027-08-24;0.00;0.00;1081.10;1200.58;253.00;Marisol-BK_57-PEQ_757-765.csv
+Marisol;BK_64;BAN2;0;16;817.00;827.00;810,830;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Circular_31octubre2026.00t;;BK_64 - BAN2 (817-827);BAN2;817;827;;;2027-09-13;2045-01-01;0.00;0.00;1782.65;2404.57;503.00;Marisol-BK_64-BAN2_817-827.csv
+Marisol;BK_70;LOR,PEQ;186;0;;;;;;BK_70 - LOR (652);LOR;;652;2026-09-14;2029-12-15;2028-07-12;2045-01-02;2642.26;686.95;19102.07;42743.55;5400.00;Marisol-BK_70-LOR_652.csv
+Marisol;BK_72;BAN1;0;7;887.00;899.00;900;Cav_Bandolera_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_72 - BAN1 (887-899);BAN1;887;899;;;2027-07-27;2027-08-19;0.00;0.00;432.17;1495.56;179.00;Marisol-BK_72-BAN1_887-899.csv
+Marisol;BK_90;LOR,MAR;3;56;651.57;673.25;650,670;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Peque_31agosto2026.00t,Cav_Lorena_31octubre2026.00t,Cav_Marisol_30noviembre2026.00t,Cav_Peque_30noviembre2026.00t;;BK_90 - MAR (652-673);MAR;652;673;2026-09-01;2030-09-28;2026-08-01;2026-12-03;53.72;0.00;0.00;31634.32;2527.00;Marisol-BK_90-MAR_652-673.csv
+Marisol;BK_115;PEQ;2;0;;;;;;BK_115 - PEQ (669);PEQ;;669;2027-10-03;2027-10-11;2045-01-01;2045-01-01;0.00;14.93;0.00;399.75;25.00;Marisol-BK_115-PEQ_669.csv
+Marisol;BK_1000;MAR-LE;32;0;;;;;;BK_1000 - MAR (620);MAR;;620;2027-12-20;2045-03-05;2028-08-27;2045-01-01;1179.11;148.23;5740.21;19576.71;4435.00;Marisol-BK_1000-MAR_620.csv
+Mina_Este;(SIN_BLOQUE);AURO,CIR,ESTRELLA,HGO,HLOS,HME,HMEN,HMES,KAR,LHMEN,LISI,LISIN,LISS,LUI4,MAN,MANDAN,PAN,PVOS,RAF,RAF2,RKY,SCIR3,SCIR4,SHGO,SIRAM,SMAN,SMRAF,SPVOS,SRAF,SVAL1,SVCI,VAL,VCI,VCN,VCS,VCS2;0;1135;741.80;1100.30;740,760,780,795,810,830,840,870,900,920,940,955,960,975,990,1000,1020,1040,1060,1080,1090,1100,1105;Cav_Berta_30noviembre2026.00t,Cav_HMTZ-1_31Julio2020.00t,Cav_HMTZ-1_31Junio2020.00t,Cav_La-Chascona_31marzo2024.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Aurora_30noviembre2026.00t,Cav_Bandolera_30noviembre2026.00t,Cav_Helena_31octubre2025.00t,Cav_JuanPablo_28febrero2025.00t,Cav_Manda_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_A_30noviembre2026.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PedroValencia_31octubre2025.00t,Cav_Valeria_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t,1_.00t,2_.00t,3_.00t,4_.00t,LISSETTE_990.00t,NP-CAV_AURORA_1000_20230705.00t,Cav_Cadena_30Junio2025.00t,Cav_Circular_31octubre2026.00t,Cav_HME_Halo_30septiembre2026.00t,Cav_Hugo_30noviembre2026.00t,Cav_Karina_Panchita_30noviembre2026.00t,Cav_Laurita_31enero2026.00t,Cav_Lissette_30noviembre2026.00t,Cav_Luis_Ricky_31octubre2026.00t,Cav_Paco_Lucas_30noviembre2026.00t,Cav_VCS_VCN_VCI_31octubre2026.00t,Cav_VetaCentral_30Sept21.00t,CAV_CIRCULAR_850_20220819_PRELIMINAR.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Helena_31diciembre2025.00t,Cav_Laurita_30noviembre2026.00t;;(SIN_BLOQUE) - VCS2 (742-1100);VCS2;742;1100;2026-09-28;2040-01-27;2024-11-01;2040-02-02;156.17;279.81;11136.42;70499.82;5360.00;
+Pataguas;BK_1;DLE;47;49;688.00;700.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_1 - DLE (688-700);DLE;688;700;2026-09-10;2027-06-07;2027-02-16;2045-01-07;205.89;272.71;6247.52;13647.96;1571.00;Pataguas-BK_1-DLE_688-700.csv
+Pataguas;BK_2;DLE,LPAN;23;27;704.00;716.00;700,720;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_2 - DLE (704-716);DLE;704;716;2026-09-10;2045-01-09;2026-10-08;2026-12-26;255.43;127.50;3027.08;5136.55;654.00;Pataguas-BK_2-DLE_704-716.csv
+Pataguas;BK_3;DLE;0;18;688.00;700.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_3 - DLE (688-700);DLE;688;700;;;2027-02-17;2027-03-25;0.00;0.00;2164.38;3574.92;743.00;Pataguas-BK_3-DLE_688-700.csv
+Pataguas;BK_4;DLE;36;57;672.00;684.00;670,690;;;BK_4 - DLE (672-684);DLE;672;684;2026-11-07;2045-01-09;2027-05-27;2027-12-06;259.63;277.83;5626.10;15311.23;1667.00;Pataguas-BK_4-DLE_672-684.csv
+Pataguas;BK_5;DLE;21;34;656.00;668.00;650,670;;;BK_5 - DLE (656-668);DLE;656;668;2027-02-23;2027-12-14;2027-08-25;2027-12-31;259.20;201.43;2595.73;10058.35;878.00;Pataguas-BK_5-DLE_656-668.csv
+Pataguas;BK_6;LPAN,SLPA;11;16;696.00;708.00;690,700;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_6 - SLPA (696-708);SLPA;696;708;2026-09-10;2026-12-09;2026-11-13;2026-12-30;57.13;48.50;1081.10;6124.19;625.00;Pataguas-BK_6-SLPA_696-708.csv
+Pataguas;BK_7;SLPA;7;0;;;;;;BK_7 - SLPA (770);SLPA;;770;2027-11-01;2028-02-16;2028-01-21;2028-02-27;111.82;31.26;1297.37;2631.67;288.00;Pataguas-BK_7-SLPA_770.csv
+Pataguas;BK_8;LPAN;61;0;;;;;;BK_8 - LPAN (840);LPAN;;840;2027-10-01;2028-09-12;2028-04-14;2028-10-16;478.35;297.10;7351.48;17261.37;1817.00;Pataguas-BK_8-LPAN_840.csv
+Pataguas;BK_10;LPAN;7;0;;;;;;BK_10 - DLE (748);DLE;;748;2031-01-01;2031-03-18;2031-02-10;2031-04-02;118.47;50.03;862.13;3867.50;323.00;Pataguas-BK_10-DLE_748.csv
+Pataguas;BK_13;DALEX;37;0;;;;;;BK_13 - DALEX (812);DALEX;;812;2026-11-01;2028-03-11;2028-01-10;2045-01-01;798.28;237.58;4540.62;4961.92;1099.00;Pataguas-BK_13-DALEX_812.csv
+Pataguas;BK_14;DALEX;5;0;;;;;;BK_14 - DALEX (800);DALEX;;800;2028-02-17;2028-03-25;2028-03-10;2028-04-02;0.00;36.53;876.37;1831.03;172.00;Pataguas-BK_14-DALEX_800.csv
+Pataguas;BK_15;CUC,DALEX;39;7;;;;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_15 - CUC (812);CUC;;812;2027-09-05;2028-02-17;2027-12-15;2045-01-01;254.73;216.17;4544.98;7178.57;751.00;Pataguas-BK_15-CUC_812.csv
+Pataguas;BK_16;CUC;19;0;;;;;;BK_16 - CUC (812);CUC;;812;2027-12-31;2028-03-24;2028-01-13;2028-04-20;26.89;111.19;3418.45;5728.04;827.00;Pataguas-BK_16-CUC_812.csv
+Pataguas;BK_17;DALEX;12;3;;;;;;BK_17 - DALEX (832);DALEX;;832;2027-07-15;2028-02-05;2027-12-20;2028-02-21;220.36;104.24;2162.20;4481.50;779.00;Pataguas-BK_17-DALEX_832.csv
+Pataguas;BK_18;CUC;6;0;;;;;;BK_18 - CUC (832);CUC;;832;2027-12-11;2028-01-29;2028-01-05;2028-02-06;0.00;49.96;867.01;1449.70;256.00;Pataguas-BK_18-CUC_832.csv
+Pataguas;BK_19;CUC;8;1;;;;;;BK_19 - CUC (820);CUC;;820;2027-11-21;2028-03-13;2027-12-28;2028-05-03;0.00;129.12;1297.32;3234.29;479.00;Pataguas-BK_19-CUC_820.csv
+Pataguas;BK_20;CUC;2;0;;;;;;BK_20 - CUC (820);CUC;;820;2028-01-02;2028-02-01;2028-04-20;2028-04-22;11.59;19.99;0.00;827.02;60.00;Pataguas-BK_20-CUC_820.csv
+Pataguas;BK_21;CUC;3;0;;;;;;BK_21 - CUC (840);CUC;;840;2028-03-17;2045-01-10;2028-05-18;2028-05-23;40.93;40.06;0.00;1536.60;228.00;Pataguas-BK_21-CUC_840.csv
+Pataguas;BK_22;DALEX;6;0;;;;;;BK_22 - DALEX (840);DALEX;;840;2027-12-01;2045-01-07;2028-06-04;2028-06-07;185.57;61.13;0.00;1053.45;114.00;Pataguas-BK_22-DALEX_840.csv
+Pataguas;BK_23;DALEX;6;0;;;;;;BK_23 - DALEX (784);DALEX;;784;2028-05-11;2028-09-05;2028-08-06;2028-09-13;0.00;116.59;432.44;1825.54;222.00;Pataguas-BK_23-DALEX_784.csv
+Pataguas;BK_24;CUC,DALEX;16;0;;;;;;BK_24 - CUC (784);CUC;;784;2027-12-27;2045-01-07;2028-06-21;2028-08-05;248.50;85.58;1297.31;3616.92;310.00;Pataguas-BK_24-CUC_784.csv
+Pataguas;BK_25;CUC;5;0;;;;;;BK_25 - CUC (784);CUC;;784;2028-05-04;2028-07-03;2028-06-18;2028-09-14;0.00;60.57;648.66;1897.20;225.00;Pataguas-BK_25-CUC_784.csv
+Pataguas;BK_26;CUC;6;0;;;;;;BK_26 - CUC (784);CUC;;784;2028-07-05;2028-08-30;2028-07-25;2045-01-01;11.62;45.41;867.06;2459.18;120.00;Pataguas-BK_26-CUC_784.csv
+Pataguas;BK_27;DALEX;8;0;;;;;;BK_27 - DALEX (784);DALEX;;784;2028-04-10;2028-06-25;2028-05-16;2028-07-09;0.00;75.99;1300.59;3625.13;338.00;Pataguas-BK_27-DALEX_784.csv
+Pataguas;BK_28;DALEX;6;0;;;;;;BK_28 - DALEX (784);DALEX;;784;2028-04-05;2028-05-05;2028-04-10;2028-12-05;0.00;30.13;1349.02;1234.66;179.00;Pataguas-BK_28-DALEX_784.csv
+Pataguas;BK_29;DALEX;8;0;;;;;;BK_29 - DALEX (768);DALEX;;768;2028-03-10;2028-11-17;2028-11-20;2028-11-26;248.02;116.98;0.00;2057.06;163.00;Pataguas-BK_29-DALEX_768.csv
+Pataguas;BK_30;DALEX;7;0;;;;;;BK_30 - DALEX (768);DALEX;;768;2028-06-23;2045-01-06;2028-06-29;2045-01-06;0.00;35.50;1616.54;3899.42;446.00;Pataguas-BK_30-DALEX_768.csv
+Pataguas;BK_31;DALEX;8;0;;;;;;BK_31 - DALEX (768);DALEX;;768;2028-07-09;2028-09-07;2028-08-18;2028-09-17;0.00;65.39;1083.27;2234.78;258.00;Pataguas-BK_31-DALEX_768.csv
+Pataguas;BK_32;CUC;2;0;;;;;;BK_32 - CUC (768);CUC;;768;2028-08-13;2028-10-20;2028-10-23;2028-10-31;31.87;44.50;0.00;2899.37;108.00;Pataguas-BK_32-CUC_768.csv
+Pataguas;BK_33;DALEX;29;0;;;;;;BK_33 - DALEX (752);DALEX;;752;2028-05-27;2029-02-28;2028-11-18;2029-05-23;231.60;161.24;4942.03;11990.43;1467.00;Pataguas-BK_33-DALEX_752.csv
+Pataguas;BK_34;DALEX;9;0;;;;;;BK_34 - DALEX (752);DALEX;;752;2029-01-31;2029-04-06;2029-02-19;2029-04-19;19.17;50.62;1513.54;3479.15;381.00;Pataguas-BK_34-DALEX_752.csv
+Pataguas;BK_35;DALEX;11;0;;;;;;BK_35 - DALEX (752);DALEX;;752;2028-12-28;2029-04-02;2029-02-15;2029-04-12;0.00;94.69;2170.51;2371.67;470.00;Pataguas-BK_35-DALEX_752.csv
+Pataguas;BK_36;DALEX;10;0;;;;;;BK_36 - DALEX (752);DALEX;;752;2028-09-23;2028-12-28;2029-04-12;2045-01-01;0.00;96.54;1675.22;4130.16;453.00;Pataguas-BK_36-DALEX_752.csv
+Pataguas;BK_37;DALEX;30;0;;;;;;BK_37 - DALEX (736);DALEX;;736;2028-08-12;2029-07-02;2029-02-23;2029-08-29;225.13;202.13;4321.86;19053.91;2749.00;Pataguas-BK_37-DALEX_736.csv
+Pataguas;BK_38;DALEX;9;0;;;;;;BK_38 - DALEX (736);DALEX;;736;2028-11-13;2029-03-13;2028-12-02;2029-09-11;39.15;60.41;1641.19;4689.58;414.00;Pataguas-BK_38-DALEX_736.csv
+Pataguas;BK_39;DALEX;14;0;;;;;;BK_39 - DALEX (736);DALEX;;736;2028-12-08;2029-04-04;2029-02-08;2029-06-21;0.00;117.11;2406.40;4771.03;482.00;Pataguas-BK_39-DALEX_736.csv
+Pataguas;BK_40;DALEX;2;0;;;;;;BK_40 - DALEX (736);DALEX;;736;2029-04-04;2029-05-31;2029-06-03;2029-06-08;44.28;25.29;0.00;1650.82;157.00;Pataguas-BK_40-DALEX_736.csv
+Pataguas;BK_41;DALEX;22;0;;;;;;BK_41 - DALEX (720);DALEX;;720;2028-10-28;2029-11-15;2029-11-18;2045-01-01;213.00;270.09;2067.34;7478.55;780.00;Pataguas-BK_41-DALEX_720.csv
+Pataguas;BK_42;DALEX;1;0;;;;;;BK_42 - DALEX (720);DALEX;;720;2029-02-21;2029-06-19;2029-06-22;2029-06-28;0.00;117.41;0.00;2350.45;191.00;Pataguas-BK_42-DALEX_720.csv
+Pataguas;BK_43;SLPA;5;0;;;;;;BK_43 - SLPA (756);SLPA;;756;2027-10-11;2028-01-23;2028-01-12;2028-01-31;129.87;20.53;648.66;2000.94;263.00;Pataguas-BK_43-SLPA_756.csv
+Pataguas;BK_48;LPAN;1;0;;;;;;BK_48 - LPAN (840);LPAN;;840;2045-01-01;2045-01-15;2045-01-01;2045-01-01;22.16;0.00;0.00;550.25;69.00;Pataguas-BK_48-LPAN_840.csv
+Pataguas;BK_49;SLPA;6;0;;;;;;BK_49 - SLPA (880);SLPA;;880;2045-01-01;2045-02-08;2045-01-28;2045-02-15;31.17;26.32;0.00;2095.83;162.00;Pataguas-BK_49-SLPA_880.csv
+Pataguas;BK_50;SLPA;7;9;920.00;932.00;920,940;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_50 - SLPA (920-932);SLPA;920;932;2027-08-01;2027-09-18;2027-09-21;2027-09-28;32.68;29.35;648.66;2410.87;392.00;Pataguas-BK_50-SLPA_920-932.csv
+Pataguas;BK_51;DLE;4;6;920.00;932.00;920,940;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_51 - DLE (920-932);DLE;920;932;2027-08-01;2027-09-05;2027-08-26;2027-09-13;27.46;15.53;648.66;1083.54;223.00;Pataguas-BK_51-DLE_920-932.csv
+Pataguas;BK_52;SLPA;4;0;;;;;;BK_52 - SLPA (996);SLPA;;996;2045-01-01;2045-02-07;2045-01-01;2045-02-11;0.00;37.19;648.66;1255.96;146.00;Pataguas-BK_52-SLPA_996.csv
+Pataguas;BK_53;SLPA;30;0;;;;;;BK_53 - SLPA (1044);SLPA;;1044;2027-11-01;2030-01-19;2028-02-21;2030-02-15;303.59;133.33;1297.32;3007.27;545.00;Pataguas-BK_53-SLPA_1044.csv
+Pataguas;BK_55;DLE;7;0;;;;;;BK_55 - DLE (1044);DLE;;1044;2028-06-07;2028-07-20;2028-07-23;2028-08-02;9.05;55.49;647.90;3464.43;349.00;Pataguas-BK_55-DLE_1044.csv
+Pataguas;BK_56;SDLE;10;0;;;;;;BK_56 - SDLE (1044);SDLE;;1044;2028-02-16;2028-05-23;2028-03-23;2028-08-25;43.84;65.74;1513.54;5111.09;525.00;Pataguas-BK_56-SDLE_1044.csv
+Pataguas;BK_57;DLE;2;0;;;;;;BK_57 - DLE (1044);DLE;;1044;2028-06-22;2028-07-28;2028-07-31;2028-08-05;12.34;25.35;1088.54;1914.51;258.00;Pataguas-BK_57-DLE_1044.csv
+Pataguas;BK_58;SDLE;2;0;;;;;;BK_58 - SDLE (1060);SDLE;;1060;2028-05-01;2028-08-05;2028-08-15;2028-08-27;35.71;70.28;0.00;2721.30;210.00;Pataguas-BK_58-SDLE_1060.csv
+Pataguas;BK_60;DLE;7;0;;;;;;BK_60 - DLE (879);DLE;;879;2045-01-01;2045-02-20;2045-02-23;2045-02-27;32.04;32.13;1081.10;1461.95;173.00;Pataguas-BK_60-DLE_879.csv
+Pataguas;BK_61;DLE;9;15;828.00;841.00;830,840;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_61 - DLE (828-841);DLE;828;841;2027-10-01;2027-12-17;2027-12-20;2027-12-29;44.97;45.98;0.00;2940.96;254.00;Pataguas-BK_61-DLE_828-841.csv
+Pataguas;BK_62;SLPA;13;24;784.00;800.00;780,795,810;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_62 - SLPA (784-800);SLPA;784;800;2026-11-01;2027-01-30;2026-12-30;2027-02-17;61.30;76.23;0.00;7377.40;566.00;Pataguas-BK_62-SLPA_784-800.csv
+Pataguas;BK_63;DLE;22;44;828.00;854.00;830,840;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_63 - DLE (828-854);DLE;828;854;2027-06-10;2027-10-09;2027-08-04;2045-01-01;179.16;103.73;3459.52;9092.24;820.00;Pataguas-BK_63-DLE_828-854.csv
+Pataguas;BK_64;DLE;13;37;854.00;879.30;870;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_64 - DLE (854-879);DLE;854;879;2027-07-01;2027-11-14;2027-09-24;2028-01-16;112.37;59.46;2544.37;7023.30;766.00;Pataguas-BK_64-DLE_854-879.csv
+Pataguas;BK_65;DLE;11;6;891.30;900.00;900;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_65 - DLE (891-900);DLE;891;900;2027-09-01;2028-01-04;2027-11-28;2028-01-17;119.46;66.30;2608.28;5765.72;652.00;Pataguas-BK_65-DLE_891-900.csv
+Pataguas;BK_103;DLE;2;5;936.00;948.00;940,955;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_103 - DLE (936-948);DLE;936;948;2045-01-01;2045-01-08;2027-09-05;2027-09-14;23.12;0.00;0.00;1837.37;210.00;Pataguas-BK_103-DLE_936-948.csv
+Pataguas;BK_105;SLPA;0;6;;;;Cav_Queseria_Pataguas_Donleopoldo_31octubre2026.00t;;BK_105 - SLPA (1028);SLPA;;1028;;;2027-12-03;2030-02-03;0.00;0.00;1513.54;1708.66;244.00;Pataguas-BK_105-SLPA_1028.csv
+Pataguas;BK_109;SLPA;2;0;;;;;;BK_109 - SLPA (810);SLPA;;810;2031-01-01;2031-01-11;2031-01-06;2031-01-15;0.00;10.37;535.99;414.56;70.00;Pataguas-BK_109-SLPA_810.csv
+Pataguas;(SIN_BLOQUE);DLE;4;0;;;;;;(SIN_BLOQUE) - DLE (S/N);DLE;;;2045-01-01;2045-01-11;;;18.12;8.34;0.00;0.00;0.00;
+Peumo;0;CEN1,CEN2,CIP,ESP1,FER,FHALL,GAS,HALL1,HALL1-LE,LPOL,LPOL-LE,MEG,PEU,PEU-LE,POL1,SESP1,SESP3,SESP4,SESP7,SHALL3;296;0;;;;;;0 - LPOL (S/N);LPOL;;;2027-05-01;2045-05-09;;;2927.05;1635.11;0.00;0.00;0.00;Peumo-0-LPOL_S_N.csv
+Peumo;BK_1;POL3;97;0;;;;;;BK_1 - POL3 (816);POL3;;816;2030-01-01;2031-05-14;2030-04-11;2031-06-03;661.80;585.74;13197.06;31315.15;3208.00;Peumo-BK_1-POL3_816.csv
+Peumo;BK_2;POL3;14;0;;;;;;BK_2 - POL3 (816);POL3;;816;2030-04-16;2030-10-18;2030-05-06;2030-11-16;0.00;90.24;1513.54;3240.62;370.00;Peumo-BK_2-POL3_816.csv
+Peumo;BK_3;GAS;7;0;;;;;;BK_3 - GAS (947);GAS;;947;2026-09-01;2026-09-18;2026-08-01;2045-01-01;0.00;30.32;1945.98;8894.42;821.00;Peumo-BK_3-GAS_947.csv
+Peumo;BK_4;DOM;12;8;960.70;982.50;955,960,975,990;Cav_Rafael_30noviembre2026.00t,Cav_Dominique_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_4 - DOM (961-982);DOM;961;982;2026-09-01;2045-01-06;2026-08-01;2045-01-01;0.00;99.94;2594.64;10170.67;1042.00;Peumo-BK_4-DOM_961-982.csv
+Peumo;BK_5;SESP3;4;3;959.30;967.00;955,960,975;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_5 - SESP3 (959-967);SESP3;959;967;2026-09-01;2026-09-20;2026-08-01;2026-10-04;0.00;19.29;1945.98;2630.75;553.00;Peumo-BK_5-SESP3_959-967.csv
+Peumo;BK_6;CIP;19;39;950.80;966.80;955,960,975;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_6 - CIP (951-967);CIP;951;967;2026-09-01;2027-01-30;2026-10-25;2045-01-01;69.26;146.48;3533.48;5304.74;787.00;Peumo-BK_6-CIP_951-967.csv
+Peumo;BK_8;HALL1;0;14;1039.00;1057.00;1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_8 - HALL1 (1039-1057);HALL1;1039;1057;;;2026-10-10;2026-10-23;0.00;0.00;0.00;3904.94;254.00;Peumo-BK_8-HALL1_1039-1057.csv
+Peumo;BK_9;HALL1,HALL9;7;10;1070.50;1085.50;1080,1090;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_9 - HALL1 (1070-1086);HALL1;1070;1086;2026-10-08;2045-01-08;2026-10-21;2045-01-02;74.96;33.74;430.81;4869.78;775.00;Peumo-BK_9-HALL1_1070-1086.csv
+Peumo;BK_10;FHALL;5;11;891.70;913.70;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_10 - FHALL (892-914);FHALL;892;914;2027-06-01;2027-07-17;2027-07-10;2027-07-30;45.64;20.17;648.66;2920.94;216.00;Peumo-BK_10-FHALL_892-914.csv
+Peumo;BK_11;FHALL;8;14;960.90;987.00;955,960,975,990;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_11 - FHALL (961-987);FHALL;961;987;2027-02-01;2027-02-23;2027-02-09;2027-03-27;10.06;33.31;864.88;3056.31;258.00;Peumo-BK_11-FHALL_961-987.csv
+Peumo;BK_12;CENS;11;23;987.00;999.30;990,1000;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_12 - CENS (987-999);CENS;987;999;2026-11-01;2027-03-18;2027-02-16;2027-04-05;43.28;148.37;916.18;6819.01;629.00;Peumo-BK_12-CENS_987-999.csv
+Peumo;BK_13;PEU,SPEU;3;8;926.40;950.10;920,940,955,960;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t;;BK_13 - SPEU (926-950);SPEU;926;950;2027-01-10;2027-03-13;2027-03-16;2027-03-27;37.10;20.97;0.00;3504.57;250.00;Peumo-BK_13-SPEU_926-950.csv
+Peumo;BK_14;PEU,SPEU;0;12;954.10;960.10;955,960;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_14 - PEU (954-960);PEU;954;960;;;2027-07-22;2027-07-31;0.00;0.00;0.00;2822.53;225.00;Peumo-BK_14-PEU_954-960.csv
+Peumo;BK_15;MEG;5;7;914.00;922.60;920;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t;;BK_15 - MEG (914-923);MEG;914;923;2027-05-01;2027-05-22;2027-05-10;2027-08-01;0.00;28.17;648.66;1541.72;129.00;Peumo-BK_15-MEG_914-923.csv
+Peumo;BK_16;PEU;8;13;914.40;922.40;920;Cav_Rafael_30noviembre2026.00t,Cav_Espino&Cipres_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_16 - PEU (914-922);PEU;914;922;2027-05-22;2027-07-15;2027-06-28;2027-07-27;40.99;50.51;864.88;2674.67;235.00;Peumo-BK_16-PEU_914-922.csv
+Peumo;BK_17;PEU;3;0;;;;;;BK_17 - PEU (950);PEU;;950;2030-01-01;2030-06-09;2030-04-22;2030-07-11;76.12;81.11;0.00;10286.49;806.00;Peumo-BK_17-PEU_950.csv
+Peumo;BK_18;CIP;8;0;;;;;;BK_18 - CIP (923);CIP;;923;2030-06-01;2030-07-25;2030-07-26;2030-08-01;49.09;49.09;0.00;1649.06;169.00;Peumo-BK_18-CIP_923.csv
+Peumo;BK_19;CIP;7;0;;;;;;BK_19 - CIP (923);CIP;;923;2030-08-01;2030-09-21;2030-09-24;2030-09-28;48.70;30.83;0.00;1251.83;125.00;Peumo-BK_19-CIP_923.csv
+Peumo;BK_20;CIP,SESP3;4;0;;;;;;BK_20 - SESP3 (907);SESP3;;907;2030-05-01;2030-07-19;2030-08-03;2030-08-07;46.65;38.05;0.00;1126.46;114.00;Peumo-BK_20-SESP3_907.csv
+Peumo;BK_21;CIP;16;0;;;;;;BK_21 - CIP (907);CIP;;907;2030-05-27;2030-07-23;2030-06-16;2030-08-03;21.50;77.12;2432.64;2329.71;426.00;Peumo-BK_21-CIP_907.csv
+Peumo;BK_22;POL1;9;0;;;;;;BK_22 - POL1 (946);POL1;;946;2030-01-01;2030-05-04;2030-04-24;2045-01-01;90.44;35.07;1729.76;3104.14;519.00;Peumo-BK_22-POL1_946.csv
+Peumo;BK_23;LPOL,POL1;2;9;897.00;908.20;900;Cav_Rafael_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_23 - POL1 (897-908);POL1;897;908;2027-04-01;2027-05-12;2027-05-24;2027-05-31;34.56;4.64;0.00;2011.47;188.00;Peumo-BK_23-POL1_897-908.csv
+Peumo;BK_24;PEU;8;23;1113.40;1164.00;1105,1125,1145,1165;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_24 - PEU (1113-1164);PEU;1113;1164;2027-03-20;2027-05-02;2027-04-20;2027-05-28;24.57;53.76;432.44;6885.61;498.00;Peumo-BK_24-PEU_1113-1164.csv
+Peumo;BK_25;HALL1;9;38;1157.50;1179.50;1165,1185;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_25 - HALL1 (1158-1180);HALL1;1158;1180;2027-04-22;2027-06-29;2027-06-13;2027-08-10;102.62;122.00;3027.07;7335.43;582.00;Peumo-BK_25-HALL1_1158-1180.csv
+Peumo;BK_26;HALL1;3;7;1142.00;1153.50;1145;Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t;;BK_26 - HALL1 (1142-1154);HALL1;1142;1154;2027-09-15;2027-10-13;2027-10-16;2027-10-20;22.55;20.02;0.00;1263.73;77.00;Peumo-BK_26-HALL1_1142-1154.csv
+Peumo;BK_27;HALL1;2;0;;;;;;BK_27 - HALL1 (1125);HALL1;;1125;2030-01-01;2030-02-05;2030-04-09;2030-04-15;66.12;0.00;0.00;1701.03;229.00;Peumo-BK_27-HALL1_1125.csv
+Peumo;BK_28;HALL9,HALL9-LE;7;0;;;;;;BK_28 - HALL9 (1125);HALL9;;1125;2030-02-02;2030-03-31;2030-03-25;2030-04-09;42.94;59.38;216.22;1766.50;222.00;Peumo-BK_28-HALL9_1125.csv
+Peumo;BK_29;TEA;9;16;961.00;975.50;955,960,975;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Gasparin_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_29 - TEA (961-976);TEA;961;976;2027-04-01;2027-06-15;2027-06-18;2027-07-01;56.73;40.52;0.00;3662.76;299.00;Peumo-BK_29-TEA_961-976.csv
+Peumo;BK_30;DOM;6;12;1013.90;1027.20;1020;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_30 - DOM (1014-1027);DOM;1014;1027;2026-12-05;2027-01-29;2027-02-01;2027-02-09;31.46;30.03;0.00;2309.86;193.00;Peumo-BK_30-DOM_1014-1027.csv
+Peumo;BK_31;POL1;1;12;997.30;1019.90;990,1000,1020;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_31 - POL1 (997-1020);POL1;997;1020;2027-02-09;2027-02-16;2027-02-19;2027-02-28;0.00;6.73;0.00;2644.78;234.00;Peumo-BK_31-POL1_997-1020.csv
+Peumo;BK_32;FHALL;31;0;;;;;;BK_32 - FHALL (838);FHALL;;838;2030-01-01;2030-05-14;2030-01-24;2030-05-31;107.75;130.29;5262.53;7086.03;872.00;Peumo-BK_32-FHALL_838.csv
+Peumo;BK_33;PEU;5;0;;;;;;BK_33 - PEU (937);PEU;;937;2030-01-01;2030-03-10;2030-03-05;2030-03-20;119.95;15.25;648.33;2605.51;342.00;Peumo-BK_33-PEU_937.csv
+Peumo;BK_34;SCENS;8;13;921.00;927.00;920;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_34 - SCENS (921-927);SCENS;921;927;2027-06-15;2027-08-06;2027-07-07;2027-08-16;0.00;52.97;1309.82;2083.57;272.00;Peumo-BK_34-SCENS_921-927.csv
+Peumo;BK_35;CEN2;10;15;915.50;923.50;920;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_35 - CEN2 (916-924);CEN2;916;924;2027-05-01;2027-08-13;2027-07-21;2027-09-02;106.33;99.73;1285.74;5736.35;681.00;Peumo-BK_35-CEN2_916-924.csv
+Peumo;BK_36;CEN2;13;0;;;;;;BK_36 - CEN2 (948);CEN2;;948;2030-01-01;2045-02-15;2030-06-19;2045-02-27;186.82;74.19;2274.75;4773.60;570.00;Peumo-BK_36-CEN2_948.csv
+Peumo;BK_37;CEN2;2;0;;;;;;BK_37 - CEN2 (1014);CEN2;;1014;2030-01-01;2030-03-24;2030-03-27;2030-04-10;74.27;5.93;0.00;4422.17;564.00;Peumo-BK_37-CEN2_1014.csv
+Peumo;BK_39;LOB,LOB-LE;18;55;911.50;983.50;920,940,955,960,975,990;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_39 - LOB (912-984);LOB;912;984;2027-04-01;2030-04-24;2027-05-13;2045-01-17;15.12;174.13;1082.19;17742.04;1342.00;Peumo-BK_39-LOB_912-984.csv
+Peumo;BK_40;TEA;0;13;1050.50;1057.30;1060;Cav_Berta_30noviembre2026.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_40 - TEA (1050-1057);TEA;1050;1057;;;2027-05-16;2027-05-25;0.00;0.00;0.00;2857.65;202.00;Peumo-BK_40-TEA_1050-1057.csv
+Peumo;BK_41;MEG;4;0;;;;;;BK_41 - MEG (923);MEG;;923;2030-01-01;2030-03-24;2045-01-01;2045-01-11;60.12;25.12;0.00;3019.28;221.00;Peumo-BK_41-MEG_923.csv
+Peumo;BK_42;PEUS;15;20;890.70;912.80;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_42 - PEUS (891-913);PEUS;891;913;2027-02-01;2027-03-07;2027-04-16;2027-04-28;0.00;76.71;0.00;3459.05;203.00;Peumo-BK_42-PEUS_891-913.csv
+Peumo;BK_43;FHALL;11;20;891.70;902.10;900;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_43 - FHALL (892-902);FHALL;892;902;2027-02-10;2027-04-09;2027-03-02;2040-01-02;0.00;70.24;2164.38;5953.28;549.00;Peumo-BK_43-FHALL_892-902.csv
+Peumo;BK_50;FHALL;1;14;891.70;923.70;900,920;Cav_Rafael_30noviembre2026.00t,Cav_Dominique_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_50 - FHALL (892-924);FHALL;892;924;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_51;PEU;0;8;1080.00;1086.80;1080,1090;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_51 - PEU (1080-1087);PEU;1080;1087;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_52;PEU;1;9;995.00;1007.00;990,1000;Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Espino&Cipres_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t;;BK_52 - PEU (995-1007);PEU;995;1007;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_53;CEN1;2;3;1010.30;1016.70;1020;Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_53 - CEN1 (1010-1017);CEN1;1010;1017;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_54;CEN2;2;4;1003.30;1013.80;1000,1020;Cav_Centenario_30septiembre2026.00t,Cav_Peumo_31octubre2026.00t;;BK_54 - CEN2 (1003-1014);CEN2;1003;1014;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_56;TEA;1;3;979.50;987.50;975,990;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_56 - TEA (980-988);TEA;980;988;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_57;FHALL;0;5;1022.70;1034.20;1020,1040;Cav_Rafael_30noviembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t;;BK_57 - FHALL (1023-1034);FHALL;1023;1034;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_58;CEN2,FER;1;7;1017.80;1050.70;1020,1040,1060;Cav_Berta_30noviembre2026.00t,Cav_Lo-Prat_30noviembre2026.00t,Cav_Marilyn_30noviembre2025.00t,Cav_Millenium_PVO_30noviembre2026.00t,Cav_Rafael_30noviembre2026.00t,Cav_Centenario_30septiembre2026.00t,Cav_Falla&Hallazgo_30noviembre2026.00t,Cav_Fantasma_30noviembre2026.00t,Cav_Fernanda_31agosto2026.00t,Cav_Peumo_31octubre2026.00t,Cav_Polvorin_Lazo_Flor_30noviembre2026.00t,Cav_Tea_30septiembre2024.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_58 - CEN2 (1018-1051);CEN2;1018;1051;;;;;0.00;0.00;0.00;0.00;0.00;
+Peumo;BK_99;HALL1;3;0;;;;;;BK_99 - HALL1 (S/N);HALL1;;;2026-09-01;2026-09-17;;;38.70;0.00;0.00;0.00;0.00;Peumo-BK_99-HALL1_S_N.csv
+PVSur;BK_1;CHARRA;3;11;861.00;873.00;870;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_1 - CHARRA (861-873);CHARRA;861;873;2027-09-01;2027-11-17;2027-11-20;2027-11-29;35.80;55.07;0.00;2688.29;215.00;PVSur-BK_1-CHARRA_861-873.csv
+PVSur;BK_2;PVS1;3;6;825.00;837.00;830,840;Cav_Los_Patos_840_30Abril2021.00t,Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PVS_31octubre2026.00t,Cav_Marisol_30noviembre2026.00t;;BK_2 - PVS1 (825-837);PVS1;825;837;2027-09-01;2027-11-03;2027-11-06;2027-11-14;37.65;31.17;0.00;2365.14;164.00;PVSur-BK_2-PVS1_825-837.csv
+PVSur;BK_3;SPVS15,SPVS28;4;11;911.00;921.00;920;Cav_Maqui_Clavo_Mila_B_30noviembre2026.00t,Cav_PVS_31octubre2026.00t,Cav_PedroValencia_31octubre2025.00t;;BK_3 - SPVS28 (911-921);SPVS28;911;921;2027-09-20;2027-11-10;2027-11-20;2027-11-28;45.92;0.00;0.00;2537.72;256.00;PVSur-BK_3-SPVS28_911-921.csv
+PVSur;BK_4;SPVS15;9;0;;;;;;BK_4 - SPVS15 (907);SPVS15;;907;2030-01-01;2030-06-11;2030-03-21;2030-06-30;67.42;96.46;648.58;4598.49;451.00;PVSur-BK_4-SPVS15_907.csv
+PVSur;BK_5;PVS1;11;0;;;;;;BK_5 - PVS1 (893);PVS1;;893;2030-01-01;2030-05-27;2030-05-02;2030-10-09;130.29;60.01;1398.71;3628.80;483.00;PVSur-BK_5-PVS1_893.csv
+PVSur;BK_6;PVS1,SPVS1;5;0;;;;;;BK_6 - SPVS1 (921);SPVS1;;921;2030-04-12;2030-06-25;2030-06-27;2030-07-06;122.91;15.36;1293.86;2692.25;372.00;PVSur-BK_6-SPVS1_921.csv
+PVSur;BK_7;SPVS1;16;0;;;;;;BK_7 - SPVS1 (893);SPVS1;;893;2030-03-30;2030-07-12;2030-07-15;2030-10-08;70.52;75.49;0.00;5470.74;769.00;PVSur-BK_7-SPVS1_893.csv
+PVSur;BK_8;SPVS15;3;0;;;;;;BK_8 - SPVS15 (893);SPVS15;;893;2030-05-18;2030-07-23;2030-09-19;2030-10-01;20.23;50.43;0.00;3833.19;295.00;PVSur-BK_8-SPVS15_893.csv
+PVSur;BK_9;SPVS15;15;0;;;;;;BK_9 - SPVS15 (893);SPVS15;;893;2030-06-08;2030-08-27;2030-08-30;2030-10-03;0.00;80.17;0.00;6240.04;547.00;PVSur-BK_9-SPVS15_893.csv
+PVSur;BK_10;SPVS15;2;0;;;;;;BK_10 - SPVS15 (893);SPVS15;;893;2035-01-01;2035-01-23;2035-01-26;2035-01-29;11.85;14.30;0.00;1012.97;86.00;PVSur-BK_10-SPVS15_893.csv
+PVSur;BK_11;SPVS1;14;0;;;;;;BK_11 - SPVS1 (873);SPVS1;;873;2030-01-01;2030-04-03;2030-02-17;2030-10-20;70.27;80.20;2162.15;4807.60;519.00;PVSur-BK_11-SPVS1_873.csv
+PVSur;BK_12;SPVS15;2;0;;;;;;BK_12 - SPVS15 (873);SPVS15;;873;2030-02-12;2030-05-30;2030-06-02;2035-01-02;21.72;91.25;1081.10;5853.92;451.00;PVSur-BK_12-SPVS15_873.csv
+PVSur;BK_13;SPVS1;16;0;;;;;;BK_13 - SPVS1 (976);SPVS1;;976;2030-01-01;2030-09-05;2030-04-10;2030-09-11;222.74;70.58;1727.02;5059.99;760.00;PVSur-BK_13-SPVS1_976.csv
+PVSur;BK_14;PVS1;4;0;;;;;;BK_14 - PVS1 (976);PVS1;;976;2030-01-01;2030-03-14;2030-05-04;2030-05-09;164.63;15.56;0.00;1602.13;192.00;PVSur-BK_14-PVS1_976.csv
+PVSur;BK_16;CHARRA;105;0;;;;;;BK_16 - CHARRA (992);CHARRA;;992;2038-01-01;2038-06-08;2038-01-01;2038-06-30;269.78;498.73;1945.98;21540.36;1804.00;PVSur-BK_16-CHARRA_992.csv
+PVSur;BK_17;PVS1;11;0;;;;;;BK_17 - PVS1 (885);PVS1;;885;2038-01-01;2038-02-16;2038-01-25;2038-02-27;52.17;45.60;864.88;2356.65;227.00;PVSur-BK_17-PVS1_885.csv
+Tribuna;BK_1;SOR;117;47;865.20;897.90;870,900;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_1 - SOR (865-898);SOR;865;898;2026-09-16;2031-05-21;2026-10-21;2035-01-01;224.63;314.61;6931.10;12010.77;1372.00;Tribuna-BK_1-SOR_865-898.csv
+Tribuna;BK_2;SOR;24;0;;;;;;BK_2 - SOR (881);SOR;;881;2030-01-01;2030-04-18;2030-03-24;2030-04-29;36.96;68.78;865.93;2333.42;383.00;Tribuna-BK_2-SOR_881.csv
+Tribuna;BK_3;LOBN;10;10;925.50;933.50;920,940;Cav_Lo-Balta_30noviembre2026.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_3 - LOBN (926-934);LOBN;926;934;2026-09-01;2026-10-17;2026-09-22;2026-10-26;30.27;67.62;218.37;3381.62;264.00;Tribuna-BK_3-LOBN_926-934.csv
+Tribuna;BK_4;LOBN;14;9;925.50;942.50;920,940;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_4 - LOBN (926-942);LOBN;926;942;2026-09-01;2030-04-13;2026-10-26;2030-04-22;0.00;50.15;0.00;3831.42;369.00;Tribuna-BK_4-LOBN_926-942.csv
+Tribuna;BK_5;LOBN;8;0;;;;;;BK_5 - LOBN (962);LOBN;;962;2030-01-01;2030-05-16;2030-05-19;2030-06-01;106.63;50.43;0.00;3703.85;254.00;Tribuna-BK_5-LOBN_962.csv
+Tribuna;BK_6;LOBN;6;6;905.00;912.00;900,920;Cav_Espino&Cipres_30noviembre2026.00t,Cav_Lo-Balta_30noviembre2026.00t,Cav_Mejias_31diciembe2023.00t,Cav_Sorpresa_30noviembre2026.00t;;BK_6 - LOBN (905-912);LOBN;905;912;2027-02-01;2027-04-21;2027-04-24;2040-01-01;5.80;28.26;0.00;1634.40;137.00;Tribuna-BK_6-LOBN_905-912.csv
+Tribuna;BK_7;SOR;4;6;919.20;928.20;920;Cav_Sorpresa_30noviembre2026.00t;;BK_7 - SOR (919-928);SOR;919;928;2026-09-01;2026-09-21;2026-09-24;2026-10-06;0.00;31.12;0.00;3153.34;208.00;Tribuna-BK_7-SOR_919-928.csv
+Tribuna;BK_8;TRIB,TRIB-LE;22;25;968.80;995.50;960,975,990,1000;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_8 - TRIB (969-996);TRIB;969;996;2026-09-02;2026-10-21;2026-09-23;2026-12-25;18.58;53.36;1362.18;7888.17;945.00;Tribuna-BK_8-TRIB_969-996.csv
+Tribuna;BK_9;TRIB;2;7;941.80;951.20;940,955,960;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_9 - TRIB (942-951);TRIB;942;951;2026-09-01;2026-09-09;2026-10-15;2026-10-23;12.63;0.00;0.00;2425.68;163.00;Tribuna-BK_9-TRIB_942-951.csv
+Tribuna;BK_11;RUBI;16;0;;;;;;BK_11 - RUBI (988);RUBI;;988;2030-01-01;2030-03-31;2030-04-03;2030-04-10;55.78;37.08;642.38;2090.78;282.00;Tribuna-BK_11-RUBI_988.csv
+Tribuna;BK_12;TRIB;3;6;1034.00;1040.00;1040;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_12 - TRIB (1034-1040);TRIB;1034;1040;2027-06-20;2027-07-20;2027-07-23;2027-07-26;18.64;4.39;0.00;943.22;113.00;Tribuna-BK_12-TRIB_1034-1040.csv
+Tribuna;BK_13;RUBI;26;0;;;;;;BK_13 - RUBI (1031);RUBI;;1031;2030-04-21;2030-06-17;2030-06-05;2030-06-30;39.97;49.61;432.44;3030.22;231.00;Tribuna-BK_13-RUBI_1031.csv
+Tribuna;BK_14;VIC,VIC-LE;42;0;;;;;;BK_14 - VIC (995);VIC;;995;2030-01-01;2030-05-05;2030-03-14;2030-06-02;168.03;90.77;2659.50;7659.40;1795.00;Tribuna-BK_14-VIC_995.csv
+Tribuna;BK_15;VIC,VIC-LE;9;12;939.30;961.90;940,955,960;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_15 - VIC (939-962);VIC;939;962;2027-02-01;2027-05-11;2027-05-14;2027-05-31;49.40;30.13;0.00;4995.86;764.00;Tribuna-BK_15-VIC_939-962.csv
+Tribuna;BK_16;PORT;27;0;;;;;;BK_16 - PORT (988);PORT;;988;2030-04-26;2030-11-22;2030-06-18;2030-12-03;222.15;59.02;1729.76;3480.95;735.00;Tribuna-BK_16-PORT_988.csv
+Tribuna;BK_17;VIC;17;16;901.50;922.50;900,920;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_17 - VIC (902-922);VIC;902;922;2027-02-01;2027-04-15;2027-03-13;2040-01-01;21.41;55.12;1081.10;3398.64;357.00;Tribuna-BK_17-VIC_902-922.csv
+Tribuna;BK_18;SVIC;19;15;880.60;886.60;;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_18 - SVIC (881-887);SVIC;881;887;2027-04-05;2027-05-21;2027-04-26;2027-05-30;10.47;43.20;1297.32;1677.22;220.00;Tribuna-BK_18-SVIC_881-887.csv
+Tribuna;BK_19;SVIC;0;3;854.20;864.20;870;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_19 - SVIC (854-864);SVIC;854;864;;;2027-11-01;2027-11-04;0.00;0.00;0.00;937.98;95.00;Tribuna-BK_19-SVIC_854-864.csv
+Tribuna;BK_20;VIC;1;5;854.20;886.60;870;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_20 - VIC (854-887);VIC;854;887;2027-10-25;2027-11-15;2027-11-20;2035-01-01;27.78;0.00;0.00;1851.19;200.00;Tribuna-BK_20-VIC_854-887.csv
+Tribuna;BK_21;RUBI;22;0;;;;;;BK_21 - RUBI (887);RUBI;;887;2038-01-01;2038-04-03;2038-02-21;2038-04-12;46.35;50.08;1513.54;1861.36;367.00;Tribuna-BK_21-RUBI_887.csv
+Tribuna;BK_22;RUBI;4;0;;;;;;BK_22 - RUBI (876);RUBI;;876;2038-01-01;2038-04-06;2038-04-09;2038-04-20;56.01;37.39;0.00;3188.52;336.00;Tribuna-BK_22-RUBI_876.csv
+Tribuna;BK_23;RUBI;28;0;;;;;;BK_23 - RUBI (767);RUBI;;767;2030-01-01;2030-06-19;2030-06-22;2030-07-11;117.09;65.92;0.00;5669.83;537.00;Tribuna-BK_23-RUBI_767.csv
+Tribuna;BK_24;TRIB;4;0;;;;;;BK_24 - TRIB (795);TRIB;;795;2030-01-01;2030-01-25;2030-01-28;2030-02-01;0.00;24.16;0.00;1381.78;94.00;Tribuna-BK_24-TRIB_795.csv
+Tribuna;BK_25;AFRIA;38;0;;;;;;BK_25 - AFRIA (881);AFRIA;;881;2030-01-01;2030-10-29;2030-10-03;2030-11-24;390.91;83.67;648.66;7060.90;855.00;Tribuna-BK_25-AFRIA_881.csv
+Tribuna;BK_26;AFRIA;4;0;;;;;;BK_26 - AFRIA (911);AFRIA;;911;2030-06-27;2030-07-19;2030-07-22;2030-07-29;0.00;31.89;0.00;1947.55;222.00;Tribuna-BK_26-AFRIA_911.csv
+Tribuna;BK_27;AFRIA;6;0;;;;;;BK_27 - AFRIA (911);AFRIA;;911;2030-06-27;2030-07-06;2030-07-01;2030-07-13;0.00;15.09;216.22;1300.65;212.00;Tribuna-BK_27-AFRIA_911.csv
+Tribuna;BK_28;STRIB2,TRIB-LE;22;0;;;;;;BK_28 - TRIB (852);TRIB;;852;2030-02-19;2030-05-10;2030-02-26;2030-05-24;16.83;57.17;1297.32;3161.28;385.00;Tribuna-BK_28-TRIB_852.csv
+Tribuna;BK_29;SSOR3,SSOR3-LE;76;11;901.90;909.20;900;Cav_Sorpresa_30noviembre2026.00t,Cav_Tribuna_Victoria_Rubi_30noviembre2026.00t;;BK_29 - SSOR3 (902-909);SSOR3;902;909;2026-11-01;2030-05-24;2026-11-14;2038-01-01;275.92;166.06;4233.53;8788.35;1812.00;Tribuna-BK_29-SSOR3_902-909.csv
+Tribuna;BK_30;VIC;12;0;;;;;;BK_30 - VIC (975);VIC;;975;2038-01-01;2038-04-06;2038-01-01;2040-01-02;68.71;25.26;0.00;3342.95;329.00;Tribuna-BK_30-VIC_975.csv
+Tribuna;BK_31;SOR;8;0;;;;;;BK_31 - SOR (928);SOR;;928;2030-01-01;2038-01-17;2030-02-11;2038-01-18;50.76;10.00;432.43;777.80;184.00;Tribuna-BK_31-SOR_928.csv
+Tribuna;BK_32;SOR-LE;10;0;;;;;;BK_32 - SOR (978);SOR;;978;2042-01-01;2042-02-02;2042-01-27;2042-02-09;16.92;21.35;168.48;1100.82;147.00;Tribuna-BK_32-SOR_978.csv
+Tribuna;BK_33;STRIB2;6;0;;;;;;BK_33 - STRIB2 (996);STRIB2;;996;2038-01-01;2038-02-07;2038-02-10;2042-01-04;12.29;23.48;0.00;2153.72;160.00;Tribuna-BK_33-STRIB2_996.csv
+Tribuna;BK_34;TRIBS;10;0;;;;;;BK_34 - TRIBS (850);TRIBS;;850;2038-01-01;2038-02-13;2038-02-16;2038-02-23;11.75;33.74;0.00;1985.99;155.00;Tribuna-BK_34-TRIBS_850.csv
+Tribuna;BK_35;TRIBS;12;0;;;;;;BK_35 - TRIBS (870);TRIBS;;870;2038-01-01;2038-02-28;2038-02-13;2038-03-04;39.14;20.15;432.44;694.39;111.00;Tribuna-BK_35-TRIBS_870.csv
+Tribuna;BK_36;VIC;2;0;;;;;;BK_36 - TRIB (852);TRIB;;852;2030-01-01;2030-01-04;2030-01-07;2030-01-16;0.00;3.27;0.00;2758.76;269.00;Tribuna-BK_36-TRIB_852.csv
+Tribuna;BK_37;VIC;8;0;;;;;;BK_37 - TRIB (840);TRIB;;840;2030-01-01;2030-02-11;2030-02-14;2030-02-26;0.00;41.76;0.00;3536.27;212.00;Tribuna-BK_37-TRIB_840.csv
+Tribuna;BK_38;TRIB,TRIB-LE;12;0;;;;;;BK_38 - TRIB (852);TRIB;;852;2030-01-01;2030-03-02;2030-11-24;2030-12-11;58.72;4.51;0.00;5160.97;410.00;Tribuna-BK_38-TRIB_852.csv
+Tribuna;BK_40;SOR;2;0;;;;;;BK_40 - SOR (871);SOR;;871;2040-01-01;2040-01-10;2040-01-13;2040-01-15;0.00;9.19;0.00;663.21;48.00;Tribuna-BK_40-SOR_871.csv
+Tribuna;BK_41;SOR-LE;7;0;;;;;;BK_41 - SOR (909);SOR;;909;2042-01-01;2042-02-25;2035-01-01;2042-03-08;68.15;0.00;0.00;2798.35;432.00;Tribuna-BK_41-SOR_909.csv
+Tribuna;BK_42;SSOR3;2;0;;;;;;BK_42 - SSOR3 (898);SSOR3;;898;2038-01-01;2038-01-10;2038-01-01;2038-01-02;0.00;9.34;0.00;3343.35;320.00;Tribuna-BK_42-SSOR3_898.csv
+Tribuna;BK_43;SSOR3;4;0;;;;;;BK_43 - SOR (898);SOR;;898;2030-01-01;2030-01-08;2030-01-11;2030-01-14;7.43;0.00;0.00;829.61;89.00;Tribuna-BK_43-SOR_898.csv
+Tribuna;BK_44;SVIC;20;0;;;;;;BK_44 - SVIC (910);SVIC;;910;2038-01-01;2038-01-18;2038-01-01;2038-01-02;0.00;91.79;864.88;5492.91;799.00;Tribuna-BK_44-SVIC_910.csv
+Tribuna;BK_45;VIC-LE;10;0;;;;;;BK_45 - VIC (923);VIC;;923;2042-01-01;2042-02-18;2042-02-08;2042-02-26;20.09;28.41;505.95;1387.84;265.00;Tribuna-BK_45-VIC_923.csv
+Tribuna;BK_46;VIC;2;0;;;;;;BK_46 - VIC (923);VIC;;923;2030-01-01;2030-01-07;2030-01-10;2030-01-12;0.00;6.15;0.00;602.17;65.00;Tribuna-BK_46-VIC_923.csv
+Tribuna;(SIN_BLOQUE);;42;0;;;;;;(SIN_BLOQUE) - SIN_VETA (S/N);SIN_VETA;;;;;;;0.00;0.00;0.00;0.00;0.00;

@@ -1,0 +1,131 @@
+# Note: Macros created by this version of Vulcan, may not work as expected in
+#       future versions. Please see the Vulcan Online Help for further details.
+
+use utf8;
+use Macro;
+
+SetActiveWindow("PRIMARY");
+
+RunMenu("VIEW_SEC_CREATE","abort",
+   sub { AbsolutePoint(317291.250600,6236684.666000,1121.867100); },
+   sub { PanelResults("view_create_section",
+         "display_space" => "100.0",
+         "display_anno" => "0",
+         "button_pressed" => "ok",
+         "mylist" => 
+            {
+            "value" => 
+               [
+                  [ "Nv 703" ] ,
+                  [ "Nv 690" ] ,
+                  [ "Nv 677" ] 
+               ],
+            "selection" => ""
+            },
+         "bwidth" => "20.0",
+         "swidth" => "999.0",
+         "x_value" => "317291.25",
+         "facing_value" => "",
+         "x0_value" => "0",
+         "x1_value" => "0",
+         "section_name" => "",
+         "y_value" => "6236684.67",
+         "y0_value" => "0",
+         "front_col" => "16512",
+         "section_type" => "primary",
+         "z0_value" => "0",
+         "shadow_back" => "0.0",
+         "fwidth" => "20.0",
+         "y1_value" => "0",
+         "z_value" => "1121.87",
+         "z1_value" => "0",
+         "clip" => "By width",
+         "facing" => "Down",
+         "section_list_combobox" => "",
+         "shadows" => "0",
+         "display_colour" => "16744448",
+         "cur_ids" => [ "plantas" ] ,
+         "symmetrical" => "1",
+         "plane_by" => "Z",
+         "asymmetrical" => "0",
+         "step" => "2.0",
+         "section_file_combobox" => "maqui_mila_vistas.sdf.spec",
+         "dip" => "90.0",
+         "shadow_front" => "0.0",
+         "back_col" => "32896",
+         "enable_shadows" => "0",
+         "plane_by_value_changed" => "Z"
+      ); },
+   "FINISH") || die "Macro mismatch.\n";
+
+RunMenu("VIEW_SEC_CREATE","abort",
+   sub { PanelResults("view_create_section",
+         "display_space" => "100.0",
+         "display_anno" => "0",
+         "button_pressed" => "ok",
+         "mylist" => 
+            {
+            "value" => 
+               [
+                  [ "Nv 703" ] ,
+                  [ "Nv 690" ] ,
+                  [ "Nv 677" ] 
+               ],
+            "selection" => ""
+            },
+         "bwidth" => "20.0",
+         "swidth" => "999.0",
+         "x_value" => "317291.25",
+         "facing_value" => "",
+         "x0_value" => "0",
+         "x1_value" => "0",
+         "section_name" => "",
+         "y_value" => "6236684.67",
+         "y0_value" => "0",
+         "front_col" => "16512",
+         "section_type" => "primary",
+         "z0_value" => "0",
+         "shadow_back" => "0.0",
+         "fwidth" => "20.0",
+         "y1_value" => "0",
+         "z_value" => "1121.87",
+         "z1_value" => "0",
+         "clip" => "By width",
+         "facing" => "Left to right",
+         "section_list_combobox" => "",
+         "shadows" => "0",
+         "display_colour" => "16744448",
+         "cur_ids" => [ "plantas" ] ,
+         "symmetrical" => "1",
+         "plane_by" => "2points",
+         "asymmetrical" => "0",
+         "step" => "2.0",
+         "section_file_combobox" => "maqui_mila_vistas.sdf.spec",
+         "dip" => "90.0",
+         "shadow_front" => "0.0",
+         "back_col" => "32896",
+         "enable_shadows" => "0",
+         "plane_by_value_changed" => "2points"
+      ); },
+   sub { AbsolutePoint(316628.275431,6236764.977334,1121.870000); },
+   sub { AbsolutePoint(317889.151016,6236651.109716,1121.870000); },
+   "FINISH") || die "Macro mismatch.\n";
+
+RunMenu("FILES_UNDER_REMALL","abort",
+   "FINISH") || die "Macro mismatch.\n";
+
+RunMenu("FILES_DESIGN_DESEL","abort",
+   sub { PanelResults("Remove Layers",
+         "button_pressed" => "ok",
+         "selection" => 
+            [
+               "AUX_EJES_BUDGET_2027_FANTASMA",
+               "1100",
+               "1105",
+               "1125"
+            ]
+      ); },
+   "FINISH") || die "Macro mismatch.\n";
+
+
+

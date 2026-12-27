@@ -11,13 +11,17 @@ scripts/red_simulada/
 documentacion/File.chm
 documentacion/help/
 
-# 3. HTML descompilado: excluir imagenes/otros y dejar solo Lava, Macro y Python
+# 3. HTML descompilado: excluir imagenes/otros y dejar solo Lava, Macro, Python y CreateSection
 documentacion/File_html/*
 !documentacion/File_html/File/
 documentacion/File_html/File/*
 !documentacion/File_html/File/Lava/
 !documentacion/File_html/File/Macro/
 !documentacion/File_html/File/Python/
+documentacion/View_html/*
+!documentacion/View_html/View/
+documentacion/View_html/View/*
+!documentacion/View_html/View/CreateSection.htm
 
 # 4 y 5. Solidos (.00t) y disenos (.arch_d) de ejemplo
 ejemplos/elementos/Solidos_Oficiales_Budget_2027.tri/
