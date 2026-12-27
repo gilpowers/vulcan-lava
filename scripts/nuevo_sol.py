@@ -2,6 +2,11 @@
 ==================================================
         nuevo_sol (ex gem_updater) - Control de Versiones
 ==================================================
+v.1.3 (2026-12-26)
+- Agregado argumento CLI '--modelo <NOMBRE>' (o '--modelo=<NOMBRE>') para
+  sincronizar unicamente el/los bloques de rutas.txt que coincidan con el
+  modelo seleccionado (usado desde visualizar_por_bloque.lava).
+
 v.1.2 (2026-12-26)
 - Renombrado a nuevo_sol.py y movido a scripts/.
 - Log actualizado a nuevo_sol.log y rutas resueltas relativas a SCRIPT_DIR.
@@ -302,22 +307,61 @@ def comparar_par(titulo: str, local_path: str, server_path: str, modo_silencioso
 
     return reemplazados_count, errores_count
 
+def normalizar_filtro_modelo(texto: str) -> str:
+    t = strip_accents(texto or "")
+    t = re.sub(r"\.tri$", "", t)
+    t = re.sub(r"^cavidades[\s_\-]+", "", t)
+    t = re.sub(r"^(?:el|la|las|los)[\s_\-]+", "", t)
+    t = re.sub(r"[\s_\-]+", "", t)
+    return t
+
+
+def extraer_filtro_modelo(argv: List[str]) -> Optional[str]:
+    for idx, arg in enumerate(argv):
+        low = arg.lower()
+        if low.startswith("--modelo="):
+            return arg.split("=", 1)[1].strip()
+        if low == "--modelo" and idx + 1 < len(argv):
+            return argv[idx + 1].strip()
+    return None
+
+
 def main():
     """Función principal que orquesta el proceso."""
     # Detecta los modos de operación desde los argumentos de la línea de comandos
-    args = [arg.lower() for arg in sys.argv[1:]]
+    raw_args = sys.argv[1:]
+    args = [arg.lower() for arg in raw_args]
     modo_silencioso = "--silencioso" in args or "--ninja" in args
     modo_asesino = "--asesino" in args or "--ninja" in args
-    
-    logging.info("--- Iniciando nuevo_sol v.1.2 (Solo Descarga) ---")
+    filtro_modelo = extraer_filtro_modelo(raw_args)
+
+    logging.info("--- Iniciando nuevo_sol v.1.3 (Solo Descarga) ---")
     if modo_silencioso:
         logging.info("Modo silencioso activado: Se actualizarán los archivos automáticamente.")
     if modo_asesino:
         logging.info("Modo asesino activado: Los archivos locales obsoletos serán eliminados sin backup.")
+    if filtro_modelo:
+        logging.info(f"Filtro de modelo activo: {filtro_modelo}")
 
     bloques = leer_rutas_desde_txt()
     if not bloques:
         return
+
+    if filtro_modelo:
+        clave_filtro = normalizar_filtro_modelo(filtro_modelo)
+        bloques_filtrados = []
+        for titulo, local, server in bloques:
+            c_tit = normalizar_filtro_modelo(titulo)
+            c_loc = normalizar_filtro_modelo(os.path.basename(local.rstrip("\\/")))
+            c_srv = normalizar_filtro_modelo(os.path.basename(server.rstrip("\\/")))
+            if (clave_filtro in c_tit or c_tit in clave_filtro or
+                clave_filtro in c_loc or c_loc in clave_filtro or
+                clave_filtro in c_srv or c_srv in clave_filtro):
+                bloques_filtrados.append((titulo, local, server))
+        if not bloques_filtrados:
+            logging.warning(f"Ningun bloque en rutas.txt coincide con el modelo '{filtro_modelo}'.")
+            return
+        bloques = bloques_filtrados
 
     total_reemplazados = 0
     total_errores = 0

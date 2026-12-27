@@ -207,3 +207,5 @@ RunMenu("FILES_IMPEXP_IMPORT", "abort",
 ) || die "Error en la importacion de '$objeto_a_importar'.\n";
 
 Lava::Message("Importacion de '$objeto_a_importar' (layer '$cfg->{layer}') completada.");
+
+1;

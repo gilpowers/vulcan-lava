@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      actualizar_planes.lava
-# Version:     1.1
+# Version:     1.3
 # Objetivo:    Cargar/actualizar archivos de diseno (.arch_d) desde la carpeta
 #              de ejes en red (EJES_ARCHD_DIR) para un Modelo especifico o
 #              "-- TODOS --" y mostrar los ultimos 10 registros de log_cambios.csv
@@ -11,6 +11,11 @@
 #                  ("Actualizar desde la Red") de ayudante.lava.
 #   - [2026-12-26] v1.1: Movido a scripts/data/; lee config_rutas.txt desde la
 #                  raiz de scripts/ y GPAN/inventario desde scripts/data/.
+#   - [2026-12-26] v1.2: Agregado retorno 1; al final para do $ruta (mantiene
+#                  SetActiveWindow("PRIMARY") alrededor de FILES_DESIGN_LDARCH).
+#   - [2026-12-26] v1.3: Al actualizar planes por Modelo (o -- TODOS --),
+#                  compara por fecha y sincroniza solidos .00t desde SOLIDOS_DIR
+#                  (Red) hacia SOLIDOS_LOCAL (Local).
 # ==============================================================================
 
 use strict;
@@ -18,6 +23,8 @@ use warnings;
 use utf8;
 use Lava;
 use Macro;
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname);
 
@@ -29,6 +36,8 @@ my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
     EJES_ARCHD_DIR     => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
+    SOLIDOS_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    SOLIDOS_LOCAL      => "",
     INVENTARIO_BLOQUES => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
 );
 
@@ -77,6 +86,38 @@ sub normalizar_modelo {
         return $m if $limpio eq $m_cmp || index($limpio, $m_cmp) >= 0;
     }
     return "";
+}
+
+sub sincronizar_solidos_dir {
+    my ($src_dir, $dst_dir) = @_;
+    my ($copiados, $omitidos, $errores) = (0, 0, 0);
+    return ($copiados, $omitidos, $errores) unless -d $src_dir;
+
+    mkpath($dst_dir) unless -d $dst_dir;
+    opendir(my $dh, $src_dir) or return (0, 0, 1);
+    my @entries = grep { !/^\.\.?$/ } readdir($dh);
+    closedir($dh);
+
+    foreach my $e (@entries) {
+        my $s = File::Spec->catfile($src_dir, $e);
+        my $d = File::Spec->catfile($dst_dir, $e);
+        if (-d $s) {
+            my ($c, $o, $err) = sincronizar_solidos_dir($s, $d);
+            $copiados += $c;
+            $omitidos += $o;
+            $errores  += $err;
+        } elsif (-f $s && $e =~ /\.00t$/i) {
+            my $mt_s = (stat($s))[9] || 0;
+            my $mt_d = (-f $d) ? ((stat($d))[9] || 0) : -1;
+            if (!-f $d || $mt_s > $mt_d) {
+                if (copy($s, $d)) { $copiados++; }
+                else              { $errores++;  }
+            } else {
+                $omitidos++;
+            }
+        }
+    }
+    return ($copiados, $omitidos, $errores);
 }
 
 sub leer_ultimos_cambios {
@@ -189,14 +230,51 @@ RunMenu("FILES_DESIGN_LDARCH", "abort",
 SetActiveWindow("PRIMARY");
 
 # ==============================================================================
-# 3. MOSTRAR ULTIMOS 10 REGISTROS DE log_cambios.csv FILTRADOS
+# 3. SINCRONIZAR SOLIDOS PLAN (.00t) DESDE RED HACIA LOCAL POR MODELO
+# ==============================================================================
+my $resumen_solidos = "";
+if ($CONFIG{SOLIDOS_LOCAL} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
+    my ($tot_c, $tot_o, $tot_e) = (0, 0, 0);
+    my %modelos_sync;
+
+    if ($sel eq "-- TODOS --") {
+        opendir(my $dhs, $CONFIG{SOLIDOS_DIR});
+        while (my $e = readdir($dhs)) {
+            next if $e =~ /^\.\.?$/;
+            $modelos_sync{$e} = 1 if -d File::Spec->catdir($CONFIG{SOLIDOS_DIR}, $e);
+        }
+        closedir($dhs);
+    } else {
+        foreach my $f (@elegidos) {
+            my $m = normalizar_modelo($f, \@modelos_inv);
+            $modelos_sync{$m} = 1 if $m ne "";
+        }
+    }
+
+    foreach my $m (sort keys %modelos_sync) {
+        my $src_m = File::Spec->catdir($CONFIG{SOLIDOS_DIR},   $m);
+        my $dst_m = File::Spec->catdir($CONFIG{SOLIDOS_LOCAL}, $m);
+        next unless -d $src_m;
+        my ($c, $o, $e) = sincronizar_solidos_dir($src_m, $dst_m);
+        $tot_c += $c;
+        $tot_o += $o;
+        $tot_e += $e;
+    }
+    $resumen_solidos = "\nSolidos Plan (.00t -> Local): $tot_c actualizados, $tot_o sin cambios, $tot_e errores.";
+}
+
+# ==============================================================================
+# 4. MOSTRAR ULTIMOS 10 REGISTROS DE log_cambios.csv FILTRADOS
 # ==============================================================================
 my %mapa_cargados = map { lc($_) => 1 } @elegidos;
 my $ruta_log      = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
 my @lineas_log    = leer_ultimos_cambios($ruta_log, \%mapa_cargados, 10);
 
 Lava::Message(
-    "Planes actualizados en Vulcan: " . scalar(@elegidos) . " archivo(s) cargado(s).\n\n" .
+    "Planes actualizados en Vulcan: " . scalar(@elegidos) . " archivo(s) .arch_d cargado(s)." .
+    $resumen_solidos . "\n\n" .
     "Ultimos registros en log_cambios.csv (max. 10):\n" .
     "- " . join("\n- ", @lineas_log)
 );
+
+1;

@@ -257,3 +257,5 @@ if (@resumen) {
 } else {
     Lava::Message("No se cargaron bases de datos de Geologia.");
 }
+
+1;

@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      subidor.lava
-# Version:     2.3
+# Version:     2.5
 # Objetivo:    Elegir Modelo desde inventario, detectar automaticamente su
 #              layer cargada en Vulcan, archivarla a .arch_d (FILES_DESIGN_ARCHIVE),
 #              elegir Bloque y Motivo, respaldar version previa (_vN), comparar
@@ -30,6 +30,14 @@
 #                  automaticamente dentro de EJES_ARCHD_DIR.
 #   - [2026-12-26] v2.3: Movido a scripts/data/; lee config_rutas.txt desde
 #                  scripts/ e inventario/GPAN desde scripts/data/.
+#   - [2026-12-26] v2.4: Fix "Macros out of sync" en FILES_DESIGN_ARCHIVE: usa
+#                  inputArchFile => "" (como la macro grabada), limpia .arch_d
+#                  previo en cwd para evitar dialogo de sobrescritura, asegura
+#                  visibilidad de la layer y mueve el .arch_d generado a
+#                  SUBIDOR_ORIGEN_DIR. Agrega trazas de depuracion en consola.
+#   - [2026-12-26] v2.5: Cambiado modo de RunMenu a "ignore" sin die prematuro
+#                  (Vulcan ya archivaba el .ARCH_D antes del warning de cierre)
+#                  y agregada busqueda explicita de extension .ARCH_D mayuscula.
 # ==============================================================================
 
 use strict;
@@ -37,10 +45,11 @@ use warnings;
 use utf8;
 use Lava;
 use Macro;
-use File::Copy qw(copy);
+use File::Copy qw(copy move);
 use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname basename);
+use Cwd qw(getcwd);
 use POSIX qw(strftime);
 
 # ==============================================================================
@@ -304,16 +313,37 @@ my $ruta_origen  = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel
 my $ruta_destino = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     $archivo_sel);
 my $log_cambios  = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     "log_cambios.csv");
 
+# Limpiar posible .arch_d previo en cwd (evita dialogo de sobrescritura en Vulcan)
+my $cwd_actual = getcwd();
+my @cand_cwd = (
+    File::Spec->catfile($cwd_actual, uc($layer_real) . ".ARCH_D"),
+    File::Spec->catfile($cwd_actual, $layer_real . ".ARCH_D"),
+    File::Spec->catfile($cwd_actual, lc($layer_real) . ".arch_d"),
+    File::Spec->catfile($cwd_actual, $layer_real . ".arch_d"),
+    File::Spec->catfile($cwd_actual, uc($layer_real) . ".arch_d"),
+);
+foreach my $c (@cand_cwd) {
+    unlink $c if -e $c;
+}
 unlink $ruta_origen if -e $ruta_origen;
 
+# Asegurar que los objetos de la layer sean seleccionables en pantalla
+my $objs_layer = 0;
+for (my $s = new Lava::Selection("by layer", $layer_real); $s->has_more(); $s->next()) {
+    Lava::Object_Visibility($s->id(), 1);
+    $objs_layer++;
+}
+
+print "[SUBIDOR DEBUG] cwd=$cwd_actual | layer=$layer_real | objs=$objs_layer | destino=$ruta_destino\n";
+
 SetActiveWindow("PRIMARY");
-RunMenu("FILES_DESIGN_ARCHIVE", "abort",
+RunMenu("FILES_DESIGN_ARCHIVE", "ignore",
     sub {
         PanelResults("archivePanel",
             "button_pressed"           => "ok",
             "archiveSetup"             => "selLayer",
             "support_extended_colours" => "1",
-            "inputArchFile"            => $ruta_origen,
+            "inputArchFile"            => "",
             "archiveVer"               => "ver8"
         );
     },
@@ -328,12 +358,31 @@ RunMenu("FILES_DESIGN_ARCHIVE", "abort",
         );
     },
     "FINISH"
-) || die "Error al archivar la layer '$layer_real' hacia '$ruta_origen'.\n";
+);
 
-if (!-f $ruta_origen) {
-    Lava::Error("No se genero el archivo archivado desde Vulcan:\n$ruta_origen");
+# Buscar el .arch_d recien generado en cwd y moverlo a SUBIDOR_ORIGEN_DIR
+my $generado_cwd = "";
+foreach my $c (@cand_cwd) {
+    if (-f $c) {
+        $generado_cwd = $c;
+        last;
+    }
+}
+
+if ($generado_cwd eq "") {
+    Lava::Error(
+        "FILES_DESIGN_ARCHIVE termino pero no se encontro el .arch_d en el directorio de trabajo:\n" .
+        "$cwd_actual\nEsperado: " . lc($layer_real) . ".arch_d"
+    );
     exit 0;
 }
+
+if (!move($generado_cwd, $ruta_origen)) {
+    Lava::Error("No se pudo mover el archivo archivado:\n$generado_cwd\nhacia:\n$ruta_origen");
+    exit 0;
+}
+
+print "[SUBIDOR DEBUG] Archivado OK: $generado_cwd -> $ruta_origen\n";
 
 my @cambios = detectar_cambios_polhed($ruta_destino, $ruta_origen);
 my $backup_nombre = "(Sin version previa)";
@@ -381,3 +430,5 @@ Lava::Message(
     "- Cambios: " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
     "- Log:     $log_cambios"
 );
+
+1;

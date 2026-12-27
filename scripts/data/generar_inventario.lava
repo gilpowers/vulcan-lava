@@ -447,3 +447,5 @@ Lava::Message(
     "- Lineas (" . scalar(@layers_elegidas) . " layers): $total_objetos | Atributos: " . scalar(@cols_obj) . "\n" .
     "- Salidas listas en scripts/"
 );
+
+1;

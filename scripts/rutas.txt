@@ -1,31 +1,31 @@
-Cavidades ALHUE-CORE
-C:\Vulcan.RES\Modelo_Cavidades\Alhue_Core.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Alhue core.tri
+Cavidades ALHUE CORE
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Alhue_Core.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Alhue_Core.tri
 
-Cavidades PATAGUAS
-C:\Vulcan.RES\Modelo_Cavidades\Las_Pataguas.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Las_Pataguas.tri
+Cavidades EL ROBLE
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\El_Roble.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\El_Roble.tri
 
-Cavidades MAQUI-CLAVO
-C:\Vulcan.RES\Modelo_Cavidades\Maqui_Clavo.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Maqui_Clavo.tri
+Cavidades LAS PATAGUAS
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Las_Pataguas.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Las_Pataguas.tri
+
+Cavidades MAQUI CLAVO
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Maqui_Clavo.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Maqui_Clavo.tri
 
 Cavidades MARISOL
-C:\Vulcan.RES\Modelo_Cavidades\Marisol.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Marisol.tri
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Marisol.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Marisol.tri
 
 Cavidades MINA ESTE
-C:\Vulcan.RES\Modelo_Cavidades\Mina_Este.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Mina_Este.tri
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Mina_Este.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Mina_Este.tri
 
 Cavidades PEUMO
-C:\Vulcan.RES\Modelo_Cavidades\Peumo.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Peumo.tri
-
-Cavidades ROBLE
-C:\Vulcan.RES\Modelo_Cavidades\El_Roble.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Roble.tri
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Peumo.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Peumo.tri
 
 Cavidades TRIBUNA
-C:\Vulcan.RES\Modelo_Cavidades\Tribuna.tri
-\\clflopfs01.yamana.local\Geomecanica\6_MODELO DE CAVIDADES Y RELLENOS\2026\Tribuna.tri
+D:\Vulcan_MFL\Felipe_LP\MOD_CAV_LITE.tri\Tribuna.tri
+C:\Users\felip\.gemini\antigravity\scratch\vulcan-lava\scripts\red_simulada\MOD_CAV_LITE\Tribuna.tri

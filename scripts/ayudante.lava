@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     3.2
+# Version:     3.6
 # Objetivo:    Menu principal orquestador (producto) de la suite vulcan-lava.
 #              Usa paneles GPAN (ayudante_paneles.cgp) con error controlado si
 #              aun no ha sido compilado.
@@ -20,6 +20,13 @@
 #   - [2026-12-26] v3.2: Opcion 7 conectada a data/configurador_rutas.lava (GPAN,
 #                  sin Python). Opcion 6 (nuevo_sol) verifica si Python esta
 #                  instalado y ofrece instalarlo via winget en consola aparte.
+#   - [2026-12-26] v3.3: Limpieza de $! y $@ antes de do $ruta para evitar falso
+#                  error "Inappropriate I/O control operation" al cerrar modulos.
+#   - [2026-12-26] v3.4: Solo reporta error de do $ruta cuando $@ tiene error real
+#                  (evita falsos positivos por $! residual tras Lava::Message).
+#   - [2026-12-26] v3.5: nuevo_sol se lanzaba via updater-ninja.bat (elige Python 3.7+).
+#   - [2026-12-26] v3.6: Quitada la opcion nuevo_sol del menu; se ejecuta solo
+#                  desde el launcher de Windows (updater-ninja.bat).
 # ==============================================================================
 
 use strict;
@@ -41,11 +48,13 @@ sub ejecutar_modulo_lava {
         Lava::Error("No se encontro el modulo:\n$ruta");
         return;
     }
+    $! = 0;
+    $@ = "";
     my $ok = do $ruta;
     if ($@) {
         Lava::Error("Error de ejecucion en $archivo:\n$@");
-    } elsif (!defined $ok && $!) {
-        Lava::Error("No se pudo cargar $archivo:\n$!");
+    } elsif (!defined $ok && !-r $ruta) {
+        Lava::Error("No se pudo leer $archivo:\n$!");
     }
 }
 
@@ -70,28 +79,6 @@ if ($btn eq "btn_act_red") {
         "btn_csv"    => "importar_csv_generico.lava",
     );
     ejecutar_modulo_lava($SUB_RED{$sub_btn}) if exists $SUB_RED{$sub_btn};
-}
-elsif ($btn eq "btn_nsol") {
-    my $tiene_python = (system("where python >nul 2>nul") == 0);
-    if (!$tiene_python) {
-        Lava::Message(
-            "Python no esta instalado en este computador.\n" .
-            "Se abrira una ventana para instalar Python 3.13 mediante winget.\n" .
-            "Cuando termine, vuelve a presionar la opcion 6."
-        );
-        system("start", "", "cmd", "/c", "winget install Python.Python.3.13 --source winget && pause");
-        exit 0;
-    }
-
-    my $bat = File::Spec->catfile($SCRIPT_DIR, "updater-ninja.bat");
-    my $py  = File::Spec->catfile($SCRIPT_DIR, "nuevo_sol.py");
-    if (-e $bat) {
-        system("start", "", "cmd", "/c", $bat);
-    } elsif (-e $py) {
-        system("start", "", "cmd", "/c", "python", $py, "--ninja");
-    } else {
-        Lava::Error("No se encontro nuevo_sol.py ni updater-ninja.bat en:\n$SCRIPT_DIR");
-    }
 }
 elsif ($btn eq "btn_cfg") {
     ejecutar_modulo_lava("configurador_rutas.lava");

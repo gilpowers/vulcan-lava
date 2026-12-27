@@ -1,14 +1,24 @@
 # ==============================================================================
 # Nombre:      configurador_rutas.lava
-# Version:     1.0
-# Objetivo:    Configurador nativo en Lava + GPAN (sin depender de Python) para
-#              administrar scripts/config_rutas.txt organizado en 4 grupos
-#              (Topografias, Plan, Geologia, Otros) en pestanas de Red y Local,
-#              y crear/eliminar vinculos cortos OneDrive via cmd /c mklink /J.
+# Version:     2.3
+# Objetivo:    Configurador nativo en Lava + GPAN (sin Python) para administrar
+#              scripts/config_rutas.txt mediante menu vertical de 3 botones
+#              ("Rutas en Red", "Rutas Locales", "Vinculos Simbolicos").
+#              Cada panel guarda sus propias claves de forma independiente
+#              sin borrar los cambios del otro panel.
 # Autor/Fecha: 2026-12-26
 # Changelog:
-#   - [2026-12-26] v1.0: Port de configurador_rutas.py v1.5 a Lava + GPAN
-#                  (panel config_rutas en ayudante_paneles.gpan v1.6).
+#   - [2026-12-26] v1.0: Primera version con notebook de 3 pestanas.
+#   - [2026-12-26] v2.0: Reemplazado notebook por menu vertical cfg_menu y 3
+#                  paneles planos (cfg_red, cfg_local, cfg_links) para evitar
+#                  lectura vacia de get_string en controles dentro de tabs.
+#                  Guardado incremental por seccion en config_rutas.txt.
+#   - [2026-12-26] v2.1: Orden 1) Canaletas, 2) Sondajes; agregado retorno 1;
+#                  al final para evitar falso error en do $ruta al cerrar.
+#   - [2026-12-26] v2.2: Al guardar config_rutas.txt, regenera automaticamente
+#                  scripts/rutas.txt para nuevo_sol.py emparejando subcarpetas
+#                  entre CAVIDADES_DIR (Red) y CAVIDADES_LOCAL (Local).
+#   - [2026-12-26] v2.3: Agregada clave SOLIDOS_LOCAL en 2) Plan (Local).
 # ==============================================================================
 
 use strict;
@@ -23,13 +33,13 @@ my $DATA_DIR    = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR  = dirname($DATA_DIR);
 my $CGP_FILE    = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 my $CONFIG_PATH = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+my $RUTAS_SOL   = File::Spec->catfile($SCRIPT_DIR, "rutas.txt");
 
 if (!-e $CGP_FILE) {
     Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
     exit 0;
 }
 
-# Mapeo entre clave de config_rutas.txt y control GPAN
 my @GRUPOS_RED = (
     [ "1) Topografias", [
         [ "TOPOS_RED",     "ds_topos_red"   ],
@@ -41,8 +51,8 @@ my @GRUPOS_RED = (
         [ "SOLIDOS_DIR",    "ds_solidos_dir" ],
     ]],
     [ "3) Geologia", [
-        [ "SONDAJES_RED",  "ds_sond_red" ],
         [ "CANALETAS_RED", "ds_can_red"  ],
+        [ "SONDAJES_RED",  "ds_sond_red" ],
     ]],
     [ "4) Otros", [
         [ "CSV_Q_BARTON",  "fs_qbarton"  ],
@@ -54,128 +64,49 @@ my @GRUPOS_LOCALES = (
         [ "CAVIDADES_LOCAL", "ds_cav_local" ],
     ]],
     [ "2) Plan", [
-        [ "SUBIDOR_ORIGEN_DIR", "ds_sub_origen" ],
+        [ "SUBIDOR_ORIGEN_DIR", "ds_sub_origen"    ],
+        [ "SOLIDOS_LOCAL",      "ds_solidos_local" ],
     ]],
     [ "3) Geologia", [
-        [ "SONDAJES_LOCAL",  "ds_sond_local" ],
         [ "CANALETAS_LOCAL", "ds_can_local"  ],
+        [ "SONDAJES_LOCAL",  "ds_sond_local" ],
     ]],
 );
 
-# Leer valores actuales desde config_rutas.txt (sin presets)
-my %valores;
-if (-f $CONFIG_PATH && open(my $fh_in, "<:encoding(UTF-8)", $CONFIG_PATH)) {
-    while (my $line = <$fh_in>) {
-        $line =~ s/^\s+|\s+$//g;
-        next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $valores{$1} = $2;
+sub leer_config_txt {
+    my %vals;
+    return %vals unless -f $CONFIG_PATH;
+    if (open(my $fh, "<:encoding(UTF-8)", $CONFIG_PATH)) {
+        while (my $line = <$fh>) {
+            $line =~ s/^\s+|\s+$//g;
+            next if $line eq "" || $line =~ /^#/;
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+                $vals{$1} = $2;
+            }
         }
+        close($fh);
     }
-    close($fh_in);
+    return %vals;
 }
 
-# Prellenar controles GPAN
-my $gp = new Lava::Gpan();
-foreach my $grp (@GRUPOS_RED, @GRUPOS_LOCALES) {
-    foreach my $pair (@{ $grp->[1] }) {
-        my ($clave, $ctrl) = @$pair;
-        $gp->set_string($ctrl, $valores{$clave} // "");
-    }
-}
-$gp->set_string("ds_vinc_destino", "");
-$gp->set_string("txt_vinc_corto",  "C:\\VulcanLinks\\proyecto");
-
-my $btn = $gp->display_panel($CGP_FILE, "config_rutas", "");
-exit 0 if !defined $btn || $btn eq "cancel";
-
-# ==============================================================================
-# ACCIONES DE VINCULOS CORTOS (mklink /J)
-# ==============================================================================
-if ($btn eq "btn_crear_vinc") {
-    my $destino = $gp->get_string("ds_vinc_destino");
-    my $vinculo = $gp->get_string("txt_vinc_corto");
-    $destino =~ s/^\s+|\s+$//g;
-    $vinculo =~ s/^\s+|\s+$//g;
-
-    if ($destino eq "" || $vinculo eq "") {
-        Lava::Error("Debe indicar la carpeta destino real y la ruta corta.");
-        exit 0;
-    }
-    if (!-d $destino) {
-        Lava::Error("La carpeta destino no existe:\n$destino");
-        exit 0;
-    }
-    if (-e $vinculo) {
-        Lava::Error("Ya existe un archivo o carpeta en:\n$vinculo");
-        exit 0;
-    }
-
-    my $padre = dirname($vinculo);
-    mkpath($padre) if $padre ne "" && !-d $padre;
-
-    my $rc = system("cmd", "/c", "mklink", "/J", $vinculo, $destino);
-    if ($rc == 0) {
-        Lava::Message("Vinculo corto creado:\n$vinculo\n-> $destino");
-    } else {
-        Lava::Error("No se pudo crear el vinculo corto (codigo $rc).");
-    }
-    exit 0;
-}
-elsif ($btn eq "btn_elim_vinc") {
-    my $vinculo = $gp->get_string("txt_vinc_corto");
-    $vinculo =~ s/^\s+|\s+$//g;
-
-    if ($vinculo eq "" || !-e $vinculo) {
-        Lava::Error("La ruta del vinculo no existe:\n$vinculo");
-        exit 0;
-    }
-
-    # Verificar que sea un Junction/Reparse Point (dir /AL) por seguridad
-    my $chk = `cmd /c dir /AL "$vinculo" 2>nul`;
-    my $rc  = system("cmd", "/c", "fsutil reparsepoint query \"$vinculo\" >nul 2>nul");
-    if ($rc != 0) {
-        Lava::Error("Por seguridad no se elimina:\n$vinculo\nNo parece ser un Junction (reparse point).");
-        exit 0;
-    }
-
-    my $rc_del = system("cmd", "/c", "rmdir", $vinculo);
-    if ($rc_del == 0) {
-        Lava::Message("Vinculo eliminado:\n$vinculo");
-    } else {
-        Lava::Error("No se pudo eliminar el vinculo (codigo $rc_del).");
-    }
-    exit 0;
-}
-
-# ==============================================================================
-# GUARDAR config_rutas.txt Y VALIDAR EXISTENCIA EN DISCO
-# ==============================================================================
-if ($btn eq "ok") {
+sub guardar_config_txt {
+    my ($vals_ref) = @_;
     my @lineas = (
         "# ==============================================================================",
-        "# config_rutas.txt - Generado por configurador_rutas.lava (GPAN)",
+        "# config_rutas.txt - Generado por configurador_rutas.lava (GPAN v2.0)",
         "# Formato: CLAVE=VALOR (leido automaticamente por los scripts .lava)",
         "# ==============================================================================",
         "",
         "# --- Rutas de Red ---",
     );
 
-    my (@ok, @faltantes, @vacios);
-
     foreach my $grp (@GRUPOS_RED) {
         push @lineas, "# $grp->[0]";
         foreach my $pair (@{ $grp->[1] }) {
-            my ($clave, $ctrl) = @$pair;
-            my $val = $gp->get_string($ctrl);
+            my $clave = $pair->[0];
+            my $val   = $vals_ref->{$clave} // "";
             $val =~ s/^\s+|\s+$//g;
-            if ($val ne "") {
-                push @lineas, "$clave=$val";
-                if (-e $val) { push @ok, $clave; }
-                else         { push @faltantes, "$clave ($val)"; }
-            } else {
-                push @vacios, $clave;
-            }
+            push @lineas, "$clave=$val" if $val ne "";
         }
     }
 
@@ -183,11 +114,113 @@ if ($btn eq "ok") {
     foreach my $grp (@GRUPOS_LOCALES) {
         push @lineas, "# $grp->[0]";
         foreach my $pair (@{ $grp->[1] }) {
+            my $clave = $pair->[0];
+            my $val   = $vals_ref->{$clave} // "";
+            $val =~ s/^\s+|\s+$//g;
+            push @lineas, "$clave=$val" if $val ne "";
+        }
+    }
+
+    open(my $fh_out, ">:encoding(UTF-8)", $CONFIG_PATH)
+        or die "No se pudo guardar $CONFIG_PATH: $!\n";
+    print $fh_out join("\n", @lineas) . "\n";
+    close($fh_out);
+}
+
+sub normalizar_subcarpeta {
+    my ($nombre) = @_;
+    my $k = lc($nombre // "");
+    $k =~ s/\.tri$//i;
+    $k =~ s/^(?:el|la|las|los)[\s_\-]+//;
+    $k =~ s/[\s_\-]+//g;
+    return $k;
+}
+
+sub listar_subcarpetas {
+    my ($dir) = @_;
+    my @subs;
+    return () unless defined $dir && -d $dir;
+    opendir(my $dh, $dir) or return ();
+    while (my $e = readdir($dh)) {
+        next if $e =~ /^\.\.?$/ || lc($e) eq "backup";
+        push @subs, $e if -d File::Spec->catfile($dir, $e);
+    }
+    closedir($dh);
+    return sort @subs;
+}
+
+sub actualizar_rutas_nuevo_sol {
+    my ($vals_ref) = @_;
+    my $cav_red   = $vals_ref->{CAVIDADES_DIR}   // "";
+    my $cav_local = $vals_ref->{CAVIDADES_LOCAL} // "";
+    $cav_red   =~ s/^\s+|\s+$//g;
+    $cav_local =~ s/^\s+|\s+$//g;
+
+    return "" if $cav_red eq "" || $cav_local eq "";
+    return "rutas.txt omitido (CAVIDADES_DIR no existe en disco)" unless -d $cav_red;
+
+    mkpath($cav_local) unless -d $cav_local;
+
+    my @subs_red   = listar_subcarpetas($cav_red);
+    my @subs_local = listar_subcarpetas($cav_local);
+
+    my %mapa_local;
+    foreach my $sl (@subs_local) {
+        $mapa_local{ normalizar_subcarpeta($sl) } = $sl;
+    }
+
+    my @bloques;
+    if (@subs_red) {
+        foreach my $sr (@subs_red) {
+            my $clave   = normalizar_subcarpeta($sr);
+            my $sl_real = exists($mapa_local{$clave}) ? $mapa_local{$clave} : $sr;
+            my $ruta_l  = File::Spec->catdir($cav_local, $sl_real);
+            my $ruta_r  = File::Spec->catdir($cav_red,   $sr);
+            mkpath($ruta_l) unless -d $ruta_l;
+
+            (my $titulo = $sr) =~ s/\.tri$//i;
+            $titulo =~ s/_+/ /g;
+            $titulo = uc($titulo);
+
+            push @bloques, "Cavidades $titulo\n$ruta_l\n$ruta_r";
+        }
+    } else {
+        push @bloques, "Cavidades GENERAL\n$cav_local\n$cav_red";
+    }
+
+    open(my $fh, ">:encoding(UTF-8)", $RUTAS_SOL)
+        or return "No se pudo actualizar rutas.txt: $!";
+    print $fh join("\n\n", @bloques) . "\n";
+    close($fh);
+
+    return "rutas.txt actualizado para nuevo_sol.py (" . scalar(@bloques) . " pares)";
+}
+
+sub editar_y_guardar_seccion {
+    my ($titulo_panel, $nombre_panel, $grupos_ref) = @_;
+    my %vals = leer_config_txt();
+
+    my $gp = new Lava::Gpan();
+    foreach my $grp (@$grupos_ref) {
+        foreach my $pair (@{ $grp->[1] }) {
+            my ($clave, $ctrl) = @$pair;
+            $gp->set_string($ctrl, $vals{$clave} // "");
+        }
+    }
+
+    my $btn = $gp->display_panel($CGP_FILE, $nombre_panel, "");
+    return unless defined $btn && $btn eq "ok";
+
+    my (@ok, @faltantes, @vacios);
+    foreach my $grp (@$grupos_ref) {
+        foreach my $pair (@{ $grp->[1] }) {
             my ($clave, $ctrl) = @$pair;
             my $val = $gp->get_string($ctrl);
+            $val = "" unless defined $val;
             $val =~ s/^\s+|\s+$//g;
+            $vals{$clave} = $val;
+
             if ($val ne "") {
-                push @lineas, "$clave=$val";
                 if (-e $val) { push @ok, $clave; }
                 else         { push @faltantes, "$clave ($val)"; }
             } else {
@@ -196,17 +229,93 @@ if ($btn eq "ok") {
         }
     }
 
-    open(my $fh_out, ">:encoding(UTF-8)", $CONFIG_PATH)
-        or die "No se pudo guardar $CONFIG_PATH: $!\n";
-    print $fh_out join("\n", @lineas) . "\n";
-    close($fh_out);
+    guardar_config_txt(\%vals);
+    my $estado_sol = actualizar_rutas_nuevo_sol(\%vals);
 
-    my $msg = "Configuracion guardada en:\n$CONFIG_PATH\n\n" .
+    my $msg = "$titulo_panel guardadas en:\n$CONFIG_PATH\n\n" .
               "- OK: " . scalar(@ok) . "\n" .
               "- Vacias: " . scalar(@vacios) . "\n" .
               "- No existen: " . scalar(@faltantes);
+    $msg .= "\n- $estado_sol" if $estado_sol ne "";
     if (@faltantes) {
         $msg .= "\n\nRutas no encontradas:\n- " . join("\n- ", @faltantes);
     }
     Lava::Message($msg);
 }
+
+# ==============================================================================
+# MENU PRINCIPAL DEL CONFIGURADOR (BOTONES VERTICALES)
+# ==============================================================================
+while (1) {
+    my $gp_menu = new Lava::Gpan();
+    my $btn = $gp_menu->display_panel($CGP_FILE, "cfg_menu", "");
+    last if !defined $btn || $btn eq "cancel";
+
+    if ($btn eq "btn_red") {
+        editar_y_guardar_seccion("Rutas en Red", "cfg_red", \@GRUPOS_RED);
+    }
+    elsif ($btn eq "btn_local") {
+        editar_y_guardar_seccion("Rutas Locales", "cfg_local", \@GRUPOS_LOCALES);
+    }
+    elsif ($btn eq "btn_links") {
+        my $gp_lnk = new Lava::Gpan();
+        $gp_lnk->set_string("ds_vinc_destino", "");
+        $gp_lnk->set_string("txt_vinc_corto",  "C:\\VulcanLinks\\proyecto");
+        my $b_lnk = $gp_lnk->display_panel($CGP_FILE, "cfg_links", "");
+        next if !defined $b_lnk || $b_lnk eq "cancel";
+
+        if ($b_lnk eq "btn_crear_vinc") {
+            my $destino = $gp_lnk->get_string("ds_vinc_destino") // "";
+            my $vinculo = $gp_lnk->get_string("txt_vinc_corto")  // "";
+            $destino =~ s/^\s+|\s+$//g;
+            $vinculo =~ s/^\s+|\s+$//g;
+
+            if ($destino eq "" || $vinculo eq "") {
+                Lava::Error("Debe indicar la carpeta destino real y la ruta corta.");
+                next;
+            }
+            if (!-d $destino) {
+                Lava::Error("La carpeta destino no existe:\n$destino");
+                next;
+            }
+            if (-e $vinculo) {
+                Lava::Error("Ya existe un archivo o carpeta en:\n$vinculo");
+                next;
+            }
+
+            my $padre = dirname($vinculo);
+            mkpath($padre) if $padre ne "" && !-d $padre;
+
+            my $rc = system("cmd", "/c", "mklink", "/J", $vinculo, $destino);
+            if ($rc == 0) {
+                Lava::Message("Vinculo corto creado:\n$vinculo\n-> $destino");
+            } else {
+                Lava::Error("No se pudo crear el vinculo corto (codigo $rc).");
+            }
+        }
+        elsif ($b_lnk eq "btn_elim_vinc") {
+            my $vinculo = $gp_lnk->get_string("txt_vinc_corto") // "";
+            $vinculo =~ s/^\s+|\s+$//g;
+
+            if ($vinculo eq "" || !-e $vinculo) {
+                Lava::Error("La ruta del vinculo no existe:\n$vinculo");
+                next;
+            }
+
+            my $rc = system("cmd", "/c", "fsutil reparsepoint query \"$vinculo\" >nul 2>nul");
+            if ($rc != 0) {
+                Lava::Error("Por seguridad no se elimina:\n$vinculo\nNo parece ser un Junction (reparse point).");
+                next;
+            }
+
+            my $rc_del = system("cmd", "/c", "rmdir", $vinculo);
+            if ($rc_del == 0) {
+                Lava::Message("Vinculo eliminado:\n$vinculo");
+            } else {
+                Lava::Error("No se pudo eliminar el vinculo (codigo $rc_del).");
+            }
+        }
+    }
+}
+
+1;

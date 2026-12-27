@@ -226,3 +226,5 @@ Lava::Message(
     "- No encontrados: $faltantes\n" .
     "- Archivos .00t residuales eliminados: $eliminados"
 );
+
+1;

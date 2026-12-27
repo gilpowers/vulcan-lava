@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     2.7
+# Version:     2.9
 # Objetivo:    Visualizador integral basado en inventario: permite elegir Modelo,
 #              Bloque, elementos a incluir (Lineas, Solidos .00t, Cavidades,
 #              Topografias +-10 m) y modo (Solo Cargar o Actualizar y Cargar).
@@ -25,6 +25,13 @@
 #                  cambios registrados en EJES_ARCHD_DIR\log_cambios.csv.
 #   - [2026-12-26] v2.7: Movido a scripts/data/; lee config_rutas.txt desde
 #                  scripts/ e inventario/GPAN desde scripts/data/.
+#   - [2026-12-26] v2.8: Carga 100% desde carpetas locales (SOLIDOS_LOCAL y
+#                  CAVIDADES_LOCAL). Solo actualiza desde red al marcar el
+#                  checkbox: sincroniza solidos del bloque (SOLIDOS_DIR ->
+#                  SOLIDOS_LOCAL) y ejecuta nuevo_sol.py --ninja --modelo.
+#   - [2026-12-26] v2.9: Quitada la llamada a nuevo_sol.py en cavidades; al
+#                  marcar "Actualizar desde red" solo actualiza Plan (.arch_d +
+#                  solidos) y Topos (.dwg). Cavidades siempre se cargan local.
 # ==============================================================================
 
 use strict;
@@ -32,6 +39,8 @@ use warnings;
 use utf8;
 use Lava;
 use Macro;
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname);
 
@@ -46,7 +55,9 @@ my %CONFIG = (
     INVENTARIO_SOLIDOS   => File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"),
     INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
     SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    SOLIDOS_LOCAL        => "",
     CAVIDADES_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    CAVIDADES_LOCAL      => "",
     TOPOS_RED            => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
     EJES_ARCHD_DIR       => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
     TEMPLATE_ATTR        => "LP",
@@ -137,8 +148,8 @@ sub resolver_ruta_tri {
 
 sub leer_rutas_solidos_bloque {
     my ($ruta_csv, $modelo_obj, $bloque_uc) = @_;
-    my @rutas;
-    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return @rutas;
+    my @rutas_rel;
+    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return @rutas_rel;
     my $header_line = <$fh>;
     $header_line =~ s/[\r\n]+$// if defined $header_line;
     my @headers = split(/;/, $header_line // "", -1);
@@ -152,7 +163,7 @@ sub leer_rutas_solidos_bloque {
     }
     if ($idx_bloque < 0) {
         close($fh);
-        return @rutas;
+        return @rutas_rel;
     }
 
     while (my $line = <$fh>) {
@@ -163,11 +174,11 @@ sub leer_rutas_solidos_bloque {
         my $ruta = $cols[4] // "";
         my $blk  = $cols[$idx_bloque] // "";
         if ($mod eq $modelo_obj && uc($blk) eq $bloque_uc && $ruta ne "") {
-            push @rutas, resolver_ruta_tri($ruta, $CONFIG{SOLIDOS_DIR});
+            push @rutas_rel, $ruta;
         }
     }
     close($fh);
-    return @rutas;
+    return @rutas_rel;
 }
 
 sub leer_mapa_cavidades {
@@ -180,7 +191,7 @@ sub leer_mapa_cavidades {
         next if $line eq "";
         my @cols = split(/;/, $line, -1);
         if (defined $cols[0] && defined $cols[1] && $cols[1] ne "") {
-            $mapa{$cols[0]} = resolver_ruta_tri($cols[1], $CONFIG{CAVIDADES_DIR});
+            $mapa{$cols[0]} = $cols[1];
         }
     }
     close($fh);
@@ -401,7 +412,7 @@ if ($chk_lineas) {
 }
 
 # ==============================================================================
-# 4. SOLIDOS (.00t) Y CAVIDADES (.00t)
+# 4. SOLIDOS (.00t) Y CAVIDADES (.00t) - SIEMPRE DESDE LOCAL
 # ==============================================================================
 if ($chk_solidos || $chk_cavs) {
     SetActiveWindow("PRIMARY");
@@ -410,29 +421,50 @@ if ($chk_solidos || $chk_cavs) {
     my @rutas_cargar;
     my @faltantes;
 
+    my $base_sol_local = ($CONFIG{SOLIDOS_LOCAL} ne "") ? $CONFIG{SOLIDOS_LOCAL} : $CONFIG{SOLIDOS_DIR};
+    my $base_cav_local = ($CONFIG{CAVIDADES_LOCAL} ne "") ? $CONFIG{CAVIDADES_LOCAL} : $CONFIG{CAVIDADES_DIR};
+
     if ($chk_solidos && -e $CONFIG{INVENTARIO_SOLIDOS}) {
-        foreach my $r (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $modelo_sel, $bloque_sel)) {
-            if (-f $r) { push @rutas_cargar, $r; } else { push @faltantes, $r; }
+        my $sol_act = 0;
+        foreach my $rel (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $modelo_sel, $bloque_sel)) {
+            my $ruta_loc = resolver_ruta_tri($rel, $base_sol_local);
+            if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
+                my $ruta_red = resolver_ruta_tri($rel, $CONFIG{SOLIDOS_DIR});
+                if (-f $ruta_red) {
+                    my $mt_r = (stat($ruta_red))[9] || 0;
+                    my $mt_l = (-f $ruta_loc) ? ((stat($ruta_loc))[9] || 0) : -1;
+                    if (!-f $ruta_loc || $mt_r > $mt_l) {
+                        my $dir_p = dirname($ruta_loc);
+                        mkpath($dir_p) unless -d $dir_p;
+                        $sol_act++ if copy($ruta_red, $ruta_loc);
+                    }
+                }
+            }
+            if (-f $ruta_loc) { push @rutas_cargar, $ruta_loc; }
+            else              { push @faltantes,    $ruta_loc; }
         }
+        push @resumen_log, "Solidos actualizados a local: $sol_act" if $es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "";
     }
 
     if ($chk_cavs && -e $CONFIG{INVENTARIO_CAVIDADES}) {
         my %mapa_cav = leer_mapa_cavidades($CONFIG{INVENTARIO_CAVIDADES});
         foreach my $cname (sort keys %{ $info_blk->{cavs} }) {
-            my $rc = $mapa_cav{$cname} // "";
-            if ($rc ne "" && -f $rc) { push @rutas_cargar, $rc; } else { push @faltantes, $cname; }
+            my $rel_c = $mapa_cav{$cname} // "";
+            my $rc    = ($rel_c ne "") ? resolver_ruta_tri($rel_c, $base_cav_local) : "";
+            if ($rc ne "" && -f $rc) { push @rutas_cargar, $rc; }
+            else                     { push @faltantes,    ($rc ne "" ? $rc : $cname); }
         }
     }
 
     if (@faltantes && !$es_actualizar) {
-        Lava::Error("Faltan " . scalar(@faltantes) . " archivo(s) .00t en disco (ejemplo: $faltantes[0]).\nDebe actualizar los archivos.");
+        Lava::Error("Faltan " . scalar(@faltantes) . " archivo(s) .00t en local (ejemplo: $faltantes[0]).\nActive 'Actualizar desde red' o configure las carpetas locales.");
     }
 
     if (@rutas_cargar) {
         my $cadena = join(";", @rutas_cargar);
         RunMenu("TRI_UTE_LOAD:$cadena", "abort", "FINISH");
     }
-    push @resumen_log, "Triangulaciones (.00t) cargadas: " . scalar(@rutas_cargar);
+    push @resumen_log, "Triangulaciones (.00t) cargadas desde local: " . scalar(@rutas_cargar);
 }
 
 # ==============================================================================
@@ -494,3 +526,5 @@ if ($chk_topos) {
 }
 
 Lava::Message("Visualizar ($modelo_sel | $bloque_sel):\n- " . join("\n- ", @resumen_log));
+
+1;
