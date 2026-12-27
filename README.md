@@ -6,7 +6,7 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
 
 ## Flujo de trabajo (Antigravity Web + Vulcan local)
 1. Editar y versionar el código en **GitHub / Antigravity Web** (`main`, tags `v1.0-estable`, `v1.2`, ...).
-2. En el PC con Maptek Vulcan 12 (sin necesidad de instalar Git ni tokens):
+2. En el PC con **Maptek Vulcan 11** *(versión oficial en entorno laboral; compatible también con Vulcan 12)*, sin necesidad de instalar Git ni tokens:
    - **Actualización directa (`scripts\actualizar_superseba.bat`):** descarga `main` desde el repositorio público vía PowerShell, actualiza los `.lava`/`.gpan` **sin tocar** `config_rutas.txt`, logs ni `planes\`, compila `ayudante_paneles.gpan` → `.cgp` con `pc.exe` y genera `SuperSeba_dist.zip`. También admite **arrastrar y soltar** un `.zip` descargado manualmente desde el navegador.
    - **Empaquetado offline (`scripts\publicar.bat`):** compila `scripts\ayudante.data\ayudante_paneles.gpan` → `ayudante_paneles.cgp` y empaqueta **`scripts\SuperSeba_dist.zip`** (solo producto, sin `config_rutas.txt`, logs ni inventarios personales).
 

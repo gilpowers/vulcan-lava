@@ -126,7 +126,7 @@ if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"  copy /y "%SRC_SCRIPTS%\ayudante.da
 echo [OK] Archivos actualizados desde %SRC_SCRIPTS%
 
 REM ----------------------------------------------------------------------------
-REM [3/4] Compilar GPAN con pc.exe de Maptek Vulcan 12
+REM [3/4] Compilar GPAN con pc.exe de Maptek Vulcan 11 (oficial) / 12
 REM ----------------------------------------------------------------------------
 echo.
 echo [3/4] Buscando compilador GPAN ^(pc.exe^) y compilando paneles...
@@ -136,8 +136,8 @@ if defined VULCAN_EXE (
     if exist "%VULCAN_EXE%\pc.exe" set "PC_EXE=%VULCAN_EXE%\pc.exe"
 )
 if not defined PC_EXE (
-    if exist "C:\Program Files\Maptek\Vulcan 12.0.1\bin\exe\pc.exe" (
-        set "PC_EXE=C:\Program Files\Maptek\Vulcan 12.0.1\bin\exe\pc.exe"
+    for /d %%V in ("C:\Program Files\Maptek\Vulcan 11*") do (
+        if not defined PC_EXE if exist "%%~fV\bin\exe\pc.exe" set "PC_EXE=%%~fV\bin\exe\pc.exe"
     )
 )
 if not defined PC_EXE (
@@ -192,7 +192,7 @@ rmdir /s /q "%WORK_DIR%" >nul 2>&1
 
 echo.
 echo ============================================================================
-echo  [OK] SuperSeba actualizado y listo para usar en Maptek Vulcan 12.
+echo  [OK] SuperSeba actualizado y listo para usar en Maptek Vulcan 11.
 echo       Tus archivos config_rutas.txt, planes\ y logs NO fueron modificados.
 echo ============================================================================
 echo.

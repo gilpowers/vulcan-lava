@@ -18,8 +18,13 @@ if defined VULCAN_EXE (
     if exist "%VULCAN_EXE%\pc.exe" set "PC_EXE=%VULCAN_EXE%\pc.exe"
 )
 if not defined PC_EXE (
-    if exist "C:\Program Files\Maptek\Vulcan 12.0.1\bin\exe\pc.exe" (
-        set "PC_EXE=C:\Program Files\Maptek\Vulcan 12.0.1\bin\exe\pc.exe"
+    for /d %%V in ("C:\Program Files\Maptek\Vulcan 11*") do (
+        if not defined PC_EXE if exist "%%~fV\bin\exe\pc.exe" set "PC_EXE=%%~fV\bin\exe\pc.exe"
+    )
+)
+if not defined PC_EXE (
+    for /d %%V in ("C:\Program Files\Maptek\Vulcan*") do (
+        if not defined PC_EXE if exist "%%~fV\bin\exe\pc.exe" set "PC_EXE=%%~fV\bin\exe\pc.exe"
     )
 )
 if not defined PC_EXE (
@@ -30,7 +35,7 @@ if not defined PC_EXE (
 
 if not defined PC_EXE (
     echo [ERROR] No se encontro el compilador GPAN ^(pc.exe^).
-    echo Instale Vulcan 12 o verifique %%VULCAN_EXE%%.
+    echo Instale Maptek Vulcan 11 ^(o 12^) o verifique %%VULCAN_EXE%%.
     pause
     exit /b 1
 )

@@ -1,7 +1,7 @@
 # Reglas del Proyecto `vulcan-lava`
 
 1. **Idioma y contexto:** Responder siempre en español, de forma concisa y técnica. Al iniciar trabajo en este proyecto, consultar `CONTEXTO_PROYECTO.md` para conocer el estado actual y las decisiones tomadas.
-2. **Tecnología principal:** Priorizar **Lava (Perl embebido de Maptek Vulcan)** para todos los scripts operativos dentro de Vulcan (por compatibilidad entre versiones sin depender del SDK de Python). Usar Python estándar (`Tkinter`) solo para utilidades externas como `launcher_gui.py` o el futuro `configurador_rutas.py`.
+2. **Tecnología principal y versión oficial:** La versión oficial en el entorno laboral es **Maptek Vulcan 11** (mantener compatibilidad con Vulcan 12). Priorizar **Lava (Perl embebido de Maptek Vulcan)** y **GPAN** para todos los scripts operativos dentro de Vulcan (por compatibilidad entre versiones sin depender del SDK de Python). Usar Python estándar (`Tkinter`) solo para utilidades externas como `launcher_gui.py` si aplica.
 3. **Documentación oficial de referencia:** Antes de usar clases o métodos de Lava, verificar las firmas reales en `documentacion/File_html/File/Lava/` (`LAVA_CLASSES.HTM`, `LAVA_FUNCTIONS.HTM`, `GPAN.htm`, `File/Macro/`). Nunca inventar clases o métodos no documentados.
 4. **Convenciones de código Lava:**
    - Usar `use strict; use warnings; use utf8; use Lava;` (y `use Macro;` cuando se use `RunMenu` / `PanelResults`).

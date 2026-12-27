@@ -24,9 +24,10 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 
 ---
 
-## 2. Distribución y Compilación (`publicar.bat`)
-- **En Antigravity Web (nube):** editar y versionar libremente todos los `.lava`, `.gpan`, `.bat` y `.md`.
-- **En PC local con Maptek Vulcan 12:** descomprimir el repo y ejecutar **`scripts\publicar.bat`** → compila `scripts\ayudante.data\ayudante_paneles.gpan` (`v1.19`) → `.cgp` y genera **`scripts\SuperSeba_dist.zip`** (solo producto, sin `config_rutas.txt`, logs ni inventarios locales).
+## 2. Distribución, Compilación y Versión Oficial de Vulcan
+- **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12). Todos los scripts `.lava`, `.gpan` y compilaciones `.cgp` deben validarse y compilarse con `pc.exe` de **Vulcan 11**.
+- **En Antigravity Web (nube):** editar y versionar libremente todos los `.lava`, `.gpan`, `.bat` y `.md` (repositorio público `gilpowers/vulcan-lava`).
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, compila `ayudante_paneles.gpan` → `.cgp` con `pc.exe` y genera `SuperSeba_dist.zip`; también acepta arrastrar un `.zip`). Para empaquetado offline usar **`scripts\publicar.bat`**.
 - **Tags en GitHub:** `v1.0-estable` (base single-plan), `v1.2` (`SuperSeba`, `ayudante.data/`, `publicar.bat`, multi-plan, `actualizar_cavidades.lava` y avances on-demand).
 
 ---
@@ -34,7 +35,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ## 3. Hallazgos Técnicos y Convenciones Verificadas
 - **Documentación oficial en GitHub:** `documentacion/File_html/File/` (`Lava/`, `Macro/`, `Python/`) y `documentacion/View_html/View/CreateSection.htm`.
 - **Archivos estándar Vulcan recomendados para compartir entre proyectos:** `<proj>.scd` (paleta/leyendas), templates de atributos (`LP`), `*.sdf.spec` (vistas/cortes), `<proj>.pcd` (símbolos/primitivas) y specs de importación (`*.spec`/`*.icf`).
-- **GPAN en Vulcan 12:**
+- **GPAN en Vulcan 11 (versión oficial laboral) / 12:**
   - Usar siempre **paneles planos** (evitar `notebook`/`tab`, cuyos controles retornan vacío en `get_string`).
   - Botones apilados en bloque requieren `inplace_buttons = true;`.
   - Campos dinámicos de solo lectura usan `editbox` con `readonly = true;`; párrafos informativos estáticos usan `statictext` con `wrap = true;`.
