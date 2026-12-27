@@ -31,8 +31,8 @@ my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    EJES_ARCHD_DIR     => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
-    SOLIDOS_DIR        => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    EJES_ARCHD_DIR     => "",
+    SOLIDOS_DIR        => "",
     SOLIDOS_LOCAL      => "",
     TRIM_EJES_RED      => "",
     TRIM_SOLIDOS_RED   => "",
@@ -161,7 +161,7 @@ sub leer_ultimos_cambios {
 # ==============================================================================
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 if (!-e $cgp_file) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 

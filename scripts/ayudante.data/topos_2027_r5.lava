@@ -33,7 +33,7 @@ my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    TOPOS_RED => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
+    TOPOS_RED => "",
 );
 
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -67,7 +67,12 @@ my $sel_todo = 0;
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
+    exit 0;
+}
+
+if ($CONFIG{TOPOS_RED} eq "" || !-d $CONFIG{TOPOS_RED}) {
+    Lava::Error("Configure primero TOPOS_RED en el Configurador de Rutas.");
     exit 0;
 }
 

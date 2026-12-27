@@ -1,59 +1,56 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     2.2
-# Objetivo:    Importar Plan Oficial (Generar Inventario): permite elegir el
-#              plan configurado (BUDGET, FORECAST o TRIMESTRAL — botones en gris
-#              si falta configurar), escanea solidos (.00t), ejes/layers y CWH,
-#              genera todos los CSV aislados en scripts/data/planes/<SLOT>/
-#              (y espejo en scripts/data/), crea la layer unificada del plan
-#              LIMITES_<PLAN> (Minas + Bloques en 3 cotas) y muestra progreso
-#              en consola + barra de estado de Vulcan.
+# Version:     3.0
+# Objetivo:    Importar Plan Oficial en 2 paneles GPAN (imp_plan_menu ->
+#              imp_plan_opts), 100% estable en Maptek Vulcan 11 (sin Lava::Show
+#              ni barras de progreso):
+#                1) Importar ejes (.arch_d desde plan original al DGD)
+#                2) Importar solidos (.7z / .zip / carpeta Red -> Local)
+#                3) Importar CWH (.csv o .xlsx hoja BD -> CSV automatico)
+#                4) Crear inventario (metricas, CSVs y reportes por bloque)
+#                5) Crear layer resumen del plan (RESUMEN_<PLAN>: minas y bloques)
 # Autor/Fecha: 2026-12-27
 # Changelog:
-#   - [2026-12-26] v1.0-v1.6: Escaneo de .00t, cavidades, layers, portabilidad
-#                  y reubicacion a scripts/data/.
-#   - [2026-12-26] v1.7: Nombre_Amistoso, cruce CWH_TOTAL.csv, reporte mensual
-#                  y CSV livianos en scripts/data/reportes_bloques/.
-#   - [2026-12-26] v1.8: Bounding box XYZ (Min_X..Max_Z) en inventario_bloques.
-#   - [2026-12-27] v2.0: Convertido en "Importar Plan (Generar Inventario)"
-#                  multi-plan con panel GPAN imp_plan_menu (botones grisados si
-#                  no hay ruta), progreso en vivo (Lava::Show + consola),
-#                  carpetas aisladas scripts/data/planes/<SLOT>/, normalizacion
-#                  generica de modelo, generacion automatica de layer unificada
-#                  LIMITES_<PLAN> (Minas OBB solido + Bloques punteados 3 cotas
-#                  con Group=Mina, Feature=Veta_Principal, Name=Amistoso) y
-#                  diagnostico de salud/brechas + plan_meta.txt.
-#   - [2026-12-27] v2.1: Prioriza CAVIDADES_LOCAL\inventario_cavidades.csv
-#                  (actualizado incrementalmente por actualizar_cavidades.lava).
-#   - [2026-12-27] v2.2: Eliminados controles ocultos 1/0/0 y checkbox de
-#                  cavidades en imp_plan_menu (botones habilitados directo via
-#                  txt_info_* != "Sin configurar").
+#   - [2026-12-26] v1.0-v1.8: Escaneo .00t, cavidades, layers, cruce CWH,
+#                  Nombre_Amistoso y bounding box XYZ.
+#   - [2026-12-27] v2.0-v2.2: Multi-plan (BUDGET/FC/TRIM), carpetas aisladas
+#                  planes/<SLOT>/ y layer unificada de limites.
+#   - [2026-12-27] v3.0: Lote v1.3 (Vulcan 11):
+#                  * Eliminado Lava::Show() y barras de progreso (fix crash 5%
+#                    en Vulcan 11 por formato printf '%'); log silencioso en disco.
+#                  * Eliminados fallbacks ocultos a red_simulada.
+#                  * Flujo en 2 paneles: imp_plan_menu (elegir plan) +
+#                    imp_plan_opts (checkboxes independientes + aviso proceso largo).
+#                  * Importa .arch_d del plan con FILES_DESIGN_LDARCH antes de
+#                    escanear layers.
+#                  * Descompresion Red -> Local (.7z/.zip via 7z/tar Win11/PS)
+#                    y robocopy para carpetas; escaneo solo desde local.
+#                  * Conversion automatica .xlsx (hoja BD) -> CWH_BD.csv.
+#                  * Layer renombrada a RESUMEN_<PLAN> ("Crear layer resumen del plan").
 # ==============================================================================
 
 use strict;
 use warnings;
 use utf8;
 use Lava;
+use Macro;
 use vulcan;
 use File::Copy qw(copy);
 use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
-$| = 1; # Flush inmediato en consola Vulcan para barra de progreso
-
-my $PI         = 3.14159265358979323846;
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $CGP_FILE) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 
 # ==============================================================================
-# LECTURA DE config_rutas.txt (MULTI-PLAN + COMPATIBILIDAD LEGACY)
+# LECTURA DE config_rutas.txt (SIN FALLBACKS A red_simulada)
 # ==============================================================================
 my %CFG;
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -68,13 +65,12 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     close($fh_cfg);
 }
 
-# Fallback suave para BUDGET desde claves legacy
-$CFG{BUDGET_EJES_RED}      ||= $CFG{EJES_ARCHD_DIR} // "";
-$CFG{BUDGET_SOLIDOS_RED}   ||= $CFG{SOLIDOS_DIR}    // File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri");
-$CFG{BUDGET_SOLIDOS_LOCAL} ||= $CFG{SOLIDOS_LOCAL}  // "";
-$CFG{BUDGET_CWH_CSV}       ||= $CFG{CWH_TOTAL_CSV}  // File::Spec->catfile($SCRIPT_DIR, "red_simulada", "informacion", "CWH_TOTAL.csv");
-$CFG{BUDGET_NOMBRE}        ||= "BUDGET_2027";
-$CFG{CAVIDADES_DIR}        ||= File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE");
+# Compatibilidad suave solo con claves configuradas por el usuario (sin defaults falsos)
+$CFG{BUDGET_EJES_RED}      ||= $CFG{EJES_ARCHD_DIR}     // "";
+$CFG{BUDGET_SOLIDOS_RED}   ||= $CFG{SOLIDOS_DIR}        // "";
+$CFG{BUDGET_SOLIDOS_LOCAL} ||= $CFG{SOLIDOS_LOCAL}      // "";
+$CFG{BUDGET_CWH_CSV}       ||= $CFG{CWH_TOTAL_CSV}      // "";
+$CFG{TRIM_EJES_LOCAL}      ||= $CFG{SUBIDOR_ORIGEN_DIR} // "";
 
 my $ATTR_BLOQUE      = "Bloque";
 my $ATTR_VETA        = "Veta";
@@ -89,17 +85,29 @@ my @NIVELES_TOPO = qw(
 );
 
 # ==============================================================================
-# UTILIDADES DE PROGRESO, CSV Y GEOMETRIA
+# LOG SILENCIOSO EN DISCO Y UTILIDADES GENERALES
 # ==============================================================================
-sub mostrar_progreso {
-    my ($pct, $texto) = @_;
-    $pct = 0   if $pct < 0;
-    $pct = 100 if $pct > 100;
-    my $lleno = int($pct / 5);
-    my $barra = ("#" x $lleno) . ("-" x (20 - $lleno));
-    my $linea = sprintf("[%s] %3d%% - %s", $barra, $pct, $texto);
-    print "$linea\n";
-    eval { Lava::Show($linea); };
+my $FH_LOG;
+sub iniciar_log {
+    my ($ruta_log) = @_;
+    if (open($FH_LOG, ">:encoding(UTF-8)", $ruta_log)) {
+        my $old = select($FH_LOG);
+        $| = 1;
+        select($old);
+    }
+}
+
+sub log_paso {
+    my ($msg) = @_;
+    return unless $FH_LOG;
+    my ($s,$m,$h,$d,$mo,$y) = localtime();
+    my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $y+1900, $mo+1, $d, $h, $m, $s);
+    print $FH_LOG "[$ts] $msg\n";
+}
+
+sub cerrar_log {
+    close($FH_LOG) if $FH_LOG;
+    $FH_LOG = undef;
 }
 
 sub limpiar_csv {
@@ -139,20 +147,18 @@ sub normalizar_modelo {
     $limpio =~ s/\.arch_d$//i;
     $limpio =~ s/^aux_ejes_[^_]+_\d+_//;
     $limpio =~ s/^las_//;
-    (my $cmp = $limpio) =~ s/_//g;
+    (my $cmp = $limpio) =~ s/[\s_\-]+//g;
 
-    # 1) Match exacto sin guiones bajos
     foreach my $m (@$modelos_00t_ref) {
-        (my $m_cmp = lc($m)) =~ s/_//g;
+        (my $m_cmp = lc($m)) =~ s/[\s_\-]+//g;
         return $m if $cmp eq $m_cmp;
     }
-    # 2) Match generico (termina con o contiene el nombre de la mina)
     foreach my $m (sort { length($b) <=> length($a) } @$modelos_00t_ref) {
-        (my $m_cmp = lc($m)) =~ s/_//g;
+        (my $m_cmp = lc($m)) =~ s/[\s_\-]+//g;
         return $m if length($m_cmp) >= 4 && $cmp =~ /\Q$m_cmp\E$/;
     }
     foreach my $m (sort { length($b) <=> length($a) } @$modelos_00t_ref) {
-        (my $m_cmp = lc($m)) =~ s/_//g;
+        (my $m_cmp = lc($m)) =~ s/[\s_\-]+//g;
         return $m if length($m_cmp) >= 5 && index($cmp, $m_cmp) >= 0;
     }
     return $nombre;
@@ -172,6 +178,31 @@ sub recolectar_00t {
         }
     }
     closedir($dh);
+}
+
+sub resolver_raiz_modelos {
+    my ($dir) = @_;
+    return $dir unless defined $dir && -d $dir;
+
+    # Si al descomprimir quedo una carpeta unica contenedora (ej. Solidos_Oficiales_*.tri), bajar a ella
+    my $cur = $dir;
+    for (my $lvl = 0; $lvl < 2; $lvl++) {
+        opendir(my $dh, $cur) or last;
+        my @subs = grep { $_ !~ /^\./ && -d File::Spec->catdir($cur, $_) } readdir($dh);
+        closedir($dh);
+        if (scalar(@subs) == 1) {
+            my $unica = File::Spec->catdir($cur, $subs[0]);
+            opendir(my $dh2, $unica) or last;
+            my @subs2 = grep { $_ !~ /^\./ && -d File::Spec->catdir($unica, $_) } readdir($dh2);
+            closedir($dh2);
+            if (@subs2) {
+                $cur = $unica;
+                next;
+            }
+        }
+        last;
+    }
+    return $cur;
 }
 
 sub extraer_year_mes {
@@ -225,20 +256,360 @@ sub cajas_intersectan {
         && ($b->{max_z} + $margen >= $c->{min_z} && $b->{min_z} - $margen <= $c->{max_z});
 }
 
-sub parse_csv_coma {
-    my ($line) = @_;
+sub parse_csv_sep {
+    my ($line, $sep) = @_;
+    $sep //= ",";
     my @out;
     $line =~ s/[\r\n]+$//;
-    while ($line =~ /\G(?: "((?:""|[^"])*)" | ([^,]*) )(?:,|\z)/gx) {
+    my $qsep = quotemeta($sep);
+    while ($line =~ /\G(?: "((?:""|[^"])*)" | ([^$qsep]*) )(?:$qsep|\z)/gx) {
         my $v = defined($1) ? $1 : $2;
         $v =~ s/""/"/g if defined $1;
         push @out, $v;
-        last if pos($line) == length($line) && substr($line, -1) ne ",";
+        last if pos($line) == length($line) && substr($line, -1) ne $sep;
     }
     return @out;
 }
 
-# Geometria 2D para layer unificada LIMITES_<PLAN>
+# ==============================================================================
+# DESCOMPRESION (.7z / .zip) Y CONVERSION CWH (.xlsx HOJA BD -> .csv)
+# ==============================================================================
+sub buscar_7z_exe {
+    my @cands = (
+        'C:\Program Files\7-Zip\7z.exe',
+        'C:\Program Files (x86)\7-Zip\7z.exe',
+    );
+    foreach my $c (@cands) {
+        return $c if -f $c;
+    }
+    my $w = `where 7z.exe 2>nul`;
+    if (defined $w && $w =~ /^([^\r\n]+7z\.exe)/im) {
+        return $1 if -f $1;
+    }
+    return "";
+}
+
+sub extraer_archivo_comprimido {
+    my ($archivo, $dest_dir) = @_;
+    mkpath($dest_dir) unless -d $dest_dir;
+
+    my $exe_7z = buscar_7z_exe();
+    if ($exe_7z ne "") {
+        log_paso("Extrayendo con 7-Zip ($exe_7z): $archivo -> $dest_dir");
+        my $rc = system($exe_7z, "x", "-y", "-o$dest_dir", $archivo);
+        return (1, "7-Zip") if $rc == 0;
+        log_paso("7-Zip retorno codigo $rc; intentando tar.exe nativo de Windows 11...");
+    }
+
+    my $tar_exe = 'C:\Windows\System32\tar.exe';
+    if (-f $tar_exe) {
+        log_paso("Extrayendo con tar.exe (Windows 11): $archivo -> $dest_dir");
+        my $rc = system($tar_exe, "-xf", $archivo, "-C", $dest_dir);
+        return (1, "tar.exe (Windows 11)") if $rc == 0;
+        log_paso("tar.exe retorno codigo $rc.");
+    }
+
+    if ($archivo =~ /\.zip$/i) {
+        log_paso("Extrayendo .zip con PowerShell Expand-Archive...");
+        local $ENV{SS_ARC} = $archivo;
+        local $ENV{SS_DST} = $dest_dir;
+        my $rc = system("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+            "\$ErrorActionPreference='Stop'; Expand-Archive -Path \$env:SS_ARC -DestinationPath \$env:SS_DST -Force");
+        return (1, "PowerShell Expand-Archive") if $rc == 0;
+    }
+
+    return (0, "No se pudo descomprimir $archivo (verifique 7-Zip o Windows 11 tar.exe)");
+}
+
+sub sincronizar_solidos_plan {
+    my ($sol_red, $sol_local) = @_;
+    return (0, "Ruta de solidos en red no configurada o inaccesible") if !defined($sol_red) || $sol_red eq "" || !-e $sol_red;
+    mkpath($sol_local) unless -d $sol_local;
+
+    # Caso 1: archivo .7z o .zip directo
+    if (-f $sol_red && $sol_red =~ /\.(?:7z|zip)$/i) {
+        my ($ok, $tool) = extraer_archivo_comprimido($sol_red, $sol_local);
+        return ($ok, $ok ? "Descomprimido via $tool -> $sol_local" : $tool);
+    }
+
+    # Caso 2: carpeta que contiene un .7z/.zip y no contiene subcarpetas con .00t
+    if (-d $sol_red) {
+        opendir(my $dh, $sol_red) or return (0, "No se pudo abrir $sol_red");
+        my @entries = grep { !/^\.\.?$/ } readdir($dh);
+        closedir($dh);
+
+        my @zips = sort grep { -f File::Spec->catfile($sol_red, $_) && /\.(?:7z|zip)$/i } @entries;
+        my @subs = grep { -d File::Spec->catdir($sol_red, $_) } @entries;
+        if (@zips && !@subs) {
+            my ($pref) = grep { /solidos/i } @zips;
+            my $arc = File::Spec->catfile($sol_red, defined($pref) ? $pref : $zips[0]);
+            my ($ok, $tool) = extraer_archivo_comprimido($arc, $sol_local);
+            return ($ok, $ok ? "Descomprimido (" . basename($arc) . ") via $tool -> $sol_local" : $tool);
+        }
+
+        # Caso 3: carpeta descomprimida -> robocopy multihilo (solo nuevos/modificados)
+        if (lc(File::Spec->canonpath($sol_red)) eq lc(File::Spec->canonpath($sol_local))) {
+            return (1, "Solidos ya ubicados en carpeta local: $sol_local");
+        }
+        log_paso("Sincronizando carpeta solidos con robocopy: $sol_red -> $sol_local");
+        my $rc_raw = system("robocopy", $sol_red, $sol_local, "*.00t", "/S", "/XO", "/R:1", "/W:1", "/NP", "/NFL", "/NDL", "/NJH", "/NJS");
+        my $rc = ($rc_raw >> 8);
+        if ($rc < 8) {
+            return (1, "Sincronizado via robocopy -> $sol_local (codigo $rc)");
+        }
+        return (0, "robocopy fallo con codigo $rc");
+    }
+
+    return (0, "Origen de solidos no soportado: $sol_red");
+}
+
+sub convertir_cwh_a_csv {
+    my ($cwh_src, $csv_dest) = @_;
+    return (0, "Ruta CWH no configurada o no existe") if !defined($cwh_src) || $cwh_src eq "" || !-f $cwh_src;
+
+    if ($cwh_src =~ /\.csv$/i) {
+        if (lc(File::Spec->canonpath($cwh_src)) eq lc(File::Spec->canonpath($csv_dest))) {
+            return (1, "CSV local listo: $csv_dest");
+        }
+        if (copy($cwh_src, $csv_dest)) {
+            return (1, "CSV copiado -> $csv_dest");
+        }
+        return (0, "No se pudo copiar CSV: $!");
+    }
+
+    if ($cwh_src =~ /\.xlsx?m?$/i) {
+        my $tmp_dir  = $ENV{TEMP} || $ENV{TMP} || dirname($csv_dest);
+        my $tmp_xlsx = File::Spec->catfile($tmp_dir, "SuperSeba_cwh_$$.xlsx");
+        my $tmp_ps1  = File::Spec->catfile($tmp_dir, "SuperSeba_xlsx2csv_$$.ps1");
+
+        if (!copy($cwh_src, $tmp_xlsx)) {
+            return (0, "No se pudo copiar $cwh_src a temporal: $!");
+        }
+
+        my $ps1_code = <<'END_PS1';
+param([string]$XlsxPath, [string]$CsvPath)
+$ErrorActionPreference = 'Stop'
+
+# Intento 1: Excel COM en modo solo lectura (hoja BD o primera hoja)
+try {
+    $excel = New-Object -ComObject Excel.Application
+    $excel.Visible = $false
+    $excel.DisplayAlerts = $false
+    $wb = $excel.Workbooks.Open($XlsxPath, 0, $true)
+    try {
+        $ws = $null
+        foreach ($s in $wb.Worksheets) {
+            if ($s.Name -ieq 'BD') { $ws = $s; break }
+        }
+        if ($null -eq $ws) { $ws = $wb.Worksheets.Item(1) }
+        $ws.Activate()
+        if (Test-Path $CsvPath) { Remove-Item -Force $CsvPath }
+        # FileFormat 6 = xlCSV; Local=$false fuerza separador coma estandar
+        $wb.SaveAs($CsvPath, 6, [Type]::Missing, [Type]::Missing, $false, $false, 1, 2, $false, [Type]::Missing, [Type]::Missing, $false)
+        exit 0
+    } finally {
+        $wb.Close($false)
+        $excel.Quit()
+        [System.Runtime.InteropServices.Marshal]::ReleaseComObject($wb) | Out-Null
+        [System.Runtime.InteropServices.Marshal]::ReleaseComObject($excel) | Out-Null
+        [GC]::Collect()
+    }
+} catch {
+    # Fallback 2: Lectura XML directa del .xlsx sin Excel instalado
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($XlsxPath)
+    try {
+        function Get-Xml($entryName) {
+            $e = $zip.GetEntry($entryName)
+            if ($null -eq $e) { return $null }
+            $sr = New-Object System.IO.StreamReader($e.Open())
+            $txt = $sr.ReadToEnd(); $sr.Close()
+            [xml]$x = $txt
+            return $x
+        }
+        $wbXml = Get-Xml 'xl/workbook.xml'
+        $relsXml = Get-Xml 'xl/_rels/workbook.xml.rels'
+        $ssXml = Get-Xml 'xl/sharedStrings.xml'
+        $shared = @()
+        if ($null -ne $ssXml) {
+            foreach ($si in $ssXml.sst.si) {
+                if ($null -ne $si.t) { $shared += [string]$si.t }
+                elseif ($null -ne $si.r) { $shared += (($si.r | ForEach-Object { $_.t }) -join '') }
+                else { $shared += '' }
+            }
+        }
+        $sheetNode = $wbXml.workbook.sheets.sheet | Where-Object { $_.name -ieq 'BD' } | Select-Object -First 1
+        if ($null -eq $sheetNode) { $sheetNode = $wbXml.workbook.sheets.sheet | Select-Object -First 1 }
+        $rid = $sheetNode.GetAttribute('id', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships')
+        $rel = $relsXml.Relationships.Relationship | Where-Object { $_.Id -eq $rid } | Select-Object -First 1
+        $target = ($rel.Target -replace '^/', '')
+        if ($target -notlike 'xl/*') { $target = 'xl/' + $target }
+        $shXml = Get-Xml $target
+
+        function Col-Idx($ref) {
+            $letters = ($ref -replace '[0-9]+', '').ToUpper()
+            $idx = 0
+            for ($k = 0; $k -lt $letters.Length; $k++) {
+                $idx = $idx * 26 + ([int][char]$letters[$k] - 64)
+            }
+            return ($idx - 1)
+        }
+
+        $sw = New-Object System.IO.StreamWriter($CsvPath, $false, [System.Text.Encoding]::GetEncoding(1252))
+        try {
+            foreach ($row in $shXml.worksheet.sheetData.row) {
+                $cells = @{}
+                $maxC = -1
+                foreach ($c in $row.c) {
+                    $ci = Col-Idx $c.r
+                    if ($ci -gt $maxC) { $maxC = $ci }
+                    $val = ''
+                    if ($c.t -eq 's' -and $null -ne $c.v) {
+                        $val = $shared[[int]$c.v]
+                    } elseif ($c.t -eq 'inlineStr' -and $null -ne $c.is) {
+                        $val = [string]$c.is.t
+                    } elseif ($null -ne $c.v) {
+                        $val = [string]$c.v
+                    }
+                    $cells[$ci] = $val
+                }
+                if ($maxC -ge 0) {
+                    $out = for ($i = 0; $i -le $maxC; $i++) {
+                        $v = if ($cells.ContainsKey($i)) { $cells[$i] } else { '' }
+                        if ($v -match '[,"\r\n]') { '"' + ($v -replace '"', '""') + '"' } else { $v }
+                    }
+                    $sw.WriteLine(($out -join ','))
+                }
+            }
+        } finally {
+            $sw.Close()
+        }
+        exit 0
+    } finally {
+        $zip.Dispose()
+    }
+}
+END_PS1
+
+        if (open(my $fps, ">:encoding(UTF-8)", $tmp_ps1)) {
+            print $fps $ps1_code;
+            close($fps);
+        } else {
+            unlink($tmp_xlsx);
+            return (0, "No se pudo escribir script temporal PowerShell");
+        }
+
+        log_paso("Convirtiendo Excel hoja BD -> CSV: $cwh_src -> $csv_dest");
+        my $rc = system("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $tmp_ps1, $tmp_xlsx, $csv_dest);
+        unlink($tmp_xlsx);
+        unlink($tmp_ps1);
+
+        if ($rc == 0 && -f $csv_dest && -s $csv_dest > 0) {
+            return (1, "Excel (hoja BD) convertido a CSV -> $csv_dest");
+        }
+        return (0, "Fallo conversion .xlsx -> .csv (codigo $rc)");
+    }
+
+    return (0, "Formato CWH no soportado: $cwh_src");
+}
+
+# ==============================================================================
+# EXTRACCION DE NOMBRES DE LAYERS DESDE .arch_d E IMPORTACION AL DGD
+# ==============================================================================
+sub leer_layers_de_archd {
+    my ($ruta_archd) = @_;
+    my @lays;
+    if (open(my $fh, "<:raw", $ruta_archd)) {
+        my $n = 0;
+        while (my $ln = <$fh>) {
+            $n++;
+            if ($ln =~ /^(?:LAYHED|LAYER):\s*(\S+)/i) {
+                push @lays, $1;
+            }
+            last if $n > 200 && @lays;
+        }
+        close($fh);
+    }
+    if (!@lays) {
+        (my $b = basename($ruta_archd)) =~ s/\.arch_d$//i;
+        push @lays, $b if $b ne "";
+    }
+    return @lays;
+}
+
+sub importar_archd_del_plan {
+    my ($ejes_dir) = @_;
+    return (0, [], "Carpeta de ejes no configurada o no existe")
+        if !defined($ejes_dir) || $ejes_dir eq "" || !-d $ejes_dir;
+
+    opendir(my $dh, $ejes_dir) or return (0, [], "No se pudo abrir $ejes_dir");
+    my @archivos = sort grep {
+        -f File::Spec->catfile($ejes_dir, $_) && /\.arch_d$/i
+    } readdir($dh);
+    closedir($dh);
+
+    return (0, [], "No se encontraron archivos .arch_d en $ejes_dir") unless @archivos;
+
+    my %esperadas_lc;
+    my @rutas_cargar;
+    foreach my $f (@archivos) {
+        my $full = File::Spec->catfile($ejes_dir, $f);
+        push @rutas_cargar, $full;
+        (my $base = $f) =~ s/\.arch_d$//i;
+        $esperadas_lc{ lc($base) } = 1;
+        foreach my $l (leer_layers_de_archd($full)) {
+            $esperadas_lc{ lc($l) } = 1;
+        }
+    }
+
+    my %antes;
+    eval {
+        for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+            $antes{ $s->layer() } = 1;
+        }
+    };
+
+    log_paso("Importando " . scalar(@rutas_cargar) . " archivo(s) .arch_d via FILES_DESIGN_LDARCH...");
+    my $ok_ld = eval {
+        SetActiveWindow("PRIMARY");
+        my $r = RunMenu("FILES_DESIGN_LDARCH", "ignore",
+            sub {
+                PanelResults("Select Archive Files",
+                    "button_pressed"      => "ok",
+                    "files"               => \@rutas_cargar,
+                    "save_selection"      => "0",
+                    "use_defaults"        => "1",
+                    "filter_index"        => "0",
+                    "readonly"            => "0",
+                    "dgd_open_on_startup" => "0"
+                );
+            },
+            "FINISH"
+        );
+        SetActiveWindow("PRIMARY");
+        return $r ? 1 : 0;
+    };
+    log_paso("FILES_DESIGN_LDARCH finalizado (ok=" . ($ok_ld // 0) . ", err=" . ($@ // "") . ")");
+
+    my %elegidas;
+    eval {
+        for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+            my $l = $s->layer();
+            next if $l =~ /^(?:LIMITES_|RESUMEN_)/i;
+            if (!$antes{$l} || $esperadas_lc{ lc($l) }) {
+                $elegidas{$l} = 1;
+            }
+        }
+    };
+
+    my @lista_lays = sort keys %elegidas;
+    return (scalar(@rutas_cargar), \@lista_lays,
+        scalar(@rutas_cargar) . " .arch_d importados -> " . scalar(@lista_lays) . " layer(s) en Vulcan");
+}
+
+# ==============================================================================
+# GEOMETRIA 2D PARA LAYER RESUMEN DEL PLAN (RESUMEN_<PLAN>)
+# ==============================================================================
 sub cross2d {
     my ($o, $a, $b) = @_;
     return ($a->[0] - $o->[0]) * ($b->[1] - $o->[1])
@@ -326,19 +697,17 @@ sub rectangulo_rotado_minimo {
     return {
         esquinas => \@esquinas,
         centro   => [$uc * $ux + $vc * $vx, $uc * $uy + $vc * $vy],
-        ancho    => $u1 - $u0,
-        alto     => $v1 - $v0,
     };
 }
 
 sub estilo_por_oz {
     my ($oz) = @_;
-    if    ($oz <= 0)    { return (17, 1); } # Vainilla/Ocre apagado, espesor 1
-    elsif ($oz <= 200)  { return (3,  1); } # Azul,    espesor 1
-    elsif ($oz <= 500)  { return (2,  2); } # Cyan,    espesor 2
-    elsif ($oz <= 1000) { return (6,  3); } # Naranjo, espesor 3
-    elsif ($oz <= 2000) { return (5,  4); } # Rojo,    espesor 4
-    else                { return (4,  5); } # Magenta, espesor 5
+    if    ($oz <= 0)    { return (17, 1); }
+    elsif ($oz <= 200)  { return (3,  1); }
+    elsif ($oz <= 500)  { return (2,  2); }
+    elsif ($oz <= 1000) { return (6,  3); }
+    elsif ($oz <= 2000) { return (5,  4); }
+    else                { return (4,  5); }
 }
 
 sub agregar_poligono_cerrado {
@@ -364,206 +733,250 @@ sub agregar_poligono_cerrado {
 }
 
 # ==============================================================================
-# 0. PANEL GPAN: ELEGIR PLAN A IMPORTAR (BOTONES EN GRIS SI NO CONFIGURADO)
+# 0. FLUJO DE 2 PANELES GPAN: (1) ELEGIR PLAN -> (2) ELEGIR PASOS A EJECUTAR
 # ==============================================================================
 sub describir_plan {
     my ($slot) = @_;
-    my $sol_l = $CFG{"${slot}_SOLIDOS_LOCAL"} // "";
-    my $sol_r = $CFG{"${slot}_SOLIDOS_RED"}   // "";
-    my $sol   = (-d $sol_l) ? $sol_l : ((-d $sol_r) ? $sol_r : "");
-    my $nom   = $CFG{"${slot}_NOMBRE"} || $slot;
-    if ($sol ne "") {
-        return (1, "$nom  [$sol]", $sol);
+    my $ejes  = $CFG{"${slot}_EJES_RED"}      || $CFG{"${slot}_EJES_LOCAL"}    || "";
+    my $sol_r = $CFG{"${slot}_SOLIDOS_RED"}   || "";
+    my $sol_l = $CFG{"${slot}_SOLIDOS_LOCAL"} || "";
+    my $cwh   = $CFG{"${slot}_CWH_CSV"}       || "";
+    my $nom   = $CFG{"${slot}_NOMBRE"}        || $slot;
+
+    my @partes;
+    push @partes, "Ejes"    if $ejes  ne "" && -e $ejes;
+    push @partes, "Solidos" if ($sol_r ne "" && -e $sol_r) || ($sol_l ne "" && -d $sol_l);
+    push @partes, "CWH"     if $cwh   ne "" && -f $cwh;
+
+    if (@partes) {
+        return (1, "$nom  [" . join(" + ", @partes) . "]");
     }
-    return (0, "Sin configurar", "");
+    return (0, "Sin configurar");
 }
 
-my ($ok_b, $inf_b, $sol_b) = describir_plan("BUDGET");
-my ($ok_f, $inf_f, $sol_f) = describir_plan("FC");
-my ($ok_t, $inf_t, $sol_t) = describir_plan("TRIM");
+my ($SLOT, $PLAN_NOMBRE);
+my ($EJES_SRC, $SOL_RED, $SOL_LOCAL, $CWH_SRC);
+my ($DO_EJES, $DO_SOLIDOS, $DO_CWH, $DO_INV, $DO_LAYER);
 
-my $inv_cav_local  = (($CFG{CAVIDADES_LOCAL} // "") ne "")
-    ? File::Spec->catfile($CFG{CAVIDADES_LOCAL}, "inventario_cavidades.csv")
-    : "";
-my $inv_cav_global = ($inv_cav_local ne "" && -e $inv_cav_local)
-    ? $inv_cav_local
-    : File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv");
-my $recalcular_cav = 0; # Cavidades se actualizan desde Actualizar desde la Red -> Cavidades
+while (1) {
+    my ($ok_b, $inf_b) = describir_plan("BUDGET");
+    my ($ok_f, $inf_f) = describir_plan("FC");
+    my ($ok_t, $inf_t) = describir_plan("TRIM");
 
-my $gp = new Lava::Gpan();
-$gp->set_string("txt_info_budget", $inf_b);
-$gp->set_string("txt_info_fc",     $inf_f);
-$gp->set_string("txt_info_trim",   $inf_t);
-$gp->set_number("chk_crear_layer", 1);
+    my $gp1 = new Lava::Gpan();
+    $gp1->set_string("txt_info_budget", $inf_b);
+    $gp1->set_string("txt_info_fc",     $inf_f);
+    $gp1->set_string("txt_info_trim",   $inf_t);
 
-my $btn_plan = $gp->display_panel($CGP_FILE, "imp_plan_menu", "");
-exit 0 if !defined($btn_plan) || $btn_plan eq "cancel";
+    my $btn_plan = $gp1->display_panel($CGP_FILE, "imp_plan_menu", "");
+    exit 0 if !defined($btn_plan) || $btn_plan eq "cancel";
 
-my $crear_layer_plan = $gp->get_number("chk_crear_layer");
+    if    ($btn_plan eq "btn_imp_budget") { $SLOT = "BUDGET"; }
+    elsif ($btn_plan eq "btn_imp_fc")     { $SLOT = "FC";     }
+    elsif ($btn_plan eq "btn_imp_trim")   { $SLOT = "TRIM";   }
+    else                                  { exit 0; }
 
-my ($SLOT, $SOLIDOS_DIR);
-if    ($btn_plan eq "btn_imp_budget") { ($SLOT, $SOLIDOS_DIR) = ("BUDGET", $sol_b); }
-elsif ($btn_plan eq "btn_imp_fc")     { ($SLOT, $SOLIDOS_DIR) = ("FC",     $sol_f); }
-elsif ($btn_plan eq "btn_imp_trim")   { ($SLOT, $SOLIDOS_DIR) = ("TRIM",   $sol_t); }
-else                                  { exit 0; }
+    $PLAN_NOMBRE = $CFG{"${SLOT}_NOMBRE"} || $SLOT;
+    $EJES_SRC    = $CFG{"${SLOT}_EJES_RED"} || $CFG{"${SLOT}_EJES_LOCAL"} || "";
+    $SOL_RED     = $CFG{"${SLOT}_SOLIDOS_RED"}   || "";
+    $SOL_LOCAL   = $CFG{"${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($DATA_DIR, "planes", $SLOT, "solidos_local");
+    $CWH_SRC     = $CFG{"${SLOT}_CWH_CSV"}       || "";
 
-if ($SOLIDOS_DIR eq "" || !-d $SOLIDOS_DIR) {
-    Lava::Error("No existe la carpeta de solidos configurada para el plan $SLOT.");
-    exit 0;
+    my $gp2 = new Lava::Gpan();
+    $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($SLOT)");
+    $gp2->set_string("txt_ruta_ejes", $EJES_SRC  || "(Sin configurar)");
+    $gp2->set_string("txt_ruta_sol",  ($SOL_RED || $SOL_LOCAL) || "(Sin configurar)");
+    $gp2->set_string("txt_ruta_cwh",  $CWH_SRC   || "(Sin configurar)");
+
+    $gp2->set_number("chk_imp_ejes",    ($EJES_SRC ne "" && -d $EJES_SRC) ? 1 : 0);
+    $gp2->set_number("chk_imp_solidos", ($SOL_RED  ne "" && -e $SOL_RED)  ? 1 : 0);
+    $gp2->set_number("chk_imp_cwh",     ($CWH_SRC  ne "" && -f $CWH_SRC)  ? 1 : 0);
+    $gp2->set_number("chk_crear_inv",   1);
+    $gp2->set_number("chk_crear_layer", 1);
+
+    my $btn_opt = $gp2->display_panel($CGP_FILE, "imp_plan_opts", "");
+    next if !defined($btn_opt) || $btn_opt eq "cancel";
+
+    $DO_EJES    = $gp2->get_number("chk_imp_ejes")    || 0;
+    $DO_SOLIDOS = $gp2->get_number("chk_imp_solidos") || 0;
+    $DO_CWH     = $gp2->get_number("chk_imp_cwh")     || 0;
+    $DO_INV     = $gp2->get_number("chk_crear_inv")   || 0;
+    $DO_LAYER   = $gp2->get_number("chk_crear_layer") || 0;
+
+    if (!$DO_EJES && !$DO_SOLIDOS && !$DO_CWH && !$DO_INV && !$DO_LAYER) {
+        Lava::Message("Seleccione al menos una opcion para ejecutar.");
+        next;
+    }
+    last;
 }
 
-my $PLAN_NOMBRE   = $CFG{"${SLOT}_NOMBRE"}  || $SLOT;
-my $CWH_TOTAL_CSV = $CFG{"${SLOT}_CWH_CSV"} || "";
-my $PLAN_DIR      = File::Spec->catfile($DATA_DIR, "planes", $SLOT);
-my $REP_PLAN_DIR  = File::Spec->catfile($PLAN_DIR, "reportes_bloques");
+# Preparar carpetas y log del plan
+my $PLAN_DIR     = File::Spec->catdir($DATA_DIR, "planes", $SLOT);
+my $REP_PLAN_DIR = File::Spec->catdir($PLAN_DIR, "reportes_bloques");
 mkpath($REP_PLAN_DIR) unless -d $REP_PLAN_DIR;
 
+my $LOG_PLAN    = File::Spec->catfile($PLAN_DIR, "importar_plan.log");
+my $CWH_LOCAL   = File::Spec->catfile($PLAN_DIR, "CWH_BD.csv");
 my $INV_SOLIDOS = File::Spec->catfile($PLAN_DIR, "inventario_solidos.csv");
 my $INV_OBJETOS = File::Spec->catfile($PLAN_DIR, "inventario_objetos.csv");
 my $INV_BLOQUES = File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv");
 my $INV_MENSUAL = File::Spec->catfile($PLAN_DIR, "inventario_mensual_bloques.csv");
 
+iniciar_log($LOG_PLAN);
+log_paso("=== Inicio Importar Plan $PLAN_NOMBRE ($SLOT) ===");
+log_paso("Opciones: ejes=$DO_EJES, solidos=$DO_SOLIDOS, cwh=$DO_CWH, inv=$DO_INV, layer=$DO_LAYER");
+
+my @resumen_final;
+my @layers_para_inv = ();
+
 # ==============================================================================
-# 1. SELECCION OPCIONAL DE LAYERS DE EJES CARGADAS EN VULCAN
+# PASO 1: IMPORTAR EJES (.arch_d) DESDE EL PLAN ORIGINAL AL DGD
 # ==============================================================================
-mostrar_progreso(5, "Detectando layers cargadas en Vulcan ($PLAN_NOMBRE)...");
-my %layers_cargadas;
-for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
-    $layers_cargadas{ $s->layer() } = 1;
+if ($DO_EJES) {
+    my ($n_arch, $lays_ref, $msg_ejes) = importar_archd_del_plan($EJES_SRC);
+    @layers_para_inv = @$lays_ref;
+    log_paso("Paso 1 (Ejes): $msg_ejes");
+    push @resumen_final, "Ejes (.arch_d): $msg_ejes";
 }
-my @lista_layers = sort keys %layers_cargadas;
-my @layers_elegidas = ();
 
-if (@lista_layers) {
-    my %chk_layer;
-    foreach my $l (@lista_layers) { $chk_layer{$l} = 0; }
-    my $sel_todas = 0;
+# ==============================================================================
+# PASO 2: IMPORTAR SOLIDOS (.7z / .zip / CARPETA RED -> LOCAL)
+# ==============================================================================
+if ($DO_SOLIDOS) {
+    my ($ok_sol, $msg_sol) = sincronizar_solidos_plan($SOL_RED, $SOL_LOCAL);
+    log_paso("Paso 2 (Solidos): ok=$ok_sol | $msg_sol");
+    push @resumen_final, "Solidos (Red -> Local): $msg_sol";
+}
 
-    my $panel_l = new Lava::Panel;
-    $panel_l->text("Plan $PLAN_NOMBRE - Seleccione layers de ejes cargadas a incluir:", "hi");
-    foreach my $l (@lista_layers) {
-        $panel_l->logical_button($l, \$chk_layer{$l});
+# ==============================================================================
+# PASO 3: IMPORTAR CWH (.csv o .xlsx HOJA BD -> CWH_BD.csv)
+# ==============================================================================
+if ($DO_CWH) {
+    my ($ok_cwh, $msg_cwh) = convertir_cwh_a_csv($CWH_SRC, $CWH_LOCAL);
+    log_paso("Paso 3 (CWH): ok=$ok_cwh | $msg_cwh");
+    push @resumen_final, "Planilla CWH: $msg_cwh";
+}
+
+# ==============================================================================
+# PASO 4: CREAR INVENTARIO (SOLO DESDE LOCAL, METRICAS Y REPORTES)
+# ==============================================================================
+my @bloques_para_layer;
+my %puntos_por_mina;
+my %oz_por_mina;
+
+if ($DO_INV) {
+    my $SOL_ROOT = resolver_raiz_modelos($SOL_LOCAL);
+    log_paso("Paso 4 (Inventario): raiz de solidos local = $SOL_ROOT");
+
+    my @modelos_00t;
+    if (-d $SOL_ROOT) {
+        opendir(my $dh_root, $SOL_ROOT);
+        @modelos_00t = sort grep {
+            $_ !~ /^\./ && -d File::Spec->catdir($SOL_ROOT, $_)
+        } readdir($dh_root);
+        closedir($dh_root);
     }
-    $panel_l->logical_button("Seleccionar todas las layers", \$sel_todas);
-    $panel_l->execute("Importar Plan - Layers de Ejes") or exit 0;
 
-    @layers_elegidas = $sel_todas ? @lista_layers : grep { $chk_layer{$_} } @lista_layers;
-}
+    my %resumen;
+    my @filas_solidos;
+    my %claves_tri_attrs;
+    my ($total_00t, $total_be, $sin_blk_sol) = (0, 0, 0);
 
-# ==============================================================================
-# 2. ESCANEO DE SOLIDOS (.00t) CON BARRA DE PROGRESO POR MODELO
-# ==============================================================================
-mostrar_progreso(10, "Listando modelos en $SOLIDOS_DIR...");
-opendir(my $dh_root, $SOLIDOS_DIR) or die "No se pudo abrir $SOLIDOS_DIR\n";
-my @modelos_00t = sort grep {
-    $_ !~ /^\./ && -d File::Spec->catfile($SOLIDOS_DIR, $_)
-} readdir($dh_root);
-closedir($dh_root);
+    foreach my $modelo (@modelos_00t) {
+        log_paso("Escaneando solidos .00t locales: $modelo");
+        my $dir_modelo = File::Spec->catdir($SOL_ROOT, $modelo);
+        my @archivos;
+        recolectar_00t($dir_modelo, \@archivos, 0);
 
-my %resumen;
-my @filas_solidos;
-my %claves_tri_attrs;
-my ($total_00t, $total_be, $sin_blk_sol) = (0, 0, 0);
-my $n_mods = scalar(@modelos_00t) || 1;
-my $idx_mod = 0;
+        foreach my $ruta (sort @archivos) {
+            $total_00t++;
+            my $nombre       = basename($ruta);
+            my ($year, $mes) = extraer_year_mes($ruta, $dir_modelo);
+            my %attrs        = obtener_atributos_00t($ruta);
 
-foreach my $modelo (@modelos_00t) {
-    $idx_mod++;
-    my $pct_mod = 12 + int(53 * ($idx_mod - 1) / $n_mods);
-    mostrar_progreso($pct_mod, "Escaneando solidos .00t: $modelo ($idx_mod/$n_mods)...");
+            my ($bloque, $veta) = ("", "");
+            foreach my $k (keys %attrs) {
+                $claves_tri_attrs{$k} = 1;
+                $bloque = $attrs{$k} if lc($k) eq lc($ATTR_BLOQUE);
+                $veta   = $attrs{$k} if lc($k) eq lc($ATTR_VETA);
+            }
 
-    my $dir_modelo = File::Spec->catfile($SOLIDOS_DIR, $modelo);
-    my @archivos;
-    recolectar_00t($dir_modelo, \@archivos, 0);
+            my $es_be = ($nombre =~ /^BE/i) ? 1 : 0;
+            my $es_dr = ($nombre =~ /^DR/i) ? 1 : 0;
+            my @bbox  = obtener_bbox_xyz($ruta);
+            my ($base_z, $techo_z) = ("", "");
 
-    foreach my $ruta (sort @archivos) {
-        $total_00t++;
-        my $nombre       = basename($ruta);
-        my ($year, $mes) = extraer_year_mes($ruta, $dir_modelo);
-        my %attrs        = obtener_atributos_00t($ruta);
+            my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
+            $sin_blk_sol++ if $blk_key eq "(SIN_BLOQUE)";
+            $resumen{$modelo}{$blk_key}{solidos}++;
+            $resumen{$modelo}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
 
-        my ($bloque, $veta) = ("", "");
-        foreach my $k (keys %attrs) {
-            $claves_tri_attrs{$k} = 1;
-            $bloque = $attrs{$k} if lc($k) eq lc($ATTR_BLOQUE);
-            $veta   = $attrs{$k} if lc($k) eq lc($ATTR_VETA);
+            if (@bbox) {
+                my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
+                my $bb = $resumen{$modelo}{$blk_key}{bbox};
+                if (!$bb) {
+                    $resumen{$modelo}{$blk_key}{bbox} = {
+                        min_x => $min_x, max_x => $max_x,
+                        min_y => $min_y, max_y => $max_y,
+                        min_z => $min_z, max_z => $max_z,
+                    };
+                } else {
+                    $bb->{min_x} = $min_x if $min_x < $bb->{min_x};
+                    $bb->{max_x} = $max_x if $max_x > $bb->{max_x};
+                    $bb->{min_y} = $min_y if $min_y < $bb->{min_y};
+                    $bb->{max_y} = $max_y if $max_y > $bb->{max_y};
+                    $bb->{min_z} = $min_z if $min_z < $bb->{min_z};
+                    $bb->{max_z} = $max_z if $max_z > $bb->{max_z};
+                }
+
+                if ($es_dr) {
+                    my $cur_dr = $resumen{$modelo}{$blk_key}{dr_min_z};
+                    $resumen{$modelo}{$blk_key}{dr_min_z} = $min_z if !defined($cur_dr) || $min_z < $cur_dr;
+                }
+                if ($es_be) {
+                    $base_z  = sprintf("%.2f", $min_z);
+                    $techo_z = sprintf("%.2f", $max_z);
+                    $total_be++;
+                    my $cur_min = $resumen{$modelo}{$blk_key}{min_z};
+                    my $cur_max = $resumen{$modelo}{$blk_key}{max_z};
+                    $resumen{$modelo}{$blk_key}{min_z} = $base_z  if !defined($cur_min) || $base_z < $cur_min;
+                    $resumen{$modelo}{$blk_key}{max_z} = $techo_z if !defined($cur_max) || $techo_z > $cur_max;
+                    my $cur_be = $resumen{$modelo}{$blk_key}{be_max_z};
+                    $resumen{$modelo}{$blk_key}{be_max_z} = $max_z if !defined($cur_be) || $max_z > $cur_be;
+                }
+            }
+
+            my $ruta_rel = File::Spec->abs2rel($ruta, $SOL_LOCAL);
+            push @filas_solidos, {
+                modelo => $modelo, year => $year, mes => $mes,
+                archivo => $nombre, ruta => $ruta_rel, es_be => $es_be,
+                base_z => $base_z, techo_z => $techo_z, attrs => \%attrs,
+            };
         }
-
-        my $es_be = ($nombre =~ /^BE/i) ? 1 : 0;
-        my $es_dr = ($nombre =~ /^DR/i) ? 1 : 0;
-        my @bbox  = obtener_bbox_xyz($ruta);
-        my ($base_z, $techo_z) = ("", "");
-
-        my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
-        $sin_blk_sol++ if $blk_key eq "(SIN_BLOQUE)";
-        $resumen{$modelo}{$blk_key}{solidos}++;
-        $resumen{$modelo}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
-
-        if (@bbox) {
-            my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
-            my $bb = $resumen{$modelo}{$blk_key}{bbox};
-            if (!$bb) {
-                $resumen{$modelo}{$blk_key}{bbox} = {
-                    min_x => $min_x, max_x => $max_x,
-                    min_y => $min_y, max_y => $max_y,
-                    min_z => $min_z, max_z => $max_z,
-                };
-            } else {
-                $bb->{min_x} = $min_x if $min_x < $bb->{min_x};
-                $bb->{max_x} = $max_x if $max_x > $bb->{max_x};
-                $bb->{min_y} = $min_y if $min_y < $bb->{min_y};
-                $bb->{max_y} = $max_y if $max_y > $bb->{max_y};
-                $bb->{min_z} = $min_z if $min_z < $bb->{min_z};
-                $bb->{max_z} = $max_z if $max_z > $bb->{max_z};
-            }
-
-            if ($es_dr) {
-                my $cur_dr = $resumen{$modelo}{$blk_key}{dr_min_z};
-                $resumen{$modelo}{$blk_key}{dr_min_z} = $min_z if !defined($cur_dr) || $min_z < $cur_dr;
-            }
-            if ($es_be) {
-                $base_z  = sprintf("%.2f", $min_z);
-                $techo_z = sprintf("%.2f", $max_z);
-                $total_be++;
-                my $cur_min = $resumen{$modelo}{$blk_key}{min_z};
-                my $cur_max = $resumen{$modelo}{$blk_key}{max_z};
-                $resumen{$modelo}{$blk_key}{min_z} = $base_z  if !defined($cur_min) || $base_z < $cur_min;
-                $resumen{$modelo}{$blk_key}{max_z} = $techo_z if !defined($cur_max) || $techo_z > $cur_max;
-                my $cur_be = $resumen{$modelo}{$blk_key}{be_max_z};
-                $resumen{$modelo}{$blk_key}{be_max_z} = $max_z if !defined($cur_be) || $max_z > $cur_be;
-            }
-        }
-
-        my $ruta_rel = File::Spec->abs2rel($ruta, $SOLIDOS_DIR);
-        push @filas_solidos, {
-            modelo => $modelo, year => $year, mes => $mes,
-            archivo => $nombre, ruta => $ruta_rel, es_be => $es_be,
-            base_z => $base_z, techo_z => $techo_z, attrs => \%attrs,
-        };
     }
-}
 
-mostrar_progreso(66, "Guardando inventario_solidos.csv ($total_00t solidos)...");
-my @cols_tri = sort keys %claves_tri_attrs;
-open(my $out_sol, ">:encoding(UTF-8)", $INV_SOLIDOS)
-    or die "No se pudo crear $INV_SOLIDOS: $!\n";
-print $out_sol join(";", "Modelo", "Year", "Mes", "Archivo", "Ruta_Completa", "Es_BE", "Base_Z", "Techo_Z", @cols_tri) . "\n";
-foreach my $row (@filas_solidos) {
-    my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_tri;
-    print $out_sol join(";",
-        $row->{modelo}, $row->{year}, $row->{mes}, $row->{archivo},
-        $row->{ruta}, $row->{es_be}, $row->{base_z}, $row->{techo_z}, @vals_attr
-    ) . "\n";
-}
-close($out_sol);
+    my @cols_tri = sort keys %claves_tri_attrs;
+    open(my $out_sol, ">:encoding(UTF-8)", $INV_SOLIDOS)
+        or die "No se pudo crear $INV_SOLIDOS: $!\n";
+    print $out_sol join(";", "Modelo", "Year", "Mes", "Archivo", "Ruta_Completa", "Es_BE", "Base_Z", "Techo_Z", @cols_tri) . "\n";
+    foreach my $row (@filas_solidos) {
+        my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_tri;
+        print $out_sol join(";",
+            $row->{modelo}, $row->{year}, $row->{mes}, $row->{archivo},
+            $row->{ruta}, $row->{es_be}, $row->{base_z}, $row->{techo_z}, @vals_attr
+        ) . "\n";
+    }
+    close($out_sol);
+    log_paso("Escrito inventario_solidos.csv ($total_00t solidos)");
 
-# ==============================================================================
-# 3. CAVIDADES GLOBALES (.00t) - REUTILIZA inventario_cavidades.csv GLOBAL
-# ==============================================================================
-mostrar_progreso(70, $recalcular_cav ? "Escaneando cavidades globales .00t..." : "Cargando cavidades globales desde CSV...");
-my @cavidades = ();
-if (!$recalcular_cav && -e $inv_cav_global) {
-    if (open(my $in_cav, "<:encoding(UTF-8)", $inv_cav_global)) {
+    # Cavidades: SOLO leer CSV local existente (NUNCA escanear cavidades por red)
+    my @cavidades = ();
+    my $inv_cav_local = (($CFG{CAVIDADES_LOCAL} // "") ne "")
+        ? File::Spec->catfile($CFG{CAVIDADES_LOCAL}, "inventario_cavidades.csv") : "";
+    my $inv_cav_file = ($inv_cav_local ne "" && -f $inv_cav_local)
+        ? $inv_cav_local
+        : File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv");
+    if (-f $inv_cav_file && open(my $in_cav, "<:encoding(UTF-8)", $inv_cav_file)) {
         my $hdr = <$in_cav>;
         while (my $line = <$in_cav>) {
             $line =~ s/[\r\n]+$//;
@@ -579,436 +992,468 @@ if (!$recalcular_cav && -e $inv_cav_global) {
         }
         close($in_cav);
     }
-}
-elsif (-d $CFG{CAVIDADES_DIR}) {
-    my @cav_files;
-    recolectar_00t($CFG{CAVIDADES_DIR}, \@cav_files, 1);
 
-    open(my $out_cav, ">:encoding(UTF-8)", $inv_cav_global)
-        or die "No se pudo crear $inv_cav_global: $!\n";
-    print $out_cav "Archivo;Ruta_Completa;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
-
-    foreach my $ruta (sort @cav_files) {
-        my @bbox = obtener_bbox_xyz($ruta);
-        next unless @bbox;
-        my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = @bbox;
-        my $nombre   = basename($ruta);
-        my $ruta_rel = File::Spec->abs2rel($ruta, $CFG{CAVIDADES_DIR});
-
-        push @cavidades, {
-            nombre => $nombre, ruta => $ruta_rel,
-            min_x => $min_x, max_x => $max_x,
-            min_y => $min_y, max_y => $max_y,
-            min_z => $min_z, max_z => $max_z,
+    # Determinar layers de ejes a escanear (si no se importaron en Paso 1, buscar las ya cargadas)
+    if (!@layers_para_inv) {
+        my %cargadas;
+        eval {
+            for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+                my $l = $s->layer();
+                next if $l =~ /^(?:LIMITES_|RESUMEN_)/i;
+                $cargadas{$l} = 1;
+            }
         };
-        print $out_cav join(";",
-            $nombre, $ruta_rel,
-            sprintf("%.2f", $min_x), sprintf("%.2f", $max_x),
-            sprintf("%.2f", $min_y), sprintf("%.2f", $max_y),
-            sprintf("%.2f", $min_z), sprintf("%.2f", $max_z)
+        if (%cargadas && @modelos_00t) {
+            my @match_m = grep {
+                my $nm = normalizar_modelo($_, \@modelos_00t);
+                grep { lc($_) eq lc($nm) } @modelos_00t;
+            } sort keys %cargadas;
+            @layers_para_inv = @match_m ? @match_m : sort keys %cargadas;
+        } else {
+            @layers_para_inv = sort keys %cargadas;
+        }
+    }
+
+    # Escaneo de objetos en layers de ejes
+    log_paso("Escaneando ejes en " . scalar(@layers_para_inv) . " layer(s)...");
+    my @filas_objetos;
+    my %claves_obj_attrs;
+    my ($total_objetos, $sin_blk_obj) = (0, 0);
+
+    foreach my $layer_sel (@layers_para_inv) {
+        my $modelo_norm = normalizar_modelo($layer_sel, \@modelos_00t);
+        for (my $s = new Lava::Selection("by layer", $layer_sel); $s->has_more(); $s->next()) {
+            $total_objetos++;
+            my $obj_name = limpiar_csv($s->name());
+            my $desc     = limpiar_csv($s->description());
+            my $group    = limpiar_csv($s->group());
+            my $feature  = limpiar_csv($s->feature());
+            my $value    = limpiar_csv($s->value());
+
+            my %obj_attrs;
+            my ($bloque, $veta) = ("", "");
+
+            my $attr = $s->attributes();
+            if ($attr) {
+                foreach my $tpl ($attr->get_templates()) {
+                    foreach my $k ($attr->get_template_attributes($tpl)) {
+                        my $col = "$tpl:$k";
+                        my $val = limpiar_csv($attr->get($tpl, $k));
+                        $obj_attrs{$col} = $val;
+                        $claves_obj_attrs{$col} = 1;
+                        $bloque = $val if lc($k) eq lc($ATTR_BLOQUE) && $val ne "";
+                        $veta   = $val if lc($k) eq lc($ATTR_VETA)   && $val ne "";
+                    }
+                }
+            }
+
+            push @filas_objetos, {
+                modelo => $modelo_norm, layer => $layer_sel,
+                obj_name => $obj_name, desc => $desc, group => $group,
+                feature => $feature, value => $value, attrs => \%obj_attrs,
+            };
+
+            my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
+            $sin_blk_obj++ if $blk_key eq "(SIN_BLOQUE)";
+            $resumen{$modelo_norm}{$blk_key}{lineas}++;
+            $resumen{$modelo_norm}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
+        }
+    }
+
+    my @cols_obj = sort keys %claves_obj_attrs;
+    open(my $out_obj, ">:encoding(UTF-8)", $INV_OBJETOS)
+        or die "No se pudo crear $INV_OBJETOS: $!\n";
+    print $out_obj join(";", "Modelo", "Layer", "Object_Name", "Description", "Group", "Feature", "Value", @cols_obj) . "\n";
+    foreach my $row (@filas_objetos) {
+        my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_obj;
+        print $out_obj join(";",
+            $row->{modelo}, $row->{layer}, $row->{obj_name}, $row->{desc},
+            $row->{group}, $row->{feature}, $row->{value}, @vals_attr
         ) . "\n";
     }
-    close($out_cav);
-}
+    close($out_obj);
 
-# ==============================================================================
-# 4. ESCANEO DE LINEAS EN LAYERS SELECCIONADAS
-# ==============================================================================
-mostrar_progreso(76, "Escaneando ejes en " . scalar(@layers_elegidas) . " layer(s)...");
-my @filas_objetos;
-my %claves_obj_attrs;
-my ($total_objetos, $sin_blk_obj) = (0, 0);
+    # Cruce CWH (auto-detecta delimitador ',' o ';' y fila de encabezado)
+    my $cwh_usar = (-f $CWH_LOCAL) ? $CWH_LOCAL : (($CWH_SRC =~ /\.csv$/i && -f $CWH_SRC) ? $CWH_SRC : "");
+    my (%cwh_blk, %cwh_mensual);
+    my %PREP_TYPES = map { $_ => 1 } qw(DRIFT_EX DRIFT_MG DRIFT_MX);
 
-foreach my $layer_sel (@layers_elegidas) {
-    my $modelo_norm = normalizar_modelo($layer_sel, \@modelos_00t);
-
-    for (my $s = new Lava::Selection("by layer", $layer_sel); $s->has_more(); $s->next()) {
-        $total_objetos++;
-        my $obj_name = limpiar_csv($s->name());
-        my $desc     = limpiar_csv($s->description());
-        my $group    = limpiar_csv($s->group());
-        my $feature  = limpiar_csv($s->feature());
-        my $value    = limpiar_csv($s->value());
-
-        my %obj_attrs;
-        my ($bloque, $veta) = ("", "");
-
-        my $attr = $s->attributes();
-        if ($attr) {
-            foreach my $tpl ($attr->get_templates()) {
-                foreach my $k ($attr->get_template_attributes($tpl)) {
-                    my $col = "$tpl:$k";
-                    my $val = limpiar_csv($attr->get($tpl, $k));
-                    $obj_attrs{$col} = $val;
-                    $claves_obj_attrs{$col} = 1;
-
-                    $bloque = $val if lc($k) eq lc($ATTR_BLOQUE) && $val ne "";
-                    $veta   = $val if lc($k) eq lc($ATTR_VETA)   && $val ne "";
-                }
+    if ($cwh_usar ne "" && open(my $fh_cwh, "<:encoding(cp1252)", $cwh_usar)) {
+        log_paso("Leyendo CWH desde: $cwh_usar");
+        my ($hdr_line, $sep) = ("", ",");
+        for (my $tries = 0; $tries < 10; $tries++) {
+            my $cand = <$fh_cwh>;
+            last unless defined $cand;
+            $cand =~ s/^\x{FEFF}//;
+            next if $cand =~ /^\s*$/;
+            my $n_semi = () = ($cand =~ /;/g);
+            my $n_coma = () = ($cand =~ /,/g);
+            my $s_try  = ($n_semi > $n_coma) ? ";" : ",";
+            if ($cand =~ /BLOQUE/i || $cand =~ /TON_RES/i || $tries == 0) {
+                $hdr_line = $cand;
+                $sep      = $s_try;
+                last if $cand =~ /BLOQUE/i || $cand =~ /TON_RES/i;
             }
         }
 
-        push @filas_objetos, {
-            modelo => $modelo_norm, layer => $layer_sel,
-            obj_name => $obj_name, desc => $desc, group => $group,
-            feature => $feature, value => $value, attrs => \%obj_attrs,
-        };
-
-        my $blk_key = $bloque ne "" ? uc($bloque) : "(SIN_BLOQUE)";
-        $sin_blk_obj++ if $blk_key eq "(SIN_BLOQUE)";
-        $resumen{$modelo_norm}{$blk_key}{lineas}++;
-        $resumen{$modelo_norm}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
-    }
-}
-
-my @cols_obj = sort keys %claves_obj_attrs;
-open(my $out_obj, ">:encoding(UTF-8)", $INV_OBJETOS)
-    or die "No se pudo crear $INV_OBJETOS: $!\n";
-print $out_obj join(";", "Modelo", "Layer", "Object_Name", "Description", "Group", "Feature", "Value", @cols_obj) . "\n";
-foreach my $row (@filas_objetos) {
-    my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_obj;
-    print $out_obj join(";",
-        $row->{modelo}, $row->{layer}, $row->{obj_name}, $row->{desc},
-        $row->{group}, $row->{feature}, $row->{value}, @vals_attr
-    ) . "\n";
-}
-close($out_obj);
-
-# ==============================================================================
-# 5. CRUCE CON CWH CSV (DESARROLLO -> PREPARACION -> BENCH + OZ AU)
-# ==============================================================================
-mostrar_progreso(82, "Cruzando datos CWH y generando reportes mensuales...");
-my (%cwh_blk, %cwh_mensual);
-my %PREP_TYPES = map { $_ => 1 } qw(DRIFT_EX DRIFT_MG DRIFT_MX);
-
-if ($CWH_TOTAL_CSV ne "" && -f $CWH_TOTAL_CSV && open(my $fh_cwh, "<:encoding(cp1252)", $CWH_TOTAL_CSV)) {
-    my $hdr_line = <$fh_cwh>;
-    my @hdr = parse_csv_coma($hdr_line // "");
-    my %ix;
-    for (my $i = 0; $i < @hdr; $i++) {
-        (my $h = $hdr[$i] // "") =~ s/^\s+|\s+$//g;
-        $ix{$h} = $i;
-    }
-
-    my ($iMod, $iActT, $iAbr, $iBlk, $iTipo, $iSt, $iFn, $iMet, $iTon, $iAu, $iMes, $iMesF) = (
-        $ix{"Modelo"} // 0, $ix{"Activity Type"} // 4, $ix{"ABREVIATURA"} // 11,
-        $ix{"BLOQUE"} // 12, $ix{"TIPO"} // 22, $ix{"Start"} // 8, $ix{"Finish"} // 9,
-        $ix{"METROS"} // 10, $ix{"TON_RES"} // 35, $ix{"OZ_AU"} // 39,
-        $ix{"MES"} // 59, $ix{"Mes_Filtro"} // 61
-    );
-    my $iAnio = 58;
-
-    while (my $ln = <$fh_cwh>) {
-        next if $ln =~ /^\s*$/;
-        my @f = parse_csv_coma($ln);
-        my $m = $f[$iMod] // ""; $m =~ s/^\s+|\s+$//g;
-        my $b = uc($f[$iBlk] // ""); $b =~ s/^\s+|\s+$//g;
-        $b = "(SIN_BLOQUE)" if $b eq "" || $b eq "#NULL!";
-        my $k = "$m|$b";
-
-        my $actT = uc($f[$iActT] // ""); $actT =~ s/^\s+|\s+$//g;
-        my $tipo = uc($f[$iTipo] // ""); $tipo =~ s/^\s+|\s+$//g;
-        my $veta = uc($f[$iAbr]  // ""); $veta =~ s/^\s+|\s+$//g;
-        my $st   = $f[$iSt] // ""; $st =~ s/^\s+|\s+$//g;
-        my $fn   = $f[$iFn] // ""; $fn =~ s/^\s+|\s+$//g;
-        (my $met_s = $f[$iMet] // "0") =~ s/,//g;
-        (my $ton_s = $f[$iTon] // "0") =~ s/,//g;
-        (my $au_s  = $f[$iAu]  // "0") =~ s/,//g;
-        my $met = ($met_s =~ /^-?\d+(?:\.\d+)?$/) ? $met_s + 0 : 0;
-        my $ton = ($ton_s =~ /^-?\d+(?:\.\d+)?$/) ? $ton_s + 0 : 0;
-        my $au  = ($au_s  =~ /^-?\d+(?:\.\d+)?$/) ? $au_s  + 0 : 0;
-
-        my $anio = $f[$iAnio] // ""; $anio =~ s/^\s+|\s+$//g;
-        my $mesN = $f[$iMes]  // ""; $mesN =~ s/^\s+|\s+$//g;
-        my $mesF = $f[$iMesF] // ""; $mesF =~ s/^\s+|\s+$//g;
-        my $mesP = ($mesN =~ /^\d+$/) ? sprintf("%02d", $mesN) : "00";
-
-        my $bi = ($cwh_blk{$k} ||= {
-            vetas_ton => {}, vetas_cnt => {},
-            m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
-            f_met_ini => "", f_met_fin => "", f_sol_ini => "", f_sol_fin => "",
-        });
-        if ($veta ne "") {
-            $bi->{vetas_ton}{$veta} += $ton;
-            $bi->{vetas_cnt}{$veta}++;
+        my @hdr = parse_csv_sep($hdr_line, $sep);
+        my %ix;
+        for (my $i = 0; $i < @hdr; $i++) {
+            (my $h = $hdr[$i] // "") =~ s/^\s+|\s+$//g;
+            $ix{ uc($h) } = $i;
         }
 
-        my ($mDes, $mPrep, $tDr, $tBe) = (0, 0, 0, 0);
-        if ($met > 0) {
-            if ($PREP_TYPES{$actT}) { $mPrep = $met; } else { $mDes = $met; }
-            if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_ini} eq "" || $st lt $bi->{f_met_ini})) { $bi->{f_met_ini} = $st; }
-            if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_fin} eq "" || $fn gt $bi->{f_met_fin})) { $bi->{f_met_fin} = $fn; }
-        }
-        if ($tipo eq "DR" || $actT eq "DRIFT_TON") { $tDr = $ton; }
-        if ($tipo eq "BE" || $tipo eq "B" || $actT eq "BENCH_TON") { $tBe = $ton; }
-        if ($tDr > 0 || $tBe > 0) {
-            if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_ini} eq "" || $st lt $bi->{f_sol_ini})) { $bi->{f_sol_ini} = $st; }
-            if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_fin} eq "" || $fn gt $bi->{f_sol_fin})) { $bi->{f_sol_fin} = $fn; }
-        }
+        my $iMod  = $ix{"MODELO"}        // 0;
+        my $iActT = $ix{"ACTIVITY TYPE"} // 4;
+        my $iAbr  = $ix{"ABREVIATURA"}   // 11;
+        my $iBlk  = $ix{"BLOQUE"}        // 12;
+        my $iTipo = $ix{"TIPO"}          // 22;
+        my $iSt   = $ix{"START"}         // 8;
+        my $iFn   = $ix{"FINISH"}        // 9;
+        my $iMet  = $ix{"METROS"}        // 10;
+        my $iTon  = $ix{"TON_RES"}       // 35;
+        my $iAu   = $ix{"OZ_AU"}         // 39;
+        my $iAnio = $ix{"AÑO"} // $ix{"ANIO"} // $ix{"ANO"} // $ix{"YEAR"} // 58;
+        my $iMes  = $ix{"MES"}           // 59;
+        my $iMesF = $ix{"MES_FILTRO"}    // 61;
 
-        $bi->{m_des} += $mDes; $bi->{m_prep} += $mPrep;
-        $bi->{t_dr}  += $tDr;  $bi->{t_be}   += $tBe; $bi->{oz_au} += $au;
+        while (my $ln = <$fh_cwh>) {
+            next if $ln =~ /^\s*$/;
+            my @f = parse_csv_sep($ln, $sep);
+            my $m = $f[$iMod] // ""; $m =~ s/^\s+|\s+$//g;
+            my $b = uc($f[$iBlk] // ""); $b =~ s/^\s+|\s+$//g;
+            $b = "(SIN_BLOQUE)" if $b eq "" || $b eq "#NULL!";
+            my $k = "$m|$b";
 
-        if ($anio ne "" && ($mDes > 0 || $mPrep > 0 || $tDr > 0 || $tBe > 0 || $au > 0)) {
-            my $ym = "$anio-$mesP";
-            my $mm = ($cwh_mensual{$k}{$ym} ||= {
-                anio => $anio, mes => $mesP, mes_f => $mesF,
+            my $actT = uc($f[$iActT] // ""); $actT =~ s/^\s+|\s+$//g;
+            my $tipo = uc($f[$iTipo] // ""); $tipo =~ s/^\s+|\s+$//g;
+            my $veta = uc($f[$iAbr]  // ""); $veta =~ s/^\s+|\s+$//g;
+            my $st   = $f[$iSt] // ""; $st =~ s/^\s+|\s+$//g;
+            my $fn   = $f[$iFn] // ""; $fn =~ s/^\s+|\s+$//g;
+            (my $met_s = $f[$iMet] // "0") =~ s/,//g;
+            (my $ton_s = $f[$iTon] // "0") =~ s/,//g;
+            (my $au_s  = $f[$iAu]  // "0") =~ s/,//g;
+            my $met = ($met_s =~ /^-?\d+(?:\.\d+)?$/) ? $met_s + 0 : 0;
+            my $ton = ($ton_s =~ /^-?\d+(?:\.\d+)?$/) ? $ton_s + 0 : 0;
+            my $au  = ($au_s  =~ /^-?\d+(?:\.\d+)?$/) ? $au_s  + 0 : 0;
+
+            my $anio = $f[$iAnio] // ""; $anio =~ s/^\s+|\s+$//g;
+            my $mesN = $f[$iMes]  // ""; $mesN =~ s/^\s+|\s+$//g;
+            my $mesF = $f[$iMesF] // ""; $mesF =~ s/^\s+|\s+$//g;
+            my $mesP = ($mesN =~ /^\d+$/) ? sprintf("%02d", $mesN) : "00";
+
+            my $bi = ($cwh_blk{$k} ||= {
+                vetas_ton => {}, vetas_cnt => {},
                 m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
+                f_met_ini => "", f_met_fin => "", f_sol_ini => "", f_sol_fin => "",
             });
-            $mm->{m_des} += $mDes; $mm->{m_prep} += $mPrep;
-            $mm->{t_dr}  += $tDr;  $mm->{t_be}   += $tBe; $mm->{oz_au} += $au;
+            if ($veta ne "") {
+                $bi->{vetas_ton}{$veta} += $ton;
+                $bi->{vetas_cnt}{$veta}++;
+            }
+
+            my ($mDes, $mPrep, $tDr, $tBe) = (0, 0, 0, 0);
+            if ($met > 0) {
+                if ($PREP_TYPES{$actT}) { $mPrep = $met; } else { $mDes = $met; }
+                if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_ini} eq "" || $st lt $bi->{f_met_ini})) { $bi->{f_met_ini} = $st; }
+                if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_fin} eq "" || $fn gt $bi->{f_met_fin})) { $bi->{f_met_fin} = $fn; }
+            }
+            if ($tipo eq "DR" || $actT eq "DRIFT_TON") { $tDr = $ton; }
+            if ($tipo eq "BE" || $tipo eq "B" || $actT eq "BENCH_TON") { $tBe = $ton; }
+            if ($tDr > 0 || $tBe > 0) {
+                if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_ini} eq "" || $st lt $bi->{f_sol_ini})) { $bi->{f_sol_ini} = $st; }
+                if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_fin} eq "" || $fn gt $bi->{f_sol_fin})) { $bi->{f_sol_fin} = $fn; }
+            }
+
+            $bi->{m_des} += $mDes; $bi->{m_prep} += $mPrep;
+            $bi->{t_dr}  += $tDr;  $bi->{t_be}   += $tBe; $bi->{oz_au} += $au;
+
+            if ($anio ne "" && ($mDes > 0 || $mPrep > 0 || $tDr > 0 || $tBe > 0 || $au > 0)) {
+                my $ym = "$anio-$mesP";
+                my $mm = ($cwh_mensual{$k}{$ym} ||= {
+                    anio => $anio, mes => $mesP, mes_f => $mesF,
+                    m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
+                });
+                $mm->{m_des} += $mDes; $mm->{m_prep} += $mPrep;
+                $mm->{t_dr}  += $tDr;  $mm->{t_be}   += $tBe; $mm->{oz_au} += $au;
+            }
+        }
+        close($fh_cwh);
+    }
+
+    # Escritura de inventario_bloques.csv, inventario_mensual_bloques.csv y reportes livianos
+    open(my $out_blk, ">:encoding(UTF-8)", $INV_BLOQUES)
+        or die "No se pudo crear $INV_BLOQUES: $!\n";
+    print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados;Nombre_Amistoso;Veta_Principal;Nivel_Inf;Nivel_Sup;Fecha_Metros_Ini;Fecha_Metros_Fin;Fecha_Solidos_Ini;Fecha_Solidos_Fin;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU;Archivo_Reporte;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
+
+    open(my $out_men, ">:encoding(UTF-8)", $INV_MENSUAL)
+        or die "No se pudo crear $INV_MENSUAL: $!\n";
+    print $out_men "Modelo;Bloque;Nombre_Amistoso;Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
+
+    my ($rep_creados, $blk_sin_cwh) = (0, 0);
+
+    foreach my $modelo (sort keys %resumen) {
+        my @blks_ord = sort {
+            my ($na) = ($a =~ /(\d+)/);
+            my ($nb) = ($b =~ /(\d+)/);
+            if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
+            return $a cmp $b;
+        } keys %{ $resumen{$modelo} };
+
+        foreach my $blk (@blks_ord) {
+            my $info    = $resumen{$modelo}{$blk};
+            my $lineas  = $info->{lineas}  || 0;
+            my $solidos = $info->{solidos} || 0;
+            my $min_z   = defined($info->{min_z}) ? $info->{min_z} : "";
+            my $max_z   = defined($info->{max_z}) ? $info->{max_z} : "";
+            my $vetas   = $info->{vetas} ? join(",", sort keys %{ $info->{vetas} }) : "";
+
+            my $topos = "";
+            if ($min_z ne "" && $max_z ne "") {
+                my @match = grep { $_ >= ($min_z - $TOPOS_MARGEN) && $_ <= ($max_z + $TOPOS_MARGEN) } @NIVELES_TOPO;
+                $topos = join(",", @match);
+            }
+
+            my $cavs_str = "";
+            if ($info->{bbox} && @cavidades) {
+                my @cav_match = map { $_->{nombre} }
+                                grep { cajas_intersectan($info->{bbox}, $_, $CAVIDADES_MARGEN) } @cavidades;
+                $cavs_str = join(",", @cav_match);
+            }
+
+            my $k  = "$modelo|$blk";
+            my $bi = $cwh_blk{$k};
+            $blk_sin_cwh++ if $blk ne "(SIN_BLOQUE)" && !$bi;
+
+            my $veta_p = "";
+            if ($bi && %{ $bi->{vetas_ton} }) {
+                my @ord_t = sort { $bi->{vetas_ton}{$b} <=> $bi->{vetas_ton}{$a} } keys %{ $bi->{vetas_ton} };
+                if ($bi->{vetas_ton}{$ord_t[0]} > 0) { $veta_p = $ord_t[0]; }
+                else {
+                    my @ord_c = sort { $bi->{vetas_cnt}{$b} <=> $bi->{vetas_cnt}{$a} } keys %{ $bi->{vetas_cnt} };
+                    $veta_p = $ord_c[0];
+                }
+            }
+            $veta_p = (split(/,/, $vetas))[0] // "" if $veta_p eq "" && $vetas ne "";
+            $veta_p = "SIN_VETA" if $veta_p eq "";
+
+            my $n_inf = defined($info->{dr_min_z}) ? int($info->{dr_min_z} + 0.5)
+                      : ($info->{bbox} ? int($info->{bbox}{min_z} + 0.5)
+                      : ($min_z ne "" ? int($min_z + 0.5) : ""));
+            my $n_sup = defined($info->{be_max_z}) ? int($info->{be_max_z} + 0.5)
+                      : ($info->{bbox} ? int($info->{bbox}{max_z} + 0.5)
+                      : ($max_z ne "" ? int($max_z + 0.5) : ""));
+            my $rango = ($n_inf ne "" && $n_sup ne "") ? "$n_inf-$n_sup"
+                      : ($n_inf ne "" ? $n_inf : ($n_sup ne "" ? $n_sup : "S/N"));
+            my $nombre_am = "$blk - $veta_p ($rango)";
+
+            my $arch_rep = "";
+            if ($blk ne "(SIN_BLOQUE)" && $cwh_mensual{$k} && %{ $cwh_mensual{$k} }) {
+                $arch_rep = sanitizar_nombre_archivo("$modelo-$blk-${veta_p}_${rango}") . ".csv";
+                my $ruta_rep = File::Spec->catfile($REP_PLAN_DIR, $arch_rep);
+                if (open(my $fh_r, ">:encoding(UTF-8)", $ruta_rep)) {
+                    print $fh_r "Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
+                    foreach my $ym (sort keys %{ $cwh_mensual{$k} }) {
+                        my $mm = $cwh_mensual{$k}{$ym};
+                        my $row_m = join(";",
+                            $mm->{anio}, $mm->{mes}, $mm->{mes_f},
+                            sprintf("%.2f", $mm->{m_des}), sprintf("%.2f", $mm->{m_prep}),
+                            sprintf("%.2f", $mm->{t_dr}),  sprintf("%.2f", $mm->{t_be}),
+                            sprintf("%.2f", $mm->{oz_au})
+                        );
+                        print $fh_r "$row_m\n";
+                        print $out_men "$modelo;$blk;$nombre_am;$row_m\n";
+                    }
+                    close($fh_r);
+                    $rep_creados++;
+                }
+            }
+
+            my $bb = $info->{bbox};
+            my ($b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz) = $bb
+                ? (
+                    sprintf("%.2f", $bb->{min_x}), sprintf("%.2f", $bb->{max_x}),
+                    sprintf("%.2f", $bb->{min_y}), sprintf("%.2f", $bb->{max_y}),
+                    sprintf("%.2f", $bb->{min_z}), sprintf("%.2f", $bb->{max_z}),
+                  )
+                : ("", "", "", "", "", "");
+
+            my $t_dr  = $bi ? $bi->{t_dr}  : 0;
+            my $t_be  = $bi ? $bi->{t_be}  : 0;
+            my $oz_au = $bi ? $bi->{oz_au} : 0;
+            my $ley   = (($t_dr + $t_be) > 0) ? ($oz_au * 31.1034768 / ($t_dr + $t_be)) : 0;
+
+            if ($bb) {
+                push @{ $puntos_por_mina{$modelo} },
+                    [$bb->{min_x}, $bb->{min_y}], [$bb->{max_x}, $bb->{min_y}],
+                    [$bb->{max_x}, $bb->{max_y}], [$bb->{min_x}, $bb->{max_y}];
+                $oz_por_mina{$modelo} += $oz_au;
+
+                if ($blk ne "(SIN_BLOQUE)") {
+                    push @bloques_para_layer, {
+                        modelo => $modelo, nombre => $nombre_am, veta => $veta_p,
+                        oz_au => $oz_au, ley => $ley,
+                        min_x => $bb->{min_x}, max_x => $bb->{max_x},
+                        min_y => $bb->{min_y}, max_y => $bb->{max_y},
+                        min_z => $bb->{min_z}, max_z => $bb->{max_z},
+                    };
+                }
+            }
+
+            print $out_blk join(";",
+                $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "",
+                $nombre_am, $veta_p, $n_inf, $n_sup,
+                ($bi ? $bi->{f_met_ini} : ""), ($bi ? $bi->{f_met_fin} : ""),
+                ($bi ? $bi->{f_sol_ini} : ""), ($bi ? $bi->{f_sol_fin} : ""),
+                sprintf("%.2f", $bi ? $bi->{m_des}  : 0),
+                sprintf("%.2f", $bi ? $bi->{m_prep} : 0),
+                sprintf("%.2f", $t_dr), sprintf("%.2f", $t_be), sprintf("%.2f", $oz_au),
+                $arch_rep,
+                $b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz
+            ) . "\n";
         }
     }
-    close($fh_cwh);
+    close($out_blk);
+    close($out_men);
+
+    # Espejo en ayudante.data/ para Visualizar Bloque y Subidor
+    copy($INV_SOLIDOS, File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"));
+    copy($INV_OBJETOS, File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"));
+    copy($INV_BLOQUES, File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"));
+    copy($INV_MENSUAL, File::Spec->catfile($DATA_DIR, "inventario_mensual_bloques.csv"));
+    my $rep_legacy = File::Spec->catdir($DATA_DIR, "reportes_bloques");
+    mkpath($rep_legacy) unless -d $rep_legacy;
+    if (opendir(my $dh_rep, $REP_PLAN_DIR)) {
+        while (my $rf = readdir($dh_rep)) {
+            next unless $rf =~ /\.csv$/i;
+            copy(File::Spec->catfile($REP_PLAN_DIR, $rf), File::Spec->catfile($rep_legacy, $rf));
+        }
+        closedir($dh_rep);
+    }
+
+    my ($sec,$min,$hour,$mday,$mon,$yr) = localtime();
+    my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $yr+1900, $mon+1, $mday, $hour, $min, $sec);
+    my $usuario = $ENV{USERNAME} || $ENV{USER} || "desconocido";
+    if (open(my $fh_meta, ">:encoding(UTF-8)", File::Spec->catfile($PLAN_DIR, "plan_meta.txt"))) {
+        print $fh_meta "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
+        print $fh_meta "SOLIDOS_ROOT=$SOL_ROOT\nCWH_CSV=$cwh_usar\n";
+        print $fh_meta "SOLIDOS=$total_00t\nLINEAS=$total_objetos\nREPORTES=$rep_creados\n";
+        close($fh_meta);
+    }
+
+    log_paso("Paso 4 completado: solidos=$total_00t, lineas=$total_objetos, reportes=$rep_creados");
+    push @resumen_final, "Inventario: $total_00t solidos (BE: $total_be, sin bloque: $sin_blk_sol) | " .
+                         "$total_objetos lineas (" . scalar(@layers_para_inv) . " layers) | " .
+                         "$rep_creados reportes | Cavidades cruzadas: " . scalar(@cavidades);
 }
 
 # ==============================================================================
-# 6. RESUMEN POR MODELO Y BLOQUE + CSV LIVIANOS POR BLOQUE
+# PASO 5: CREAR LAYER RESUMEN DEL PLAN (RESUMEN_<PLAN>: MINAS + BLOQUES)
 # ==============================================================================
-mostrar_progreso(88, "Escribiendo inventario_bloques.csv y reportes livianos...");
-open(my $out_blk, ">:encoding(UTF-8)", $INV_BLOQUES)
-    or die "No se pudo crear $INV_BLOQUES: $!\n";
-print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados;Nombre_Amistoso;Veta_Principal;Nivel_Inf;Nivel_Sup;Fecha_Metros_Ini;Fecha_Metros_Fin;Fecha_Solidos_Ini;Fecha_Solidos_Fin;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU;Archivo_Reporte;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
+if ($DO_LAYER) {
+    # Si no se corrio Paso 4 en esta ejecucion, leer bbox desde inventario_bloques.csv previo
+    if (!%puntos_por_mina && -f $INV_BLOQUES && open(my $fh_ib, "<:encoding(UTF-8)", $INV_BLOQUES)) {
+        my $hdr = <$fh_ib>;
+        while (my $ln = <$fh_ib>) {
+            $ln =~ s/[\r\n]+$//;
+            next if $ln eq "";
+            my @c = split(/;/, $ln, -1);
+            next unless @c >= 30;
+            my ($mod, $blk, $nom, $veta) = ($c[0], $c[1], $c[10], $c[11]);
+            my ($t_dr, $t_be, $oz)       = ($c[20] || 0, $c[21] || 0, $c[22] || 0);
+            my ($x0, $x1, $y0, $y1, $z0, $z1) = @c[24..29];
+            next unless defined($x0) && $x0 ne "" && $x1 ne "" && $y0 ne "" && $y1 ne "";
+            my $ley = (($t_dr + $t_be) > 0) ? ($oz * 31.1034768 / ($t_dr + $t_be)) : 0;
 
-open(my $out_men, ">:encoding(UTF-8)", $INV_MENSUAL)
-    or die "No se pudo crear $INV_MENSUAL: $!\n";
-print $out_men "Modelo;Bloque;Nombre_Amistoso;Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
-
-my $rep_creados = 0;
-my $blk_sin_cwh = 0;
-my @bloques_para_layer;
-my %puntos_por_mina;
-my %oz_por_mina;
-
-foreach my $modelo (sort keys %resumen) {
-    my @blks_ord = sort {
-        my ($na) = ($a =~ /(\d+)/);
-        my ($nb) = ($b =~ /(\d+)/);
-        if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
-        return $a cmp $b;
-    } keys %{ $resumen{$modelo} };
-
-    foreach my $blk (@blks_ord) {
-        my $info    = $resumen{$modelo}{$blk};
-        my $lineas  = $info->{lineas}  || 0;
-        my $solidos = $info->{solidos} || 0;
-        my $min_z   = defined($info->{min_z}) ? $info->{min_z} : "";
-        my $max_z   = defined($info->{max_z}) ? $info->{max_z} : "";
-        my $vetas   = $info->{vetas} ? join(",", sort keys %{ $info->{vetas} }) : "";
-
-        my $topos = "";
-        if ($min_z ne "" && $max_z ne "") {
-            my @match = grep { $_ >= ($min_z - $TOPOS_MARGEN) && $_ <= ($max_z + $TOPOS_MARGEN) } @NIVELES_TOPO;
-            $topos = join(",", @match);
-        }
-
-        my $cavs_str = "";
-        if ($info->{bbox} && @cavidades) {
-            my @cav_match = map { $_->{nombre} }
-                            grep { cajas_intersectan($info->{bbox}, $_, $CAVIDADES_MARGEN) } @cavidades;
-            $cavs_str = join(",", @cav_match);
-        }
-
-        my $k  = "$modelo|$blk";
-        my $bi = $cwh_blk{$k};
-        $blk_sin_cwh++ if $blk ne "(SIN_BLOQUE)" && !$bi;
-
-        my $veta_p = "";
-        if ($bi && %{ $bi->{vetas_ton} }) {
-            my @ord_t = sort { $bi->{vetas_ton}{$b} <=> $bi->{vetas_ton}{$a} } keys %{ $bi->{vetas_ton} };
-            if ($bi->{vetas_ton}{$ord_t[0]} > 0) { $veta_p = $ord_t[0]; }
-            else {
-                my @ord_c = sort { $bi->{vetas_cnt}{$b} <=> $bi->{vetas_cnt}{$a} } keys %{ $bi->{vetas_cnt} };
-                $veta_p = $ord_c[0];
-            }
-        }
-        $veta_p = (split(/,/, $vetas))[0] // "" if $veta_p eq "" && $vetas ne "";
-        $veta_p = "SIN_VETA" if $veta_p eq "";
-
-        my $n_inf = defined($info->{dr_min_z}) ? int($info->{dr_min_z} + 0.5)
-                  : ($info->{bbox} ? int($info->{bbox}{min_z} + 0.5)
-                  : ($min_z ne "" ? int($min_z + 0.5) : ""));
-        my $n_sup = defined($info->{be_max_z}) ? int($info->{be_max_z} + 0.5)
-                  : ($info->{bbox} ? int($info->{bbox}{max_z} + 0.5)
-                  : ($max_z ne "" ? int($max_z + 0.5) : ""));
-        my $rango = ($n_inf ne "" && $n_sup ne "") ? "$n_inf-$n_sup"
-                  : ($n_inf ne "" ? $n_inf : ($n_sup ne "" ? $n_sup : "S/N"));
-        my $nombre_am = "$blk - $veta_p ($rango)";
-
-        my $arch_rep = "";
-        if ($blk ne "(SIN_BLOQUE)" && $cwh_mensual{$k} && %{ $cwh_mensual{$k} }) {
-            $arch_rep = sanitizar_nombre_archivo("$modelo-$blk-${veta_p}_${rango}") . ".csv";
-            my $ruta_rep = File::Spec->catfile($REP_PLAN_DIR, $arch_rep);
-            if (open(my $fh_r, ">:encoding(UTF-8)", $ruta_rep)) {
-                print $fh_r "Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
-                foreach my $ym (sort keys %{ $cwh_mensual{$k} }) {
-                    my $mm = $cwh_mensual{$k}{$ym};
-                    my $row_m = join(";",
-                        $mm->{anio}, $mm->{mes}, $mm->{mes_f},
-                        sprintf("%.2f", $mm->{m_des}), sprintf("%.2f", $mm->{m_prep}),
-                        sprintf("%.2f", $mm->{t_dr}),  sprintf("%.2f", $mm->{t_be}),
-                        sprintf("%.2f", $mm->{oz_au})
-                    );
-                    print $fh_r "$row_m\n";
-                    print $out_men "$modelo;$blk;$nombre_am;$row_m\n";
-                }
-                close($fh_r);
-                $rep_creados++;
-            }
-        }
-
-        my $bb = $info->{bbox};
-        my ($b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz) = $bb
-            ? (
-                sprintf("%.2f", $bb->{min_x}), sprintf("%.2f", $bb->{max_x}),
-                sprintf("%.2f", $bb->{min_y}), sprintf("%.2f", $bb->{max_y}),
-                sprintf("%.2f", $bb->{min_z}), sprintf("%.2f", $bb->{max_z}),
-              )
-            : ("", "", "", "", "", "");
-
-        my $t_dr  = $bi ? $bi->{t_dr}  : 0;
-        my $t_be  = $bi ? $bi->{t_be}  : 0;
-        my $oz_au = $bi ? $bi->{oz_au} : 0;
-        my $ley   = (($t_dr + $t_be) > 0) ? ($oz_au * 31.1034768 / ($t_dr + $t_be)) : 0;
-
-        if ($bb) {
-            push @{ $puntos_por_mina{$modelo} },
-                [$bb->{min_x}, $bb->{min_y}], [$bb->{max_x}, $bb->{min_y}],
-                [$bb->{max_x}, $bb->{max_y}], [$bb->{min_x}, $bb->{max_y}];
-            $oz_por_mina{$modelo} += $oz_au;
-
+            push @{ $puntos_por_mina{$mod} }, [$x0, $y0], [$x1, $y0], [$x1, $y1], [$x0, $y1];
+            $oz_por_mina{$mod} += $oz;
             if ($blk ne "(SIN_BLOQUE)") {
                 push @bloques_para_layer, {
-                    modelo => $modelo, nombre => $nombre_am, veta => $veta_p,
-                    oz_au => $oz_au, ley => $ley,
-                    min_x => $bb->{min_x}, max_x => $bb->{max_x},
-                    min_y => $bb->{min_y}, max_y => $bb->{max_y},
-                    min_z => $bb->{min_z}, max_z => $bb->{max_z},
+                    modelo => $mod, nombre => $nom, veta => $veta,
+                    oz_au => $oz, ley => $ley,
+                    min_x => $x0, max_x => $x1,
+                    min_y => $y0, max_y => $y1,
+                    min_z => ($z0 ne "" ? $z0 : undef),
+                    max_z => ($z1 ne "" ? $z1 : undef),
                 };
             }
         }
-
-        print $out_blk join(";",
-            $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "",
-            $nombre_am, $veta_p, $n_inf, $n_sup,
-            ($bi ? $bi->{f_met_ini} : ""), ($bi ? $bi->{f_met_fin} : ""),
-            ($bi ? $bi->{f_sol_ini} : ""), ($bi ? $bi->{f_sol_fin} : ""),
-            sprintf("%.2f", $bi ? $bi->{m_des}  : 0),
-            sprintf("%.2f", $bi ? $bi->{m_prep} : 0),
-            sprintf("%.2f", $t_dr), sprintf("%.2f", $t_be), sprintf("%.2f", $oz_au),
-            $arch_rep,
-            $b_minx, $b_maxx, $b_miny, $b_maxy, $b_minz, $b_maxz
-        ) . "\n";
+        close($fh_ib);
     }
-}
-close($out_blk);
-close($out_men);
 
-# Espejo de compatibilidad en scripts/data/ para el plan recien importado
-copy($INV_SOLIDOS, File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"));
-copy($INV_OBJETOS, File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"));
-copy($INV_BLOQUES, File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"));
-copy($INV_MENSUAL, File::Spec->catfile($DATA_DIR, "inventario_mensual_bloques.csv"));
-my $rep_legacy = File::Spec->catfile($DATA_DIR, "reportes_bloques");
-mkpath($rep_legacy) unless -d $rep_legacy;
-if (opendir(my $dh_rep, $REP_PLAN_DIR)) {
-    while (my $rf = readdir($dh_rep)) {
-        next unless $rf =~ /\.csv$/i;
-        copy(File::Spec->catfile($REP_PLAN_DIR, $rf), File::Spec->catfile($rep_legacy, $rf));
-    }
-    closedir($dh_rep);
-}
+    if (%puntos_por_mina) {
+        my $nom_layer = "RESUMEN_" . sanitizar_id(uc($PLAN_NOMBRE));
+        log_paso("Paso 5: creando layer resumen del plan '$nom_layer'...");
 
-# Guardar metadatos del plan importado
-my ($sec,$min,$hour,$mday,$mon,$yr) = localtime();
-my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $yr+1900, $mon+1, $mday, $hour, $min, $sec);
-my $usuario = $ENV{USERNAME} || $ENV{USER} || "desconocido";
-if (open(my $fh_meta, ">:encoding(UTF-8)", File::Spec->catfile($PLAN_DIR, "plan_meta.txt"))) {
-    print $fh_meta "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
-    print $fh_meta "SOLIDOS_DIR=$SOLIDOS_DIR\nCWH_CSV=$CWH_TOTAL_CSV\n";
-    print $fh_meta "SOLIDOS=$total_00t\nLINEAS=$total_objetos\nREPORTES=$rep_creados\n";
-    close($fh_meta);
-}
+        my $layer = new Lava::Layer($nom_layer, "Resumen Plan $PLAN_NOMBRE (Minas + Bloques)", "clear");
+        if ($layer && $layer->is_valid()) {
+            my @colores_mina = (1, 2, 3, 4, 5, 6, 7, 23, 17, 12);
+            my $idx_m = 0;
+            my $cota_planta = 2500.0;
 
-# ==============================================================================
-# 7. GENERAR LAYER UNIFICADA DEL PLAN (LIMITES_<PLAN>: MINAS + BLOQUES 3 COTAS)
-# ==============================================================================
-my $layer_plan_msg = "Omitida por opcion";
-if ($crear_layer_plan && %puntos_por_mina) {
-    my $nom_layer = "LIMITES_" . sanitizar_id(uc($PLAN_NOMBRE));
-    mostrar_progreso(94, "Creando layer unificada '$nom_layer' (Minas + Bloques)...");
+            foreach my $mod (sort keys %puntos_por_mina) {
+                my $rect = rectangulo_rotado_minimo($puntos_por_mina{$mod}, 20.0);
+                next unless $rect;
+                my $col  = $colores_mina[$idx_m % scalar(@colores_mina)];
+                my $oz_m = $oz_por_mina{$mod} || 0;
 
-    my $layer = new Lava::Layer($nom_layer, "Plan $PLAN_NOMBRE (Minas + Bloques)", "clear");
-    if ($layer->is_valid()) {
-        my @colores_mina = (1, 2, 3, 4, 5, 6, 7, 23, 17, 12);
-        my $idx_m = 0;
-        my $cota_planta = 2500.0;
+                agregar_poligono_cerrado(
+                    $layer, $mod,
+                    sprintf("Mina %s | %.0f oz", $mod, $oz_m),
+                    $mod, "LIM_MINA", $oz_m, $col, 10, $rect->{esquinas}, $cota_planta
+                );
 
-        # A) Limites de Minas (OBB solido espesor 2 + texto Arial centrado)
-        foreach my $mod (sort keys %puntos_por_mina) {
-            my $rect = rectangulo_rotado_minimo($puntos_por_mina{$mod}, 20.0);
-            next unless $rect;
-            my $col = $colores_mina[$idx_m % scalar(@colores_mina)];
-            my $oz_m = $oz_por_mina{$mod} || 0;
-
-            agregar_poligono_cerrado(
-                $layer, $mod,
-                sprintf("Mina %s | %.0f oz", $mod, $oz_m),
-                $mod, "LIM_MINA", $oz_m, $col, 10, $rect->{esquinas}, $cota_planta
-            );
-
-            my $alto_t = 25.0;
-            my $tx = $rect->{centro}[0] - (length($mod) * $alto_t * 0.30);
-            my $ty = $rect->{centro}[1] - ($alto_t * 0.50);
-            my $txt = new Lava::Obj("text");
-            $txt->name(truncar_40("TXT_$mod"));
-            $txt->group(truncar_40($mod));
-            $txt->feature("LIM_MINA");
-            $txt->control("TXT_NEW");
-            $txt->colour($col);
-            $txt->coordinates()->i(0, $tx, $ty, $cota_planta);
-            $txt->text()->font(44);
-            $txt->text()->size(3);
-            $txt->text()->scale(10);
-            $txt->text()->height($alto_t);
-            $txt->text()->angle(0.0);
-            $txt->text()->i(0, $mod);
-            $layer->add($txt);
-            $idx_m++;
-        }
-
-        # B) Limites de Bloques (punteado en 3 cotas, Group=Mina, Feature=Veta_Principal)
-        foreach my $b (@bloques_para_layer) {
-            my ($col, $esp) = estilo_por_oz($b->{oz_au});
-            my $lval = ($esp - 1) * 10 + 1;
-            my ($x0, $x1, $y0, $y1) = ($b->{min_x} - 5, $b->{max_x} + 5, $b->{min_y} - 5, $b->{max_y} + 5);
-            my $esq = [[$x0, $y0], [$x1, $y0], [$x1, $y1], [$x0, $y1]];
-            my $desc = sprintf("%s | %.0f oz | %.2f g/t", $b->{modelo}, $b->{oz_au}, $b->{ley});
-
-            agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $cota_planta);
-            agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $b->{min_z}) if defined $b->{min_z};
-            if (defined $b->{max_z} && (!defined($b->{min_z}) || abs($b->{max_z} - $b->{min_z}) > 0.5)) {
-                agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $b->{max_z});
+                my $alto_t = 25.0;
+                my $tx = $rect->{centro}[0] - (length($mod) * $alto_t * 0.30);
+                my $ty = $rect->{centro}[1] - ($alto_t * 0.50);
+                my $txt = new Lava::Obj("text");
+                $txt->name(truncar_40("TXT_$mod"));
+                $txt->group(truncar_40($mod));
+                $txt->feature("LIM_MINA");
+                $txt->control("TXT_NEW");
+                $txt->colour($col);
+                $txt->coordinates()->i(0, $tx, $ty, $cota_planta);
+                $txt->text()->font(44);
+                $txt->text()->size(3);
+                $txt->text()->scale(10);
+                $txt->text()->height($alto_t);
+                $txt->text()->angle(0.0);
+                $txt->text()->i(0, $mod);
+                $layer->add($txt);
+                $idx_m++;
             }
-        }
 
-        $layer->edited(1);
-        $layer_plan_msg = "$nom_layer (" . $idx_m . " minas + " . scalar(@bloques_para_layer) . " bloques)";
+            foreach my $b (@bloques_para_layer) {
+                my ($col, $esp) = estilo_por_oz($b->{oz_au});
+                my $lval = ($esp - 1) * 10 + 1;
+                my ($x0, $x1, $y0, $y1) = ($b->{min_x} - 5, $b->{max_x} + 5, $b->{min_y} - 5, $b->{max_y} + 5);
+                my $esq = [[$x0, $y0], [$x1, $y0], [$x1, $y1], [$x0, $y1]];
+                my $desc = sprintf("%s | %.0f oz | %.2f g/t", $b->{modelo}, $b->{oz_au}, $b->{ley});
+
+                agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $cota_planta);
+                agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $b->{min_z}) if defined $b->{min_z};
+                if (defined $b->{max_z} && (!defined($b->{min_z}) || abs($b->{max_z} - $b->{min_z}) > 0.5)) {
+                    agregar_poligono_cerrado($layer, $b->{nombre}, $desc, $b->{modelo}, $b->{veta}, $b->{oz_au}, $col, $lval, $esq, $b->{max_z});
+                }
+            }
+
+            $layer->edited(1);
+            push @resumen_final, "Layer resumen del plan: $nom_layer ($idx_m minas + " . scalar(@bloques_para_layer) . " bloques)";
+        } else {
+            push @resumen_final, "Layer resumen del plan: No se pudo abrir DGD para crear '$nom_layer'";
+        }
     } else {
-        $layer_plan_msg = "No se pudo abrir DGD para crear '$nom_layer'";
+        push @resumen_final, "Layer resumen del plan: Sin datos de inventario (ejecute primero Crear inventario)";
     }
 }
 
-mostrar_progreso(100, "Importacion del plan $PLAN_NOMBRE completada.");
+log_paso("=== Fin Importar Plan $PLAN_NOMBRE ($SLOT) ===");
+cerrar_log();
 
 Lava::Message(
-    "Importar Plan '$PLAN_NOMBRE' ($SLOT) completado:\n" .
-    "- Carpeta plan: scripts/data/planes/$SLOT/\n" .
-    "- Solidos .00t: $total_00t (BE*: $total_be) | Sin bloque: $sin_blk_sol\n" .
-    "- Cavidades globales: " . scalar(@cavidades) . "\n" .
-    "- Lineas (" . scalar(@layers_elegidas) . " layers): $total_objetos | Sin bloque: $sin_blk_obj\n" .
-    "- Reportes livianos: $rep_creados | Bloques sin match CWH: $blk_sin_cwh\n" .
-    "- Layer unificada: $layer_plan_msg"
+    "Importar Plan '$PLAN_NOMBRE' ($SLOT) completado:\n\n- " .
+    join("\n- ", @resumen_final) .
+    "\n\nLog detallado:\n$LOG_PLAN"
 );
 
 1;

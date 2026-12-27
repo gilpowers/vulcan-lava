@@ -35,10 +35,10 @@ use File::Basename qw(dirname);
 # config_rutas.txt en la misma carpeta del script)
 # ==============================================================================
 my %CONFIG = (
-    CANALETAS_RED   => "\\\\clflopfs01.yamana.local\\Recursos_Geo\\01_BD_CANALETAS",
-    CANALETAS_LOCAL => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\01_BD_CANALETAS",
-    SONDAJES_RED    => "\\\\clflopfs01.yamana.local\\Recursos_Geo\\02_BD_SONDAJES",
-    SONDAJES_LOCAL  => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\02_BD_SONDAJES",
+    CANALETAS_RED   => "",
+    CANALETAS_LOCAL => "",
+    SONDAJES_RED    => "",
+    SONDAJES_LOCAL  => "",
 );
 
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
@@ -173,7 +173,7 @@ sub abrir_y_cargar_isis {
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 

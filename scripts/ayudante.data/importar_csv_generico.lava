@@ -32,7 +32,7 @@ if (defined $::CSV_PERFIL_AUTO && $::CSV_PERFIL_AUTO ne "") {
 # ==============================================================================
 my %PERFILES = (
     "TARUGOS" => {
-        ruta           => "\\\\clflopfs01.yamana.local\\topografia\$\\24.-Tarugos Mina CSV\\Tarugos mina.csv",
+        ruta           => "",
         layer          => "TARUGOS",
         desc           => "Macro Import: Tarugos",
         x_field        => "2",
@@ -43,7 +43,7 @@ my %PERFILES = (
         dgd_attributes => [ "LOM:SECTOR" ],
     },
     "Q_BARTON" => {
-        ruta           => "\\\\clflopfs01.yamana.local\\Geomecanica\\37_OTROS\\Mapeos Q de Barton.csv",
+        ruta           => "",
         layer          => "Q_BARTON",
         desc           => "Macro Import: Q de Barton",
         x_field        => "2",
@@ -80,7 +80,7 @@ if (!$objeto_a_importar) {
     my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
     if (!-e $cgp_file) {
-        Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+        Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
         exit 0;
     }
 

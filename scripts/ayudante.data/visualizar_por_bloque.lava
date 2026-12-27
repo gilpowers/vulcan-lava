@@ -77,15 +77,15 @@ my %CONFIG = (
     INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
     INVENTARIO_OBJETOS   => File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"),
     REPORTES_BLOQUES_DIR => File::Spec->catfile($DATA_DIR, "reportes_bloques"),
-    SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    SOLIDOS_DIR          => "",
     SOLIDOS_LOCAL        => "",
-    CAVIDADES_DIR         => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    CAVIDADES_DIR         => "",
     CAVIDADES_LOCAL       => "",
     CAVIDADES_AVANCES_RED => "",
-    TOPOS_RED             => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
-    EJES_ARCHD_DIR       => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
-    CANALETAS_LOCAL      => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\01_BD_CANALETAS",
-    SONDAJES_LOCAL       => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\02_BD_SONDAJES",
+    TOPOS_RED             => "",
+    EJES_ARCHD_DIR       => "",
+    CANALETAS_LOCAL      => "",
+    SONDAJES_LOCAL       => "",
     GEOL_MARGEN          => 50,
     TEMPLATE_ATTR        => "LP",
     ATTR_BLOQUE          => "Bloque",
@@ -717,7 +717,7 @@ my $modelo_sel = $modelos[0];
 my $cgp_file   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 

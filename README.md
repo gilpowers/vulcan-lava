@@ -17,8 +17,8 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
   - `publicar.bat`: Compilador GPAN + generador de `SuperSeba_dist.zip`.
   - `limites_minas.lava` (`v1.6`) y `limites_bloques.lava` (`v1.4`): Scripts independientes de límites en cota `Z=2500` (+ `Min_Z`/`Max_Z` en bloques).
   - **`ayudante.data/`**: Módulos `.lava`, GPAN e inventarios:
-    - `ayudante_paneles.gpan` (`v1.19`) + `ayudante_paneles.cgp`.
-    - `configurador_rutas.lava` (`v3.1`), `generar_inventario.lava` (`v2.2`), `actualizar_cavidades.lava` (`v1.1`, port nativo en Lava de `nuevo_sol` sin Python ni `rutas.txt`), `actualizar_planes.lava` (`v1.4`), `visualizar_por_bloque.lava` (`v2.16`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
+    - `ayudante_paneles.gpan` (`v1.20`) + `ayudante_paneles.cgp`.
+    - `configurador_rutas.lava` (`v3.2`, Bienvenida + auto-detección), `generar_inventario.lava` (`v3.0`, 2 paneles, `.arch_d`, `.7z`/`.zip`, `.xlsx` hoja `BD`, layer `RESUMEN_<PLAN>`), `actualizar_cavidades.lava` (`v1.2`, solo modelos válidos sin subcarpetas), `actualizar_planes.lava` (`v1.4`), `visualizar_por_bloque.lava` (`v2.16`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
 - **`ejemplos/`**: Scripts de referencia pendientes de portar (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
 - **`documentacion/`**: Documentación oficial HTML de Maptek Vulcan (`File_html/File/Lava/`, `Macro/`, `Python/` y `View_html/View/CreateSection.htm`).
 - **`.agents/rules/`**: Reglas de desarrollo (`lava-vulcan.md`).

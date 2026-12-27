@@ -59,8 +59,10 @@ my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
 my %CONFIG = (
-    SUBIDOR_ORIGEN_DIR => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "local_export"),
-    EJES_ARCHD_DIR     => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
+    SUBIDOR_ORIGEN_DIR => "",
+    EJES_ARCHD_DIR     => "",
+    TRIM_EJES_LOCAL    => "",
+    TRIM_EJES_RED      => "",
     INVENTARIO_BLOQUES => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
 );
 
@@ -75,6 +77,8 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     }
     close($fh_cfg);
 }
+$CONFIG{SUBIDOR_ORIGEN_DIR} = $CONFIG{TRIM_EJES_LOCAL} if ($CONFIG{TRIM_EJES_LOCAL} // "") ne "";
+$CONFIG{EJES_ARCHD_DIR}     = $CONFIG{TRIM_EJES_RED}   if ($CONFIG{TRIM_EJES_RED}   // "") ne "";
 
 # ==============================================================================
 # SUBRUTINAS
@@ -207,7 +211,7 @@ my $usuario  = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) }
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 
