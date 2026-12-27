@@ -1,0 +1,1409 @@
+// =============================================================================
+// Nombre:      ayudante_paneles.gpan
+// Version:     1.19
+// Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba (ayudante.lava).
+//              Compilar con scripts\publicar.bat -> ayudante.data\ayudante_paneles.cgp
+// Changelog:
+//   - [2026-12-26] v1.0: Primera version consolidada (10 paneles).
+//   - [2026-12-26] v1.1: Menus cortos convertidos a botones directos
+//                  (ayudante_menu, geol_menu, geol_tipo, csv_perfil).
+//                  Campos de solo lectura cambiados de statictext a editbox
+//                  con readonly = true para mostrar valores en runtime.
+//   - [2026-12-26] v1.2: Geologia unificada en geol_menu (checkboxes
+//                  chk_canaletas / chk_sondajes + botones verticales Cargar y
+//                  Actualizar y Cargar); eliminado geol_tipo.
+//   - [2026-12-26] v1.3: subidor_archivo reemplazado por subidor_modelo
+//                  (cmb_modelo) para elegir Modelo y detectar la layer en Vulcan.
+//   - [2026-12-26] v1.4: Agregado boton 8 (btn_cfg) en ayudante_menu para
+//                  lanzar configurador_rutas.py.
+//   - [2026-12-26] v1.5: Reorganizado ayudante_menu (1..7) con submenu
+//                  act_red_menu (Topos / Planes / CSV), panel planes_sel para
+//                  actualizar .arch_d + log, y nuevo_sol en reemplazo de
+//                  launcher Python.
+//   - [2026-12-26] v1.6: Agregado panel config_rutas (notebook de 3 pestanas).
+//   - [2026-12-26] v1.7: Reemplazado notebook config_rutas por submenu vertical
+//                  cfg_menu + 3 paneles planos (cfg_red, cfg_local, cfg_links).
+//   - [2026-12-26] v1.8: Orden estandarizado en cfg_red y cfg_local:
+//                  1) Canaletas, 2) Sondajes.
+//   - [2026-12-26] v1.9: Agregado ds_solidos_local en cfg_local (2) Plan).
+//   - [2026-12-26] v1.10: Quitado boton btn_nsol de ayudante_menu (nuevo_sol
+//                  corre solo desde Windows); btn_cfg renumerado a opcion 6.
+//   - [2026-12-26] v1.11: ayudante_menu separado en 3 bloques sin titulo
+//                  (1..3 operacion diaria, 4..5 inventario/subidor, 6 config).
+//   - [2026-12-26] v1.12: Titulos agregados a los 3 bloques de ayudante_menu
+//                  (Visualizar, Crear, Configurar).
+//   - [2026-12-26] v1.13: Agregado combobox cmb_corte en vis_bloque (Sin corte,
+//                  Planta Horizontal, Longitudinal 2 puntos) y ancho de cmb_bloque.
+//   - [2026-12-26] v1.14: Agregados checkboxes chk_canaletas y chk_sondajes
+//                  (filtro espacial +-50 m) en vis_bloque.
+//   - [2026-12-27] v1.15: Configurador multi-plan en cfg_menu (Rutas Globales
+//                  Red/Local + Vinculos + Plan BUDGET + Plan FORECAST + Plan
+//                  TRIMESTRAL con carpetas locales y red para publicacion).
+//   - [2026-12-27] v1.16: Renombrado boton 4 a "Importar Plan (Generar Inventario)"
+//                  y agregado panel imp_plan_menu con botones habilitados/grisados
+//                  segun rutas configuradas (enable = "$(flg_*)=1").
+//   - [2026-12-27] v1.17: Menu renombrado a "SuperSeba - Menu Principal";
+//                  Importar Plan movido a Configurar; Subir Diseno renombrado a
+//                  Modificar un Diseno; agregados botones futuros (Comparar
+//                  Planes, Cepedeitor, Onimus Prime, NailBox, Generar Plan).
+//   - [2026-12-27] v1.18: Lote v1.1 - bloques reordenados (Configurar ->
+//                  Visualizar -> Crear), botones sin numeros ni [Proximamente],
+//                  Alvarito (Generar Plan), panel futuro_info con boton Volver
+//                  y opcion Cavidades .00t en act_red_menu.
+//   - [2026-12-27] v1.19: Lote v1.2 - carpeta ayudante.data, NailBox (Revision
+//                  Geomecanica), 5 paneles futuros con statictext limpio, 2
+//                  botones directos Tarugos/Q_Barton en act_red_menu, Plan en
+//                  Curso Trimestral, imp_plan_menu sin cajas 1/0/0 ni cavidades,
+//                  CAVIDADES_AVANCES_RED en cfg_red y chk_avances en vis_bloque.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. MENU PRINCIPAL (ayudante.lava) - BOTONES DIRECTOS
+// -----------------------------------------------------------------------------
+panel ayudante_menu
+{
+    title = "SuperSeba - Menu Principal";
+    borders = 8;
+    resizable = true;
+
+    block blk_usr
+    {
+        drawbox = true;
+        expand_x = true;
+        borders = 4;
+
+        editbox txt_usuario
+        {
+            label = "Usuario:";
+            readonly = true;
+            width = 30;
+            expand_x = true;
+        }
+    }
+
+    block blk_menu_3
+    {
+        title = "Configurar";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_cfg { label = "Configurador de Rutas (Multi-Plan)";             expand_x = true; align_left = 1; }
+        button btn_inv { label = "Importar Plan (Generar Inventario)";             expand_x = true; align_left = 1; }
+    }
+
+    block blk_menu_1
+    {
+        title = "Visualizar";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_act_red  { label = "Actualizar desde la Red (Topos / Planes / Cavidades / CSV)"; expand_x = true; align_left = 1; }
+        button btn_geol     { label = "Geologia (Canaletas y Sondajes)";                            expand_x = true; align_left = 1; }
+        button btn_vis      { label = "Visualizar Bloque (Inventario)";                             expand_x = true; align_left = 1; }
+        button btn_comparar { label = "Comparar Planes (Budget / Forecast / Trimestral)";           expand_x = true; align_left = 1; }
+    }
+
+    block blk_menu_2
+    {
+        title = "Crear";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_subidor    { label = "Modificar un Diseno (.arch_d + Backup + Log)";             expand_x = true; align_left = 1; }
+        button btn_cepedeitor { label = "Cepedeitor (Auditar Bloques)";                             expand_x = true; align_left = 1; }
+        button btn_onimus     { label = "Onimus Prime (Asociacion Geologica)";                      expand_x = true; align_left = 1; }
+        button btn_nailbox    { label = "NailBox (Revision Geomecanica)";                           expand_x = true; align_left = 1; }
+        button btn_gen_plan   { label = "Alvarito (Generar Plan)";                                  expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Salir";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1A. PANELES INFORMATIVOS DE MODULOS EN DESARROLLO (statictext limpio)
+// -----------------------------------------------------------------------------
+panel fut_comparar
+{
+    title = "SuperSeba - Comparar Planes";
+    borders = 10;
+    resizable = true;
+
+    block blk_fc_txt
+    {
+        title = "Comparar Planes (Budget / Forecast / Trimestral)";
+        drawbox = true;
+        expand_x = true;
+        borders = 8;
+
+        statictext st_desc
+        {
+            value = "Comparacion mensual tabular entre BUDGET, FORECAST y TRIMESTRAL: deltas de Des (m), Prep (m), Drift (t), Bench (t), Oz Au Tot y Ley (g/t), identificando bloques nuevos, postergados, adelantados o modificados.\n\nIncluye comparacion espacial 3D en Vulcan para superponer solidos (.00t) y ejes de dos planes por mes o por bloque, con cruce por proximidad XYZ.";
+            wrap = true;
+            width = 480;
+        }
+    }
+
+    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+}
+
+panel fut_cepedeitor
+{
+    title = "SuperSeba - Cepedeitor";
+    borders = 10;
+    resizable = true;
+
+    block blk_cp_txt
+    {
+        title = "Cepedeitor (Auditar Bloques)";
+        drawbox = true;
+        expand_x = true;
+        borders = 8;
+
+        statictext st_desc
+        {
+            value = "Recorredor interactivo de brechas: pasea automaticamente por todos los objetos (polilineas y solidos .00t) sin atributo Bloque (incl. Mina_Este), centrando la vista en cada objeto para asignar Bloque y Nombre_Amistoso con un par de clics.\n\nIncluira ademas herramientas de diseno: largo y pendiente de polilineas, unir lineas (megajoint) y limpiador de duplicados.";
+            wrap = true;
+            width = 480;
+        }
+    }
+
+    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+}
+
+panel fut_onimus
+{
+    title = "SuperSeba - Onimus Prime";
+    borders = 10;
+    resizable = true;
+
+    block blk_on_txt
+    {
+        title = "Onimus Prime (Asociacion Geologica)";
+        drawbox = true;
+        expand_x = true;
+        borders = 8;
+
+        statictext st_desc
+        {
+            value = "Herramienta para que Geologia asocie a cada bloque su informacion geologica relevante: BD de Sondajes, BD de Canaletas y solidos .00t asociados (vetas, fallas, diques, filones), ademas de cavidades y comentarios.\n\nGuarda la curaduria en una BD CSV compartida (con usuario y fecha) para que Visualizar Bloque cargue exactamente lo validado por Geologia.";
+            wrap = true;
+            width = 480;
+        }
+    }
+
+    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+}
+
+panel fut_nailbox
+{
+    title = "SuperSeba - NailBox";
+    borders = 10;
+    resizable = true;
+
+    block blk_nb_txt
+    {
+        title = "NailBox (Revision Geomecanica)";
+        drawbox = true;
+        expand_x = true;
+        borders = 8;
+
+        statictext st_desc
+        {
+            value = "Herramienta para que Geomecanica revise y asocie a cada bloque su informacion relevante: mapeos Q_Barton, Tarugos, condiciones de estabilidad (RIESGO_GEO1/2, sobre-dilucion, contra-relleno), recomendaciones de fortificacion y zonas geomecanicas.\n\nGuarda la revision en CSV compartido (con usuario y fecha) para desplegarla automaticamente al visualizar el bloque.";
+            wrap = true;
+            width = 480;
+        }
+    }
+
+    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+}
+
+panel fut_alvarito
+{
+    title = "SuperSeba - Alvarito";
+    borders = 10;
+    resizable = true;
+
+    block blk_al_txt
+    {
+        title = "Alvarito (Generar Plan)";
+        drawbox = true;
+        expand_x = true;
+        borders = 8;
+
+        statictext st_desc
+        {
+            value = "Publica el set oficial y limpio de solidos (.00t) y lineas (.arch_d) para Corto Plazo, todo pintado segun la leyenda elegida (paleta alh.scd: por Mes, Bloque o Ley) y con LOG de emision en red.\n\nEstandariza atributos limpios (NIVEL piso / TECHO, SAVGWID, TON_RES, leyes, RECATEGORY), estampa MES_BUDGET / MES_FC / MES_TRIMESTRAL e incluye COMENTARIO_MP como canal de comunicacion directo con Corto Plazo.";
+            wrap = true;
+            width = 480;
+        }
+    }
+
+    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+}
+
+// -----------------------------------------------------------------------------
+// 1B. SUBMENU: ACTUALIZAR DESDE LA RED (ayudante.lava -> act_red_menu)
+// -----------------------------------------------------------------------------
+panel act_red_menu
+{
+    title = "Actualizar desde la Red";
+    borders = 8;
+    resizable = true;
+
+    block blk_act_red
+    {
+        title = "Seleccione que desea actualizar / importar a local";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                          expand_x = true; align_left = 1; }
+        button btn_planes    { label = "Plan en Curso - Trimestral (.arch_d + Solidos + Log)"; expand_x = true; align_left = 1; }
+        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)"; expand_x = true; align_left = 1; }
+        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                expand_x = true; align_left = 1; }
+        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                               expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Volver";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1C. ACTUALIZAR PLANES (.arch_d) - SELECCION DE MODELO (actualizar_planes.lava)
+// -----------------------------------------------------------------------------
+panel planes_sel
+{
+    title = "Actualizar Planes (.arch_d)";
+    borders = 8;
+    resizable = true;
+
+    block blk_planes
+    {
+        title = "Seleccione Modelo o todos los .arch_d";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_info
+        {
+            label = "Disponible:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
+
+        combobox cmb_plan
+        {
+            label = "Modelo / Plan:";
+            width = 45;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Actualizar y Ver Log";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 2. VISUALIZAR POR BLOQUE - PASO 1: MODELO (visualizar_por_bloque.lava)
+// -----------------------------------------------------------------------------
+panel vis_modelo
+{
+    title = "Visualizar (Inventario) - Modelo";
+    borders = 8;
+    resizable = true;
+
+    block blk_mod
+    {
+        title = "Paso 1/2 - Seleccione el Modelo";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        combobox cmb_modelo
+        {
+            label = "Modelo:";
+            width = 35;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Siguiente";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 3. VISUALIZAR POR BLOQUE - PASO 2: BLOQUE Y CAPAS (visualizar_por_bloque.lava)
+// -----------------------------------------------------------------------------
+panel vis_bloque
+{
+    title = "Visualizar (Inventario) - Bloque";
+    borders = 8;
+    resizable = true;
+
+    block blk_sel
+    {
+        title = "Paso 2/2 - Seleccione el Bloque";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_modelo
+        {
+            label = "Modelo:";
+            readonly = true;
+            width = 35;
+            expand_x = true;
+        }
+
+        combobox cmb_bloque
+        {
+            label = "Bloque:";
+            width = 40;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    block blk_capas
+    {
+        title = "Elementos a cargar";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        checkbox chk_lineas
+        {
+            label = "Lineas del proyecto (aislar bloque)";
+            initial = true;
+        }
+
+        checkbox chk_solidos
+        {
+            label = "Solidos del bloque (.00t BE/DR)";
+            initial = true;
+        }
+
+        checkbox chk_cavs
+        {
+            label = "Cavidades mensuales interceptadas (.00t)";
+            initial = false;
+        }
+
+        checkbox chk_avances
+        {
+            label = "Buscar cavidades abiertas / avances (.00t en red -> temp)";
+            initial = false;
+        }
+
+        checkbox chk_topos
+        {
+            label = "Topografias sugeridas (+-10 m)";
+            initial = true;
+        }
+
+        checkbox chk_canaletas
+        {
+            label = "Geologia: Canaletas (+-50 m del bloque)";
+            initial = false;
+        }
+
+        checkbox chk_sondajes
+        {
+            label = "Geologia: Sondajes (+-50 m del bloque)";
+            initial = false;
+        }
+
+        checkbox chk_actualizar
+        {
+            label = "Actualizar desde red antes de cargar";
+            initial = false;
+        }
+    }
+
+    block blk_corte
+    {
+        title = "Vista / Corte automatico";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        combobox cmb_corte
+        {
+            label = "Corte:";
+            width = 30;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Cargar";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 4. SUBIDOR - PASO 1: MODELO (subidor.lava)
+// -----------------------------------------------------------------------------
+panel subidor_modelo
+{
+    title = "Subidor de Modelos (1/2) - Modelo";
+    borders = 8;
+    resizable = true;
+
+    block blk_sub1
+    {
+        title = "Paso 1/2 - Seleccione el Modelo a subir";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_usuario
+        {
+            label = "Usuario:";
+            readonly = true;
+            width = 30;
+            expand_x = true;
+        }
+
+        combobox cmb_modelo
+        {
+            label = "Modelo:";
+            width = 35;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Siguiente";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 5. SUBIDOR - PASO 2: BLOQUE Y MOTIVO (subidor.lava)
+// -----------------------------------------------------------------------------
+panel subidor_bloque
+{
+    title = "Subidor de Modelos (2/2) - Bloque y Motivo";
+    borders = 8;
+    resizable = true;
+
+    block blk_sub_info
+    {
+        title = "Resumen de subida (solo lectura)";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_usuario
+        {
+            label = "Usuario:";
+            readonly = true;
+            width = 30;
+            expand_x = true;
+        }
+
+        editbox txt_archivo
+        {
+            label = "Archivo:";
+            readonly = true;
+            width = 45;
+            expand_x = true;
+        }
+
+        editbox txt_modelo
+        {
+            label = "Modelo:";
+            readonly = true;
+            width = 30;
+            expand_x = true;
+        }
+    }
+
+    block blk_sub_datos
+    {
+        title = "Registro de cambio";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        combobox cmb_bloque
+        {
+            label = "Bloque:";
+            width = 40;
+            mandatory = true;
+            expand_x = true;
+        }
+
+        editbox txt_motivo
+        {
+            label = "Motivo del cambio:";
+            width = 55;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Subir";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 6. TOPOGRAFIAS 2027 R5 (topos_2027_r5.lava)
+// -----------------------------------------------------------------------------
+panel topos_niveles
+{
+    title = "Actualizar Topografias MFL 2027 R5";
+    borders = 8;
+    resizable = true;
+
+    block blk_topos_all
+    {
+        title = "Niveles a actualizar";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        checkbox chk_todo
+        {
+            label = "Seleccionar todo (39 niveles)";
+            initial = false;
+        }
+    }
+
+    block blk_col1
+    {
+        drawbox = true;
+        position = "skip line";
+        borders = 4;
+
+        checkbox chk_540 { label = "Nivel 540"; initial = false; }
+        checkbox chk_560 { label = "Nivel 560"; initial = false; }
+        checkbox chk_580 { label = "Nivel 580"; initial = false; }
+        checkbox chk_590 { label = "Nivel 590"; initial = false; }
+        checkbox chk_610 { label = "Nivel 610"; initial = false; }
+        checkbox chk_620 { label = "Nivel 620"; initial = false; }
+        checkbox chk_650 { label = "Nivel 650"; initial = false; }
+        checkbox chk_670 { label = "Nivel 670"; initial = false; }
+        checkbox chk_690 { label = "Nivel 690"; initial = false; }
+        checkbox chk_700 { label = "Nivel 700"; initial = false; }
+    }
+
+    block blk_col2
+    {
+        drawbox = true;
+        position = "same line";
+        borders = 4;
+
+        checkbox chk_720 { label = "Nivel 720"; initial = false; }
+        checkbox chk_740 { label = "Nivel 740"; initial = false; }
+        checkbox chk_760 { label = "Nivel 760"; initial = false; }
+        checkbox chk_780 { label = "Nivel 780"; initial = false; }
+        checkbox chk_795 { label = "Nivel 795"; initial = false; }
+        checkbox chk_810 { label = "Nivel 810"; initial = false; }
+        checkbox chk_830 { label = "Nivel 830"; initial = false; }
+        checkbox chk_840 { label = "Nivel 840"; initial = false; }
+        checkbox chk_870 { label = "Nivel 870"; initial = false; }
+        checkbox chk_900 { label = "Nivel 900"; initial = false; }
+    }
+
+    block blk_col3
+    {
+        drawbox = true;
+        position = "same line";
+        borders = 4;
+
+        checkbox chk_920  { label = "Nivel 920";  initial = false; }
+        checkbox chk_940  { label = "Nivel 940";  initial = false; }
+        checkbox chk_955  { label = "Nivel 955";  initial = false; }
+        checkbox chk_960  { label = "Nivel 960";  initial = false; }
+        checkbox chk_975  { label = "Nivel 975";  initial = false; }
+        checkbox chk_990  { label = "Nivel 990";  initial = false; }
+        checkbox chk_1000 { label = "Nivel 1000"; initial = false; }
+        checkbox chk_1020 { label = "Nivel 1020"; initial = false; }
+        checkbox chk_1040 { label = "Nivel 1040"; initial = false; }
+        checkbox chk_1060 { label = "Nivel 1060"; initial = false; }
+    }
+
+    block blk_col4
+    {
+        drawbox = true;
+        position = "same line";
+        borders = 4;
+
+        checkbox chk_1080 { label = "Nivel 1080"; initial = false; }
+        checkbox chk_1090 { label = "Nivel 1090"; initial = false; }
+        checkbox chk_1100 { label = "Nivel 1100"; initial = false; }
+        checkbox chk_1105 { label = "Nivel 1105"; initial = false; }
+        checkbox chk_1125 { label = "Nivel 1125"; initial = false; }
+        checkbox chk_1145 { label = "Nivel 1145"; initial = false; }
+        checkbox chk_1165 { label = "Nivel 1165"; initial = false; }
+        checkbox chk_1185 { label = "Nivel 1185"; initial = false; }
+        checkbox chk_1200 { label = "Nivel 1200"; initial = false; }
+    }
+
+    button ok
+    {
+        label = "Importar";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 7. GEOLOGIA - MENU PRINCIPAL (geologia_generico.lava)
+// -----------------------------------------------------------------------------
+panel geol_menu
+{
+    title = "Geologia - Canaletas y Sondajes";
+    borders = 8;
+    resizable = true;
+
+    block blk_geol_tipos
+    {
+        title = "Bases de datos a incluir";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        checkbox chk_canaletas
+        {
+            label = "Canaletas (.chn.isis)";
+            initial = true;
+        }
+
+        checkbox chk_sondajes
+        {
+            label = "Sondajes (.son / .ddh.isis)";
+            initial = true;
+        }
+    }
+
+    block blk_geol_acciones
+    {
+        title = "Accion";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_cargar     { label = "Cargar";              expand_x = true; }
+        button btn_act_cargar { label = "Actualizar y Cargar"; expand_x = true; }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 8. GEOLOGIA - SELECCIONAR BD (geologia_generico.lava)
+// -----------------------------------------------------------------------------
+panel geol_bd
+{
+    title = "Geologia - Seleccionar BD";
+    borders = 8;
+    resizable = true;
+
+    block blk_geol_bd
+    {
+        title = "Bases de datos disponibles en local";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_info
+        {
+            label = "Tipo:";
+            readonly = true;
+            width = 35;
+            expand_x = true;
+        }
+
+        combobox cmb_bd
+        {
+            label = "Base de Datos:";
+            width = 40;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Cargar";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 9. IMPORTAR CSV GENERICO (importar_csv_generico.lava) - BOTONES DIRECTOS
+// -----------------------------------------------------------------------------
+panel csv_perfil
+{
+    title = "Importar CSV a Vulcan";
+    borders = 8;
+    resizable = true;
+
+    block blk_csv
+    {
+        title = "Seleccione perfil CSV a importar";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_tarugos { label = "TARUGOS (Tarugos mina.csv)";       expand_x = true; }
+        button btn_qbarton { label = "Q_BARTON (Mapeos Q de Barton.csv)"; expand_x = true; }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10. CONFIGURADOR DE RUTAS - MENU PRINCIPAL MULTI-PLAN (configurador_rutas.lava)
+// -----------------------------------------------------------------------------
+panel cfg_menu
+{
+    title = "Configurador de Rutas - vulcan-lava";
+    borders = 8;
+    resizable = true;
+
+    block blk_cfg_globales
+    {
+        title = "Rutas Globales (Mina)";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_red   { label = "1. Rutas Globales en Red (Topos / Cavidades / Geologia / CSV)"; expand_x = true; align_left = 1; }
+        button btn_local { label = "2. Rutas Globales Locales (Cavidades / Geologia)";               expand_x = true; align_left = 1; }
+        button btn_links { label = "3. Vinculos Simbolicos (mklink /J)";                             expand_x = true; align_left = 1; }
+    }
+
+    block blk_cfg_planes
+    {
+        title = "Planes (Multi-Plan)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_plan_budget { label = "4. Plan BUDGET (Anual - Base Oficial)";                    expand_x = true; align_left = 1; }
+        button btn_plan_fc     { label = "5. Plan FORECAST (Q - Oficial LP)";                        expand_x = true; align_left = 1; }
+        button btn_plan_trim   { label = "6. Plan TRIMESTRAL (MP - Local y Red para Publicar)";      expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Cerrar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10A. CONFIGURADOR - RUTAS GLOBALES EN RED (configurador_rutas.lava -> cfg_red)
+// -----------------------------------------------------------------------------
+panel cfg_red
+{
+    title = "Configurador - Rutas Globales en Red";
+    borders = 8;
+    resizable = true;
+
+    block blk_red_topo
+    {
+        title = "1) Topografias y Cavidades";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_topos_red
+        {
+            label = "Topografias DWG (Red):";
+            browse_title = "Seleccionar carpeta Topografias DWG (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_cav_dir
+        {
+            label = "Cavidades Mensuales .00t (Red):";
+            browse_title = "Seleccionar carpeta Cavidades Mensuales .00t (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_cav_avances_red
+        {
+            label = "Cavidades Abiertas / Avances (Red):";
+            browse_title = "Seleccionar carpeta Cavidades Abiertas / Avances (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_tarugos
+        {
+            label = "CSV Tarugos (Red):";
+            browse_title = "Seleccionar archivo CSV Tarugos";
+            wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    block blk_red_geol
+    {
+        title = "2) Geologia";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_can_red
+        {
+            label = "Canaletas .isis (Red):";
+            browse_title = "Seleccionar carpeta Canaletas .isis (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_sond_red
+        {
+            label = "Sondajes .isis (Red):";
+            browse_title = "Seleccionar carpeta Sondajes .isis (Red)";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    block blk_red_otros
+    {
+        title = "3) Otros";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        fileselector fs_qbarton
+        {
+            label = "CSV Q_Barton (Red):";
+            browse_title = "Seleccionar archivo CSV Q_Barton";
+            wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Rutas Globales en Red";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10B. CONFIGURADOR - RUTAS GLOBALES LOCALES (configurador_rutas.lava -> cfg_local)
+// -----------------------------------------------------------------------------
+panel cfg_local
+{
+    title = "Configurador - Rutas Globales Locales";
+    borders = 8;
+    resizable = true;
+
+    block blk_loc_topo
+    {
+        title = "1) Topografias y Cavidades";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_cav_local
+        {
+            label = "Cavidades .00t (Local):";
+            browse_title = "Seleccionar carpeta Cavidades .00t (Local)";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    block blk_loc_geol
+    {
+        title = "2) Geologia";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_can_local
+        {
+            label = "Canaletas .isis (Local):";
+            browse_title = "Seleccionar carpeta Canaletas .isis (Local)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_sond_local
+        {
+            label = "Sondajes .isis (Local):";
+            browse_title = "Seleccionar carpeta Sondajes .isis (Local)";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Rutas Globales Locales";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10D. CONFIGURADOR - PLAN BUDGET (ANUAL) (configurador_rutas.lava)
+// -----------------------------------------------------------------------------
+panel cfg_plan_budget
+{
+    title = "Configurador - Plan BUDGET (Anual Base)";
+    borders = 8;
+    resizable = true;
+
+    block blk_b_id
+    {
+        title = "Identificacion del Plan (vacio = auto-detectar desde carpeta)";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        editbox txt_plan_nombre
+        {
+            label = "Nombre Plan:";
+            width = 35;
+            expand_x = true;
+        }
+    }
+
+    block blk_b_rutas
+    {
+        title = "Carpetas y Archivos del Plan BUDGET";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_plan_ejes_red
+        {
+            label = "Ejes .arch_d (Red):";
+            browse_title = "Seleccionar carpeta 6-Ejes del Plan BUDGET (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_sol_red
+        {
+            label = "Solidos .00t (Red):";
+            browse_title = "Seleccionar carpeta Solidos .00t del Plan BUDGET (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_sol_loc
+        {
+            label = "Solidos .00t (Local):";
+            browse_title = "Seleccionar carpeta Solidos .00t del Plan BUDGET (Local)";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_plan_cwh
+        {
+            label = "CSV CWH Total:";
+            browse_title = "Seleccionar archivo CWH_TOTAL.csv del Plan BUDGET";
+            wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Plan BUDGET";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10E. CONFIGURADOR - PLAN FORECAST (Q OFICIAL LP) (configurador_rutas.lava)
+// -----------------------------------------------------------------------------
+panel cfg_plan_fc
+{
+    title = "Configurador - Plan FORECAST (Q Oficial LP)";
+    borders = 8;
+    resizable = true;
+
+    block blk_fc_id
+    {
+        title = "Identificacion del Plan (vacio = auto-detectar desde carpeta)";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        editbox txt_plan_nombre
+        {
+            label = "Nombre Plan:";
+            width = 35;
+            expand_x = true;
+        }
+    }
+
+    block blk_fc_rutas
+    {
+        title = "Carpetas y Archivos del Plan FORECAST";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_plan_ejes_red
+        {
+            label = "Ejes .arch_d (Red):";
+            browse_title = "Seleccionar carpeta 6-Ejes del Plan FORECAST (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_sol_red
+        {
+            label = "Solidos .00t (Red):";
+            browse_title = "Seleccionar carpeta Solidos .00t del Plan FORECAST (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_sol_loc
+        {
+            label = "Solidos .00t (Local):";
+            browse_title = "Seleccionar carpeta Solidos .00t del Plan FORECAST (Local)";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_plan_cwh
+        {
+            label = "CSV CWH Total:";
+            browse_title = "Seleccionar archivo CWH_TOTAL.csv del Plan FORECAST";
+            wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Plan FORECAST";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10F. CONFIGURADOR - PLAN TRIMESTRAL (MP - LOCAL Y RED) (configurador_rutas.lava)
+// -----------------------------------------------------------------------------
+panel cfg_plan_trim
+{
+    title = "Configurador - Plan TRIMESTRAL (MP - Local y Red)";
+    borders = 8;
+    resizable = true;
+
+    block blk_tr_id
+    {
+        title = "Identificacion del Plan (ej. Trim_Ene_2027)";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        editbox txt_plan_nombre
+        {
+            label = "Nombre Plan:";
+            width = 35;
+            expand_x = true;
+        }
+    }
+
+    block blk_tr_loc
+    {
+        title = "1) Carpetas Locales (Trabajo diario)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_trim_ejes_loc
+        {
+            label = "Ejes .arch_d / Subidor (Local):";
+            browse_title = "Seleccionar carpeta local de Ejes / Subidor";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_trim_sol_loc
+        {
+            label = "Solidos .00t (Local):";
+            browse_title = "Seleccionar carpeta local de Solidos .00t (Trimestral)";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_trim_cwh
+        {
+            label = "CSV CWH Trimestral:";
+            browse_title = "Seleccionar archivo CWH CSV del Plan Trimestral";
+            wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    block blk_tr_red
+    {
+        title = "2) Carpetas en Red (Publicacion + Backup + LOG)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_trim_ejes_red
+        {
+            label = "Ejes .arch_d y LOG (Red):";
+            browse_title = "Seleccionar carpeta de Red para publicar Ejes y LOG";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_trim_sol_red
+        {
+            label = "Solidos .00t Publicar (Red):";
+            browse_title = "Seleccionar carpeta de Red para publicar Solidos .00t";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Plan TRIMESTRAL";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 11. IMPORTAR PLAN / GENERAR INVENTARIO (generar_inventario.lava -> imp_plan_menu)
+// -----------------------------------------------------------------------------
+panel imp_plan_menu
+{
+    title = "Importar Plan (Generar Inventario)";
+    borders = 8;
+    resizable = true;
+
+    block blk_imp_info
+    {
+        title = "Planes configurados en config_rutas.txt";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        editbox txt_info_budget { label = "BUDGET:";     readonly = true; width = 54; expand_x = true; }
+        editbox txt_info_fc     { label = "FORECAST:";   readonly = true; width = 54; expand_x = true; }
+        editbox txt_info_trim   { label = "TRIMESTRAL:"; readonly = true; width = 54; expand_x = true; }
+    }
+
+    block blk_imp_opts
+    {
+        title = "Opciones de importacion";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        checkbox chk_crear_layer
+        {
+            label = "Crear layer de limites del plan (Minas + Bloques en 3 cotas)";
+            initial = true;
+        }
+    }
+
+    block blk_imp_btns
+    {
+        title = "Seleccione el Plan a importar (en gris si falta configurar)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_imp_budget
+        {
+            label = "Importar Plan BUDGET (Anual)";
+            enable = "$(txt_info_budget)!Sin configurar";
+            expand_x = true;
+            align_left = 1;
+        }
+
+        button btn_imp_fc
+        {
+            label = "Importar Plan FORECAST (Q)";
+            enable = "$(txt_info_fc)!Sin configurar";
+            expand_x = true;
+            align_left = 1;
+        }
+
+        button btn_imp_trim
+        {
+            label = "Importar Plan TRIMESTRAL (MP)";
+            enable = "$(txt_info_trim)!Sin configurar";
+            expand_x = true;
+            align_left = 1;
+        }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+panel cfg_links
+{
+    title = "Configurador - Vinculos Simbolicos (mklink /J)";
+    borders = 8;
+    resizable = true;
+
+    block blk_links
+    {
+        title = "Crear o eliminar Junction (sin permisos de Admin)";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        dirselector ds_vinc_destino
+        {
+            label = "Carpeta destino real:";
+            browse_title = "Seleccionar carpeta destino real (OneDrive)";
+            width = 50;
+            expand_x = true;
+        }
+
+        editbox txt_vinc_corto
+        {
+            label = "Ruta corta del vinculo:";
+            width = 50;
+            expand_x = true;
+        }
+
+        button btn_crear_vinc { label = "Crear Vinculo Corto (mklink /J)"; expand_x = true; }
+        button btn_elim_vinc  { label = "Eliminar Vinculo Existente";      expand_x = true; }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}

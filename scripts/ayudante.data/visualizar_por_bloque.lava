@@ -1,0 +1,1029 @@
+# ==============================================================================
+# Nombre:      visualizar_por_bloque.lava
+# Version:     2.16
+# Objetivo:    Visualizador integral basado en inventario: permite elegir Modelo,
+#              Bloque, elementos a incluir (Lineas, Solidos .00t, Cavidades,
+#              Topografias +-10 m) y modo (Solo Cargar o Actualizar y Cargar).
+# Autor/Fecha: 2026-12-26
+# Changelog:
+#   - [2026-12-26] v1.0: Version inicial con deteccion automatica de modelos.
+#   - [2026-12-26] v1.1: Busqueda case-insensitive de template/atributo y ancho.
+#   - [2026-12-26] v1.2: Aislamiento ocultando tambien otras layers de modelos.
+#   - [2026-12-26] v1.3: Ejecucion directa de aislar bloque por defecto.
+#   - [2026-12-26] v2.0: Integracion con inventario_*.csv, checkboxes de capas
+#                  (Lineas, Solidos, Cavidades, Topos), limpieza con
+#                  FILES_UNDER_REMALL y carga con TRI_UTE_LOAD.
+#   - [2026-12-26] v2.1: Reemplazado ComboBox de Modo por checkbox directo
+#                  "Actualizar desde red antes de cargar".
+#   - [2026-12-26] v2.2: Soporte GPAN (ayudante_paneles.cgp: vis_modelo y
+#                  vis_bloque) con respaldo automatico a Lava::Panel.
+#   - [2026-12-26] v2.3: Solo GPAN; error controlado si falta .cgp compilado.
+#   - [2026-12-26] v2.4: lbl_modelo -> editbox readonly txt_modelo.
+#   - [2026-12-26] v2.5: Portabilidad: $SCRIPT_DIR con dirname(__FILE__),
+#                  soporte SOLIDOS_DIR/CAVIDADES_DIR y rutas relativas en CSVs.
+#   - [2026-12-26] v2.6: Al actualizar .arch_d desde red, incluye los ultimos
+#                  cambios registrados en EJES_ARCHD_DIR\log_cambios.csv.
+#   - [2026-12-26] v2.7: Movido a scripts/data/; lee config_rutas.txt desde
+#                  scripts/ e inventario/GPAN desde scripts/data/.
+#   - [2026-12-26] v2.8: Carga 100% desde carpetas locales (SOLIDOS_LOCAL y
+#                  CAVIDADES_LOCAL). Solo actualiza desde red al marcar el
+#                  checkbox: sincroniza solidos del bloque (SOLIDOS_DIR ->
+#                  SOLIDOS_LOCAL) y ejecuta nuevo_sol.py --ninja --modelo.
+#   - [2026-12-26] v2.9: Quitada la llamada a nuevo_sol.py en cavidades; al
+#                  marcar "Actualizar desde red" solo actualiza Plan (.arch_d +
+#                  solidos) y Topos (.dwg). Cavidades siempre se cargan local.
+#   - [2026-12-26] v2.10: Carga automatica de la layer del modelo desde el DGD
+#                  (leyendo su nombre en inventario_objetos.csv) y carga en lote
+#                  de topos con FILES_DESIGN_SELECT + cierre "cancel" (sin
+#                  dialogos de confirmacion).
+#   - [2026-12-26] v2.11: ComboBox de bloque muestra Nombre_Amistoso (BK - VETA
+#                  NivelInf-NivelSup); imprime informe mensual alineado en
+#                  consola (Desarrollo -> Preparacion -> Bench + Oz Au + fechas)
+#                  desde reportes_bloques/ y resumen corto en Lava::Message.
+#   - [2026-12-26] v2.12: Integrado corte automatico (Planta Horizontal por Z y
+#                  Longitudinal por 2 puntos) usando VIEW_SEC_CREATE y el bbox
+#                  XYZ (Min_X..Max_Z) de inventario_bloques.csv.
+#   - [2026-12-26] v2.13: Renombrada columna a "Oz Au Tot" y agregados KPIs
+#                  calculados al final del informe: Ley Au (g/t) y Oz Au / m.
+#   - [2026-12-26] v2.14: Fechas del informe y tabla mensual formateadas como
+#                  mmm-yy (ej. Ene-27).
+#   - [2026-12-26] v2.15: Agregados checkboxes Canaletas y Sondajes con filtro
+#                  espacial XYZ (+-50 m alrededor del bounding box del bloque)
+#                  usando GEOL_DRILL_OPEN + GEOL_DRILL_LOAD (restrict=1).
+#   - [2026-12-27] v2.16: Agregado checkbox on-demand "Buscar cavidades abiertas
+#                  / avances" desde CAVIDADES_AVANCES_RED (<Anio>/<Mes>/*.00t),
+#                  filtrando por Veta + Nivel (+-15 m) y copiando a %TEMP%.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use Macro;
+use File::Copy qw(copy);
+use File::Path qw(mkpath);
+use File::Spec;
+use File::Basename qw(dirname basename);
+
+# ==============================================================================
+# CONFIGURACION (Compatible con config_rutas.txt)
+# ==============================================================================
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
+
+my %CONFIG = (
+    INVENTARIO_BLOQUES   => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
+    INVENTARIO_SOLIDOS   => File::Spec->catfile($DATA_DIR, "inventario_solidos.csv"),
+    INVENTARIO_CAVIDADES => File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv"),
+    INVENTARIO_OBJETOS   => File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"),
+    REPORTES_BLOQUES_DIR => File::Spec->catfile($DATA_DIR, "reportes_bloques"),
+    SOLIDOS_DIR          => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "Solidos_Oficiales_Budget_2027.tri"),
+    SOLIDOS_LOCAL        => "",
+    CAVIDADES_DIR         => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    CAVIDADES_LOCAL       => "",
+    CAVIDADES_AVANCES_RED => "",
+    TOPOS_RED             => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "25.-Topografia DWG"),
+    EJES_ARCHD_DIR       => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "6-Ejes"),
+    CANALETAS_LOCAL      => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\01_BD_CANALETAS",
+    SONDAJES_LOCAL       => "D:\\Vulcan_MFL\\Felipe_LP\\BBDD_Sond\\02_BD_SONDAJES",
+    GEOL_MARGEN          => 50,
+    TEMPLATE_ATTR        => "LP",
+    ATTR_BLOQUE          => "Bloque",
+);
+
+my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
+    while (my $line = <$fh_cfg>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        }
+    }
+    close($fh_cfg);
+}
+
+my @NIVELES_TOPO = qw(
+    540 560 580 590 610 620 650 670 690 700
+    720 740 760 780 795 810 830 840 870 900
+    920 940 955 960 975 990 1000 1020 1040 1060
+    1080 1090 1100 1105 1125 1145 1165 1185 1200
+);
+
+# ==============================================================================
+# SUBRUTINAS AUXILIARES
+# ==============================================================================
+sub buscar_nombre_real {
+    my ($objetivo, @lista) = @_;
+    foreach my $item (@lista) {
+        return $item if lc($item) eq lc($objetivo);
+    }
+    return undef;
+}
+
+sub normalizar_modelo {
+    my ($nombre, $modelos_ref) = @_;
+    my $limpio = lc($nombre);
+    $limpio =~ s/^aux_ejes_budget_\d+_//;
+    $limpio =~ s/^las_//;
+    $limpio =~ s/_//g;
+
+    foreach my $m (@$modelos_ref) {
+        (my $m_cmp = lc($m)) =~ s/_//g;
+        return $m if $limpio eq $m_cmp;
+    }
+    return $nombre;
+}
+
+sub leer_inventario_bloques {
+    my ($ruta) = @_;
+    my %datos;
+    open(my $fh, "<:encoding(UTF-8)", $ruta) or return %datos;
+    my $header = <$fh>;
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my @cols = split(/;/, $line, -1);
+        my ($modelo, $bloque, $topos_str, $cavs_str) = ($cols[0] // "", $cols[1] // "", $cols[7] // "", $cols[8] // "");
+        next if $modelo eq "" || $bloque eq "" || $bloque eq "(SIN_BLOQUE)";
+
+        my $b_uc = uc($bloque);
+        $datos{$modelo}{$b_uc}{topos} ||= {};
+        $datos{$modelo}{$b_uc}{cavs}  ||= {};
+
+        $datos{$modelo}{$b_uc}{nombre_amistoso} = ($cols[10] // "") ne "" ? $cols[10] : $b_uc;
+        $datos{$modelo}{$b_uc}{veta_principal}  = $cols[11] // "";
+        $datos{$modelo}{$b_uc}{nivel_inf}       = $cols[12] // "";
+        $datos{$modelo}{$b_uc}{nivel_sup}       = $cols[13] // "";
+        $datos{$modelo}{$b_uc}{f_met_ini}       = $cols[14] // "";
+        $datos{$modelo}{$b_uc}{f_met_fin}       = $cols[15] // "";
+        $datos{$modelo}{$b_uc}{f_sol_ini}       = $cols[16] // "";
+        $datos{$modelo}{$b_uc}{f_sol_fin}       = $cols[17] // "";
+        $datos{$modelo}{$b_uc}{m_des}           = $cols[18] // "0.00";
+        $datos{$modelo}{$b_uc}{m_prep}          = $cols[19] // "0.00";
+        $datos{$modelo}{$b_uc}{t_dr}            = $cols[20] // "0.00";
+        $datos{$modelo}{$b_uc}{t_be}            = $cols[21] // "0.00";
+        $datos{$modelo}{$b_uc}{oz_au}           = $cols[22] // "0.00";
+        $datos{$modelo}{$b_uc}{archivo_reporte} = $cols[23] // "";
+        $datos{$modelo}{$b_uc}{min_x}           = $cols[24] // "";
+        $datos{$modelo}{$b_uc}{max_x}           = $cols[25] // "";
+        $datos{$modelo}{$b_uc}{min_y}           = $cols[26] // "";
+        $datos{$modelo}{$b_uc}{max_y}           = $cols[27] // "";
+        $datos{$modelo}{$b_uc}{min_z}           = $cols[28] // "";
+        $datos{$modelo}{$b_uc}{max_z}           = $cols[29] // "";
+
+        foreach my $t (split(/,/, $topos_str)) {
+            $t =~ s/^\s+|\s+$//g;
+            $datos{$modelo}{$b_uc}{topos}{$t} = 1 if $t ne "";
+        }
+        foreach my $c (split(/,/, $cavs_str)) {
+            $c =~ s/^\s+|\s+$//g;
+            $datos{$modelo}{$b_uc}{cavs}{$c} = 1 if $c ne "";
+        }
+    }
+    close($fh);
+    return %datos;
+}
+
+sub formatear_mmm_yy {
+    my ($fecha) = @_;
+    return "" if !defined($fecha) || $fecha eq "";
+    my @meses = ("", qw(Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic));
+    if ($fecha =~ /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/) {
+        my ($y, $m) = ($1, int($2));
+        if ($m >= 1 && $m <= 12) {
+            return $meses[$m] . "-" . substr($y, -2);
+        }
+    }
+    return $fecha;
+}
+
+sub imprimir_reporte_bloque_consola {
+    my ($modelo, $bloque, $info) = @_;
+    my $etq = $info->{nombre_amistoso} || $bloque;
+    my $fm_i = formatear_mmm_yy($info->{f_met_ini});
+    my $fm_f = formatear_mmm_yy($info->{f_met_fin});
+    my $fs_i = formatear_mmm_yy($info->{f_sol_ini});
+    my $fs_f = formatear_mmm_yy($info->{f_sol_fin});
+    my $f_met = ($fm_i ne "" || $fm_f ne "") ? "$fm_i a $fm_f" : "Sin fecha";
+    my $f_sol = ($fs_i ne "" || $fs_f ne "") ? "$fs_i a $fs_f" : "Sin fecha";
+
+    print "\n================================================================================\n";
+    print " INFORME BLOQUE: $modelo | $etq\n";
+    print " Fechas Metros:  $f_met\n";
+    print " Fechas Solidos: $f_sol\n";
+    print "================================================================================\n";
+    printf "%-14s | %9s | %9s | %10s | %10s | %10s\n",
+        "Periodo", "Des (m)", "Prep (m)", "Drift (t)", "Bench (t)", "Oz Au Tot";
+    print "---------------+-----------+-----------+------------+------------+-----------\n";
+
+    my $arch = $info->{archivo_reporte} // "";
+    my $ruta_rep = ($arch ne "") ? File::Spec->catfile($CONFIG{REPORTES_BLOQUES_DIR}, $arch) : "";
+    my $filas = 0;
+
+    if ($ruta_rep ne "" && -f $ruta_rep && open(my $fh, "<:encoding(UTF-8)", $ruta_rep)) {
+        my $hdr = <$fh>;
+        while (my $line = <$fh>) {
+            $line =~ s/[\r\n]+$//;
+            next if $line eq "";
+            my @c = split(/;/, $line, -1);
+            my $per = formatear_mmm_yy(($c[0] // "") . "-" . ($c[1] // ""));
+            printf "%-14s | %9.2f | %9.2f | %10.2f | %10.2f | %10.2f\n",
+                $per,
+                ($c[3] || 0), ($c[4] || 0), ($c[5] || 0), ($c[6] || 0), ($c[7] || 0);
+            $filas++;
+        }
+        close($fh);
+    }
+
+    if ($filas == 0) {
+        print " (Sin detalle mensual registrado en reportes_bloques/)\n";
+    }
+    my $m_des  = ($info->{m_des}  || 0) + 0;
+    my $m_prep = ($info->{m_prep} || 0) + 0;
+    my $t_dr   = ($info->{t_dr}   || 0) + 0;
+    my $t_be   = ($info->{t_be}   || 0) + 0;
+    my $oz_au  = ($info->{oz_au}  || 0) + 0;
+
+    my $ton_tot = $t_dr + $t_be;
+    my $met_tot = $m_des + $m_prep;
+    my $ley_gt  = ($ton_tot > 0) ? ($oz_au * 31.1034768 / $ton_tot) : 0;
+    my $oz_m    = ($met_tot > 0) ? ($oz_au / $met_tot) : 0;
+
+    print "---------------+-----------+-----------+------------+------------+-----------\n";
+    printf "%-14s | %9.2f | %9.2f | %10.2f | %10.2f | %10.2f\n",
+        "TOTAL", $m_des, $m_prep, $t_dr, $t_be, $oz_au;
+    print "--------------------------------------------------------------------------------\n";
+    printf " Ley Au (Bench+Drift): %.2f g/t  |  Oz Au / metro (Des+Prep): %.2f oz/m\n",
+        $ley_gt, $oz_m;
+    print "================================================================================\n\n";
+
+    return (
+        "Bloque: $etq",
+        "Fechas Metros: $f_met | Solidos: $f_sol",
+        sprintf("Des: %.1f m | Prep: %.1f m | Drift: %.0f t | Bench: %.0f t | Oz Au Tot: %.1f oz",
+            $m_des, $m_prep, $t_dr, $t_be, $oz_au),
+        sprintf("Ley Au: %.2f g/t | Oz Au / m: %.2f oz/m", $ley_gt, $oz_m)
+    );
+}
+
+sub resolver_ruta_tri {
+    my ($ruta, $base_dir) = @_;
+    return "" if !defined $ruta || $ruta eq "";
+    if (File::Spec->file_name_is_absolute($ruta)) {
+        return $ruta if -f $ruta;
+    }
+    return File::Spec->catfile($base_dir, $ruta);
+}
+
+sub leer_rutas_solidos_bloque {
+    my ($ruta_csv, $modelo_obj, $bloque_uc) = @_;
+    my @rutas_rel;
+    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return @rutas_rel;
+    my $header_line = <$fh>;
+    $header_line =~ s/[\r\n]+$// if defined $header_line;
+    my @headers = split(/;/, $header_line // "", -1);
+
+    my $idx_bloque = -1;
+    for (my $i = 0; $i < @headers; $i++) {
+        if (lc($headers[$i]) eq lc($CONFIG{ATTR_BLOQUE})) {
+            $idx_bloque = $i;
+            last;
+        }
+    }
+    if ($idx_bloque < 0) {
+        close($fh);
+        return @rutas_rel;
+    }
+
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my @cols = split(/;/, $line, -1);
+        my $mod  = $cols[0] // "";
+        my $ruta = $cols[4] // "";
+        my $blk  = $cols[$idx_bloque] // "";
+        if ($mod eq $modelo_obj && uc($blk) eq $bloque_uc && $ruta ne "") {
+            push @rutas_rel, $ruta;
+        }
+    }
+    close($fh);
+    return @rutas_rel;
+}
+
+sub leer_mapa_cavidades {
+    my ($ruta_csv) = @_;
+    my %mapa;
+    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return %mapa;
+    my $header = <$fh>;
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my @cols = split(/;/, $line, -1);
+        if (defined $cols[0] && defined $cols[1] && $cols[1] ne "") {
+            $mapa{$cols[0]} = $cols[1];
+        }
+    }
+    close($fh);
+    return %mapa;
+}
+
+sub recolectar_avances_00t {
+    my ($dir, $out_ref) = @_;
+    opendir(my $dh, $dir) or return;
+    while (my $e = readdir($dh)) {
+        next if $e =~ /^\.\.?$/ || $e =~ /^backup$/i;
+        my $full = File::Spec->catfile($dir, $e);
+        if (-d $full) {
+            recolectar_avances_00t($full, $out_ref);
+        } elsif (-f $full && $e =~ /\.00t$/i) {
+            push @$out_ref, $full;
+        }
+    }
+    closedir($dh);
+}
+
+sub buscar_y_cargar_avances {
+    my ($info, $dir_avances) = @_;
+    return "Cavidades abiertas omitido: configure CAVIDADES_AVANCES_RED."
+        if !defined($dir_avances) || $dir_avances eq "" || !-d $dir_avances;
+
+    my $veta = uc($info->{veta_principal} // "");
+    my $n_inf = $info->{nivel_inf} // "";
+    my $n_sup = $info->{nivel_sup} // "";
+    my $tiene_niv = ($n_inf =~ /^\d+$/ && $n_sup =~ /^\d+$/) ? 1 : 0;
+
+    my @todos;
+    recolectar_avances_00t($dir_avances, \@todos);
+    return "Cavidades abiertas: sin .00t en $dir_avances." unless @todos;
+
+    my (@exactos, @solo_veta);
+    foreach my $ruta (sort @todos) {
+        my $nom = uc(basename($ruta));
+        my $hit_veta = ($veta ne "" && $veta ne "SIN_VETA" && index($nom, $veta) >= 0) ? 1 : 0;
+        my $hit_niv  = 0;
+        if ($tiene_niv) {
+            while ($nom =~ /(?<!\d)(\d{3,4})(?!\d)/g) {
+                my $nv = $1 + 0;
+                if ($nv >= ($n_inf - 15) && $nv <= ($n_sup + 15)) {
+                    $hit_niv = 1;
+                    last;
+                }
+            }
+        }
+        if ($hit_veta && ($hit_niv || !$tiene_niv)) { push @exactos, $ruta; }
+        elsif ($hit_veta)                           { push @solo_veta, $ruta; }
+    }
+
+    my @elegidos = @exactos ? @exactos : @solo_veta;
+    return "Cavidades abiertas: 0 coincidencias para Veta='$veta' Nv=$n_inf-$n_sup." unless @elegidos;
+
+    my $tmp_dir = File::Spec->catdir($ENV{TEMP} || $ENV{TMP} || $DATA_DIR, "SuperSeba_Avances");
+    mkpath($tmp_dir) unless -d $tmp_dir;
+
+    my @rutas_tmp;
+    foreach my $src (@elegidos) {
+        my $dst = File::Spec->catfile($tmp_dir, basename($src));
+        if (copy($src, $dst)) {
+            push @rutas_tmp, $dst;
+        }
+    }
+    if (@rutas_tmp) {
+        SetActiveWindow("PRIMARY");
+        my $cad = join(";", @rutas_tmp);
+        RunMenu("TRI_UTE_LOAD:$cad", "ignore", "FINISH");
+    }
+    return "Cavidades abiertas cargadas (temp): " . scalar(@rutas_tmp) . " .00t";
+}
+
+sub cargar_geologia_bloque {
+    my ($etiqueta, $dir_local, $patron, $line_style, $default_colour, $info, $margen) = @_;
+    if (!defined($dir_local) || $dir_local eq "" || !-d $dir_local) {
+        return "$etiqueta omitido: no existe carpeta local ($dir_local).";
+    }
+    my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z) = (
+        $info->{min_x} // "", $info->{max_x} // "",
+        $info->{min_y} // "", $info->{max_y} // "",
+        $info->{min_z} // "", $info->{max_z} // ""
+    );
+    if ($min_x eq "" || $max_x eq "" || $min_y eq "" || $max_y eq "" || $min_z eq "" || $max_z eq "") {
+        return "$etiqueta omitido: falta bbox XYZ (regenere inventario).";
+    }
+
+    opendir(my $dh, $dir_local) or return "$etiqueta omitido: no se pudo leer $dir_local.";
+    my @bds = sort grep { !/^\.\.?$/ && $_ =~ $patron } readdir($dh);
+    closedir($dh);
+    if (!@bds) {
+        return "$etiqueta: sin archivos ISIS en $dir_local.";
+    }
+
+    my $x0 = sprintf("%.6f", $min_x - $margen);
+    my $y0 = sprintf("%.6f", $min_y - $margen);
+    my $z0 = sprintf("%.6f", $min_z - $margen);
+    my $x1 = sprintf("%.6f", $max_x + $margen);
+    my $y1 = sprintf("%.6f", $max_y + $margen);
+    my $z1 = sprintf("%.6f", $max_z + $margen);
+
+    foreach my $bd (@bds) {
+        my $db_path = File::Spec->catfile($dir_local, $bd);
+        my $colour  = ($bd =~ /^alhall\.son\.isis$/i) ? "4" : $default_colour;
+
+        SetActiveWindow("PRIMARY");
+        RunMenu("GEOL_DRILL_OPEN", "ignore",
+            sub { SetActiveWindow("PRIMARY"); },
+            sub { SetActiveWindow("PRIMARY"); },
+            sub { SetActiveWindow("PRIMARY"); },
+            sub {
+                PanelResults("GEOL_OpenDB",
+                    "odbc_design"         => "",
+                    "button_pressed"      => "ok",
+                    "smooth"              => "0",
+                    "db_file"             => $db_path,
+                    "db_type"             => "isis_file",
+                    "points_per_interval" => "10"
+                );
+            },
+            "FINISH"
+        );
+
+        RunMenu("GEOL_DRILL_LOAD", "ignore",
+            sub { SetActiveWindow("PRIMARY"); },
+            sub { SetActiveWindow("PRIMARY"); },
+            sub { SetActiveWindow("PRIMARY"); },
+            sub {
+                PanelResults("GEOL_Loadby",
+                    "scale_schema"               => "",
+                    "line_style"                 => $line_style,
+                    "collar_colour"              => $colour,
+                    "save_tri_folder"            => "",
+                    "restrict"                   => "1",
+                    "method"                     => "Name",
+                    "schema"                     => "AU",
+                    "load_to_isis"               => "0",
+                    "exclusion_file"             => "",
+                    "button_pressed"             => "ok",
+                    "location_only"              => "0",
+                    "one_key"                    => "1",
+                    "display_discs"              => "0",
+                    "Extents"                    => [ [$x0, $y0, $z0], [$x1, $y1, $z1] ],
+                    "Conditions1"                => [ ["HOLEID", "*"] ],
+                    "section_width"              => "",
+                    "save_discs"                 => "0",
+                    "Conditions2"                => [ ["", ""], ["", ""], ["", ""] ],
+                    "selection_file"             => "",
+                    "odbc_cache_warning_visible" => "0",
+                    "filter_file"                => "",
+                    "filter_name"                => ""
+                );
+            },
+            "FINISH"
+        );
+    }
+
+    return "$etiqueta (+-${margen} m): " . scalar(@bds) . " BD filtradas";
+}
+
+sub aplicar_corte_bloque {
+    my ($corte_sel, $info) = @_;
+    return "" if !defined($corte_sel) || $corte_sel eq "" || $corte_sel eq "Sin corte";
+
+    my $min_x = $info->{min_x} // "";
+    my $max_x = $info->{max_x} // "";
+    my $min_y = $info->{min_y} // "";
+    my $max_y = $info->{max_y} // "";
+    my $min_z = $info->{min_z} // "";
+    my $max_z = $info->{max_z} // "";
+
+    if ($corte_sel =~ /^Planta/i) {
+        my $z0 = ($min_z ne "") ? $min_z : ($info->{nivel_inf} // "");
+        my $z1 = ($max_z ne "") ? $max_z : ($info->{nivel_sup} // "");
+        if ($z0 eq "" || $z1 eq "") {
+            return "Corte Planta omitido: sin cotas Z (regenere inventario).";
+        }
+        my $xm = ($min_x ne "" && $max_x ne "") ? (($min_x + $max_x) / 2.0) : 0.0;
+        my $ym = ($min_y ne "" && $max_y ne "") ? (($min_y + $max_y) / 2.0) : 0.0;
+        my $zm = ($z0 + $z1) / 2.0;
+        my $hw = abs($z1 - $z0) / 2.0 + 5.0;
+        $hw = 10.0 if $hw < 10.0;
+
+        my $xs = sprintf("%.2f", $xm);
+        my $ys = sprintf("%.2f", $ym);
+        my $zs = sprintf("%.2f", $zm);
+        my $ws = sprintf("%.1f", $hw);
+
+        SetActiveWindow("PRIMARY");
+        RunMenu("VIEW_SEC_CREATE", "ignore",
+            sub { AbsolutePoint($xm, $ym, $zm); },
+            sub { PanelResults("view_create_section",
+                "button_pressed"         => "ok",
+                "section_type"           => "primary",
+                "plane_by"               => "Z",
+                "plane_by_value_changed" => "Z",
+                "facing"                 => "Down",
+                "clip"                   => "By width",
+                "symmetrical"            => "1",
+                "asymmetrical"           => "0",
+                "fwidth"                 => $ws,
+                "bwidth"                 => $ws,
+                "step"                   => "2.0",
+                "x_value"                => $xs,
+                "y_value"                => $ys,
+                "z_value"                => $zs
+            ); },
+            "FINISH"
+        );
+        return "Corte Planta aplicado: Z=$zs (+/-$ws m)";
+    }
+
+    if ($corte_sel =~ /^Longitudinal/i) {
+        if ($min_x eq "" || $max_x eq "" || $min_y eq "" || $max_y eq "" || $min_z eq "" || $max_z eq "") {
+            return "Corte Longitudinal omitido: falta bbox XYZ (regenere inventario).";
+        }
+        my $dx = abs($max_x - $min_x);
+        my $dy = abs($max_y - $min_y);
+        my $xm = ($min_x + $max_x) / 2.0;
+        my $ym = ($min_y + $max_y) / 2.0;
+        my $zm = ($min_z + $max_z) / 2.0;
+
+        my ($x1, $y1, $x2, $y2, $hw);
+        if ($dx >= $dy) {
+            ($x1, $y1, $x2, $y2) = ($min_x, $ym, $max_x, $ym);
+            $hw = $dy / 2.0 + 10.0;
+        } else {
+            ($x1, $y1, $x2, $y2) = ($xm, $min_y, $xm, $max_y);
+            $hw = $dx / 2.0 + 10.0;
+        }
+        $hw = 15.0 if $hw < 15.0;
+
+        my $xs = sprintf("%.2f", $xm);
+        my $ys = sprintf("%.2f", $ym);
+        my $zs = sprintf("%.2f", $zm);
+        my $ws = sprintf("%.1f", $hw);
+
+        SetActiveWindow("PRIMARY");
+        RunMenu("VIEW_SEC_CREATE", "ignore",
+            sub { PanelResults("view_create_section",
+                "button_pressed"         => "ok",
+                "section_type"           => "primary",
+                "plane_by"               => "2points",
+                "plane_by_value_changed" => "2points",
+                "facing"                 => "Left to right",
+                "dip"                    => "90.0",
+                "clip"                   => "By width",
+                "symmetrical"            => "1",
+                "asymmetrical"           => "0",
+                "fwidth"                 => $ws,
+                "bwidth"                 => $ws,
+                "step"                   => "2.0",
+                "x_value"                => $xs,
+                "y_value"                => $ys,
+                "z_value"                => $zs
+            ); },
+            sub { AbsolutePoint($x1, $y1, $zm); },
+            sub { AbsolutePoint($x2, $y2, $zm); },
+            "FINISH"
+        );
+        return "Corte Longitudinal aplicado: ancho +/-$ws m";
+    }
+
+    return "";
+}
+
+sub cargar_layers_dgd {
+    my (@layers) = @_;
+    return unless @layers;
+
+    my @pasos;
+    foreach my $ly (@layers) {
+        push @pasos, sub {
+            PanelResults("Select_Layer",
+                "button_pressed" => "ok",
+                "layer"          => $ly
+            );
+        };
+    }
+    my $ultima = $layers[-1];
+    push @pasos, sub {
+        PanelResults("Select_Layer",
+            "button_pressed" => "cancel",
+            "layer"          => $ultima
+        );
+    };
+
+    SetActiveWindow("PRIMARY");
+    RunMenu("FILES_DESIGN_SELECT", "ignore", @pasos, "FINISH");
+}
+
+sub buscar_layer_modelo_en_inventario {
+    my ($ruta_csv, $modelo_obj) = @_;
+    return "" unless defined $ruta_csv && -f $ruta_csv;
+    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return "";
+    my $hdr = <$fh>;
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my ($mod, $ly) = split(/;/, $line, 3);
+        if (defined $mod && defined $ly && $mod eq $modelo_obj && $ly ne "") {
+            close($fh);
+            return $ly;
+        }
+    }
+    close($fh);
+    return "";
+}
+
+sub listar_00t_locales {
+    my %mapa;
+    opendir(my $dh, ".") or return %mapa;
+    while (my $f = readdir($dh)) {
+        $mapa{$f} = 1 if -f $f && $f =~ /\.00t$/i;
+    }
+    closedir($dh);
+    return %mapa;
+}
+
+sub importar_dwg_nivel {
+    my ($layer, $dir_topos) = @_;
+    my $ruta_cad = "$dir_topos\\$layer";
+    my $cad      = "$ruta_cad\\$layer.dwg";
+    return 0 unless -d $ruta_cad && -e $cad;
+
+    my ($day, $month, $year) = (localtime)[3, 4, 5];
+    $year += 1900;
+    my @meses = qw(Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic);
+    my $layer_description = sprintf("Importado el %02d-%s-%d", $day, $meses[$month], $year);
+
+    my $datum0_val = [
+        ["ASCII"], ["AutoCAD (dwg,dxf,dxb)"], ["CSV (Databases)"], ["Datamine"],
+        ["DTED Elevation Data"], ["Easimine"], ["Gemcom"], ["Geocomp"],
+        ["Geosoft"], ["LIDAR"], ["Micromine"], ["MicroStation"],
+        ["MineSight"], ["Minex"], ["Phodat"], ["Surpac"]
+    ];
+    my $datum0_sel = ["0","4","0","0","0","0","0","0","0","0","0","0","0","0","0","0"];
+    my $datum1_val = [
+        ["Design Strings/Grids/Triangulations (dwg,dxf,dxb)"],
+        ["Design Strings (dxf)"], ["ICF Tables Setup"], ["Triangulations (dxf)"]
+    ];
+    my $datum1_sel = ["4","0","0","0"];
+
+    RunMenu("FILES_IMPEXP_IMPORT", "ignore",
+        sub { PanelResults("import", "button_pressed" => "ok",
+            "datum0" => { "selection2" => $datum0_sel, "value" => $datum0_val },
+            "datum1" => { "selection2" => $datum1_sel, "value" => $datum1_val }); },
+        sub { PanelResults("ImportDwg", "line" => "", "button_pressed" => "ok", "tab_value" => "advSel_tab",
+            "options" => {
+                "single_layer2" => "$layer", "max_tris_per_triangulations" => "500000",
+                "layer_description1" => "", "use_single_layer" => "1",
+                "layer_description2" => "$layer_description", "use_dgd" => "0",
+                "triangulate_extrusions" => "0", "signsx" => "0", "swapxy" => "0",
+                "db_file" => "", "maintain_position" => "0", "signsy" => "0",
+                "ignore_units" => "1", "signsz" => "0", "single_layer1" => "",
+                "split_triangulations" => "0"
+            },
+            "advSel_tab" => {
+                "is_dgn_file" => "",
+                "multiple_files" => { "selection2" => ["0"], "value" => [["$layer.dwg"]] },
+                "multiple_selected_files" => { "selection2" => ["0"], "value" => [["$cad"]] },
+                "dir_selector" => "$ruta_cad"
+            }); },
+        sub { PanelResults("MultiLayerLoaderPanel", "line" => "", "button_pressed" => "replace",
+            "actual_text" => "Layer $layer already exists.", "apply_always" => "1"); },
+        sub { PanelResults("MultipleOverwrite", "line" => "", "button_pressed" => "ok",
+            "actual_text" => "Triangulation 0.00t already exists.", "apply_always" => "1"); },
+        sub { PanelResults("import", "button_pressed" => "cancel",
+            "datum0" => { "selection2" => $datum0_sel, "value" => $datum0_val },
+            "datum1" => { "selection2" => $datum1_sel, "value" => $datum1_val }); },
+        "FINISH"
+    );
+    return 1;
+}
+
+# ==============================================================================
+# 1. VERIFICAR INVENTARIO Y ELEGIR MODELO
+# ==============================================================================
+if (!-e $CONFIG{INVENTARIO_BLOQUES}) {
+    Lava::Error("No existe el inventario:\n$CONFIG{INVENTARIO_BLOQUES}\nEjecute primero 'generar_inventario.lava'.");
+    exit 0;
+}
+
+my %inv = leer_inventario_bloques($CONFIG{INVENTARIO_BLOQUES});
+my @modelos = sort keys %inv;
+if (!@modelos) {
+    Lava::Error("El inventario de bloques esta vacio.");
+    exit 0;
+}
+
+my $modelo_sel = $modelos[0];
+my $cgp_file   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+
+if (!-e $cgp_file) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+my $gp_mod = new Lava::Gpan();
+$gp_mod->set_string("cmb_modelo.list", join("\n", @modelos));
+$gp_mod->set_string("cmb_modelo.edit", $modelo_sel);
+my $btn_mod = $gp_mod->display_panel($cgp_file, "vis_modelo", "");
+exit 0 unless $btn_mod eq "ok";
+$modelo_sel = $gp_mod->get_string("cmb_modelo");
+
+# ==============================================================================
+# 2. ELEGIR BLOQUE, ELEMENTOS (CHECKBOXES) Y MODO
+# ==============================================================================
+my @bloques = sort {
+    my ($na) = ($a =~ /(\d+)/);
+    my ($nb) = ($b =~ /(\d+)/);
+    if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
+    return $a cmp $b;
+} keys %{ $inv{$modelo_sel} };
+
+my @etiquetas_bloque;
+my %etiqueta_a_bloque;
+foreach my $b (@bloques) {
+    my $etq = $inv{$modelo_sel}{$b}{nombre_amistoso} || $b;
+    push @etiquetas_bloque, $etq;
+    $etiqueta_a_bloque{$etq} = $b;
+}
+
+my $etq_sel = $etiquetas_bloque[0];
+
+my @opciones_corte = ("Sin corte", "Planta (Horizontal)", "Longitudinal (2 puntos)");
+
+my $gp_blk = new Lava::Gpan();
+$gp_blk->set_string("txt_modelo", "$modelo_sel (" . scalar(@bloques) . " bloques)");
+$gp_blk->set_string("cmb_bloque.list", join("\n", @etiquetas_bloque));
+$gp_blk->set_string("cmb_bloque.edit", $etq_sel);
+$gp_blk->set_number("chk_lineas",     1);
+$gp_blk->set_number("chk_solidos",    1);
+$gp_blk->set_number("chk_cavs",       0);
+$gp_blk->set_number("chk_avances",    0);
+$gp_blk->set_number("chk_topos",      1);
+$gp_blk->set_number("chk_canaletas",  0);
+$gp_blk->set_number("chk_sondajes",   0);
+$gp_blk->set_number("chk_actualizar", 0);
+$gp_blk->set_string("cmb_corte.list", join("\n", @opciones_corte));
+$gp_blk->set_string("cmb_corte.edit", $opciones_corte[0]);
+my $btn_blk = $gp_blk->display_panel($cgp_file, "vis_bloque", "");
+exit 0 unless $btn_blk eq "ok";
+
+$etq_sel          = $gp_blk->get_string("cmb_bloque");
+my $bloque_sel    = $etiqueta_a_bloque{$etq_sel} // $etq_sel;
+my $chk_lineas    = $gp_blk->get_number("chk_lineas");
+my $chk_solidos   = $gp_blk->get_number("chk_solidos");
+my $chk_cavs      = $gp_blk->get_number("chk_cavs");
+my $chk_avances   = $gp_blk->get_number("chk_avances");
+my $chk_topos     = $gp_blk->get_number("chk_topos");
+my $chk_canaletas = $gp_blk->get_number("chk_canaletas");
+my $chk_sondajes  = $gp_blk->get_number("chk_sondajes");
+my $es_actualizar = $gp_blk->get_number("chk_actualizar");
+my $corte_sel     = $gp_blk->get_string("cmb_corte");
+my $info_blk      = $inv{$modelo_sel}{$bloque_sel};
+my @resumen_log;
+
+# ==============================================================================
+# 3. LINEAS DEL PROYECTO (AISLAR BLOQUE)
+# ==============================================================================
+if ($chk_lineas) {
+    if ($es_actualizar && -d $CONFIG{EJES_ARCHD_DIR}) {
+        opendir(my $dh, $CONFIG{EJES_ARCHD_DIR});
+        while (my $f = readdir($dh)) {
+            next unless $f =~ /\.arch_d$/i;
+            (my $base = $f) =~ s/\.arch_d$//i;
+            if (normalizar_modelo($base, \@modelos) eq $modelo_sel) {
+                my $arch_path = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
+                RunMenu("FILES_DESIGN_LDARCH", "abort",
+                    sub { PanelResults("Select Archive Files",
+                        "button_pressed" => "ok", "files" => [ $arch_path ],
+                        "save_selection" => "0", "use_defaults" => "1",
+                        "filter_index" => "0", "readonly" => "0", "dgd_open_on_startup" => "0"
+                    ); }, "FINISH");
+
+                my $log_csv = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
+                if (-f $log_csv && open(my $fh_l, "<:encoding(UTF-8)", $log_csv)) {
+                    my $hl = <$fh_l>;
+                    my @hist;
+                    while (my $ln = <$fh_l>) {
+                        $ln =~ s/[\r\n]+$//;
+                        my @c = split(/;/, $ln, -1);
+                        if (defined $c[2] && lc($c[2]) eq lc($f)) {
+                            push @hist, "$c[0] | $c[1] | $c[3] | " . ($c[5] // "");
+                        }
+                    }
+                    close($fh_l);
+                    if (@hist) {
+                        my @ult = reverse @hist;
+                        @ult = @ult[0..2] if @ult > 3;
+                        push @resumen_log, "Ultimos cambios ($f):\n  * " . join("\n  * ", @ult);
+                    }
+                }
+                last;
+            }
+        }
+        closedir($dh);
+    }
+
+    my %layers_lp;
+    my $layer_objetivo = "";
+    for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
+        my $attr = $s->attributes();
+        next unless $attr;
+        my $tpl_real = buscar_nombre_real($CONFIG{TEMPLATE_ATTR}, $attr->get_templates());
+        if (defined $tpl_real) {
+            my $ly = $s->layer();
+            $layers_lp{$ly} = 1;
+            $layer_objetivo = $ly if normalizar_modelo($ly, \@modelos) eq $modelo_sel;
+        }
+    }
+
+    if ($layer_objetivo eq "") {
+        my $ly_inv = buscar_layer_modelo_en_inventario($CONFIG{INVENTARIO_OBJETOS}, $modelo_sel);
+        if ($ly_inv ne "") {
+            cargar_layers_dgd($ly_inv);
+            for (my $s = new Lava::Selection("by layer", $ly_inv); $s->has_more(); $s->next()) {
+                $layer_objetivo = $ly_inv;
+                $layers_lp{$ly_inv} = 1;
+                last;
+            }
+        }
+    }
+
+    if ($layer_objetivo eq "") {
+        Lava::Error("La layer del modelo '$modelo_sel' no esta cargada en el DGD.\nDebe activar 'Actualizar desde red' o cargar el proyecto primero.");
+        exit 0;
+    }
+
+    foreach my $otra (keys %layers_lp) {
+        next if $otra eq $layer_objetivo;
+        for (my $s = new Lava::Selection("by layer", $otra); $s->has_more(); $s->next()) {
+            Lava::Object_Visibility($s->id(), 2);
+        }
+    }
+
+    my $vis_cnt = 0;
+    for (my $s = new Lava::Selection("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+        my $attr = $s->attributes();
+        next unless $attr;
+        my $tpl_real  = buscar_nombre_real($CONFIG{TEMPLATE_ATTR}, $attr->get_templates());
+        next unless defined $tpl_real;
+        my $attr_real = buscar_nombre_real($CONFIG{ATTR_BLOQUE}, $attr->get_template_attributes($tpl_real));
+        next unless defined $attr_real;
+
+        my $val = uc($attr->get($tpl_real, $attr_real) // "");
+        my $modo_vis = ($val eq $bloque_sel) ? 0 : 2;
+        Lava::Object_Visibility($s->id(), $modo_vis);
+        $vis_cnt++ if $modo_vis == 0;
+    }
+    push @resumen_log, "Lineas visibles ($bloque_sel): $vis_cnt";
+}
+
+# ==============================================================================
+# 4. SOLIDOS (.00t) Y CAVIDADES (.00t) - SIEMPRE DESDE LOCAL
+# ==============================================================================
+if ($chk_solidos || $chk_cavs) {
+    SetActiveWindow("PRIMARY");
+    RunMenu("FILES_UNDER_REMALL", "abort", "FINISH");
+
+    my @rutas_cargar;
+    my @faltantes;
+
+    my $base_sol_local = ($CONFIG{SOLIDOS_LOCAL} ne "") ? $CONFIG{SOLIDOS_LOCAL} : $CONFIG{SOLIDOS_DIR};
+    my $base_cav_local = ($CONFIG{CAVIDADES_LOCAL} ne "") ? $CONFIG{CAVIDADES_LOCAL} : $CONFIG{CAVIDADES_DIR};
+
+    if ($chk_solidos && -e $CONFIG{INVENTARIO_SOLIDOS}) {
+        my $sol_act = 0;
+        foreach my $rel (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $modelo_sel, $bloque_sel)) {
+            my $ruta_loc = resolver_ruta_tri($rel, $base_sol_local);
+            if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
+                my $ruta_red = resolver_ruta_tri($rel, $CONFIG{SOLIDOS_DIR});
+                if (-f $ruta_red) {
+                    my $mt_r = (stat($ruta_red))[9] || 0;
+                    my $mt_l = (-f $ruta_loc) ? ((stat($ruta_loc))[9] || 0) : -1;
+                    if (!-f $ruta_loc || $mt_r > $mt_l) {
+                        my $dir_p = dirname($ruta_loc);
+                        mkpath($dir_p) unless -d $dir_p;
+                        $sol_act++ if copy($ruta_red, $ruta_loc);
+                    }
+                }
+            }
+            if (-f $ruta_loc) { push @rutas_cargar, $ruta_loc; }
+            else              { push @faltantes,    $ruta_loc; }
+        }
+        push @resumen_log, "Solidos actualizados a local: $sol_act" if $es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "";
+    }
+
+    if ($chk_cavs && -e $CONFIG{INVENTARIO_CAVIDADES}) {
+        my %mapa_cav = leer_mapa_cavidades($CONFIG{INVENTARIO_CAVIDADES});
+        foreach my $cname (sort keys %{ $info_blk->{cavs} }) {
+            my $rel_c = $mapa_cav{$cname} // "";
+            my $rc    = ($rel_c ne "") ? resolver_ruta_tri($rel_c, $base_cav_local) : "";
+            if ($rc ne "" && -f $rc) { push @rutas_cargar, $rc; }
+            else                     { push @faltantes,    ($rc ne "" ? $rc : $cname); }
+        }
+    }
+
+    if (@faltantes && !$es_actualizar) {
+        Lava::Error("Faltan " . scalar(@faltantes) . " archivo(s) .00t en local (ejemplo: $faltantes[0]).\nActive 'Actualizar desde red' o configure las carpetas locales.");
+    }
+
+    if (@rutas_cargar) {
+        my $cadena = join(";", @rutas_cargar);
+        RunMenu("TRI_UTE_LOAD:$cadena", "abort", "FINISH");
+    }
+    push @resumen_log, "Triangulaciones (.00t) cargadas desde local: " . scalar(@rutas_cargar);
+}
+
+if ($chk_avances) {
+    push @resumen_log, buscar_y_cargar_avances($info_blk, $CONFIG{CAVIDADES_AVANCES_RED});
+}
+
+# ==============================================================================
+# 5. TOPOGRAFIAS SUGERIDAS (+-10 m)
+# ==============================================================================
+if ($chk_topos) {
+    my @topos_obj = sort keys %{ $info_blk->{topos} };
+    if (!@topos_obj) {
+        push @resumen_log, "Topografias: sin rango BE* definido en inventario.";
+    } else {
+        my %antes_00t = $es_actualizar ? listar_00t_locales() : ();
+        my @no_encontradas;
+
+        if ($es_actualizar) {
+            foreach my $lvl (@topos_obj) {
+                if (!importar_dwg_nivel($lvl, $CONFIG{TOPOS_RED})) {
+                    push @no_encontradas, $lvl;
+                }
+            }
+        } else {
+            my @por_cargar;
+            foreach my $lvl (@topos_obj) {
+                my $existe = 0;
+                for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
+                    $existe = 1;
+                    last;
+                }
+                push @por_cargar, $lvl unless $existe;
+            }
+
+            cargar_layers_dgd(@por_cargar) if @por_cargar;
+
+            foreach my $lvl (@por_cargar) {
+                my $existe = 0;
+                for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
+                    $existe = 1;
+                    last;
+                }
+                push @no_encontradas, $lvl unless $existe;
+            }
+        }
+
+        if ($es_actualizar) {
+            my %despues_00t = listar_00t_locales();
+            foreach my $f (keys %despues_00t) {
+                unlink $f unless $antes_00t{$f};
+            }
+        }
+
+        # Ocultar topos fuera del rango y mostrar las sugeridas
+        foreach my $lvl (@NIVELES_TOPO) {
+            my $m = $info_blk->{topos}{$lvl} ? 0 : 2;
+            for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
+                Lava::Object_Visibility($s->id(), $m);
+            }
+        }
+
+        if (@no_encontradas) {
+            Lava::Error("No se encontraron las layers/DWG de topografia: " . join(", ", @no_encontradas) . ".\nDebe actualizar desde la red.");
+        }
+        push @resumen_log, "Topografias sugeridas: " . join(", ", @topos_obj);
+    }
+}
+
+# ==============================================================================
+# 6. GEOLOGIA CON FILTRO ESPACIAL (+-50 m DEL BLOQUE)
+# ==============================================================================
+if ($chk_canaletas) {
+    push @resumen_log, cargar_geologia_bloque(
+        "Canaletas", $CONFIG{CANALETAS_LOCAL}, qr/\.chn\.isis$/i,
+        "20", "1", $info_blk, $CONFIG{GEOL_MARGEN}
+    );
+}
+if ($chk_sondajes) {
+    push @resumen_log, cargar_geologia_bloque(
+        "Sondajes", $CONFIG{SONDAJES_LOCAL}, qr/\.(?:son|ddh)\.isis$/i,
+        "40", "1", $info_blk, $CONFIG{GEOL_MARGEN}
+    );
+}
+
+my $msg_corte = aplicar_corte_bloque($corte_sel, $info_blk);
+push @resumen_log, $msg_corte if $msg_corte ne "";
+
+my @resumen_plan = imprimir_reporte_bloque_consola($modelo_sel, $bloque_sel, $info_blk);
+my $etq_titulo   = $info_blk->{nombre_amistoso} || $bloque_sel;
+Lava::Message(
+    "Visualizar ($modelo_sel | $etq_titulo):\n- " .
+    join("\n- ", @resumen_plan, @resumen_log) .
+    "\n\n(Tabla mensual completa impresa en la consola de Vulcan)"
+);
+
+1;

@@ -1,11 +1,12 @@
 # ==============================================================================
 # Nombre:      limites_bloques.lava
-# Version:     1.3
+# Version:     1.4
 # Objetivo:    Dibujar en una sola layer un rectangulo cerrado punteado por
 #              cada bloque de inventario_bloques.csv en cota Z=2500 (planta),
 #              cota minima (Min_Z) y cota maxima (Max_Z), asignando color y
 #              espesor de linea segun su importancia en Oz Au totales, y
-#              guardando Nombre_Amistoso en Object Name (y Description/Value).
+#              guardando Nombre_Amistoso en Object Name, Mina en Group,
+#              Veta_Principal en Feature, resumen en Description y Oz en Value.
 # Autor/Fecha: 2026-12-27
 # Changelog:
 #   - [2026-12-27] v1.0: Version inicial (5 tramos de Oz Au con color y espesor
@@ -18,6 +19,7 @@
 #                  -> Naranjo 6 -> Rojo 5 -> Magenta 4).
 #   - [2026-12-27] v1.3: Linea punteada (estilo 1: 1,11,21,31,41) para bloques
 #                  y dibujo en 3 cotas: planta Z=2500, Min_Z y Max_Z del bloque.
+#   - [2026-12-27] v1.4: Asigna Feature = Veta_Principal en poligonos y textos.
 # ==============================================================================
 
 use strict;
@@ -28,7 +30,7 @@ use File::Spec;
 use File::Basename qw(dirname);
 
 my $SCRIPT_DIR  = dirname(File::Spec->rel2abs(__FILE__));
-my $INV_BLOQUES = File::Spec->catfile($SCRIPT_DIR, "data", "inventario_bloques.csv");
+my $INV_BLOQUES = File::Spec->catfile($SCRIPT_DIR, "ayudante.data", "inventario_bloques.csv");
 
 if (!-f $INV_BLOQUES) {
     Lava::Error("No se encontro el inventario de bloques:\n$INV_BLOQUES\nEjecute primero 'generar_inventario.lava'.");
@@ -58,10 +60,11 @@ if (!exists $ix{"min_x"} || !exists $ix{"max_x"} || !exists $ix{"min_y"} || !exi
     exit 0;
 }
 
-my ($iMod, $iBlk, $iNom, $iTdr, $iTbe, $iOz, $iMinX, $iMaxX, $iMinY, $iMaxY, $iMinZ, $iMaxZ) = (
+my ($iMod, $iBlk, $iNom, $iVeta, $iTdr, $iTbe, $iOz, $iMinX, $iMaxX, $iMinY, $iMaxY, $iMinZ, $iMaxZ) = (
     $ix{"modelo"}          // 0,
     $ix{"bloque"}          // 1,
     $ix{"nombre_amistoso"} // 10,
+    $ix{"veta_principal"}  // 11,
     $ix{"ton_dr"}          // 20,
     $ix{"ton_be"}          // 21,
     $ix{"oz_au"}           // 22,
@@ -88,6 +91,7 @@ while (my $line = <$fh>) {
     my $z1 = (defined($iMaxZ) && defined($c[$iMaxZ])) ? $c[$iMaxZ] : "";
 
     my $nom_am = ($c[$iNom] // "") ne "" ? $c[$iNom] : $bloque;
+    my $veta_p = (defined($iVeta) && defined($c[$iVeta])) ? $c[$iVeta] : "";
     my $t_dr   = ($c[$iTdr] || 0) + 0;
     my $t_be   = ($c[$iTbe] || 0) + 0;
     my $oz_au  = ($c[$iOz]  || 0) + 0;
@@ -99,6 +103,7 @@ while (my $line = <$fh>) {
         modelo => $modelo,
         bloque => $bloque,
         nombre => $nom_am,
+        veta   => $veta_p,
         oz_au  => $oz_au,
         ley    => $ley,
         min_x  => $x0 + 0, max_x => $x1 + 0,
@@ -147,11 +152,11 @@ if ($nombre_layer eq "") {
 # ==============================================================================
 # 3. ESCALA DE COLOR (PALETA VULCAN / alh.scd) Y ESPESOR SEGUN OZ_AU TOTALES
 #    En Vulcan Lava::Obj: line = (espesor - 1) * 10 (estilo 0 = linea solida)
-#    Paleta verificada: 29=Gris, 3=Azul, 2=Cyan, 6=Naranjo, 5=Rojo, 4=Magenta
+#    Paleta verificada: 17=Vainilla/Ocre apagado, 3=Azul, 2=Cyan, 6=Naranjo, 5=Rojo, 4=Magenta
 # ==============================================================================
 sub estilo_por_oz {
     my ($oz) = @_;
-    if    ($oz <= 0)    { return (29, 1, "0 oz (Sin Oz)"); }          # Gris,    espesor 1 (line=0)
+    if    ($oz <= 0)    { return (17, 1, "0 oz (Sin Oz)"); }          # Vainilla/Ocre apagado, espesor 1 (line=1)
     elsif ($oz <= 200)  { return (3,  1, "1 - 200 oz"); }             # Azul,    espesor 1 (line=0)
     elsif ($oz <= 500)  { return (2,  2, "201 - 500 oz"); }           # Cyan,    espesor 2 (line=10)
     elsif ($oz <= 1000) { return (6,  3, "501 - 1000 oz"); }          # Naranjo, espesor 3 (line=20)
@@ -177,11 +182,12 @@ my %conteo_tramo;
 my $total = 0;
 
 sub agregar_rectangulo {
-    my ($layer, $obj_name, $obj_desc, $grupo, $oz_au, $col, $line_val, $x0, $x1, $y0, $y1, $z) = @_;
+    my ($layer, $obj_name, $obj_desc, $grupo, $feat, $oz_au, $col, $line_val, $x0, $x1, $y0, $y1, $z) = @_;
     my $poly = new Lava::Obj;
     $poly->name($obj_name);
     $poly->description($obj_desc);
     $poly->group($grupo);
+    $poly->feature($feat) if defined($feat) && $feat ne "";
     $poly->value($oz_au);
     $poly->colour($col);
     $poly->line($line_val);
@@ -211,17 +217,18 @@ foreach my $b (@bloques) {
     my $obj_name = truncar_40($b->{nombre});
     my $obj_desc = truncar_40(sprintf("%s | %.0f oz | %.2f g/t", $b->{modelo}, $b->{oz_au}, $b->{ley}));
     my $grupo    = truncar_40($b->{modelo});
+    my $feat     = truncar_40($b->{veta});
 
     # 1) Poligono en cota planta (ej. Z=2500)
-    agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $cota_z);
+    agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $feat, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $cota_z);
 
     # 2) Poligonos en cota minima y maxima reales del bloque (util en cortes y 3D)
     if ($crear_minmax) {
         if (defined $b->{min_z}) {
-            agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $b->{min_z});
+            agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $feat, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $b->{min_z});
         }
         if (defined $b->{max_z} && (!defined($b->{min_z}) || abs($b->{max_z} - $b->{min_z}) > 0.5)) {
-            agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $b->{max_z});
+            agregar_rectangulo($layer, $obj_name, $obj_desc, $grupo, $feat, $b->{oz_au}, $col, $line_val, $x0, $x1, $y0, $y1, $b->{max_z});
         }
     }
 
@@ -232,7 +239,8 @@ foreach my $b (@bloques) {
         my $txt = new Lava::Obj("text");
         $txt->name($obj_name);
         $txt->description($obj_desc);
-        $txt->group(truncar_40($b->{modelo}));
+        $txt->group($grupo);
+        $txt->feature($feat) if $feat ne "";
         $txt->control("TXT_NEW");
         $txt->colour($col);
         $txt->coordinates()->i(0, $cx, $cy, $cota_z);

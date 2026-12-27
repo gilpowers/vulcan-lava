@@ -2,34 +2,34 @@
 
 Documento de referencia para retomar el trabajo en nuevas conversaciones partiendo directamente desde el contenido de la carpeta.
 
-## 1. Objetivo General y Filosofía Operativa
-Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulcan)** regida por 3 bloques y una regla estricta de seguridad sobre la red:
-1. **Bloque `Visualizar` (Solo local / nunca modifica la red):** importar topografías `.dwg`, cargar planes `.arch_d`, puntos/líneas (`Q_Barton`, `Tarugos`, `Troyas`, `Rutas`), Geología (Canaletas/Sondajes `.isis`) y visualizar por `Modelo`/`Bloque` (`SOLIDOS_LOCAL`, `CAVIDADES_LOCAL`, cortes, reportes y filtro espacial). Si actualiza desde red, solo copia hacia local.
-2. **Bloque `Crear` (Modifica en la red → SIEMPRE con LOG):** toda operación que escriba en red debe respaldar y registrar trazabilidad (`Usuario`, `Fecha`, `Modelo`, `Bloque`, `Motivo`, `Cambios`):
-   - `Generar / Actualizar Inventario`
-   - `Subir un Diseno` (`.arch_d` + `backup/` + diff `POLHED` + `log_cambios.csv`)
-   - **Futuro `Crear Plan` (exportar sólidos `.00t` y líneas `.arch_d`):** incorporará en los sólidos `.00t` los atributos de conciliación temporal **`Mes_Budget`**, **`Mes_FC`** y **`Mes_Trimestral`** para facilitar la conciliación entre planes directamente en Vulcan y en los inventarios CSV.
-3. **Bloque `Configurar`:** vinculación de rutas red/local (`config_rutas.txt`), vínculos simbólicos `mklink /J` y sincronización de `rutas.txt`.
+## 1. Objetivo General y Filosofía Operativa (`SuperSeba`)
+Construir **`SuperSeba`** (`scripts/ayudante.lava`), una suite modular en **Lava (Perl de Maptek Vulcan)** regida por 3 bloques y una regla estricta de seguridad sobre la red:
+1. **Bloque `Visualizar` (Solo local / nunca modifica la red):** `Actualizar desde la Red`, `Geologia`, `Visualizar Bloque` y futuro `Comparar Planes` (`BUDGET` / `FORECAST` / `TRIMESTRAL`). Si actualiza desde red, solo copia hacia local.
+2. **Bloque `Crear` (Modifica en la red / BD compartida → SIEMPRE con LOG):**
+   - `Modificar un Diseno` (`subidor.lava`: `.arch_d` + `backup/` + diff `POLHED` + `log_cambios.csv`)
+   - **Futuro `Cepedeitor` (Auditar Bloques):** recorredor interactivo de objetos `(SIN_BLOQUE)` + herramientas de diseño (largos/pendientes, `megajoint`, duplicados).
+   - **Futuro `Onimus Prime` (Asociación Geológica):** curaduría geológica por bloque (sondajes, canaletas, sólidos `.00t` de vetas/fallas/diques/filones y cavidades) guardada en CSV compartido.
+   - **Futuro `NailBox` (Asociación Geomecánica):** curaduría geomecánica por bloque (`Q_Barton`, `Tarugos`, riesgo/fortificación/zonas) guardada en CSV compartido.
+   - **Futuro `Alvarito` (Generar Plan — Corto Plazo + Pintar + Log):** exportar sólidos `.00t` y líneas `.arch_d` con atributos limpios (`NIVEL`/`TECHO`, `MES_BUDGET`, `MES_FC`, `MES_TRIMESTRAL`) y pintado por mes/bloque/ley (`alh.scd`).
+3. **Bloque `Configurar`:** `Configurador de Rutas` (Multi-Plan `v3.0`, `mklink /J`, `rutas.txt`) e `Importar Plan (Generar Inventario)` (`v2.1`, carpetas `scripts/data/planes/<SLOT>/`, prioridad a `CAVIDADES_LOCAL\inventario_cavidades.csv` + layer unificada `LIMITES_<PLAN>`).
+   - **Nuevo `actualizar_cavidades.lava` (`v1.0`):** port 100% nativo en Lava de `nuevo_sol.py` (parser de fechas español con tolerancia Levenshtein `>= 0.75`, descarga unidireccional Servidor → Local, `backup/`, `nuevo_sol.log`, progreso en consola e inventario geométrico incremental en `CAVIDADES_LOCAL\inventario_cavidades.csv`).
 
 ---
 
-## 2. Estado Actual de `scripts/` y `scripts/data/`
+## 2. Estado Actual de `scripts/` y `scripts/ayudante.data/`
 - **En `scripts/` (raíz del producto):**
-  - `ayudante.lava` (`v3.6`): **único `.lava` en la raíz**. Menú principal (`1..6`, solo GPAN) que invoca los módulos de `scripts/data/` (incluido `configurador_rutas.lava` en opción `6`); `nuevo_sol` se ejecuta únicamente desde Windows (`updater-ninja.bat` / `launcher.bat`).
-  - `compilar_gpan.bat`: compila `scripts/data/ayudante_paneles.gpan` → `scripts/data/ayudante_paneles.cgp` usando `pc.exe`.
-  - `nuevo_sol.py` (`v1.3`) + `rutas.txt` + `updater-ninja.bat`: sincronizador de sólidos ejecutado desde Windows (busca Python 3.7+ automáticamente, log `nuevo_sol.log` y filtro CLI `--modelo <NOMBRE>`).
-  - `launcher_gui.py` (`v2.1`), `launcher.py` + `launcher.bat`: lanzadores gráfico y consola para scripts Python.
-  - `limites_minas.lava` (`v1.4`) y `limites_bloques.lava` (`v1.1`): scripts independientes para dibujar en cota `Z=2500` los polígonos cerrados (`$t=1` Draw to, `line=(espesor-1)*10+1`, `pattern(0)`, texto vectorial `font(10)` + `TXT_NEW`) por mina (rectángulo rotado OBB 2D) y por bloque (color y espesor `1..5` según `OZ_AU`, `Object Name = Nombre_Amistoso`, `Description`, `Value = OZ_AU`, `Group = Modelo`).
-- **En `scripts/data/` (módulos `.lava`, paneles GPAN e inventarios CSV):**
-  - `ayudante_paneles.gpan` (`v1.14`) + `ayudante_paneles.cgp`: especificación GPAN consolidada (`15` paneles planos, menú `1..6` en 3 bloques titulados *Visualizar / Crear / Configurar*, `vis_bloque` con `cmb_corte`, `chk_canaletas`, `chk_sondajes` y `chk_cavs` desmarcado por defecto).
-  - `configurador_rutas.lava` (`v2.3`): **configurador nativo Lava + GPAN** con menú vertical de 3 botones (*Rutas en Red*, *Rutas Locales*, *Vínculos Simbólicos*), orden `1) Canaletas / 2) Sondajes`, `SOLIDOS_LOCAL`, guardado independiente en `config_rutas.txt` y regeneración automática de `scripts/rutas.txt` para `nuevo_sol.py`.
-  - `actualizar_planes.lava` (`v1.3`): carga un `Modelo` o `-- TODOS --` desde `EJES_ARCHD_DIR` vía `FILES_DESIGN_LDARCH`, sincroniza por fecha `SOLIDOS_DIR\<Modelo>` → `SOLIDOS_LOCAL\<Modelo>` y muestra los últimos `10` registros de `EJES_ARCHD_DIR\log_cambios.csv`.
-  - `visualizar_por_bloque.lava` (`v2.15`): visualizador **100% local por defecto** (`SOLIDOS_LOCAL`, `CAVIDADES_LOCAL`, DGD local); muestra **`Nombre_Amistoso`**, abre automáticamente la layer del modelo, carga topos en lote sin diálogos, aplica **cortes automáticos (`VIEW_SEC_CREATE`: Planta Z / Longitudinal 2 puntos)**, carga **Geología (`Canaletas` / `Sondajes`) con filtro espacial `±50 m`** vía `GEOL_DRILL_LOAD` (`restrict=1`), e imprime el informe mensual en formato `mmm-yy` con `Oz Au Tot`, **Ley Au (g/t)** y **Oz Au / metro**.
-  - `generar_inventario.lava` (`v1.8`): generador portable de `inventario_*.csv` (con `Min_X..Max_Z` por bloque en `inventario_bloques.csv`) + cruce con `CWH_TOTAL.csv` para crear `Nombre_Amistoso`, `inventario_mensual_bloques.csv` y los `331` CSV livianos por bloque en `scripts/data/reportes_bloques/`.
-  - `topos_2027_r5.lava` (`v5.3`): importador GPAN en 4 columnas (`39` niveles + *Seleccionar todo*) y limpieza delta de `.00t`.
-  - `geologia_generico.lava` (`v1.5`): checkboxes `chk_canaletas`/`chk_sondajes` y botones verticales `Cargar` / `Actualizar y Cargar` (validado OK).
-  - `importar_csv_generico.lava` (`v1.6`): botones directos `TARUGOS` y `Q_BARTON`.
-  - `subidor.lava` (`v2.5`): **validado OK en Vulcan**. Archiva layer por `Modelo` con `FILES_DESIGN_ARCHIVE` (`ignore`, `.ARCH_D`), respalda en `EJES_ARCHD_DIR\backup/`, diff de `POLHED` y escribe `EJES_ARCHD_DIR\log_cambios.csv`.
+  - `ayudante.lava` (`v3.9`): **único `.lava` orquestador en la raíz** (`SuperSeba`). Bloques `Configurar → Visualizar → Crear`, botones sin números, 5 paneles futuros limpios (`statictext`: `Comparar Planes`, `Cepedeitor`, `Onimus Prime`, `NailBox (Revision Geomecanica)`, `Alvarito (Generar Plan)`), botones directos `Tarugos`/`Q_Barton` y `Cavidades .00t` en `Actualizar desde la Red`.
+  - `publicar.bat`: compila `scripts/ayudante.data/ayudante_paneles.gpan` → `.cgp` y genera `SuperSeba_dist.zip` limpio para distribución (solo producto, sin `config_rutas.txt`, logs ni inventarios).
+  - `limites_minas.lava` (`v1.6`) y `limites_bloques.lava` (`v1.4`): scripts independientes para dibujar límites en cota `Z=2500` (+ `Min_Z`/`Max_Z` en bloques).
+- **En `scripts/ayudante.data/` (módulos `.lava`, paneles GPAN e inventarios CSV):**
+  - `ayudante_paneles.gpan` (`v1.19`) + `ayudante_paneles.cgp`: especificación GPAN consolidada.
+  - `configurador_rutas.lava` (`v3.1`): configurador multi-plan (`BUDGET`, `FORECAST`, `TRIMESTRAL`), `CAVIDADES_AVANCES_RED` y creación automática (`mkpath`) de carpetas locales en PC nuevo.
+  - `generar_inventario.lava` (`v2.2`): `Importar Plan (Generar Inventario)` multi-plan con botones deshabilitados si falta configurar (`enable = "$(txt_info_*)!Sin configurar"`), carpetas `planes/<SLOT>/`, progreso en consola y layer unificada `LIMITES_<PLAN>`.
+  - `actualizar_cavidades.lava` (`v1.1`): port nativo en Lava de `nuevo_sol.py` **sin Python ni `rutas.txt`**, sincronización unidireccional Servidor → Local por fecha (Levenshtein `>= 0.75`), progreso en consola e inventario geométrico incremental `CAVIDADES_LOCAL\inventario_cavidades.csv`.
+  - `actualizar_planes.lava` (`v1.4`): actualiza Plan en Curso (`TRIM_EJES_RED` / `TRIM_SOLIDOS_RED` → `TRIM_SOLIDOS_LOCAL`) + últimos 10 registros de `log_cambios.csv`.
+  - `visualizar_por_bloque.lava` (`v2.16`): 100% local por defecto, `Nombre_Amistoso`, cortes automáticos (`Planta`/`Longitudinal`), Geología `±50 m`, reporte `mmm-yy` con `Oz Au Tot` + Ley Au + Oz/m, y **búsqueda on-demand de cavidades abiertas/avances** (`CAVIDADES_AVANCES_RED` → `%TEMP%\SuperSeba_Avances\`).
+  - `importar_csv_generico.lava` (`v1.7`): invocación directa desde `act_red_menu` (`Tarugos` / `Q_Barton`).
+  - `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `subidor.lava` (`v2.5`).
 
 ---
 

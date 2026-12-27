@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      limites_minas.lava
-# Version:     1.4
+# Version:     1.6
 # Objetivo:    Generar en una sola layer un poligono rectangular rotado de area
 #              minima (OBB 2D) en cota Z=2500 para cada mina (Modelo), junto
 #              con su etiqueta de texto centrada, usando el bounding box XYZ de
@@ -16,6 +16,10 @@
 #                  font(10) vectorial y control("TXT_NEW") segun LAVA_CLASSES.
 #   - [2026-12-27] v1.4: Corregido tipo de punto ($t=0 inicio, $t=1 Draw to)
 #                  para conectar segmentos, line(1) solida y pattern(0) sin relleno.
+#   - [2026-12-27] v1.5: Texto solido (font 44), orientacion horizontal XY
+#                  (angle=0.0; angle() usa radianes), centrado visual en el
+#                  poligono y Group=Modelo.
+#   - [2026-12-27] v1.6: Ajustado Drafting Scale=10 y Size=3 (Arial nitido).
 # ==============================================================================
 
 use strict;
@@ -28,7 +32,7 @@ use File::Basename qw(dirname);
 my $PI = 3.14159265358979323846;
 
 my $SCRIPT_DIR = dirname(File::Spec->rel2abs(__FILE__));
-my $INV_BLOQUES = File::Spec->catfile($SCRIPT_DIR, "data", "inventario_bloques.csv");
+my $INV_BLOQUES = File::Spec->catfile($SCRIPT_DIR, "ayudante.data", "inventario_bloques.csv");
 
 if (!-f $INV_BLOQUES) {
     Lava::Error("No se encontro el inventario de bloques:\n$INV_BLOQUES\nEjecute primero 'generar_inventario.lava'.");
@@ -265,6 +269,7 @@ foreach my $modelo (sort keys %puntos_por_mina) {
     my $poly = new Lava::Obj;
     $poly->name($modelo);
     $poly->description(sprintf("Limite %s | %.0fx%.0f m | ang=%.1f deg", $modelo, $rect->{ancho}, $rect->{alto}, $rect->{angulo}));
+    $poly->group($modelo);
     $poly->closed(1);
     $poly->colour($col);
     $poly->line(10);   # linea solida (columna 0, espesor 2) para resaltar limite de mina
@@ -280,16 +285,21 @@ foreach my $modelo (sort keys %puntos_por_mina) {
     $layer->add($poly);
 
     if ($crear_texto) {
+        # Compensar origen inferior-izquierdo de 2D Text para centrarlo en el poligono
+        my $tx = $rect->{centro}[0] - (length($modelo) * $alto_texto * 0.30);
+        my $ty = $rect->{centro}[1] - ($alto_texto * 0.50);
+
         my $txt = new Lava::Obj("text");
         $txt->name("TXT_$modelo");
+        $txt->group($modelo);
         $txt->control("TXT_NEW");
         $txt->colour($col);
-        $txt->coordinates()->i(0, $rect->{centro}[0], $rect->{centro}[1], $cota_z);
-        $txt->text()->font(10);
+        $txt->coordinates()->i(0, $tx, $ty, $cota_z);
+        $txt->text()->font(44);       # Fuente Arial solida escalada
         $txt->text()->size(3);
-        $txt->text()->scale(1000);
+        $txt->text()->scale(10);
         $txt->text()->height($alto_texto);
-        $txt->text()->angle($rect->{angulo});
+        $txt->text()->angle(0.0);     # Horizontal XY (angle() recibe radianes)
         $txt->text()->i(0, $modelo);
         $layer->add($txt);
     }

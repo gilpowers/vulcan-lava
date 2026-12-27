@@ -1,0 +1,439 @@
+# ==============================================================================
+# Nombre:      configurador_rutas.lava
+# Version:     3.1
+# Objetivo:    Configurador multi-plan nativo en Lava + GPAN (sin Python) para
+#              administrar scripts/config_rutas.txt:
+#                - Rutas Globales (Red y Local: Topos, Cavidades, Geologia, CSV)
+#                - Plan BUDGET (Anual - Base Oficial)
+#                - Plan FORECAST (Q - Oficial LP)
+#                - Plan TRIMESTRAL (MP - Local y Red para publicar + LOG)
+#                - Vinculos Simbolicos (mklink /J)
+#              Guarda cada seccion de forma independiente, mantiene claves de
+#              compatibilidad hacia atras y regenera scripts/rutas.txt.
+# Autor/Fecha: 2026-12-27
+# Changelog:
+#   - [2026-12-26] v1.0: Primera version con notebook de 3 pestanas.
+#   - [2026-12-26] v2.0: Reemplazado notebook por menu vertical cfg_menu y 3
+#                  paneles planos (cfg_red, cfg_local, cfg_links).
+#   - [2026-12-26] v2.1: Orden 1) Canaletas, 2) Sondajes; retorno 1; al final.
+#   - [2026-12-26] v2.2: Regeneracion automatica de scripts/rutas.txt.
+#   - [2026-12-26] v2.3: Agregada clave SOLIDOS_LOCAL en 2) Plan (Local).
+#   - [2026-12-27] v3.0: Arquitectura multi-plan: separa Rutas Globales (Red y
+#                  Local) de los 3 slots fijos BUDGET, FORECAST y TRIMESTRAL
+#                  (local + red para publicacion), con auto-deteccion de nombre
+#                  de plan y compatibilidad hacia atras con claves legacy.
+#   - [2026-12-27] v3.1: Agregada CAVIDADES_AVANCES_RED en Rutas Globales Red
+#                  y creacion automatica (mkpath) de carpetas locales en PC nuevo.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use File::Path qw(mkpath);
+use File::Spec;
+use File::Basename qw(dirname basename);
+
+my $DATA_DIR    = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR  = dirname($DATA_DIR);
+my $CGP_FILE    = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+my $CONFIG_PATH = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+my $RUTAS_SOL   = File::Spec->catfile($SCRIPT_DIR, "rutas.txt");
+
+if (!-e $CGP_FILE) {
+    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    exit 0;
+}
+
+# ==============================================================================
+# DEFINICION DE SECCIONES Y CLAVES (SIN PRESETS)
+# ==============================================================================
+my @GRUPOS_RED = (
+    [ "1) Topografias y Cavidades (Red)", [
+        [ "TOPOS_RED",             "ds_topos_red"       ],
+        [ "CAVIDADES_DIR",         "ds_cav_dir"         ],
+        [ "CAVIDADES_AVANCES_RED", "ds_cav_avances_red" ],
+        [ "CSV_TARUGOS",           "fs_tarugos"         ],
+    ]],
+    [ "2) Geologia (Red)", [
+        [ "CANALETAS_RED", "ds_can_red"  ],
+        [ "SONDAJES_RED",  "ds_sond_red" ],
+    ]],
+    [ "3) Otros (Red)", [
+        [ "CSV_Q_BARTON",  "fs_qbarton"  ],
+    ]],
+);
+
+my @GRUPOS_LOCALES = (
+    [ "1) Topografias y Cavidades (Local)", [
+        [ "CAVIDADES_LOCAL", "ds_cav_local" ],
+    ]],
+    [ "2) Geologia (Local)", [
+        [ "CANALETAS_LOCAL", "ds_can_local"  ],
+        [ "SONDAJES_LOCAL",  "ds_sond_local" ],
+    ]],
+);
+
+my @GRUPOS_BUDGET = (
+    [ "Plan BUDGET (Anual Base)", [
+        [ "BUDGET_NOMBRE",        "txt_plan_nombre",  "texto" ],
+        [ "BUDGET_EJES_RED",      "ds_plan_ejes_red"          ],
+        [ "BUDGET_SOLIDOS_RED",   "ds_plan_sol_red"           ],
+        [ "BUDGET_SOLIDOS_LOCAL", "ds_plan_sol_loc"           ],
+        [ "BUDGET_CWH_CSV",       "fs_plan_cwh"               ],
+    ]],
+);
+
+my @GRUPOS_FC = (
+    [ "Plan FORECAST (Q Oficial LP)", [
+        [ "FC_NOMBRE",        "txt_plan_nombre",  "texto" ],
+        [ "FC_EJES_RED",      "ds_plan_ejes_red"          ],
+        [ "FC_SOLIDOS_RED",   "ds_plan_sol_red"           ],
+        [ "FC_SOLIDOS_LOCAL", "ds_plan_sol_loc"           ],
+        [ "FC_CWH_CSV",       "fs_plan_cwh"               ],
+    ]],
+);
+
+my @GRUPOS_TRIM = (
+    [ "Plan TRIMESTRAL (MP - Local y Red)", [
+        [ "TRIM_NOMBRE",        "txt_plan_nombre",  "texto" ],
+        [ "TRIM_EJES_LOCAL",    "ds_trim_ejes_loc"          ],
+        [ "TRIM_SOLIDOS_LOCAL", "ds_trim_sol_loc"           ],
+        [ "TRIM_CWH_CSV",       "fs_trim_cwh"               ],
+        [ "TRIM_EJES_RED",      "ds_trim_ejes_red"          ],
+        [ "TRIM_SOLIDOS_RED",   "ds_trim_sol_red"           ],
+    ]],
+);
+
+# ==============================================================================
+# LECTURA, COMPATIBILIDAD LEGACY Y AUTO-DETECCION DE NOMBRE DE PLAN
+# ==============================================================================
+sub leer_config_txt {
+    my %vals;
+    if (-f $CONFIG_PATH && open(my $fh, "<:encoding(UTF-8)", $CONFIG_PATH)) {
+        while (my $line = <$fh>) {
+            $line =~ s/^\s+|\s+$//g;
+            next if $line eq "" || $line =~ /^#/;
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+                $vals{$1} = $2;
+            }
+        }
+        close($fh);
+    }
+
+    # Migracion suave desde claves legacy v2.x si aun no estan las claves BUDGET/TRIM
+    $vals{BUDGET_EJES_RED}      ||= $vals{EJES_ARCHD_DIR}     if ($vals{EJES_ARCHD_DIR}     // "") ne "";
+    $vals{BUDGET_SOLIDOS_RED}   ||= $vals{SOLIDOS_DIR}        if ($vals{SOLIDOS_DIR}        // "") ne "";
+    $vals{BUDGET_SOLIDOS_LOCAL} ||= $vals{SOLIDOS_LOCAL}      if ($vals{SOLIDOS_LOCAL}      // "") ne "";
+    $vals{BUDGET_CWH_CSV}       ||= $vals{CWH_TOTAL_CSV}      if ($vals{CWH_TOTAL_CSV}      // "") ne "";
+    $vals{TRIM_EJES_LOCAL}      ||= $vals{SUBIDOR_ORIGEN_DIR} if ($vals{SUBIDOR_ORIGEN_DIR} // "") ne "";
+
+    return %vals;
+}
+
+sub inferir_nombre_plan {
+    my ($slot, $sol_dir, $ejes_dir) = @_;
+    for my $ruta ($sol_dir, $ejes_dir) {
+        next unless defined $ruta && $ruta ne "";
+        my $b = basename($ruta);
+        $b =~ s/\.tri$//i;
+        $b =~ s/^Solidos_Oficiales_//i;
+        $b =~ s/^Solidos_//i;
+        if ($b ne "" && $b !~ /^(?:6-Ejes|7-Solidos)$/i) {
+            $b =~ s/[^A-Za-z0-9_]+/_/g;
+            $b =~ s/^_+|_+$//g;
+            return uc($b) if $b ne "";
+        }
+        # Si la carpeta es 6-Ejes o 7-Solidos, subir niveles buscando el nombre del plan
+        my $p1 = basename(dirname($ruta));
+        my $p2 = basename(dirname(dirname($ruta)));
+        for my $cand ($p1, $p2) {
+            next if !defined($cand) || $cand eq "" || $cand =~ /^01\.Plan_Entregables$/i;
+            $cand =~ s/[^A-Za-z0-9_]+/_/g;
+            $cand =~ s/^_+|_+$//g;
+            return uc($cand) if $cand ne "";
+        }
+    }
+    return $slot;
+}
+
+sub guardar_config_txt {
+    my ($vals_ref) = @_;
+
+    # Mantener sincronizadas claves legacy para compatibilidad con scripts v1.x/v2.x
+    $vals_ref->{EJES_ARCHD_DIR}     = $vals_ref->{BUDGET_EJES_RED}      if ($vals_ref->{BUDGET_EJES_RED}      // "") ne "";
+    $vals_ref->{SOLIDOS_DIR}        = $vals_ref->{BUDGET_SOLIDOS_RED}   if ($vals_ref->{BUDGET_SOLIDOS_RED}   // "") ne "";
+    $vals_ref->{SOLIDOS_LOCAL}      = $vals_ref->{BUDGET_SOLIDOS_LOCAL} if ($vals_ref->{BUDGET_SOLIDOS_LOCAL} // "") ne "";
+    $vals_ref->{CWH_TOTAL_CSV}      = $vals_ref->{BUDGET_CWH_CSV}       if ($vals_ref->{BUDGET_CWH_CSV}       // "") ne "";
+    $vals_ref->{SUBIDOR_ORIGEN_DIR} = $vals_ref->{TRIM_EJES_LOCAL}      if ($vals_ref->{TRIM_EJES_LOCAL}      // "") ne "";
+
+    my @lineas = (
+        "# ==============================================================================",
+        "# config_rutas.txt - Generado por configurador_rutas.lava (Multi-Plan v3.0)",
+        "# Formato: CLAVE=VALOR (leido automaticamente por los scripts .lava)",
+        "# ==============================================================================",
+    );
+
+    my @secciones = (
+        [ "Rutas Globales en Red",    \@GRUPOS_RED     ],
+        [ "Rutas Globales Locales",   \@GRUPOS_LOCALES ],
+        [ "Plan BUDGET (Anual Base)", \@GRUPOS_BUDGET  ],
+        [ "Plan FORECAST (Q LP)",     \@GRUPOS_FC      ],
+        [ "Plan TRIMESTRAL (MP)",     \@GRUPOS_TRIM    ],
+    );
+
+    foreach my $sec (@secciones) {
+        push @lineas, "", "# --- $sec->[0] ---";
+        foreach my $grp (@{ $sec->[1] }) {
+            push @lineas, "# $grp->[0]" if scalar(@{ $sec->[1] }) > 1;
+            foreach my $item (@{ $grp->[1] }) {
+                my $clave = $item->[0];
+                my $val   = $vals_ref->{$clave} // "";
+                $val =~ s/^\s+|\s+$//g;
+                push @lineas, "$clave=$val" if $val ne "";
+            }
+        }
+    }
+
+    push @lineas, "", "# --- Compatibilidad scripts v1.x/v2.x ---";
+    foreach my $leg (qw(EJES_ARCHD_DIR SOLIDOS_DIR SOLIDOS_LOCAL CWH_TOTAL_CSV SUBIDOR_ORIGEN_DIR)) {
+        my $val = $vals_ref->{$leg} // "";
+        $val =~ s/^\s+|\s+$//g;
+        push @lineas, "$leg=$val" if $val ne "";
+    }
+
+    open(my $fh_out, ">:encoding(UTF-8)", $CONFIG_PATH)
+        or die "No se pudo guardar $CONFIG_PATH: $!\n";
+    print $fh_out join("\n", @lineas) . "\n";
+    close($fh_out);
+}
+
+# ==============================================================================
+# REGENERACION DE scripts/rutas.txt PARA nuevo_sol.py
+# ==============================================================================
+sub normalizar_subcarpeta {
+    my ($nombre) = @_;
+    my $k = lc($nombre // "");
+    $k =~ s/\.tri$//i;
+    $k =~ s/^(?:el|la|las|los)[\s_\-]+//;
+    $k =~ s/[\s_\-]+//g;
+    return $k;
+}
+
+sub listar_subcarpetas {
+    my ($dir) = @_;
+    my @subs;
+    return () unless defined $dir && -d $dir;
+    opendir(my $dh, $dir) or return ();
+    while (my $e = readdir($dh)) {
+        next if $e =~ /^\.\.?$/ || lc($e) eq "backup";
+        push @subs, $e if -d File::Spec->catfile($dir, $e);
+    }
+    closedir($dh);
+    return sort @subs;
+}
+
+sub actualizar_rutas_nuevo_sol {
+    my ($vals_ref) = @_;
+    my $cav_red   = $vals_ref->{CAVIDADES_DIR}   // "";
+    my $cav_local = $vals_ref->{CAVIDADES_LOCAL} // "";
+    $cav_red   =~ s/^\s+|\s+$//g;
+    $cav_local =~ s/^\s+|\s+$//g;
+
+    return "" if $cav_red eq "" || $cav_local eq "";
+    return "rutas.txt omitido (CAVIDADES_DIR no existe en disco)" unless -d $cav_red;
+
+    mkpath($cav_local) unless -d $cav_local;
+
+    my @subs_red   = listar_subcarpetas($cav_red);
+    my @subs_local = listar_subcarpetas($cav_local);
+
+    my %mapa_local;
+    foreach my $sl (@subs_local) {
+        $mapa_local{ normalizar_subcarpeta($sl) } = $sl;
+    }
+
+    my @bloques;
+    if (@subs_red) {
+        foreach my $sr (@subs_red) {
+            my $clave   = normalizar_subcarpeta($sr);
+            my $sl_real = exists($mapa_local{$clave}) ? $mapa_local{$clave} : $sr;
+            my $ruta_l  = File::Spec->catdir($cav_local, $sl_real);
+            my $ruta_r  = File::Spec->catdir($cav_red,   $sr);
+            mkpath($ruta_l) unless -d $ruta_l;
+
+            (my $titulo = $sr) =~ s/\.tri$//i;
+            $titulo =~ s/_+/ /g;
+            $titulo = uc($titulo);
+
+            push @bloques, "Cavidades $titulo\n$ruta_l\n$ruta_r";
+        }
+    } else {
+        push @bloques, "Cavidades GENERAL\n$cav_local\n$cav_red";
+    }
+
+    open(my $fh, ">:encoding(UTF-8)", $RUTAS_SOL)
+        or return "No se pudo actualizar rutas.txt: $!";
+    print $fh join("\n\n", @bloques) . "\n";
+    close($fh);
+
+    return "rutas.txt actualizado para nuevo_sol.py (" . scalar(@bloques) . " pares)";
+}
+
+# ==============================================================================
+# EDICION Y GUARDADO INDEPENDIENTE POR PANEL
+# ==============================================================================
+sub editar_y_guardar_seccion {
+    my ($titulo_panel, $nombre_panel, $grupos_ref, $slot_plan) = @_;
+    my %vals = leer_config_txt();
+
+    my $gp = new Lava::Gpan();
+    foreach my $grp (@$grupos_ref) {
+        foreach my $item (@{ $grp->[1] }) {
+            my ($clave, $ctrl) = ($item->[0], $item->[1]);
+            $gp->set_string($ctrl, $vals{$clave} // "");
+        }
+    }
+
+    my $btn = $gp->display_panel($CGP_FILE, $nombre_panel, "");
+    return unless defined $btn && $btn eq "ok";
+
+    my (@ok, @faltantes, @vacios);
+    foreach my $grp (@$grupos_ref) {
+        foreach my $item (@{ $grp->[1] }) {
+            my ($clave, $ctrl, $tipo) = ($item->[0], $item->[1], $item->[2] // "ruta");
+            my $val = $gp->get_string($ctrl);
+            $val = "" unless defined $val;
+            $val =~ s/^\s+|\s+$//g;
+            $vals{$clave} = $val;
+
+            if ($tipo eq "texto") {
+                push @ok, "$clave=$val" if $val ne "";
+            } elsif ($val ne "") {
+                # En PC nuevo, crear automaticamente carpetas locales si aun no existen
+                if (!-e $val && $clave =~ /(?:_LOCAL|_ORIGEN_DIR)$/) {
+                    eval { mkpath($val); };
+                }
+                if (-e $val) { push @ok, $clave; }
+                else         { push @faltantes, "$clave ($val)"; }
+            } else {
+                push @vacios, $clave;
+            }
+        }
+    }
+
+    # Auto-inferir nombre del plan si el usuario lo dejo vacio
+    my $info_nombre = "";
+    if (defined $slot_plan && $slot_plan ne "") {
+        my $k_nom = "${slot_plan}_NOMBRE";
+        if (($vals{$k_nom} // "") eq "") {
+            my $inf = inferir_nombre_plan(
+                $slot_plan,
+                $vals{"${slot_plan}_SOLIDOS_RED"} || $vals{"${slot_plan}_SOLIDOS_LOCAL"},
+                $vals{"${slot_plan}_EJES_RED"}    || $vals{"${slot_plan}_EJES_LOCAL"}
+            );
+            $vals{$k_nom} = $inf;
+            $info_nombre = "Nombre auto-detectado: $inf";
+        }
+    }
+
+    guardar_config_txt(\%vals);
+    my $estado_sol = actualizar_rutas_nuevo_sol(\%vals);
+
+    my $msg = "$titulo_panel guardadas en:\n$CONFIG_PATH\n\n" .
+              "- OK: " . scalar(@ok) . "\n" .
+              "- Vacias: " . scalar(@vacios) . "\n" .
+              "- No existen: " . scalar(@faltantes);
+    $msg .= "\n- $info_nombre" if $info_nombre ne "";
+    $msg .= "\n- $estado_sol"  if $estado_sol  ne "";
+    if (@faltantes) {
+        $msg .= "\n\nRutas no encontradas:\n- " . join("\n- ", @faltantes);
+    }
+    Lava::Message($msg);
+}
+
+# ==============================================================================
+# MENU PRINCIPAL DEL CONFIGURADOR (BOTONES VERTICALES)
+# ==============================================================================
+while (1) {
+    my $gp_menu = new Lava::Gpan();
+    my $btn = $gp_menu->display_panel($CGP_FILE, "cfg_menu", "");
+    last if !defined $btn || $btn eq "cancel";
+
+    if ($btn eq "btn_red") {
+        editar_y_guardar_seccion("Rutas Globales en Red", "cfg_red", \@GRUPOS_RED, "");
+    }
+    elsif ($btn eq "btn_local") {
+        editar_y_guardar_seccion("Rutas Globales Locales", "cfg_local", \@GRUPOS_LOCALES, "");
+    }
+    elsif ($btn eq "btn_plan_budget") {
+        editar_y_guardar_seccion("Plan BUDGET (Anual)", "cfg_plan_budget", \@GRUPOS_BUDGET, "BUDGET");
+    }
+    elsif ($btn eq "btn_plan_fc") {
+        editar_y_guardar_seccion("Plan FORECAST (Q)", "cfg_plan_fc", \@GRUPOS_FC, "FC");
+    }
+    elsif ($btn eq "btn_plan_trim") {
+        editar_y_guardar_seccion("Plan TRIMESTRAL (MP)", "cfg_plan_trim", \@GRUPOS_TRIM, "TRIM");
+    }
+    elsif ($btn eq "btn_links") {
+        my $gp_lnk = new Lava::Gpan();
+        $gp_lnk->set_string("ds_vinc_destino", "");
+        $gp_lnk->set_string("txt_vinc_corto",  "C:\\VulcanLinks\\proyecto");
+        my $b_lnk = $gp_lnk->display_panel($CGP_FILE, "cfg_links", "");
+        next if !defined $b_lnk || $b_lnk eq "cancel";
+
+        if ($b_lnk eq "btn_crear_vinc") {
+            my $destino = $gp_lnk->get_string("ds_vinc_destino") // "";
+            my $vinculo = $gp_lnk->get_string("txt_vinc_corto")  // "";
+            $destino =~ s/^\s+|\s+$//g;
+            $vinculo =~ s/^\s+|\s+$//g;
+
+            if ($destino eq "" || $vinculo eq "") {
+                Lava::Error("Debe indicar la carpeta destino real y la ruta corta.");
+                next;
+            }
+            if (!-d $destino) {
+                Lava::Error("La carpeta destino no existe:\n$destino");
+                next;
+            }
+            if (-e $vinculo) {
+                Lava::Error("Ya existe un archivo o carpeta en:\n$vinculo");
+                next;
+            }
+
+            my $padre = dirname($vinculo);
+            mkpath($padre) if $padre ne "" && !-d $padre;
+
+            my $rc = system("cmd", "/c", "mklink", "/J", $vinculo, $destino);
+            if ($rc == 0) {
+                Lava::Message("Vinculo corto creado:\n$vinculo\n-> $destino");
+            } else {
+                Lava::Error("No se pudo crear el vinculo corto (codigo $rc).");
+            }
+        }
+        elsif ($b_lnk eq "btn_elim_vinc") {
+            my $vinculo = $gp_lnk->get_string("txt_vinc_corto") // "";
+            $vinculo =~ s/^\s+|\s+$//g;
+
+            if ($vinculo eq "" || !-e $vinculo) {
+                Lava::Error("La ruta del vinculo no existe:\n$vinculo");
+                next;
+            }
+
+            my $rc = system("cmd", "/c", "fsutil reparsepoint query \"$vinculo\" >nul 2>nul");
+            if ($rc != 0) {
+                Lava::Error("Por seguridad no se elimina:\n$vinculo\nNo parece ser un Junction (reparse point).");
+                next;
+            }
+
+            my $rc_del = system("cmd", "/c", "rmdir", $vinculo);
+            if ($rc_del == 0) {
+                Lava::Message("Vinculo eliminado:\n$vinculo");
+            } else {
+                Lava::Error("No se pudo eliminar el vinculo (codigo $rc_del).");
+            }
+        }
+    }
+}
+
+1;

@@ -1,0 +1,465 @@
+# ==============================================================================
+# Nombre:      actualizar_cavidades.lava
+# Version:     1.1
+# Objetivo:    Port nativo en Lava (Perl) de nuevo_sol.py (sin Python y sin
+#              dependencia de rutas.txt): lee CAVIDADES_DIR y CAVIDADES_LOCAL
+#              directamente desde config_rutas.txt, empareja subcarpetas en
+#              memoria (creando carpetas locales en PC limpio), sincroniza
+#              unidireccionalmente Servidor -> Local por fecha en el nombre y
+#              actualiza incrementalmente CAVIDADES_LOCAL\inventario_cavidades.csv.
+# Autor/Fecha: 2026-12-27
+# Changelog:
+#   - [2026-12-27] v1.0: Version inicial en Lava nativo (Levenshtein meses
+#                  espanol, 3 patrones de fecha, backup/sin backup, log y
+#                  actualizacion geometrica incremental de inventario_cavidades).
+#   - [2026-12-27] v1.1: Eliminada dependencia de rutas.txt; lee directo desde
+#                  config_rutas.txt y crea carpetas locales en primer uso.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use vulcan;
+use File::Copy qw(copy move);
+use File::Path qw(mkpath);
+use File::Spec;
+use File::Basename qw(dirname basename);
+
+$| = 1; # Flush inmediato en consola Vulcan (estilo old-school)
+
+my $DATA_DIR    = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR  = dirname($DATA_DIR);
+my $CONFIG_PATH = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+my $RUTAS_TXT   = File::Spec->catfile($SCRIPT_DIR, "rutas.txt");
+my $LOG_PATH    = File::Spec->catfile($SCRIPT_DIR, "nuevo_sol.log");
+
+# ==============================================================================
+# 1. LEER CONFIGURACION
+# ==============================================================================
+my %CFG = (
+    CAVIDADES_DIR   => File::Spec->catfile($SCRIPT_DIR, "red_simulada", "MOD_CAV_LITE"),
+    CAVIDADES_LOCAL => "",
+);
+if (-f $CONFIG_PATH && open(my $fh_c, "<:encoding(UTF-8)", $CONFIG_PATH)) {
+    while (my $ln = <$fh_c>) {
+        $ln =~ s/^\s+|\s+$//g;
+        next if $ln eq "" || $ln =~ /^#/;
+        if ($ln =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CFG{$1} = $2;
+        }
+    }
+    close($fh_c);
+}
+
+# ==============================================================================
+# 2. SUBRUTINAS: PROGRESO EN CONSOLA, LOG Y PARSER DE FECHAS (PORT nuevo_sol)
+# ==============================================================================
+sub progreso_consola {
+    my ($pct, $msg) = @_;
+    $pct = 0   if $pct < 0;
+    $pct = 100 if $pct > 100;
+    my $n = int($pct / 5);
+    my $bar = ("#" x $n) . ("-" x (20 - $n));
+    printf "[%s] %3d%% | %s\n", $bar, $pct, $msg;
+}
+
+my $FH_LOG;
+open($FH_LOG, ">>:encoding(UTF-8)", $LOG_PATH);
+sub log_info {
+    my ($msg) = @_;
+    my ($s,$m,$h,$d,$mo,$y) = localtime();
+    my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $y+1900, $mo+1, $d, $h, $m, $s);
+    print $FH_LOG "$ts - INFO - $msg\n" if $FH_LOG;
+}
+
+my %MESES_BASE = (
+    enero => 1, febrero => 2, marzo => 3, abril => 4, mayo => 5, junio => 6,
+    julio => 7, agosto => 8, septiembre => 9, setiembre => 9, octubre => 10,
+    noviembre => 11, diciembre => 12,
+    ene => 1, feb => 2, mar => 3, abr => 4, jun => 6, jul => 7, ago => 8,
+    sept => 9, set => 9, oct => 10, nov => 11, dic => 12,
+    juliol => 7, deciembre => 12, diciembe => 12, dicimebre => 12,
+    marxo => 3, abrll => 4, maio => 5, juno => 6, juino => 6,
+    agosot => 8, octubr => 10, octub => 10, nobiembre => 11, noviemre => 11,
+);
+
+sub quitar_acentos {
+    my ($s) = @_;
+    $s = lc($s // "");
+    $s =~ tr/áéíóúüñÁÉÍÓÚÜÑ/aeiouunaeiouun/;
+    return $s;
+}
+
+sub similitud_texto {
+    my ($a, $b) = @_;
+    my $la = length($a);
+    my $lb = length($b);
+    return 1.0 if $la == 0 && $lb == 0;
+    return 0.0 if $la == 0 || $lb == 0;
+
+    my @prev = (0 .. $lb);
+    for (my $i = 1; $i <= $la; $i++) {
+        my $ca = substr($a, $i - 1, 1);
+        my @curr = ($i);
+        for (my $j = 1; $j <= $lb; $j++) {
+            my $cost = ($ca eq substr($b, $j - 1, 1)) ? 0 : 1;
+            my $del  = $prev[$j] + 1;
+            my $ins  = $curr[$j - 1] + 1;
+            my $sub  = $prev[$j - 1] + $cost;
+            my $m    = ($del < $ins) ? $del : $ins;
+            $m = $sub if $sub < $m;
+            push @curr, $m;
+        }
+        @prev = @curr;
+    }
+    my $maxl = ($la > $lb) ? $la : $lb;
+    return 1.0 - ($prev[$lb] / $maxl);
+}
+
+sub mes_a_num {
+    my ($tok) = @_;
+    my $t = quitar_acentos($tok);
+    return $MESES_BASE{$t} if exists $MESES_BASE{$t};
+
+    my ($mejor_m, $mejor_sc) = (undef, 0.0);
+    foreach my $k (keys %MESES_BASE) {
+        my $sc = similitud_texto($t, $k);
+        if ($sc > $mejor_sc) {
+            $mejor_sc = $sc;
+            $mejor_m  = $MESES_BASE{$k};
+        }
+    }
+    return ($mejor_sc >= 0.75) ? $mejor_m : undef;
+}
+
+sub fecha_valida_int {
+    my ($y, $m, $d) = @_;
+    return undef unless $y >= 1990 && $y <= 2099 && $m >= 1 && $m <= 12 && $d >= 1 && $d <= 31;
+    return $y * 10000 + $m * 100 + $d;
+}
+
+sub localizar_fecha_en_nombre {
+    my ($nombre) = @_;
+    # 1) DDMesYYYY
+    if ($nombre =~ /(\d{1,2})([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)(\d{4})/) {
+        my ($d, $mt, $y, $pos) = ($1 + 0, $2, $3 + 0, $-[0]);
+        my $m = mes_a_num($mt);
+        if (defined $m) {
+            my $fi = fecha_valida_int($y, $m, $d);
+            return ($fi, $pos) if defined $fi;
+        }
+    }
+    # 2) YYYYMMDD
+    if ($nombre =~ /(20\d{2}|19\d{2})(\d{2})(\d{2})/) {
+        my ($y, $m, $d, $pos) = ($1 + 0, $2 + 0, $3 + 0, $-[0]);
+        my $fi = fecha_valida_int($y, $m, $d);
+        return ($fi, $pos) if defined $fi;
+    }
+    # 3) DDMesYY
+    if ($nombre =~ /(\d{1,2})([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)(\d{2})/) {
+        my ($d, $mt, $yy, $pos) = ($1 + 0, $2, 2000 + ($3 + 0), $-[0]);
+        my $m = mes_a_num($mt);
+        if (defined $m) {
+            my $fi = fecha_valida_int($yy, $m, $d);
+            return ($fi, $pos) if defined $fi;
+        }
+    }
+    return ();
+}
+
+sub base_de_nombre {
+    my ($nombre, $pos) = @_;
+    my $base = ($pos > 0) ? substr($nombre, 0, $pos) : $nombre;
+    $base =~ s/[_\-\s\.]+$//;
+    $base = $nombre if $base eq "";
+    my $bk = quitar_acentos($base);
+    $bk =~ s/[\s\-]+/_/g;
+    $bk =~ s/[^a-z0-9_\.]+//g;
+    return $bk;
+}
+
+sub agrupar_por_base {
+    my ($dir) = @_;
+    my %out;
+    return %out unless -d $dir;
+    opendir(my $dh, $dir) or return %out;
+    while (my $f = readdir($dh)) {
+        next if $f =~ /^\.\.?$/;
+        my $full = File::Spec->catfile($dir, $f);
+        next unless -f $full;
+        my ($fint, $pos) = localizar_fecha_en_nombre($f);
+        next unless defined $fint;
+        my $bk = base_de_nombre($f, $pos);
+        if (!exists($out{$bk}) || $fint > $out{$bk}{fecha}) {
+            $out{$bk} = { nombre => $f, fecha => $fint, dir => $dir, path => $full };
+        }
+    }
+    closedir($dh);
+    return %out;
+}
+
+sub normalizar_subcarpeta {
+    my ($nombre) = @_;
+    my $k = quitar_acentos($nombre // "");
+    $k =~ s/\.tri$//i;
+    $k =~ s/^(?:el|la|las|los)[\s_\-]+//;
+    $k =~ s/[\s_\-]+//g;
+    return $k;
+}
+
+sub listar_subcarpetas {
+    my ($dir) = @_;
+    my @subs;
+    return () unless defined $dir && -d $dir;
+    opendir(my $dh, $dir) or return ();
+    while (my $e = readdir($dh)) {
+        next if $e =~ /^\.\.?$/ || lc($e) eq "backup" || lc($e) eq "superficie";
+        push @subs, $e if -d File::Spec->catfile($dir, $e);
+    }
+    closedir($dh);
+    return sort @subs;
+}
+
+sub leer_pares_rutas {
+    my @pares;
+    my $cav_red   = $CFG{CAVIDADES_DIR}   // "";
+    my $cav_local = $CFG{CAVIDADES_LOCAL} // "";
+    $cav_red   =~ s/^\s+|\s+$//g;
+    $cav_local =~ s/^\s+|\s+$//g;
+
+    return () if $cav_red eq "" || $cav_local eq "" || !-d $cav_red;
+    mkpath($cav_local) unless -d $cav_local;
+
+    my @subs_red   = listar_subcarpetas($cav_red);
+    my @subs_local = listar_subcarpetas($cav_local);
+    my %mapa_local = map { normalizar_subcarpeta($_) => $_ } @subs_local;
+
+    if (@subs_red) {
+        foreach my $sr (@subs_red) {
+            my $cl = normalizar_subcarpeta($sr);
+            my $sl = exists($mapa_local{$cl}) ? $mapa_local{$cl} : $sr;
+            my $rl = File::Spec->catdir($cav_local, $sl);
+            my $rr = File::Spec->catdir($cav_red,   $sr);
+            mkpath($rl) unless -d $rl;
+            (my $tit = $sr) =~ s/\.tri$//i;
+            $tit =~ s/_+/ /g;
+            push @pares, [ "Cavidades " . uc($tit), $rl, $rr ];
+        }
+    } else {
+        push @pares, [ "Cavidades GENERAL", $cav_local, $cav_red ];
+    }
+    return @pares;
+}
+
+sub obtener_bbox_xyz {
+    my ($ruta) = @_;
+    my $tri = new Triangulation($ruta);
+    return () unless $tri && $tri->is_valid();
+    my $n = $tri->points();
+    return () unless $n > 0;
+
+    my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);
+    for (my $i = 0; $i < $n; $i++) {
+        my ($x, $y, $z) = $tri->point($i);
+        $min_x = $x if !defined($min_x) || $x < $min_x;
+        $max_x = $x if !defined($max_x) || $x > $max_x;
+        $min_y = $y if !defined($min_y) || $y < $min_y;
+        $max_y = $y if !defined($max_y) || $y > $max_y;
+        $min_z = $z if !defined($min_z) || $z < $min_z;
+        $max_z = $z if !defined($max_z) || $z > $max_z;
+    }
+    return ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);
+}
+
+sub recolectar_00t_local {
+    my ($dir, $lista_ref) = @_;
+    opendir(my $dh, $dir) or return;
+    while (my $e = readdir($dh)) {
+        next if $e =~ /^\.\.?$/ || $e =~ /^(?:superficie|backup)$/i;
+        my $full = File::Spec->catfile($dir, $e);
+        if (-d $full) {
+            recolectar_00t_local($full, $lista_ref);
+        } elsif (-f $full && $e =~ /\.00t$/i) {
+            push @$lista_ref, $full;
+        }
+    }
+    closedir($dh);
+}
+
+# ==============================================================================
+# 3. PANEL DE OPCIONES
+# ==============================================================================
+my @pares = leer_pares_rutas();
+if (!@pares) {
+    Lava::Error("No se encontraron pares de rutas de cavidades.\nConfigure CAVIDADES_DIR y CAVIDADES_LOCAL en el Configurador de Rutas.");
+    close($FH_LOG) if $FH_LOG;
+    exit 0;
+}
+
+my $hacer_backup   = 1;
+my $actualizar_inv = 1;
+
+my $panel = new Lava::Panel;
+$panel->text("Actualizar Cavidades .00t desde Red (Servidor -> Local)", "hi");
+$panel->text("Sectores detectados automaticamente: " . scalar(@pares));
+$panel->logical_button("Respaldar archivos obsoletos locales en carpeta backup/", \$hacer_backup);
+$panel->logical_button("Actualizar inventario_cavidades.csv local (incremental)", \$actualizar_inv);
+$panel->execute("Actualizar Cavidades (nuevo_sol Lava)") or do {
+    close($FH_LOG) if $FH_LOG;
+    exit 0;
+};
+
+# ==============================================================================
+# 4. SINCRONIZACION UNIDIRECCIONAL (SERVIDOR -> LOCAL)
+# ==============================================================================
+print "\n================================================================================\n";
+print " ACTUALIZAR CAVIDADES (nuevo_sol Lava v1.0) - Solo Descarga Servidor -> Local\n";
+print "================================================================================\n";
+log_info("--- Inicio actualizar_cavidades.lava v1.0 (" . scalar(@pares) . " pares) ---");
+
+my ($descargados, $actualizados, $omitidos, $errores) = (0, 0, 0, 0);
+my %modificados_abs;
+my $n_pares = scalar(@pares);
+
+for (my $i = 0; $i < $n_pares; $i++) {
+    my ($titulo, $dir_loc, $dir_srv) = @{ $pares[$i] };
+    my $pct = int(50 * $i / $n_pares);
+    progreso_consola($pct, "Comparando: $titulo (" . ($i+1) . "/$n_pares)");
+
+    if (!-d $dir_srv) {
+        print "  [WARN] Servidor no accesible: $dir_srv\n";
+        log_info("WARN Servidor no accesible: $dir_srv");
+        $errores++;
+        next;
+    }
+    mkpath($dir_loc) unless -d $dir_loc;
+
+    my %m_loc = agrupar_por_base($dir_loc);
+    my %m_srv = agrupar_por_base($dir_srv);
+
+    foreach my $base (sort keys %m_srv) {
+        my $S = $m_srv{$base};
+        my $L = $m_loc{$base};
+
+        if (!$L) {
+            my $dst = File::Spec->catfile($dir_loc, $S->{nombre});
+            if (copy($S->{path}, $dst)) {
+                $descargados++;
+                $modificados_abs{ lc(File::Spec->canonpath($dst)) } = 1;
+                print "  [NUEVO] $S->{nombre} ($S->{fecha})\n";
+                log_info("NUEVO [$titulo] $S->{nombre}");
+            } else {
+                $errores++;
+                log_info("ERROR copiando $S->{nombre}: $!");
+            }
+        }
+        elsif ($S->{fecha} > $L->{fecha}) {
+            if ($hacer_backup) {
+                my $bk_dir = File::Spec->catdir($dir_loc, "backup");
+                mkpath($bk_dir) unless -d $bk_dir;
+                move($L->{path}, File::Spec->catfile($bk_dir, $L->{nombre}));
+            } else {
+                unlink($L->{path});
+            }
+            my $dst = File::Spec->catfile($dir_loc, $S->{nombre});
+            if (copy($S->{path}, $dst)) {
+                $actualizados++;
+                $modificados_abs{ lc(File::Spec->canonpath($dst)) } = 1;
+                print "  [ACT]   $L->{nombre} ($L->{fecha}) -> $S->{nombre} ($S->{fecha})\n";
+                log_info("ACT [$titulo] $L->{nombre} -> $S->{nombre}");
+            } else {
+                $errores++;
+                log_info("ERROR actualizando $S->{nombre}: $!");
+            }
+        }
+        else {
+            $omitidos++;
+        }
+    }
+}
+
+# ==============================================================================
+# 5. INVENTARIO GEOMETRICO INCREMENTAL EN CAVIDADES_LOCAL
+# ==============================================================================
+my $inv_msg = "Omitido por usuario";
+if ($actualizar_inv) {
+    my $base_cav = ($CFG{CAVIDADES_LOCAL} ne "" && -d $CFG{CAVIDADES_LOCAL})
+        ? $CFG{CAVIDADES_LOCAL}
+        : dirname($pares[0][1]);
+
+    my $inv_local  = File::Spec->catfile($base_cav, "inventario_cavidades.csv");
+    my $inv_mirror = File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv");
+
+    progreso_consola(55, "Leyendo inventario_cavidades.csv existente...");
+    my %cache_inv;
+    my $fuente_cache = (-f $inv_local) ? $inv_local : ((-f $inv_mirror) ? $inv_mirror : "");
+    if ($fuente_cache ne "" && open(my $in, "<:encoding(UTF-8)", $fuente_cache)) {
+        my $hdr = <$in>;
+        while (my $ln = <$in>) {
+            $ln =~ s/[\r\n]+$//;
+            next if $ln eq "";
+            my @c = split(/;/, $ln, -1);
+            next unless @c >= 8;
+            $cache_inv{ lc($c[1]) } = $ln;
+        }
+        close($in);
+    }
+
+    my @todos_00t;
+    recolectar_00t_local($base_cav, \@todos_00t);
+    @todos_00t = sort @todos_00t;
+
+    my $n_00t = scalar(@todos_00t) || 1;
+    my ($reusados, $calculados) = (0, 0);
+    my @lineas_out = ("Archivo;Ruta_Completa;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z");
+
+    for (my $i = 0; $i < @todos_00t; $i++) {
+        my $ruta = $todos_00t[$i];
+        my $rel  = File::Spec->abs2rel($ruta, $base_cav);
+        my $key  = lc($rel);
+        my $abs_k = lc(File::Spec->canonpath($ruta));
+
+        if (exists($cache_inv{$key}) && !$modificados_abs{$abs_k}) {
+            push @lineas_out, $cache_inv{$key};
+            $reusados++;
+        } else {
+            my $pct = 60 + int(38 * $i / $n_00t);
+            progreso_consola($pct, "Analizando geometria .00t: " . basename($ruta));
+            my @bb = obtener_bbox_xyz($ruta);
+            if (@bb) {
+                push @lineas_out, join(";",
+                    basename($ruta), $rel,
+                    sprintf("%.2f", $bb[0]), sprintf("%.2f", $bb[1]),
+                    sprintf("%.2f", $bb[2]), sprintf("%.2f", $bb[3]),
+                    sprintf("%.2f", $bb[4]), sprintf("%.2f", $bb[5])
+                );
+                $calculados++;
+            }
+        }
+    }
+
+    if (open(my $out, ">:encoding(UTF-8)", $inv_local)) {
+        print $out join("\n", @lineas_out) . "\n";
+        close($out);
+        copy($inv_local, $inv_mirror);
+        $inv_msg = "$inv_local (reusados: $reusados, nuevos/calculados: $calculados)";
+    } else {
+        $inv_msg = "Error al escribir $inv_local: $!";
+    }
+}
+
+progreso_consola(100, "Actualizacion de cavidades completada.");
+print "================================================================================\n\n";
+close($FH_LOG) if $FH_LOG;
+
+Lava::Message(
+    "Actualizar Cavidades (nuevo_sol Lava) completado:\n" .
+    "- Nuevos descargados: $descargados\n" .
+    "- Actualizados (por fecha): $actualizados\n" .
+    "- Sin cambios: $omitidos | Errores: $errores\n" .
+    "- Inventario local: $inv_msg\n" .
+    "- Log: $LOG_PATH"
+);
+
+1;

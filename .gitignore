@@ -54,5 +54,7 @@ ejemplos/macro_basicos/archivar_layer_unica.lava
 __pycache__/
 *.pyc
 scripts/config_rutas.txt
+scripts/SuperSeba_*.zip
+scripts/dist/
 Thumbs.db
 .DS_Store

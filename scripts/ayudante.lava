@@ -1,32 +1,18 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     3.6
-# Objetivo:    Menu principal orquestador (producto) de la suite vulcan-lava.
-#              Usa paneles GPAN (ayudante_paneles.cgp) con error controlado si
-#              aun no ha sido compilado.
-# Autor/Fecha: 2026-12-26
+# Version:     3.9
+# Objetivo:    Menu principal orquestador (SuperSeba) de la suite vulcan-lava.
+#              Usa paneles GPAN (ayudante.data/ayudante_paneles.cgp) con error
+#              controlado si aun no ha sido compilado.
+# Autor/Fecha: 2026-12-27
 # Changelog:
-#   - [2026-12-26] v1.0: Prototipo inicial con subpaneles de seleccion.
-#   - [2026-12-26] v2.0: Ensamblado completo con llamadas modulares (do).
-#   - [2026-12-26] v2.1: Solo GPAN; error controlado si falta .cgp.
-#   - [2026-12-26] v2.2: Botones directos (1 clic) y txt_usuario readonly.
-#   - [2026-12-26] v2.3: Agregada opcion configurador_rutas.py.
-#   - [2026-12-26] v3.0: Menu reorganizado (1..7): submenu "Actualizar desde la
-#                  Red" (Topos / Planes .arch_d + Log / CSV), reemplazado
-#                  launcher Python por nuevo_sol.py (--ninja).
-#   - [2026-12-26] v3.1: Modulos .lava secundarios, GPAN (.gpan/.cgp) y CSVs de
-#                  inventario movidos a scripts/data/; ayudante.lava, Python y
-#                  .bat permanecen en la raiz de scripts/.
-#   - [2026-12-26] v3.2: Opcion 7 conectada a data/configurador_rutas.lava (GPAN,
-#                  sin Python). Opcion 6 (nuevo_sol) verifica si Python esta
-#                  instalado y ofrece instalarlo via winget en consola aparte.
-#   - [2026-12-26] v3.3: Limpieza de $! y $@ antes de do $ruta para evitar falso
-#                  error "Inappropriate I/O control operation" al cerrar modulos.
-#   - [2026-12-26] v3.4: Solo reporta error de do $ruta cuando $@ tiene error real
-#                  (evita falsos positivos por $! residual tras Lava::Message).
-#   - [2026-12-26] v3.5: nuevo_sol se lanzaba via updater-ninja.bat (elige Python 3.7+).
-#   - [2026-12-26] v3.6: Quitada la opcion nuevo_sol del menu; se ejecuta solo
-#                  desde el launcher de Windows (updater-ninja.bat).
+#   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, reubicacion en data/,
+#                  configurador nativo, limpieza de $!/$@ y retiro de nuevo_sol.
+#   - [2026-12-27] v3.7-v3.8: Renombrado a SuperSeba; bloques Configurar ->
+#                  Visualizar -> Crear; Alvarito; actualizar_cavidades.lava.
+#   - [2026-12-27] v3.9: Lote v1.2 - carpeta ayudante.data/, 5 paneles futuros
+#                  limpios con statictext (fut_*), botones directos Tarugos y
+#                  Q_Barton en act_red_menu (sin panel intermedio csv_perfil).
 # ==============================================================================
 
 use strict;
@@ -37,7 +23,7 @@ use File::Spec;
 use File::Basename qw(dirname);
 
 my $SCRIPT_DIR = dirname(File::Spec->rel2abs(__FILE__));
-my $DATA_DIR   = File::Spec->catdir($SCRIPT_DIR, "data");
+my $DATA_DIR   = File::Spec->catdir($SCRIPT_DIR, "ayudante.data");
 my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 my $usuario    = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
 
@@ -59,36 +45,62 @@ sub ejecutar_modulo_lava {
 }
 
 if (!-e $CGP_FILE) {
-    Lava::Error("falta compilar, ejecute el script compilar_gpan.bat");
+    Lava::Error("falta compilar, ejecute el script publicar.bat");
     exit 0;
 }
 
-my $gpan = new Lava::Gpan();
-$gpan->set_string("txt_usuario", $usuario);
-my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
-exit 0 if !defined $btn || $btn eq "cancel";
+my %PANELES_FUTUROS = (
+    "btn_comparar"   => "fut_comparar",
+    "btn_cepedeitor" => "fut_cepedeitor",
+    "btn_onimus"     => "fut_onimus",
+    "btn_nailbox"    => "fut_nailbox",
+    "btn_gen_plan"   => "fut_alvarito",
+);
 
-if ($btn eq "btn_act_red") {
-    my $gp_red = new Lava::Gpan();
-    my $sub_btn = $gp_red->display_panel($CGP_FILE, "act_red_menu", "");
-    exit 0 if !defined $sub_btn || $sub_btn eq "cancel";
+my %DIRECTOS = (
+    "btn_subidor" => "subidor.lava",
+    "btn_vis"     => "visualizar_por_bloque.lava",
+    "btn_geol"    => "geologia_generico.lava",
+    "btn_inv"     => "generar_inventario.lava",
+    "btn_cfg"     => "configurador_rutas.lava",
+);
 
-    my %SUB_RED = (
-        "btn_topos"  => "topos_2027_r5.lava",
-        "btn_planes" => "actualizar_planes.lava",
-        "btn_csv"    => "importar_csv_generico.lava",
-    );
-    ejecutar_modulo_lava($SUB_RED{$sub_btn}) if exists $SUB_RED{$sub_btn};
-}
-elsif ($btn eq "btn_cfg") {
-    ejecutar_modulo_lava("configurador_rutas.lava");
-}
-else {
-    my %DIRECTOS = (
-        "btn_subidor" => "subidor.lava",
-        "btn_vis"     => "visualizar_por_bloque.lava",
-        "btn_geol"    => "geologia_generico.lava",
-        "btn_inv"     => "generar_inventario.lava",
-    );
-    ejecutar_modulo_lava($DIRECTOS{$btn}) if exists $DIRECTOS{$btn};
+while (1) {
+    my $gpan = new Lava::Gpan();
+    $gpan->set_string("txt_usuario", $usuario);
+    my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
+    last if !defined $btn || $btn eq "cancel";
+
+    if ($btn eq "btn_act_red") {
+        my $gp_red = new Lava::Gpan();
+        my $sub_btn = $gp_red->display_panel($CGP_FILE, "act_red_menu", "");
+        next if !defined $sub_btn || $sub_btn eq "cancel";
+
+        if ($sub_btn eq "btn_tarugos") {
+            $::CSV_PERFIL_AUTO = "TARUGOS";
+            ejecutar_modulo_lava("importar_csv_generico.lava");
+        }
+        elsif ($sub_btn eq "btn_qbarton") {
+            $::CSV_PERFIL_AUTO = "Q_BARTON";
+            ejecutar_modulo_lava("importar_csv_generico.lava");
+        }
+        else {
+            my %SUB_RED = (
+                "btn_topos"     => "topos_2027_r5.lava",
+                "btn_planes"    => "actualizar_planes.lava",
+                "btn_cavidades" => "actualizar_cavidades.lava",
+            );
+            ejecutar_modulo_lava($SUB_RED{$sub_btn}) if exists $SUB_RED{$sub_btn};
+        }
+        last;
+    }
+    elsif (exists $PANELES_FUTUROS{$btn}) {
+        my $gp_fut = new Lava::Gpan();
+        $gp_fut->display_panel($CGP_FILE, $PANELES_FUTUROS{$btn}, "");
+        next; # Volver al Menu Principal
+    }
+    elsif (exists $DIRECTOS{$btn}) {
+        ejecutar_modulo_lava($DIRECTOS{$btn});
+        last;
+    }
 }
