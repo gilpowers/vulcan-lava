@@ -147,7 +147,7 @@ panel fut_cepedeitor
 
         statictext st_desc
         {
-            value = "Recorredor interactivo de brechas: pasea automaticamente por todos los objetos (polilineas y solidos .00t) sin atributo Bloque (incl. Mina_Este), centrando la vista en cada objeto para asignar Bloque y Nombre_Amistoso con un par de clics.\n\nIncluira ademas herramientas de diseno: largo y pendiente de polilineas, unir lineas (megajoint) y limpiador de duplicados.";
+            value = "Recorredor interactivo de brechas: pasea automaticamente por objetos (polilineas y solidos .00t) sin atributo Bloque (incl. Mina_Este) y sugiere bloques por cercania XYZ, geometria, nombre de veta y similitud, agrupando instintivamente segun lo ya archivado.\n\nIncluira ademas herramientas de diseno: largo y pendiente de polilineas, unir lineas (megajoint) y limpiador de duplicados.";
             wrap = true;
             width = 480;
             height = 175;
@@ -175,7 +175,7 @@ panel fut_onimus
 
         statictext st_desc
         {
-            value = "Herramienta para que Geologia asocie a cada bloque su informacion geologica relevante: BD de Sondajes, BD de Canaletas y solidos .00t asociados (vetas, fallas, diques, filones), ademas de cavidades y comentarios.\n\nGuarda la curaduria en una BD CSV compartida (con usuario y fecha) para que Visualizar Bloque cargue exactamente lo validado por Geologia.";
+            value = "Herramienta para que Geologia asocie a cada bloque su informacion geologica relevante: sondajes, canaletas, vetas, fallas, diques y filones (incluyendo 08_ESTRUCTURAS_MAYORES).\n\nGuarda la curaduria en una BD CSV compartida (con usuario y fecha) para que Visualizar Bloque cargue exactamente lo validado por Geologia.";
             wrap = true;
             width = 480;
             height = 175;
@@ -203,7 +203,7 @@ panel fut_nailbox
 
         statictext st_desc
         {
-            value = "Herramienta para que Geomecanica revise y asocie a cada bloque su informacion relevante: mapeos Q_Barton, Tarugos, condiciones de estabilidad (RIESGO_GEO1/2, sobre-dilucion, contra-relleno), recomendaciones de fortificacion y zonas geomecanicas.\n\nGuarda la revision en CSV compartido (con usuario y fecha) para desplegarla automaticamente al visualizar el bloque.";
+            value = "Herramienta para que Geomecanica asocie cavidades al bloque, registre condiciones geomecanicas (Q_Barton, Tarugos, estabilidad), asigne fortificacion y evalue riesgos geomecanicos del proyecto (factibilidad, RIESGO_GEO1/2).\n\nGuarda la revision en CSV compartido (con usuario y fecha) para desplegarla automaticamente al visualizar el bloque.";
             wrap = true;
             width = 480;
             height = 175;
