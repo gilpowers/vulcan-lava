@@ -1,11 +1,12 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     3.2 (SuperSeba 2027 - v1.3.3)
+# Version:     3.3 (SuperSeba 2027 - v1.3.4)
 # Objetivo:    Importar Plan Oficial en 2 paneles GPAN (imp_plan_menu ->
 #              imp_plan_opts), 100% estable en Maptek Vulcan 11:
 #                1) Importar ejes (.arch_d renombrados a <PLAN>_<MODELO> con
-#                   selector manual si falla auto-deteccion)
-#                2) Importar solidos (.7z / .zip / carpeta Red -> Local)
+#                   formato FMT_4 de ancho fijo y selector manual si falla)
+#                2) Importar solidos (.7z / .zip / carpeta Red -> Local, solo
+#                   carpetas de modelos validos)
 #                3) Importar CWH (.csv o .xlsx hoja BD -> CSV automatico)
 #                4) Crear inventario y layer resumen unica (RESUMEN_<PLAN>:
 #                   replica 1:1 limites_minas v1.6 + limites_bloques v1.4)
@@ -22,6 +23,13 @@
 #                    v1.4 (paleta minas 1..10 + textos vectoriales por bloque).
 #                  * Nombres estandar: LP_BUDGET_2027, LP_FC_2027_03+9,
 #                    MP_TRIM_2027_01-enero.
+#   - [2026-12-27] v3.3: SuperSeba 2027 - v1.3.4:
+#                  * Filtro estricto de modelos validos (omite 00_TOTAL y otras
+#                    carpetas auxiliares en robocopy e inventario).
+#                  * Cabecera FMT_4 ancho fijo (40 chars) en .arch_d para evitar
+#                    sufijo CREATEDL en nombres de layers importadas.
+#                  * Normalizador de fechas START/FINISH (ISO, DD/MM/YYYY,
+#                    DD-MMM-YYYY, serial Excel) + respaldo automatico AÑO-MES.
 # ==============================================================================
 
 use strict;
@@ -57,6 +65,31 @@ my @MODELOS_STD = qw(
     Roble
     Tribuna
 );
+
+# Lista blanca estricta de carpetas de modelos validos (omite 00_TOTAL, backup, etc.)
+my %MODELOS_VALIDOS_KEY = map { $_ => 1 } qw(
+    alhuecore
+    fantasma
+    pataguas
+    maquiclavo
+    maqui
+    marisol
+    minaeste
+    peumo
+    pvsur
+    roble
+    tribuna
+);
+
+sub es_carpeta_modelo_valida {
+    my ($nombre) = @_;
+    return 0 if !defined($nombre) || $nombre eq "" || $nombre =~ /^\./;
+    my $k = lc($nombre);
+    $k =~ s/\.tri$//i;
+    $k =~ s/^(?:el|la|las|los)[\s_\-]+//;
+    $k =~ s/[\s_\-]+//g;
+    return exists($MODELOS_VALIDOS_KEY{$k}) ? 1 : 0;
+}
 
 if (!-e $CGP_FILE) {
     Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
@@ -285,6 +318,78 @@ sub parse_csv_sep {
     return @out;
 }
 
+my %MES_ABBR_FECHA = (
+    jan => 1, ene => 1, enero => 1, january => 1,
+    feb => 2, febrero => 2, february => 2,
+    mar => 3, marzo => 3, march => 3,
+    apr => 4, abr => 4, abril => 4, april => 4,
+    may => 5, mayo => 5,
+    jun => 6, junio => 6, june => 6,
+    jul => 7, julio => 7, july => 7,
+    aug => 8, ago => 8, agosto => 8, august => 8,
+    sep => 9, sept => 9, set => 9, septiembre => 9, setiembre => 9, september => 9,
+    oct => 10, octubre => 10, october => 10,
+    nov => 11, noviembre => 11, november => 11,
+    dec => 12, dic => 12, diciembre => 12, december => 12,
+);
+
+sub excel_serial_a_iso {
+    my ($serial) = @_;
+    my $dias = int($serial);
+    return "" if $dias < 25569 || $dias > 73050; # 1970-01-01 .. 2099-12-31
+    my $epoch = ($dias - 25569) * 86400;
+    my @t = gmtime($epoch);
+    return sprintf("%04d-%02d-%02d", $t[5] + 1900, $t[4] + 1, $t[3]);
+}
+
+sub fecha_iso_valida {
+    my ($y, $m, $d) = @_;
+    $y += 0; $m += 0; $d += 0;
+    return "" unless $y >= 1970 && $y <= 2099 && $m >= 1 && $m <= 12 && $d >= 1 && $d <= 31;
+    return sprintf("%04d-%02d-%02d", $y, $m, $d);
+}
+
+sub normalizar_fecha_iso {
+    my ($raw) = @_;
+    return "" unless defined $raw;
+    my $s = $raw;
+    $s =~ s/^\s+|\s+$//g;
+    return "" if $s eq "" || $s =~ /^(?:#N\/A|#NULL!|#VALUE!|-|null|none|s\/f)$/i;
+
+    # 1) YYYY-MM-DD o YYYY/MM/DD (con o sin hora)
+    if ($s =~ /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T\s].*)?$/) {
+        return fecha_iso_valida($1, $2, $3);
+    }
+    # 2) DD/MM/YYYY o MM/DD/YYYY (Chile por defecto DD/MM; si 2do campo > 12, es MM/DD)
+    if ($s =~ /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?:[T\s].*)?$/) {
+        my ($p1, $p2, $y) = ($1 + 0, $2 + 0, $3 + 0);
+        return ($p2 > 12 && $p1 <= 12)
+            ? fecha_iso_valida($y, $p1, $p2)
+            : fecha_iso_valida($y, $p2, $p1);
+    }
+    # 3) DD/MM/YY o MM/DD/YY (con o sin hora)
+    if ($s =~ /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})(?:[T\s].*)?$/) {
+        my ($p1, $p2, $y2) = ($1 + 0, $2 + 0, $3 + 0);
+        my $y = ($y2 >= 70) ? (1900 + $y2) : (2000 + $y2);
+        return ($p2 > 12 && $p1 <= 12)
+            ? fecha_iso_valida($y, $p1, $p2)
+            : fecha_iso_valida($y, $p2, $p1);
+    }
+    # 4) DD-MMM-YYYY / DD-MMM-YY (ej. 16-Dec-2026 o 16-dic-26)
+    if ($s =~ /^(\d{1,2})[-\/\s]([A-Za-z]{3,10})[-\/\s](\d{2,4})(?:\s.*)?$/) {
+        my ($d, $mt, $y) = ($1, lc($2), $3 + 0);
+        $y = ($y >= 70 ? 1900 + $y : 2000 + $y) if $y < 100;
+        my $m = $MES_ABBR_FECHA{$mt};
+        return fecha_iso_valida($y, $m, $d) if defined $m;
+    }
+    # 5) Serial numerico de Excel (entero o decimal, coma o punto)
+    (my $num = $s) =~ s/,/./g;
+    if ($num =~ /^\d+(?:\.\d+)?$/) {
+        return excel_serial_a_iso($num + 0);
+    }
+    return "";
+}
+
 # ==============================================================================
 # DESCOMPRESION (.7z / .zip) Y CONVERSION CWH (.xlsx HOJA BD -> .csv)
 # ==============================================================================
@@ -380,17 +485,49 @@ sub sincronizar_solidos_plan {
             return extraer_si_cambio($arc, $sol_local);
         }
 
-        # Caso 3: carpeta descomprimida -> robocopy multihilo (solo nuevos/modificados)
-        if (lc(File::Spec->canonpath($sol_red)) eq lc(File::Spec->canonpath($sol_local))) {
+        # Caso 3: carpeta descomprimida -> robocopy SOLO en carpetas de modelos validos
+        my $root_red = resolver_raiz_modelos($sol_red);
+        if (lc(File::Spec->canonpath($root_red)) eq lc(File::Spec->canonpath($sol_local))) {
             return (1, "Solidos ya ubicados en carpeta local: $sol_local");
         }
-        log_paso("Sincronizando carpeta solidos con robocopy: $sol_red -> $sol_local");
-        my $rc_raw = system("robocopy", $sol_red, $sol_local, "*.00t", "/S", "/XO", "/R:1", "/W:1", "/NP", "/NFL", "/NDL", "/NJH", "/NJS");
-        my $rc = ($rc_raw >> 8);
-        if ($rc < 8) {
-            return (1, "Sincronizado via robocopy -> $sol_local (codigo $rc)");
+        opendir(my $dh_r, $root_red) or return (0, "No se pudo abrir $root_red");
+        my @sub_red = sort grep { $_ !~ /^\./ && -d File::Spec->catdir($root_red, $_) } readdir($dh_r);
+        closedir($dh_r);
+
+        my (@validas_red, @omitidas_red);
+        foreach my $sub (@sub_red) {
+            if (es_carpeta_modelo_valida($sub)) {
+                push @validas_red, $sub;
+            } else {
+                push @omitidas_red, $sub;
+                log_paso("Omitida carpeta no-modelo en red: $sub");
+            }
         }
-        return (0, "robocopy fallo con codigo $rc");
+
+        if (!@validas_red) {
+            return (0, "No se encontraron carpetas de modelos validos en $root_red");
+        }
+
+        my ($ok_cnt, $err_cnt) = (0, 0);
+        foreach my $mod_sub (@validas_red) {
+            my $src_m = File::Spec->catdir($root_red, $mod_sub);
+            my $dst_m = File::Spec->catdir($sol_local, $mod_sub);
+            mkpath($dst_m) unless -d $dst_m;
+            log_paso("Sincronizando solidos modelo valido ($mod_sub): $src_m -> $dst_m");
+            my $rc_raw = system("robocopy", $src_m, $dst_m, "*.00t", "/S", "/XO", "/R:1", "/W:1", "/NP", "/NFL", "/NDL", "/NJH", "/NJS");
+            my $rc = ($rc_raw >> 8);
+            if ($rc < 8) {
+                $ok_cnt++;
+            } else {
+                $err_cnt++;
+                log_paso("robocopy fallo en $mod_sub (codigo $rc)");
+            }
+        }
+        my $msg_omit = @omitidas_red ? " | Omitidas: " . join(", ", @omitidas_red) : "";
+        if ($ok_cnt > 0 && $err_cnt == 0) {
+            return (1, "Sincronizados $ok_cnt modelo(s) valido(s) via robocopy -> $sol_local$msg_omit");
+        }
+        return ($ok_cnt > 0 ? 1 : 0, "robocopy: $ok_cnt ok, $err_cnt error(es)$msg_omit");
     }
 
     return (0, "Origen de solidos no soportado: $sol_red");
@@ -586,11 +723,26 @@ sub copiar_archd_con_nombre_layer {
     open(my $in,  "<:raw", $src_file) or return 0;
     open(my $out, ">:raw", $dst_file) or do { close($in); return 0; };
     my $ln_num = 0;
+    my $lay_40 = sprintf("%-40s", substr($nuevo_layer // "", 0, 40));
     while (my $ln = <$in>) {
         $ln_num++;
-        if ($ln_num <= 40 && $ln =~ /^((?:LAYHED|LAYER):\s*)\S+(.*)$/i) {
-            $ln = "$1$nuevo_layer$2";
-            $ln .= "\n" unless $ln =~ /\n$/;
+        if ($ln_num <= 40 && $ln =~ /^(Layer:|LAYHED:)(\s*)/i) {
+            my $kw  = $1;
+            my $eol = "";
+            if ($ln =~ /(\r?\n)$/) {
+                $eol = $1;
+                $ln  = substr($ln, 0, length($ln) - length($eol));
+            }
+            my $pref = sprintf("%-8s", $kw);
+            if (length($ln) >= 48) {
+                # Formato FMT_4 ancho fijo: col 0..7 keyword, col 8..47 layer (40), col 48+ metadatos
+                my $resto = substr($ln, 48);
+                $ln = $pref . $lay_40 . $resto . $eol;
+            } elsif ($ln =~ /^(?:Layer:|LAYHED:)\s*\S+(.*)$/i) {
+                $ln = $pref . $lay_40 . $1 . $eol;
+            } else {
+                $ln = $pref . $lay_40 . $eol;
+            }
         }
         print $out $ln;
     }
@@ -963,14 +1115,23 @@ if ($DO_INV) {
     my $SOL_ROOT = resolver_raiz_modelos($SOL_LOCAL);
     log_paso("Paso 4 (Inventario): raiz de solidos local = $SOL_ROOT");
 
-    my @modelos_00t;
+    my (@modelos_00t, @omitidas_inv);
     if (-d $SOL_ROOT) {
         opendir(my $dh_root, $SOL_ROOT);
-        @modelos_00t = sort grep {
+        my @subs_root = sort grep {
             $_ !~ /^\./ && -d File::Spec->catdir($SOL_ROOT, $_)
         } readdir($dh_root);
         closedir($dh_root);
+        foreach my $sub (@subs_root) {
+            if (es_carpeta_modelo_valida($sub)) {
+                push @modelos_00t, $sub;
+            } else {
+                push @omitidas_inv, $sub;
+                log_paso("Omitida carpeta no-modelo en inventario: $sub");
+            }
+        }
     }
+    log_paso("Modelos validos para inventario (" . scalar(@modelos_00t) . "): " . join(", ", @modelos_00t));
 
     my %resumen;
     my @filas_solidos;
@@ -1212,6 +1373,7 @@ if ($DO_INV) {
         my $iMes  = $ix{"MES"}           // 59;
         my $iMesF = $ix{"MES_FILTRO"}    // 61;
 
+        my ($cwh_st_ok, $cwh_st_raw) = (0, "");
         while (my $ln = <$fh_cwh>) {
             next if $ln =~ /^\s*$/;
             my @f = parse_csv_sep($ln, $sep);
@@ -1220,11 +1382,15 @@ if ($DO_INV) {
             $b = "(SIN_BLOQUE)" if $b eq "" || $b eq "#NULL!";
             my $k = "$m|$b";
 
-            my $actT = uc($f[$iActT] // ""); $actT =~ s/^\s+|\s+$//g;
-            my $tipo = uc($f[$iTipo] // ""); $tipo =~ s/^\s+|\s+$//g;
-            my $veta = uc($f[$iAbr]  // ""); $veta =~ s/^\s+|\s+$//g;
-            my $st   = $f[$iSt] // ""; $st =~ s/^\s+|\s+$//g;
-            my $fn   = $f[$iFn] // ""; $fn =~ s/^\s+|\s+$//g;
+            my $actT   = uc($f[$iActT] // ""); $actT =~ s/^\s+|\s+$//g;
+            my $tipo   = uc($f[$iTipo] // ""); $tipo =~ s/^\s+|\s+$//g;
+            my $veta   = uc($f[$iAbr]  // ""); $veta =~ s/^\s+|\s+$//g;
+            my $st_raw = $f[$iSt] // ""; $st_raw =~ s/^\s+|\s+$//g;
+            my $fn_raw = $f[$iFn] // ""; $fn_raw =~ s/^\s+|\s+$//g;
+            $cwh_st_raw = $st_raw if $cwh_st_raw eq "" && $st_raw ne "";
+            my $st     = normalizar_fecha_iso($st_raw);
+            my $fn     = normalizar_fecha_iso($fn_raw);
+            $cwh_st_ok++ if $st ne "";
             (my $met_s = $f[$iMet] // "0") =~ s/,//g;
             (my $ton_s = $f[$iTon] // "0") =~ s/,//g;
             (my $au_s  = $f[$iAu]  // "0") =~ s/,//g;
@@ -1236,11 +1402,13 @@ if ($DO_INV) {
             my $mesN = $f[$iMes]  // ""; $mesN =~ s/^\s+|\s+$//g;
             my $mesF = $f[$iMesF] // ""; $mesF =~ s/^\s+|\s+$//g;
             my $mesP = ($mesN =~ /^\d+$/) ? sprintf("%02d", $mesN) : "00";
+            my $ym_row = ($anio =~ /^\d{4}$/ && $mesP ne "00") ? "$anio-$mesP" : "";
 
             my $bi = ($cwh_blk{$k} ||= {
                 vetas_ton => {}, vetas_cnt => {},
                 m_des => 0, m_prep => 0, t_dr => 0, t_be => 0, oz_au => 0,
                 f_met_ini => "", f_met_fin => "", f_sol_ini => "", f_sol_fin => "",
+                ym_met_ini => "", ym_met_fin => "", ym_sol_ini => "", ym_sol_fin => "",
             });
             if ($veta ne "") {
                 $bi->{vetas_ton}{$veta} += $ton;
@@ -1250,14 +1418,22 @@ if ($DO_INV) {
             my ($mDes, $mPrep, $tDr, $tBe) = (0, 0, 0, 0);
             if ($met > 0) {
                 if ($PREP_TYPES{$actT}) { $mPrep = $met; } else { $mDes = $met; }
-                if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_ini} eq "" || $st lt $bi->{f_met_ini})) { $bi->{f_met_ini} = $st; }
-                if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_met_fin} eq "" || $fn gt $bi->{f_met_fin})) { $bi->{f_met_fin} = $fn; }
+                if ($st ne "" && ($bi->{f_met_ini} eq "" || $st lt $bi->{f_met_ini})) { $bi->{f_met_ini} = $st; }
+                if ($fn ne "" && ($bi->{f_met_fin} eq "" || $fn gt $bi->{f_met_fin})) { $bi->{f_met_fin} = $fn; }
+                if ($ym_row ne "") {
+                    $bi->{ym_met_ini} = $ym_row if $bi->{ym_met_ini} eq "" || $ym_row lt $bi->{ym_met_ini};
+                    $bi->{ym_met_fin} = $ym_row if $bi->{ym_met_fin} eq "" || $ym_row gt $bi->{ym_met_fin};
+                }
             }
             if ($tipo eq "DR" || $actT eq "DRIFT_TON") { $tDr = $ton; }
             if ($tipo eq "BE" || $tipo eq "B" || $actT eq "BENCH_TON") { $tBe = $ton; }
             if ($tDr > 0 || $tBe > 0) {
-                if ($st =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_ini} eq "" || $st lt $bi->{f_sol_ini})) { $bi->{f_sol_ini} = $st; }
-                if ($fn =~ /^\d{4}-\d{2}-\d{2}$/ && ($bi->{f_sol_fin} eq "" || $fn gt $bi->{f_sol_fin})) { $bi->{f_sol_fin} = $fn; }
+                if ($st ne "" && ($bi->{f_sol_ini} eq "" || $st lt $bi->{f_sol_ini})) { $bi->{f_sol_ini} = $st; }
+                if ($fn ne "" && ($bi->{f_sol_fin} eq "" || $fn gt $bi->{f_sol_fin})) { $bi->{f_sol_fin} = $fn; }
+                if ($ym_row ne "") {
+                    $bi->{ym_sol_ini} = $ym_row if $bi->{ym_sol_ini} eq "" || $ym_row lt $bi->{ym_sol_ini};
+                    $bi->{ym_sol_fin} = $ym_row if $bi->{ym_sol_fin} eq "" || $ym_row gt $bi->{ym_sol_fin};
+                }
             }
 
             $bi->{m_des} += $mDes; $bi->{m_prep} += $mPrep;
@@ -1274,6 +1450,7 @@ if ($DO_INV) {
             }
         }
         close($fh_cwh);
+        log_paso("CWH fechas START normalizadas: $cwh_st_ok (muestra raw='$cwh_st_raw')");
     }
 
     # Escritura de inventario_bloques.csv, inventario_mensual_bloques.csv y reportes livianos
@@ -1395,11 +1572,15 @@ if ($DO_INV) {
                 }
             }
 
+            my $fm_ini = $bi ? ($bi->{f_met_ini} || $bi->{ym_met_ini} || "") : "";
+            my $fm_fin = $bi ? ($bi->{f_met_fin} || $bi->{ym_met_fin} || "") : "";
+            my $fs_ini = $bi ? ($bi->{f_sol_ini} || $bi->{ym_sol_ini} || "") : "";
+            my $fs_fin = $bi ? ($bi->{f_sol_fin} || $bi->{ym_sol_fin} || "") : "";
+
             print $out_blk join(";",
                 $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "",
                 $nombre_am, $veta_p, $n_inf, $n_sup,
-                ($bi ? $bi->{f_met_ini} : ""), ($bi ? $bi->{f_met_fin} : ""),
-                ($bi ? $bi->{f_sol_ini} : ""), ($bi ? $bi->{f_sol_fin} : ""),
+                $fm_ini, $fm_fin, $fs_ini, $fs_fin,
                 sprintf("%.2f", $bi ? $bi->{m_des}  : 0),
                 sprintf("%.2f", $bi ? $bi->{m_prep} : 0),
                 sprintf("%.2f", $t_dr), sprintf("%.2f", $t_be), sprintf("%.2f", $oz_au),
@@ -1442,10 +1623,11 @@ if ($DO_INV) {
         close($fh_act);
     }
 
-    log_paso("Paso 4 completado: solidos=$total_00t, lineas=$total_objetos, reportes=$rep_creados");
+    my $omit_txt = @omitidas_inv ? " | Carpetas omitidas: " . join(", ", @omitidas_inv) : "";
+    log_paso("Paso 4 completado: solidos=$total_00t, lineas=$total_objetos, reportes=$rep_creados$omit_txt");
     push @resumen_final, "Inventario: $total_00t solidos (BE: $total_be, sin bloque: $sin_blk_sol) | " .
                          "$total_objetos lineas (" . scalar(@layers_para_inv) . " layers) | " .
-                         "$rep_creados reportes | Cavidades cruzadas: " . scalar(@cavidades);
+                         "$rep_creados reportes | Cavidades cruzadas: " . scalar(@cavidades) . $omit_txt;
 }
 
 # ==============================================================================

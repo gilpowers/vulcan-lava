@@ -1,4 +1,4 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v1.3.3`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v1.3.4`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
@@ -24,7 +24,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
 - **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
 - **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, copia `calendario_eventos.csv`, elimina obsoletos `limites_*.lava`, compila `ayudante_paneles.gpan` (`v1.21`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`).
-- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`.
+- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`.
 
 ---
 
@@ -58,7 +58,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Validar `v1.3.3` en Maptek Vulcan 11:** actualizar con `actualizar_superseba.bat`, probar `Efeméride del día`, `Bienvenida` (árbol local con nombres estándar `LP_BUDGET_2027` / `LP_FC_2027_03+9` / `MP_TRIM_2027_01-enero` + auto-detección `01.Plan_Entregables`), `Importar Plan` (renombrado estándar `.arch_d`, `.7z`/`.zip`, `.xlsx` hoja `BD`, inventario y layer única `RESUMEN_<PLAN>`), `Visualizar Bloque` (multi-plan `vis_plan`, `Limpiar pantalla` y velocidad optimizada) y `Actualizar Cavidades` (solo modelos válidos sin subcarpetas, backup desmarcado).
+1. **Validar `v1.3.4` en Maptek Vulcan 11:** actualizar con `actualizar_superseba.bat`, probar `Importar Plan` (filtro estricto que omite `00_TOTAL` y carpetas auxiliares, layers limpias `<PLAN>_<MODELO>` con cabecera `FMT_4` de 40 chars sin `CREATEDL`, y `Fechas Metros`/`Fechas Solidos` normalizadas con respaldo `AÑO-MES`), `Visualizar Bloque` (multi-plan `vis_plan`, `Limpiar pantalla` y velocidad optimizada), `Actualizar Cavidades` y `Efeméride del día`.
 2. **`Comparar Planes` (`fut_comparar`):** comparador mensual tabular (deltas de metros, ton, Oz Au, Ley g/t, bloques nuevos/postergados/adelantados) + superposición 3D en Vulcan entre `BUDGET`, `FORECAST` y `TRIMESTRAL`.
 3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de objetos `(SIN_BLOQUE)` (incl. `Mina_Este`) con **sugerencia inteligente de bloques** por cercanía XYZ, geometría, nombre de vetas y agrupación instintiva según lo archivado + herramientas de diseño (`megajoint`, largos/pendientes, `limpiador.py`).
 4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido asociando **sondajes, canaletas, vetas, fallas, diques y filones** (incluyendo `08_ESTRUCTURAS_MAYORES`) e integración con `Visualizar Bloque`.

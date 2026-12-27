@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     1.21 (SuperSeba 2027 - v1.3.3)
+// Version:     1.22 (SuperSeba 2027 - v1.3.4)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat o publicar.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -16,6 +16,10 @@
 //                  * Panel vis_plan (elegir plan en Visualizar Bloque) +
 //                    checkbox chk_limpiar en vis_bloque.
 //                  * Unificada opcion chk_crear_inv_res en imp_plan_opts.
+//   - [2026-12-27] v1.22: SuperSeba 2027 - v1.3.4:
+//                  * Titulo "SuperSeba 2027 - v1.3.4".
+//                  * Alcances actualizados en fut_cepedeitor, fut_onimus y
+//                    fut_nailbox.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -23,7 +27,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v1.3.3";
+    title = "SuperSeba 2027 - v1.3.4";
     borders = 8;
     resizable = true;
 

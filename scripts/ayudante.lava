@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     4.0 (SuperSeba 2027 - v1.3.3)
+# Version:     4.1 (SuperSeba 2027 - v1.3.4)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
 #              vulcan-lava. Muestra efemeride del dia desde
 #              ayudante.data/calendario_eventos.csv y ejecuta modulos GPAN.
@@ -15,6 +15,9 @@
 #                  * Efemeride del dia (calendario_eventos.csv: fechas exactas
 #                    DD/MM/YYYY y recurrentes anuales DD/MM).
 #                  * Llamadas directas Lava::Gpan->new() para Vulcan 11.
+#   - [2026-12-27] v4.1: SuperSeba 2027 - v1.3.4:
+#                  * Lote Importar Plan (filtro modelos validos, FMT_4 40 chars
+#                    y normalizador de fechas START/FINISH + respaldo AÑO-MES).
 # ==============================================================================
 
 use strict;
