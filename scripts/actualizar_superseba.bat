@@ -55,30 +55,29 @@ mkdir "%WORK_DIR%" >nul 2>&1
 REM ----------------------------------------------------------------------------
 REM [1/4] Obtener ZIP (desde disco o desde GitHub publico con PowerShell)
 REM ----------------------------------------------------------------------------
-if defined LOCAL_ZIP (
-    echo [1/4] Usando ZIP local...
-    copy /y "%LOCAL_ZIP%" "%ZIP_FILE%" >nul
-    if errorlevel 1 (
-        echo [ERROR] No se pudo copiar el ZIP local.
-        goto :cleanup_fail
-    )
-) else (
-    echo [1/4] Descargando %OWNER%/%REPO% ^(ref: %REF%^) desde GitHub...
-    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-        "$ErrorActionPreference = 'Stop';" ^
-        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12;" ^
-        "[System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials;" ^
-        "$url = \"https://api.github.com/repos/$($env:OWNER)/$($env:REPO)/zipball/$($env:REF)\";" ^
-        "$headers = @{ 'User-Agent' = 'SuperSeba-Updater'; Accept = 'application/vnd.github+json' };" ^
-        "Invoke-WebRequest -Uri $url -Headers $headers -OutFile $env:ZIP_FILE -UseBasicParsing;"
-    if errorlevel 1 (
-        echo.
-        echo [ERROR] Fallo la descarga desde GitHub.
-        echo         Si el firewall bloquea PowerShell, descargue el ZIP desde GitHub en el navegador
-        echo         ^(Code ^> Download ZIP^) y arrastrelo sobre actualizar_superseba.bat.
-        goto :cleanup_fail
-    )
+if defined LOCAL_ZIP goto :step1_local
+
+echo [1/4] Descargando %OWNER%/%REPO% ^(ref: %REF%^) desde GitHub...
+set "ZIP_URL=https://api.github.com/repos/%OWNER%/%REPO%/zipball/%REF%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; [System.Net.WebRequest]::DefaultWebProxy.Credentials=[System.Net.CredentialCache]::DefaultNetworkCredentials; Invoke-WebRequest -Uri $env:ZIP_URL -Headers @{'User-Agent'='SuperSeba-Updater';'Accept'='application/vnd.github+json'} -OutFile $env:ZIP_FILE -UseBasicParsing"
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Fallo la descarga desde GitHub.
+    echo         Si el firewall bloquea PowerShell, descargue el ZIP desde GitHub en el navegador
+    echo         ^(Code ^> Download ZIP^) y arrastrelo sobre actualizar_superseba.bat.
+    goto :cleanup_fail
 )
+goto :step1_extract
+
+:step1_local
+echo [1/4] Usando ZIP local...
+copy /y "%LOCAL_ZIP%" "%ZIP_FILE%" >nul
+if errorlevel 1 (
+    echo [ERROR] No se pudo copiar el ZIP local.
+    goto :cleanup_fail
+)
+
+:step1_extract
 
 echo       Extrayendo paquete...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
