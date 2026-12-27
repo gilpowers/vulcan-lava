@@ -1,20 +1,20 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba`** (`v1.3`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v1.3.3`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
 ---
 
-## 1. Filosofía Operativa y Bloques de `SuperSeba`
-`SuperSeba` (`scripts/ayudante.lava`) opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`), botones sin números y una regla estricta sobre la red:
+## 1. Filosofía Operativa y Bloques de `SuperSeba 2027`
+`SuperSeba 2027` (`scripts/ayudante.lava` `v4.0`) muestra arriba la **Efeméride del día** (`ayudante.data/calendario_eventos.csv`, incluido en distribución), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`), botones sin números y una regla estricta sobre la red:
 
 1. **Bloque `Configurar`:**
-   - **`Configurador de Rutas (Multi-Plan)`** (`configurador_rutas.lava` `v3.2`): incluye botón **`Bienvenida`** (`cfg_bienvenida`) que crea automáticamente el árbol local completo desde una carpeta base (`geo\01_BD_CANALETAS`, `geo\02_BD_SONDAJES`, `geo\08_ESTRUCTURAS_MAYORES`, `cavidades\`, `planes\<BUDGET|FORECAST|TRIMESTRAL>\`) y auto-detecta rutas en red desde carpetas base (`01.Plan_Entregables`). Separa Rutas Globales (incluyendo `ESTRUCTURAS_RED/LOCAL` y `CAVIDADES_AVANCES_RED`) de los 3 slots fijos (`BUDGET`, `FORECAST`, `TRIMESTRAL`), con soporte `.7z`/`.zip` en sólidos red y `.xlsx`/`.csv` en CWH.
-   - **`Importar Plan (Generar Inventario)`** (`generar_inventario.lava` `v3.0`): flujo en **2 paneles GPAN** (`imp_plan_menu` elegir plan → `imp_plan_opts` checkboxes independientes: *Importar ejes `.arch_d`*, *Importar sólidos `.7z/.zip/carpeta` Red→Local*, *Importar CWH `.csv/.xlsx` hoja `BD`*, *Crear inventario* y **`Crear layer resumen del plan`** `RESUMEN_<PLAN>`). Sin `Lava::Show()` ni barras de progreso (aviso de proceso largo + `importar_plan.log`).
+   - **`Configurador de Rutas (Multi-Plan)`** (`configurador_rutas.lava` `v3.3`): botón **`Bienvenida`** (`cfg_bienvenida`) que crea automáticamente el árbol local completo desde una carpeta base (`geo\01_BD_CANALETAS`, `geo\02_BD_SONDAJES`, `geo\08_ESTRUCTURAS_MAYORES`, `cavidades\`, `planes\<LP_BUDGET_2027|LP_FC_2027_03+9|MP_TRIM_2027_01-enero>\`) y auto-detecta rutas en red desde `01.Plan_Entregables`. Soporte `.7z`/`.zip` en sólidos red y `.xlsx`/`.csv` en CWH.
+   - **`Importar Plan (Generar Inventario)`** (`generar_inventario.lava` `v3.2`): flujo en **2 paneles GPAN** (`imp_plan_menu` → `imp_plan_opts`): *Importar ejes `.arch_d`* (renombrado estándar `<PLAN>_<MODELO>` + asignación manual si no se detecta), *Importar sólidos* (`.7z/.zip/carpeta` Red→Local con caché `.solidos_sync.meta`), *Importar CWH* (`.csv/.xlsx` hoja `BD`), y opción unificada **`Crear inventario y layer resumen del plan`** (`RESUMEN_<PLAN>`, réplica 1:1 de `limites_minas` + `limites_bloques` con textos por bloque). Sin `Lava::Show()` ni barras de progreso.
 2. **Bloque `Visualizar` (Solo local — NUNCA modifica la red):**
-   - **`Actualizar desde la Red`** (`act_red_menu`): Topografías DWG (`topos_2027_r5.lava`), **Plan en Curso - Trimestral** (`actualizar_planes.lava` `v1.4`), **Cavidades `.00t`** (`actualizar_cavidades.lava` `v1.2`: filtra estrictamente carpetas de modelos válidos sin subcarpetas, checkboxes separados para descarga vs inventario incremental, sin barras de progreso), y 2 botones directos para **Puntos CSV: Tarugos** y **Q_Barton** (`importar_csv_generico.lava`).
+   - **`Actualizar desde la Red`** (`act_red_menu`): Topografías DWG (`topos_2027_r5.lava`), **Plan en Curso - Trimestral** (`actualizar_planes.lava` `v1.4`), **Cavidades `.00t`** (`actualizar_cavidades.lava` `v1.3`: solo carpetas de modelos válidos sin subcarpetas, backup desmarcado por defecto), y 2 botones directos para **Puntos CSV: Tarugos** y **Q_Barton** (`importar_csv_generico.lava`).
    - **`Geologia (Canaletas y Sondajes)`** (`geologia_generico.lava` `v1.5`, validado OK).
-   - **`Visualizar Bloque (Inventario)`** (`visualizar_por_bloque.lava` `v2.16`): 100% local por defecto, selector por `Nombre_Amistoso`, auto-carga de layer del modelo desde DGD, carga en lote de topos sin diálogos, informe mensual en consola (`mmm-yy`, *Desarrollo → Preparación → Bench*, `Oz Au Tot`, **Ley Au g/t** y **Oz Au / metro**), **cortes automáticos `VIEW_SEC_CREATE`** (`Planta Z` y `Longitudinal 2 puntos`), **Geología `±50 m`** (`GEOL_DRILL_LOAD` `restrict=1`), cavidades desmarcadas por defecto y **búsqueda on-demand de cavidades abiertas/avances** (`CAVIDADES_AVANCES_RED` → `%TEMP%\SuperSeba_Avances\`, filtrando `<Año>/<Mes>/*.00t` por Veta + Nivel `±15 m`).
-   - *Futuro:* **`Comparar Planes (Budget / Forecast / Trimestral)`** (panel `fut_comparar`).
+   - **`Visualizar Bloque (Inventario)`** (`visualizar_por_bloque.lava` `v3.0`): flujo **Multi-Plan en 3 pasos** (`vis_plan` → `vis_modelo` → `vis_bloque`), checkbox **`Limpiar pantalla antes de cargar`** (`FILES_DESIGN_DESEL` + `FILES_UNDER_REMALL`), carga ultrarrápida (sin escaneo global `*` con atributos ni loop de 39 topos), informe mensual en consola (`mmm-yy`, `Oz Au Tot`, Ley g/t, Oz/m), cortes `VIEW_SEC_CREATE`, Geología `±50 m` y avances on-demand.
+   - *Futuro:* **`Comparar Planes (Budget / Forecast / Trimestral)`** (`fut_comparar`).
 3. **Bloque `Crear` (Escribe en la red / BD compartida — SIEMPRE con LOG):**
    - **`Modificar un Diseno`** (`subidor.lava` `v2.5`, validado OK): archiva `.arch_d` vía `FILES_DESIGN_ARCHIVE` (`ignore`), diff `POLHED`, respaldo en `backup/` y registro en `log_cambios.csv`.
    - *Futuro:* **`Cepedeitor (Auditar Bloques)`** (`fut_cepedeitor`), **`Onimus Prime (Asociacion Geologica)`** (`fut_onimus`), **`NailBox (Revision Geomecanica)`** (`fut_nailbox`), **`Alvarito (Generar Plan)`** (`fut_alvarito`).
@@ -22,17 +22,18 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
-- **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12). Todos los scripts `.lava`, `.gpan` y compilaciones `.cgp` deben validarse y compilarse con `pc.exe` de **Vulcan 11**.
-- **En Antigravity Web (nube):** editar y versionar libremente todos los `.lava`, `.gpan`, `.bat` y `.md` (repositorio público `gilpowers/vulcan-lava`, sin rutas corporativas ni fallbacks a `red_simulada`).
-- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, compila `ayudante_paneles.gpan` (`v1.20`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`; también acepta arrastrar un `.zip`). Para empaquetado offline usar **`scripts\publicar.bat`**.
-- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`.
+- **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, copia `calendario_eventos.csv`, elimina obsoletos `limites_*.lava`, compila `ayudante_paneles.gpan` (`v1.21`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`).
+- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`.
 
 ---
 
 ## 3. Hallazgos Técnicos y Convenciones Verificadas
 - **Documentación oficial en GitHub:** `documentacion/File_html/File/` (`Lava/`, `Macro/`, `Python/`) y `documentacion/View_html/View/CreateSection.htm`.
 - **Archivos estándar Vulcan recomendados para compartir entre proyectos:** `<proj>.scd` (paleta/leyendas), templates de atributos (`LP`), `*.sdf.spec` (vistas/cortes), `<proj>.pcd` (símbolos/primitivas) y specs de importación (`*.spec`/`*.icf`).
-- **Regla crítica Vulcan 11 (`Lava::Show`):** **NUNCA usar `Lava::Show()` con el símbolo `%`** (Vulcan 11 lo interpreta internamente como cadena `printf` de C y cierra Envisage en seco sin error). Priorizar estabilidad sin barras de progreso visibles: mostrar aviso previo en panel + log silencioso en disco con autoflush.
+- **Reglas críticas Maptek Vulcan 11:**
+  - **NUNCA usar `Lava::Show()` con `%`** (Vulcan 11 lo interpreta como `printf` de C y cierra Envisage en seco).
+  - **NUNCA usar `new Triangulation` ni `Triangulation->new` con `use Macro;`** (`Macro` exporta `Macro::Triangulation($)`): usar siempre **`"Triangulation"->new($ruta)`** y `Class->new(...)` directo.
 - **GPAN en Vulcan 11 (versión oficial laboral) / 12:**
   - Usar siempre **paneles planos** (evitar `notebook`/`tab`, cuyos controles retornan vacío en `get_string`).
   - Botones apilados en bloque requieren `inplace_buttons = true;`.

@@ -1,25 +1,21 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     1.20
-// Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba (ayudante.lava).
+// Version:     1.21 (SuperSeba 2027 - v1.3.3)
+// Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat o publicar.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
 // Changelog:
 //   - [2026-12-26] v1.0-v1.14: Paneles base, menus directos, geologia, subidor,
 //                  configurador plano, cortes automaticos y filtros geologicos.
-//   - [2026-12-27] v1.15-v1.19: Multi-plan, SuperSeba, bloques Configurar ->
-//                  Visualizar -> Crear, 5 paneles fut_* con statictext, Tarugos/
-//                  Q_Barton directos, CAVIDADES_AVANCES_RED y chk_avances.
-//   - [2026-12-27] v1.20: Lote v1.3 (Vulcan 11):
-//                  * Paneles fut_* 1.5x mas altos (height = 175).
-//                  * Nuevo boton y panel cfg_bienvenida (arbol local automatico
-//                    geo/cavidades/planes + auto-deteccion rutas de red).
-//                  * ESTRUCTURAS_RED / ESTRUCTURAS_LOCAL (08_ESTRUCTURAS_MAYORES).
-//                  * Auto-deteccion desde ruta base en cfg_plan_*, soporte .7z/.zip
-//                    en solidos red y .xlsx/.csv en CWH.
-//                  * Importar Plan en 2 pasos: imp_plan_menu (elegir plan) +
-//                    imp_plan_opts (checkboxes ejes, solidos, CWH, inventario y
-//                    "Crear layer resumen del plan" + aviso proceso largo).
+//   - [2026-12-27] v1.15-v1.20: Multi-plan, SuperSeba, bloques Configurar ->
+//                  Visualizar -> Crear, 5 paneles fut_* 1.5x mas altos,
+//                  cfg_bienvenida, ESTRUCTURAS_RED/LOCAL, imp_plan 2 pasos.
+//   - [2026-12-27] v1.21: SuperSeba 2027 - v1.3.3 (estabilidad + velocidad):
+//                  * Titulo "SuperSeba 2027 - v1.3.3" + Efemeride del dia en
+//                    ayudante_menu (calendario_eventos.csv).
+//                  * Panel vis_plan (elegir plan en Visualizar Bloque) +
+//                    checkbox chk_limpiar en vis_bloque.
+//                  * Unificada opcion chk_crear_inv_res en imp_plan_opts.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -27,7 +23,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba - Menu Principal";
+    title = "SuperSeba 2027 - v1.3.3";
     borders = 8;
     resizable = true;
 
@@ -41,7 +37,15 @@ panel ayudante_menu
         {
             label = "Usuario:";
             readonly = true;
-            width = 30;
+            width = 48;
+            expand_x = true;
+        }
+
+        editbox txt_efemeride
+        {
+            label = "Efemeride del dia:";
+            readonly = true;
+            width = 48;
             expand_x = true;
         }
     }
@@ -315,20 +319,89 @@ panel planes_sel
 }
 
 // -----------------------------------------------------------------------------
-// 2. VISUALIZAR POR BLOQUE - PASO 1: MODELO (visualizar_por_bloque.lava)
+// 2A. VISUALIZAR POR BLOQUE - PASO 1/3: PLAN (visualizar_por_bloque.lava)
+// -----------------------------------------------------------------------------
+panel vis_plan
+{
+    title = "Visualizar (1/3) - Seleccionar Plan";
+    borders = 8;
+    resizable = true;
+
+    block blk_vp_info
+    {
+        title = "Planes importados disponibles en local";
+        drawbox = true;
+        expand_x = true;
+        borders = 5;
+
+        editbox txt_vp_budget { label = "BUDGET:";     readonly = true; width = 52; expand_x = true; }
+        editbox txt_vp_fc     { label = "FORECAST:";   readonly = true; width = 52; expand_x = true; }
+        editbox txt_vp_trim   { label = "TRIMESTRAL:"; readonly = true; width = 52; expand_x = true; }
+    }
+
+    block blk_vp_btns
+    {
+        title = "Seleccione el Plan a visualizar (en gris si aun no ha sido importado)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_vis_budget
+        {
+            label = "Visualizar Plan BUDGET (LP)";
+            enable = "$(txt_vp_budget)!Sin importar";
+            expand_x = true;
+            align_left = 1;
+        }
+
+        button btn_vis_fc
+        {
+            label = "Visualizar Plan FORECAST (LP)";
+            enable = "$(txt_vp_fc)!Sin importar";
+            expand_x = true;
+            align_left = 1;
+        }
+
+        button btn_vis_trim
+        {
+            label = "Visualizar Plan TRIMESTRAL (MP)";
+            enable = "$(txt_vp_trim)!Sin importar";
+            expand_x = true;
+            align_left = 1;
+        }
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 2B. VISUALIZAR POR BLOQUE - PASO 2/3: MODELO (visualizar_por_bloque.lava)
 // -----------------------------------------------------------------------------
 panel vis_modelo
 {
-    title = "Visualizar (Inventario) - Modelo";
+    title = "Visualizar (2/3) - Modelo";
     borders = 8;
     resizable = true;
 
     block blk_mod
     {
-        title = "Paso 1/2 - Seleccione el Modelo";
+        title = "Paso 2/3 - Seleccione el Modelo";
         drawbox = true;
         expand_x = true;
         borders = 6;
+
+        editbox txt_plan
+        {
+            label = "Plan:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
 
         combobox cmb_modelo
         {
@@ -347,25 +420,33 @@ panel vis_modelo
 
     button cancel
     {
-        label = "Cancelar";
+        label = "Volver";
     }
 }
 
 // -----------------------------------------------------------------------------
-// 3. VISUALIZAR POR BLOQUE - PASO 2: BLOQUE Y CAPAS (visualizar_por_bloque.lava)
+// 3. VISUALIZAR POR BLOQUE - PASO 3/3: BLOQUE Y CAPAS (visualizar_por_bloque.lava)
 // -----------------------------------------------------------------------------
 panel vis_bloque
 {
-    title = "Visualizar (Inventario) - Bloque";
+    title = "Visualizar (3/3) - Bloque";
     borders = 8;
     resizable = true;
 
     block blk_sel
     {
-        title = "Paso 2/2 - Seleccione el Bloque";
+        title = "Paso 3/3 - Seleccione el Bloque";
         drawbox = true;
         expand_x = true;
         borders = 6;
+
+        editbox txt_plan
+        {
+            label = "Plan:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
 
         editbox txt_modelo
         {
@@ -391,6 +472,12 @@ panel vis_bloque
         position = "skip line";
         expand_x = true;
         borders = 6;
+
+        checkbox chk_limpiar
+        {
+            label = "Limpiar pantalla antes de cargar (layers + triangulaciones)";
+            initial = true;
+        }
 
         checkbox chk_lineas
         {
@@ -1575,15 +1662,9 @@ panel imp_plan_opts
             initial = true;
         }
 
-        checkbox chk_crear_inv
+        checkbox chk_crear_inv_res
         {
-            label = "Crear inventario (permite obtener metricas y reportes)";
-            initial = true;
-        }
-
-        checkbox chk_crear_layer
-        {
-            label = "Crear layer resumen del plan (pinta minas y bloques)";
+            label = "Crear inventario y layer resumen del plan (metricas + minas y bloques)";
             initial = true;
         }
     }

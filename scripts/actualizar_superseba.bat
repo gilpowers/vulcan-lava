@@ -114,13 +114,14 @@ echo [2/4] Actualizando scripts ^(conservando config_rutas.txt, planes y logs^).
 if not exist "%DATA_DIR%" mkdir "%DATA_DIR%" >nul
 
 copy /y "%SRC_SCRIPTS%\ayudante.lava" "%SCRIPT_DIR%" >nul
-if exist "%SRC_SCRIPTS%\limites_minas.lava"   copy /y "%SRC_SCRIPTS%\limites_minas.lava"   "%SCRIPT_DIR%" >nul
-if exist "%SRC_SCRIPTS%\limites_bloques.lava" copy /y "%SRC_SCRIPTS%\limites_bloques.lava" "%SCRIPT_DIR%" >nul
-if exist "%SRC_SCRIPTS%\publicar.bat"         copy /y "%SRC_SCRIPTS%\publicar.bat"         "%SCRIPT_DIR%" >nul
+if exist "%SRC_SCRIPTS%\publicar.bat" copy /y "%SRC_SCRIPTS%\publicar.bat" "%SCRIPT_DIR%" >nul
+if exist "%SCRIPT_DIR%limites_minas.lava"   del /f /q "%SCRIPT_DIR%limites_minas.lava"   >nul 2>&1
+if exist "%SCRIPT_DIR%limites_bloques.lava" del /f /q "%SCRIPT_DIR%limites_bloques.lava" >nul 2>&1
 
-if exist "%SRC_SCRIPTS%\ayudante.data\*.lava" copy /y "%SRC_SCRIPTS%\ayudante.data\*.lava" "%DATA_DIR%\" >nul
-if exist "%SRC_SCRIPTS%\ayudante.data\*.gpan" copy /y "%SRC_SCRIPTS%\ayudante.data\*.gpan" "%DATA_DIR%\" >nul
-if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"  copy /y "%SRC_SCRIPTS%\ayudante.data\*.cgp"  "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\*.lava"                copy /y "%SRC_SCRIPTS%\ayudante.data\*.lava"                "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\*.gpan"                copy /y "%SRC_SCRIPTS%\ayudante.data\*.gpan"                "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"                 copy /y "%SRC_SCRIPTS%\ayudante.data\*.cgp"                 "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" copy /y "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" "%DATA_DIR%\" >nul
 
 echo [OK] Archivos actualizados desde %SRC_SCRIPTS%
 
@@ -176,7 +177,8 @@ set "ZIP_OUT=%SCRIPT_DIR%SuperSeba_dist.zip"
 mkdir "%STAGE%\ayudante.data" >nul
 copy /y "%SCRIPT_DIR%ayudante.lava"        "%STAGE%\" >nul
 copy /y "%DATA_DIR%\*.lava"                "%STAGE%\ayudante.data\" >nul
-if exist "%DATA_DIR%\*.cgp" copy /y "%DATA_DIR%\*.cgp" "%STAGE%\ayudante.data\" >nul
+if exist "%DATA_DIR%\*.cgp"                 copy /y "%DATA_DIR%\*.cgp"                 "%STAGE%\ayudante.data\" >nul
+if exist "%DATA_DIR%\calendario_eventos.csv" copy /y "%DATA_DIR%\calendario_eventos.csv" "%STAGE%\ayudante.data\" >nul
 
 if exist "%ZIP_OUT%" del /f /q "%ZIP_OUT%"
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^

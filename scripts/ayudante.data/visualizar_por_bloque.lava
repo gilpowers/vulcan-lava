@@ -1,11 +1,21 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     2.16
-# Objetivo:    Visualizador integral basado en inventario: permite elegir Modelo,
-#              Bloque, elementos a incluir (Lineas, Solidos .00t, Cavidades,
-#              Topografias +-10 m) y modo (Solo Cargar o Actualizar y Cargar).
-# Autor/Fecha: 2026-12-26
+# Version:     3.0 (SuperSeba 2027 - v1.3.3)
+# Objetivo:    Visualizador integral multi-plan y de alta velocidad basado en
+#              inventario local: permite elegir Plan (BUDGET/FORECAST/TRIM),
+#              Modelo, Bloque, limpiar pantalla (layers + triangulaciones) y
+#              cargar Lineas, Solidos .00t, Cavidades, Topos, Geologia y Cortes.
+# Autor/Fecha: 2026-12-27
 # Changelog:
+#   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (velocidad + multi-plan):
+#                  * Selector de Plan importado (panel vis_plan: BUDGET/FC/TRIM).
+#                  * Checkbox "Limpiar pantalla antes de cargar" (FILES_DESIGN_DESEL
+#                    + FILES_UNDER_REMALL).
+#                  * Optimizacion critica de velocidad: eliminado escaneo global
+#                    by layer "*" con atributos y loop sobre los 39 niveles de
+#                    topo; carga directa desde inventario_objetos.csv + cache
+#                    de template/atributo.
+#                  * Llamadas directas Lava::*->new() para Maptek Vulcan 11.
 #   - [2026-12-26] v1.0: Version inicial con deteccion automatica de modelos.
 #   - [2026-12-26] v1.1: Busqueda case-insensitive de template/atributo y ancho.
 #   - [2026-12-26] v1.2: Aislamiento ocultando tambien otras layers de modelos.
@@ -91,37 +101,25 @@ my %CONFIG = (
     ATTR_BLOQUE          => "Bloque",
 );
 
+my %RAW_CFG;
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh_cfg>) {
         $line =~ s/^\s+|\s+$//g;
         next if $line eq "" || $line =~ /^#/;
         if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+            $RAW_CFG{$1} = $2;
+            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
         }
     }
     close($fh_cfg);
 }
 
-# Priorizar rutas del ultimo plan importado (BUDGET / FC / TRIM) desde plan_activo.txt
-my $archivo_plan_activo = File::Spec->catfile($DATA_DIR, "plan_activo.txt");
-if (-f $archivo_plan_activo && open(my $fh_pa, "<:encoding(UTF-8)", $archivo_plan_activo)) {
-    while (my $line = <$fh_pa>) {
-        $line =~ s/^\s+|\s+$//g;
-        next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $CONFIG{$1} = $2 if exists $CONFIG{$1} && $2 ne "";
-        }
-    }
-    close($fh_pa);
+# Priorizar inventario_cavidades.csv local en CAVIDADES_LOCAL si existe
+if (($CONFIG{CAVIDADES_LOCAL} // "") ne "") {
+    my $cav_loc_csv = File::Spec->catfile($CONFIG{CAVIDADES_LOCAL}, "inventario_cavidades.csv");
+    $CONFIG{INVENTARIO_CAVIDADES} = $cav_loc_csv if -f $cav_loc_csv;
 }
-
-my @NIVELES_TOPO = qw(
-    540 560 580 590 610 620 650 670 690 700
-    720 740 760 780 795 810 830 840 870 900
-    920 940 955 960 975 990 1000 1020 1040 1060
-    1080 1090 1100 1105 1125 1145 1165 1185 1200
-);
 
 # ==============================================================================
 # SUBRUTINAS AUXILIARES
@@ -712,100 +710,212 @@ sub importar_dwg_nivel {
 }
 
 # ==============================================================================
-# 1. VERIFICAR INVENTARIO Y ELEGIR MODELO
+# UTILIDADES MULTI-PLAN Y LIMPIEZA RAPIDA DE PANTALLA
 # ==============================================================================
-if (!-e $CONFIG{INVENTARIO_BLOQUES}) {
-    Lava::Error("No existe el inventario:\n$CONFIG{INVENTARIO_BLOQUES}\nEjecute primero 'generar_inventario.lava'.");
-    exit 0;
+sub leer_plan_meta {
+    my ($slot) = @_;
+    my $plan_dir = File::Spec->catdir($DATA_DIR, "planes", $slot);
+    my $inv_blk  = File::Spec->catfile($plan_dir, "inventario_bloques.csv");
+    return () unless -f $inv_blk;
+
+    my %meta = ( SLOT => $slot, PLAN_DIR => $plan_dir, NOMBRE => ($RAW_CFG{"${slot}_NOMBRE"} || $slot) );
+    my $meta_f = File::Spec->catfile($plan_dir, "plan_meta.txt");
+    if (-f $meta_f && open(my $fh, "<:encoding(UTF-8)", $meta_f)) {
+        while (my $ln = <$fh>) {
+            $ln =~ s/^\s+|\s+$//g;
+            next if $ln eq "" || $ln =~ /^#/;
+            if ($ln =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+                $meta{$1} = $2;
+            }
+        }
+        close($fh);
+    }
+    return %meta;
 }
 
-my %inv = leer_inventario_bloques($CONFIG{INVENTARIO_BLOQUES});
-my @modelos = sort keys %inv;
-if (!@modelos) {
-    Lava::Error("El inventario de bloques esta vacio.");
-    exit 0;
+sub limpiar_pantalla_vulcan {
+    my %abiertas;
+    eval {
+        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
+            my $ly = $s->layer();
+            $abiertas{$ly} = 1 if defined $ly && $ly ne "";
+        }
+    };
+    my @lista = sort keys %abiertas;
+
+    SetActiveWindow("PRIMARY");
+    if (@lista) {
+        eval {
+            RunMenu("FILES_DESIGN_DESEL", "ignore",
+                sub {
+                    PanelResults("Remove Layers",
+                        "button_pressed" => "ok",
+                        "selection"      => \@lista
+                    );
+                },
+                "FINISH"
+            );
+        };
+    }
+    SetActiveWindow("PRIMARY");
+    eval { RunMenu("FILES_UNDER_REMALL", "ignore", "FINISH"); };
+    return scalar(@lista);
 }
 
-my $modelo_sel = $modelos[0];
-my $cgp_file   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
-
+# ==============================================================================
+# 1. FLUJO MULTI-PLAN (1/3 PLAN -> 2/3 MODELO -> 3/3 BLOQUE)
+# ==============================================================================
+my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 if (!-e $cgp_file) {
     Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 
-my $gp_mod = new Lava::Gpan();
-$gp_mod->set_string("cmb_modelo.list", join("\n", @modelos));
-$gp_mod->set_string("cmb_modelo.edit", $modelo_sel);
-my $btn_mod = $gp_mod->display_panel($cgp_file, "vis_modelo", "");
-exit 0 unless $btn_mod eq "ok";
-$modelo_sel = $gp_mod->get_string("cmb_modelo");
+my %m_bud  = leer_plan_meta("BUDGET");
+my %m_fc   = leer_plan_meta("FC");
+my %m_trim = leer_plan_meta("TRIM");
+my $tiene_slots = (%m_bud || %m_fc || %m_trim) ? 1 : 0;
 
-# ==============================================================================
-# 2. ELEGIR BLOQUE, ELEMENTOS (CHECKBOXES) Y MODO
-# ==============================================================================
-my @bloques = sort {
-    my ($na) = ($a =~ /(\d+)/);
-    my ($nb) = ($b =~ /(\d+)/);
-    if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
-    return $a cmp $b;
-} keys %{ $inv{$modelo_sel} };
-
-my @etiquetas_bloque;
-my %etiqueta_a_bloque;
-foreach my $b (@bloques) {
-    my $etq = $inv{$modelo_sel}{$b}{nombre_amistoso} || $b;
-    push @etiquetas_bloque, $etq;
-    $etiqueta_a_bloque{$etq} = $b;
+if (!$tiene_slots && !-e $CONFIG{INVENTARIO_BLOQUES}) {
+    Lava::Error("No existe ningun plan importado.\nEjecute primero 'Importar Plan (Generar Inventario)'.");
+    exit 0;
 }
 
-my $etq_sel = $etiquetas_bloque[0];
+my ($PLAN_SLOT, $PLAN_NOMBRE, $modelo_sel, $bloque_sel, $etq_sel);
+my ($chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
+    $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, $corte_sel);
+my (%inv, @modelos, $info_blk);
 
-my @opciones_corte = ("Sin corte", "Planta (Horizontal)", "Longitudinal (2 puntos)");
+PLAN_LOOP: while (1) {
+    if ($tiene_slots) {
+        my $inf_b = %m_bud  ? "$m_bud{NOMBRE}  ("  . ($m_bud{FECHA}  || "importado") . ")" : "Sin importar";
+        my $inf_f = %m_fc   ? "$m_fc{NOMBRE}  ("   . ($m_fc{FECHA}   || "importado") . ")" : "Sin importar";
+        my $inf_t = %m_trim ? "$m_trim{NOMBRE}  (" . ($m_trim{FECHA} || "importado") . ")" : "Sin importar";
 
-my $gp_blk = new Lava::Gpan();
-$gp_blk->set_string("txt_modelo", "$modelo_sel (" . scalar(@bloques) . " bloques)");
-$gp_blk->set_string("cmb_bloque.list", join("\n", @etiquetas_bloque));
-$gp_blk->set_string("cmb_bloque.edit", $etq_sel);
-$gp_blk->set_number("chk_lineas",     1);
-$gp_blk->set_number("chk_solidos",    1);
-$gp_blk->set_number("chk_cavs",       0);
-$gp_blk->set_number("chk_avances",    0);
-$gp_blk->set_number("chk_topos",      1);
-$gp_blk->set_number("chk_canaletas",  0);
-$gp_blk->set_number("chk_sondajes",   0);
-$gp_blk->set_number("chk_actualizar", 0);
-$gp_blk->set_string("cmb_corte.list", join("\n", @opciones_corte));
-$gp_blk->set_string("cmb_corte.edit", $opciones_corte[0]);
-my $btn_blk = $gp_blk->display_panel($cgp_file, "vis_bloque", "");
-exit 0 unless $btn_blk eq "ok";
+        my $gp_pl = Lava::Gpan->new();
+        $gp_pl->set_string("txt_vp_budget", $inf_b);
+        $gp_pl->set_string("txt_vp_fc",     $inf_f);
+        $gp_pl->set_string("txt_vp_trim",   $inf_t);
+        my $btn_pl = $gp_pl->display_panel($cgp_file, "vis_plan", "");
+        exit 0 if !defined($btn_pl) || $btn_pl eq "cancel";
 
-$etq_sel          = $gp_blk->get_string("cmb_bloque");
-my $bloque_sel    = $etiqueta_a_bloque{$etq_sel} // $etq_sel;
-my $chk_lineas    = $gp_blk->get_number("chk_lineas");
-my $chk_solidos   = $gp_blk->get_number("chk_solidos");
-my $chk_cavs      = $gp_blk->get_number("chk_cavs");
-my $chk_avances   = $gp_blk->get_number("chk_avances");
-my $chk_topos     = $gp_blk->get_number("chk_topos");
-my $chk_canaletas = $gp_blk->get_number("chk_canaletas");
-my $chk_sondajes  = $gp_blk->get_number("chk_sondajes");
-my $es_actualizar = $gp_blk->get_number("chk_actualizar");
-my $corte_sel     = $gp_blk->get_string("cmb_corte");
-my $info_blk      = $inv{$modelo_sel}{$bloque_sel};
+        my %meta_sel;
+        if    ($btn_pl eq "btn_vis_budget") { $PLAN_SLOT = "BUDGET"; %meta_sel = %m_bud;  }
+        elsif ($btn_pl eq "btn_vis_fc")     { $PLAN_SLOT = "FC";     %meta_sel = %m_fc;   }
+        elsif ($btn_pl eq "btn_vis_trim")   { $PLAN_SLOT = "TRIM";   %meta_sel = %m_trim; }
+        else                                { exit 0; }
+
+        $PLAN_NOMBRE = $meta_sel{NOMBRE} || $PLAN_SLOT;
+        my $pdir = $meta_sel{PLAN_DIR};
+        $CONFIG{INVENTARIO_BLOQUES}   = File::Spec->catfile($pdir, "inventario_bloques.csv");
+        $CONFIG{INVENTARIO_SOLIDOS}   = File::Spec->catfile($pdir, "inventario_solidos.csv");
+        $CONFIG{INVENTARIO_OBJETOS}   = File::Spec->catfile($pdir, "inventario_objetos.csv");
+        $CONFIG{REPORTES_BLOQUES_DIR} = File::Spec->catdir($pdir,  "reportes_bloques");
+        $CONFIG{SOLIDOS_LOCAL}        = $meta_sel{SOLIDOS_LOCAL}  || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_LOCAL"} || "";
+        $CONFIG{SOLIDOS_DIR}          = $meta_sel{SOLIDOS_DIR}    || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_RED"}   || "";
+        $CONFIG{EJES_ARCHD_DIR}       = $meta_sel{EJES_ARCHD_DIR} || $RAW_CFG{"${PLAN_SLOT}_EJES_RED"}      || $RAW_CFG{"${PLAN_SLOT}_EJES_LOCAL"} || "";
+    } else {
+        $PLAN_SLOT   = "ACTIVO";
+        $PLAN_NOMBRE = "Plan Activo";
+    }
+
+    %inv     = leer_inventario_bloques($CONFIG{INVENTARIO_BLOQUES});
+    @modelos = sort keys %inv;
+    if (!@modelos) {
+        Lava::Error("El inventario de bloques para '$PLAN_NOMBRE' esta vacio.");
+        next PLAN_LOOP if $tiene_slots;
+        exit 0;
+    }
+
+    MOD_LOOP: while (1) {
+        $modelo_sel = $modelos[0];
+        my $gp_mod = Lava::Gpan->new();
+        $gp_mod->set_string("txt_plan", "$PLAN_NOMBRE ($PLAN_SLOT)");
+        $gp_mod->set_string("cmb_modelo.list", join("\n", @modelos));
+        $gp_mod->set_string("cmb_modelo.edit", $modelo_sel);
+        my $btn_mod = $gp_mod->display_panel($cgp_file, "vis_modelo", "");
+        if (!defined($btn_mod) || $btn_mod ne "ok") {
+            next PLAN_LOOP if $tiene_slots;
+            exit 0;
+        }
+        $modelo_sel = $gp_mod->get_string("cmb_modelo");
+
+        my @bloques = sort {
+            my ($na) = ($a =~ /(\d+)/);
+            my ($nb) = ($b =~ /(\d+)/);
+            if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
+            return $a cmp $b;
+        } keys %{ $inv{$modelo_sel} };
+
+        my @etiquetas_bloque;
+        my %etiqueta_a_bloque;
+        foreach my $b (@bloques) {
+            my $etq = $inv{$modelo_sel}{$b}{nombre_amistoso} || $b;
+            push @etiquetas_bloque, $etq;
+            $etiqueta_a_bloque{$etq} = $b;
+        }
+
+        $etq_sel = $etiquetas_bloque[0];
+        my @opciones_corte = ("Sin corte", "Planta (Horizontal)", "Longitudinal (2 puntos)");
+
+        my $gp_blk = Lava::Gpan->new();
+        $gp_blk->set_string("txt_plan",   "$PLAN_NOMBRE ($PLAN_SLOT)");
+        $gp_blk->set_string("txt_modelo", "$modelo_sel (" . scalar(@bloques) . " bloques)");
+        $gp_blk->set_string("cmb_bloque.list", join("\n", @etiquetas_bloque));
+        $gp_blk->set_string("cmb_bloque.edit", $etq_sel);
+        $gp_blk->set_number("chk_limpiar",    1);
+        $gp_blk->set_number("chk_lineas",     1);
+        $gp_blk->set_number("chk_solidos",    1);
+        $gp_blk->set_number("chk_cavs",       0);
+        $gp_blk->set_number("chk_avances",    0);
+        $gp_blk->set_number("chk_topos",      1);
+        $gp_blk->set_number("chk_canaletas",  0);
+        $gp_blk->set_number("chk_sondajes",   0);
+        $gp_blk->set_number("chk_actualizar", 0);
+        $gp_blk->set_string("cmb_corte.list", join("\n", @opciones_corte));
+        $gp_blk->set_string("cmb_corte.edit", $opciones_corte[0]);
+        my $btn_blk = $gp_blk->display_panel($cgp_file, "vis_bloque", "");
+        next MOD_LOOP if !defined($btn_blk) || $btn_blk ne "ok";
+
+        $etq_sel       = $gp_blk->get_string("cmb_bloque");
+        $bloque_sel    = $etiqueta_a_bloque{$etq_sel} // $etq_sel;
+        $chk_limpiar   = $gp_blk->get_number("chk_limpiar")    || 0;
+        $chk_lineas    = $gp_blk->get_number("chk_lineas")     || 0;
+        $chk_solidos   = $gp_blk->get_number("chk_solidos")    || 0;
+        $chk_cavs      = $gp_blk->get_number("chk_cavs")       || 0;
+        $chk_avances   = $gp_blk->get_number("chk_avances")    || 0;
+        $chk_topos     = $gp_blk->get_number("chk_topos")      || 0;
+        $chk_canaletas = $gp_blk->get_number("chk_canaletas")  || 0;
+        $chk_sondajes  = $gp_blk->get_number("chk_sondajes")   || 0;
+        $es_actualizar = $gp_blk->get_number("chk_actualizar") || 0;
+        $corte_sel     = $gp_blk->get_string("cmb_corte");
+        $info_blk      = $inv{$modelo_sel}{$bloque_sel};
+        last PLAN_LOOP;
+    }
+}
+
 my @resumen_log;
 
 # ==============================================================================
-# 3. LINEAS DEL PROYECTO (AISLAR BLOQUE)
+# 2B. LIMPIAR PANTALLA (SI ESTA MARCADO: TODAS LAS LAYERS + TRIANGULACIONES)
+# ==============================================================================
+if ($chk_limpiar) {
+    my $n_rem = limpiar_pantalla_vulcan();
+    push @resumen_log, "Pantalla limpiada ($n_rem layer(s) + triangulaciones removidas)";
+}
+
+# ==============================================================================
+# 3. LINEAS DEL PROYECTO (CARGA DIRECTA DESDE INVENTARIO, SIN ESCANEO GLOBAL "*")
 # ==============================================================================
 if ($chk_lineas) {
-    if ($es_actualizar && -d $CONFIG{EJES_ARCHD_DIR}) {
+    if ($es_actualizar && $CONFIG{EJES_ARCHD_DIR} ne "" && -d $CONFIG{EJES_ARCHD_DIR}) {
         opendir(my $dh, $CONFIG{EJES_ARCHD_DIR});
         while (my $f = readdir($dh)) {
             next unless $f =~ /\.arch_d$/i;
             (my $base = $f) =~ s/\.arch_d$//i;
             if (normalizar_modelo($base, \@modelos) eq $modelo_sel) {
                 my $arch_path = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
-                RunMenu("FILES_DESIGN_LDARCH", "abort",
+                RunMenu("FILES_DESIGN_LDARCH", "ignore",
                     sub { PanelResults("Select Archive Files",
                         "button_pressed" => "ok", "files" => [ $arch_path ],
                         "save_selection" => "0", "use_defaults" => "1",
@@ -836,58 +946,69 @@ if ($chk_lineas) {
         closedir($dh);
     }
 
-    my %layers_lp;
-    my $layer_objetivo = "";
-    for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
-        my $attr = $s->attributes();
-        next unless $attr;
-        my $tpl_real = buscar_nombre_real($CONFIG{TEMPLATE_ATTR}, $attr->get_templates());
-        if (defined $tpl_real) {
-            my $ly = $s->layer();
-            $layers_lp{$ly} = 1;
-            $layer_objetivo = $ly if normalizar_modelo($ly, \@modelos) eq $modelo_sel;
-        }
-    }
+    # Paso rapido: obtener nombre exacto de layer directo desde inventario_objetos.csv
+    my $layer_objetivo = buscar_layer_modelo_en_inventario($CONFIG{INVENTARIO_OBJETOS}, $modelo_sel);
+    my $esta_cargada   = 0;
 
-    if ($layer_objetivo eq "") {
-        my $ly_inv = buscar_layer_modelo_en_inventario($CONFIG{INVENTARIO_OBJETOS}, $modelo_sel);
-        if ($ly_inv ne "") {
-            cargar_layers_dgd($ly_inv);
-            for (my $s = new Lava::Selection("by layer", $ly_inv); $s->has_more(); $s->next()) {
-                $layer_objetivo = $ly_inv;
-                $layers_lp{$ly_inv} = 1;
+    if ($layer_objetivo ne "") {
+        if (!$chk_limpiar) {
+            for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+                $esta_cargada = 1;
+                last;
+            }
+        }
+        if (!$esta_cargada) {
+            cargar_layers_dgd($layer_objetivo);
+            for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+                $esta_cargada = 1;
                 last;
             }
         }
     }
 
-    if ($layer_objetivo eq "") {
-        Lava::Error("La layer del modelo '$modelo_sel' no esta cargada en el DGD.\nDebe activar 'Actualizar desde red' o cargar el proyecto primero.");
-        exit 0;
-    }
-
-    foreach my $otra (keys %layers_lp) {
-        next if $otra eq $layer_objetivo;
-        for (my $s = new Lava::Selection("by layer", $otra); $s->has_more(); $s->next()) {
-            Lava::Object_Visibility($s->id(), 2);
+    # Respaldo liviano solo si inventario_objetos.csv no tenia la layer (NO lee atributos)
+    if (!$esta_cargada) {
+        my %vistas;
+        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
+            my $ly = $s->layer();
+            next if !defined $ly || $vistas{$ly};
+            $vistas{$ly} = 1;
+            if (normalizar_modelo($ly, \@modelos) eq $modelo_sel) {
+                $layer_objetivo = $ly;
+                $esta_cargada   = 1;
+                last;
+            }
         }
     }
 
-    my $vis_cnt = 0;
-    for (my $s = new Lava::Selection("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
-        my $attr = $s->attributes();
-        next unless $attr;
-        my $tpl_real  = buscar_nombre_real($CONFIG{TEMPLATE_ATTR}, $attr->get_templates());
-        next unless defined $tpl_real;
-        my $attr_real = buscar_nombre_real($CONFIG{ATTR_BLOQUE}, $attr->get_template_attributes($tpl_real));
-        next unless defined $attr_real;
+    if (!$esta_cargada || $layer_objetivo eq "") {
+        push @resumen_log, "Lineas: layer de '$modelo_sel' no encontrada en DGD (importe ejes primero)";
+    } else {
+        # Aislar bloque solo dentro de $layer_objetivo, cacheando template/atributo
+        my ($tpl_cache, $attr_cache);
+        my $vis_cnt = 0;
+        for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+            my $attr = $s->attributes();
+            next unless $attr;
+            if (!defined $tpl_cache) {
+                my $t = buscar_nombre_real($CONFIG{TEMPLATE_ATTR}, $attr->get_templates());
+                if (defined $t) {
+                    my $a = buscar_nombre_real($CONFIG{ATTR_BLOQUE}, $attr->get_template_attributes($t));
+                    if (defined $a) {
+                        $tpl_cache  = $t;
+                        $attr_cache = $a;
+                    }
+                }
+            }
+            next unless defined $tpl_cache && defined $attr_cache;
 
-        my $val = uc($attr->get($tpl_real, $attr_real) // "");
-        my $modo_vis = ($val eq $bloque_sel) ? 0 : 2;
-        Lava::Object_Visibility($s->id(), $modo_vis);
-        $vis_cnt++ if $modo_vis == 0;
+            my $val = uc($attr->get($tpl_cache, $attr_cache) // "");
+            my $modo_vis = ($val eq $bloque_sel) ? 0 : 2;
+            Lava::Object_Visibility($s->id(), $modo_vis);
+            $vis_cnt++ if $modo_vis == 0;
+        }
+        push @resumen_log, "Lineas visibles ($layer_objetivo | $bloque_sel): $vis_cnt";
     }
-    push @resumen_log, "Lineas visibles ($bloque_sel): $vis_cnt";
 }
 
 # ==============================================================================
@@ -895,7 +1016,6 @@ if ($chk_lineas) {
 # ==============================================================================
 if ($chk_solidos || $chk_cavs) {
     SetActiveWindow("PRIMARY");
-    RunMenu("FILES_UNDER_REMALL", "abort", "FINISH");
 
     my @rutas_cargar;
     my @faltantes;
@@ -907,7 +1027,7 @@ if ($chk_solidos || $chk_cavs) {
         my $sol_act = 0;
         foreach my $rel (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $modelo_sel, $bloque_sel)) {
             my $ruta_loc = resolver_ruta_tri($rel, $base_sol_local);
-            if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
+            if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && $CONFIG{SOLIDOS_DIR} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
                 my $ruta_red = resolver_ruta_tri($rel, $CONFIG{SOLIDOS_DIR});
                 if (-f $ruta_red) {
                     my $mt_r = (stat($ruta_red))[9] || 0;
@@ -936,12 +1056,12 @@ if ($chk_solidos || $chk_cavs) {
     }
 
     if (@faltantes && !$es_actualizar) {
-        Lava::Error("Faltan " . scalar(@faltantes) . " archivo(s) .00t en local (ejemplo: $faltantes[0]).\nActive 'Actualizar desde red' o configure las carpetas locales.");
+        Lava::Error("Faltan " . scalar(@faltantes) . " archivo(s) .00t en local (ejemplo: $faltantes[0]).\nEjecute Importar Plan -> Importar solidos o verifique las carpetas locales.");
     }
 
     if (@rutas_cargar) {
         my $cadena = join(";", @rutas_cargar);
-        RunMenu("TRI_UTE_LOAD:$cadena", "abort", "FINISH");
+        RunMenu("TRI_UTE_LOAD:$cadena", "ignore", "FINISH");
     }
     push @resumen_log, "Triangulaciones (.00t) cargadas desde local: " . scalar(@rutas_cargar);
 }
@@ -951,7 +1071,7 @@ if ($chk_avances) {
 }
 
 # ==============================================================================
-# 5. TOPOGRAFIAS SUGERIDAS (+-10 m)
+# 5. TOPOGRAFIAS SUGERIDAS (+-10 m) - CARGA DIRECTA SIN LOOP DE 39 NIVELES
 # ==============================================================================
 if ($chk_topos) {
     my @topos_obj = sort keys %{ $info_blk->{topos} };
@@ -961,7 +1081,7 @@ if ($chk_topos) {
         my %antes_00t = $es_actualizar ? listar_00t_locales() : ();
         my @no_encontradas;
 
-        if ($es_actualizar) {
+        if ($es_actualizar && $CONFIG{TOPOS_RED} ne "" && -d $CONFIG{TOPOS_RED}) {
             foreach my $lvl (@topos_obj) {
                 if (!importar_dwg_nivel($lvl, $CONFIG{TOPOS_RED})) {
                     push @no_encontradas, $lvl;
@@ -969,20 +1089,24 @@ if ($chk_topos) {
             }
         } else {
             my @por_cargar;
-            foreach my $lvl (@topos_obj) {
-                my $existe = 0;
-                for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
-                    $existe = 1;
-                    last;
+            if ($chk_limpiar) {
+                @por_cargar = @topos_obj;
+            } else {
+                foreach my $lvl (@topos_obj) {
+                    my $existe = 0;
+                    for (my $s = Lava::Selection->new("by layer", $lvl); $s->has_more(); $s->next()) {
+                        $existe = 1;
+                        last;
+                    }
+                    push @por_cargar, $lvl unless $existe;
                 }
-                push @por_cargar, $lvl unless $existe;
             }
 
             cargar_layers_dgd(@por_cargar) if @por_cargar;
 
             foreach my $lvl (@por_cargar) {
                 my $existe = 0;
-                for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
+                for (my $s = Lava::Selection->new("by layer", $lvl); $s->has_more(); $s->next()) {
                     $existe = 1;
                     last;
                 }
@@ -997,16 +1121,8 @@ if ($chk_topos) {
             }
         }
 
-        # Ocultar topos fuera del rango y mostrar las sugeridas
-        foreach my $lvl (@NIVELES_TOPO) {
-            my $m = $info_blk->{topos}{$lvl} ? 0 : 2;
-            for (my $s = new Lava::Selection("by layer", $lvl); $s->has_more(); $s->next()) {
-                Lava::Object_Visibility($s->id(), $m);
-            }
-        }
-
         if (@no_encontradas) {
-            Lava::Error("No se encontraron las layers/DWG de topografia: " . join(", ", @no_encontradas) . ".\nDebe actualizar desde la red.");
+            push @resumen_log, "Topografias faltantes en DGD: " . join(", ", @no_encontradas);
         }
         push @resumen_log, "Topografias sugeridas: " . join(", ", @topos_obj);
     }
@@ -1034,7 +1150,7 @@ push @resumen_log, $msg_corte if $msg_corte ne "";
 my @resumen_plan = imprimir_reporte_bloque_consola($modelo_sel, $bloque_sel, $info_blk);
 my $etq_titulo   = $info_blk->{nombre_amistoso} || $bloque_sel;
 Lava::Message(
-    "Visualizar ($modelo_sel | $etq_titulo):\n- " .
+    "Visualizar [$PLAN_NOMBRE] ($modelo_sel | $etq_titulo):\n- " .
     join("\n- ", @resumen_plan, @resumen_log) .
     "\n\n(Tabla mensual completa impresa en la consola de Vulcan)"
 );

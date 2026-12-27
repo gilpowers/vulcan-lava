@@ -1,18 +1,20 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     3.9
-# Objetivo:    Menu principal orquestador (SuperSeba) de la suite vulcan-lava.
-#              Usa paneles GPAN (ayudante.data/ayudante_paneles.cgp) con error
-#              controlado si aun no ha sido compilado.
+# Version:     4.0 (SuperSeba 2027 - v1.3.3)
+# Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
+#              vulcan-lava. Muestra efemeride del dia desde
+#              ayudante.data/calendario_eventos.csv y ejecuta modulos GPAN.
 # Autor/Fecha: 2026-12-27
 # Changelog:
-#   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, reubicacion en data/,
-#                  configurador nativo, limpieza de $!/$@ y retiro de nuevo_sol.
-#   - [2026-12-27] v3.7-v3.8: Renombrado a SuperSeba; bloques Configurar ->
-#                  Visualizar -> Crear; Alvarito; actualizar_cavidades.lava.
-#   - [2026-12-27] v3.9: Lote v1.2 - carpeta ayudante.data/, 5 paneles futuros
-#                  limpios con statictext (fut_*), botones directos Tarugos y
-#                  Q_Barton en act_red_menu (sin panel intermedio csv_perfil).
+#   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, configurador nativo y
+#                  limpieza de $!/$@.
+#   - [2026-12-27] v3.7-v3.9: SuperSeba, bloques Configurar -> Visualizar ->
+#                  Crear, carpeta ayudante.data/, 5 paneles fut_* y botones
+#                  directos Tarugos/Q_Barton.
+#   - [2026-12-27] v4.0: SuperSeba 2027 - v1.3.3:
+#                  * Efemeride del dia (calendario_eventos.csv: fechas exactas
+#                    DD/MM/YYYY y recurrentes anuales DD/MM).
+#                  * Llamadas directas Lava::Gpan->new() para Vulcan 11.
 # ==============================================================================
 
 use strict;
@@ -25,7 +27,47 @@ use File::Basename qw(dirname);
 my $SCRIPT_DIR = dirname(File::Spec->rel2abs(__FILE__));
 my $DATA_DIR   = File::Spec->catdir($SCRIPT_DIR, "ayudante.data");
 my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+my $CAL_FILE   = File::Spec->catfile($DATA_DIR, "calendario_eventos.csv");
 my $usuario    = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
+
+sub obtener_efemeride_hoy {
+    my @meses = qw(ene feb mar abr may jun jul ago sep oct nov dic);
+    my ($s,$mi,$h,$d,$m,$y) = localtime();
+    my $dd   = sprintf("%02d", $d);
+    my $mm   = sprintf("%02d", $m + 1);
+    my $yyyy = $y + 1900;
+    my $yy   = sprintf("%02d", $yyyy % 100);
+    my $f_txt = "$dd/$meses[$m]/$yy";
+
+    my @hoy;
+    if (-f $CAL_FILE && open(my $fh, "<:encoding(UTF-8)", $CAL_FILE)) {
+        my $hdr = <$fh>;
+        while (my $ln = <$fh>) {
+            $ln =~ s/^\x{FEFF}//;
+            $ln =~ s/[\r\n]+$//;
+            next if $ln =~ /^\s*$/ || $ln =~ /^#/;
+            my ($fecha, $tipo, $desc) = split(/;/, $ln, 3);
+            next unless defined $fecha && defined $desc;
+            $fecha =~ s/^\s+|\s+$//g;
+            $desc  =~ s/^\s+|\s+$//g;
+            next if $desc eq "";
+
+            if ($fecha =~ m{^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$}) {
+                my ($fd, $fm, $fy) = (sprintf("%02d", $1), sprintf("%02d", $2), $3 // "");
+                $fy = "20$fy" if length($fy) == 2;
+                if ($fd eq $dd && $fm eq $mm && ($fy eq "" || $fy eq "$yyyy")) {
+                    push @hoy, $desc;
+                }
+            }
+        }
+        close($fh);
+    }
+
+    if (@hoy) {
+        return "- " . join(" | ", @hoy) . " ($f_txt)";
+    }
+    return "Sin eventos hoy ($f_txt)";
+}
 
 sub ejecutar_modulo_lava {
     my ($archivo) = @_;
@@ -45,7 +87,7 @@ sub ejecutar_modulo_lava {
 }
 
 if (!-e $CGP_FILE) {
-    Lava::Error("falta compilar, ejecute el script publicar.bat");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
     exit 0;
 }
 
@@ -65,14 +107,17 @@ my %DIRECTOS = (
     "btn_cfg"     => "configurador_rutas.lava",
 );
 
+my $efemeride_hoy = obtener_efemeride_hoy();
+
 while (1) {
-    my $gpan = new Lava::Gpan();
-    $gpan->set_string("txt_usuario", $usuario);
+    my $gpan = Lava::Gpan->new();
+    $gpan->set_string("txt_usuario",   $usuario);
+    $gpan->set_string("txt_efemeride", $efemeride_hoy);
     my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
     last if !defined $btn || $btn eq "cancel";
 
     if ($btn eq "btn_act_red") {
-        my $gp_red = new Lava::Gpan();
+        my $gp_red = Lava::Gpan->new();
         my $sub_btn = $gp_red->display_panel($CGP_FILE, "act_red_menu", "");
         next if !defined $sub_btn || $sub_btn eq "cancel";
 
@@ -95,9 +140,9 @@ while (1) {
         last;
     }
     elsif (exists $PANELES_FUTUROS{$btn}) {
-        my $gp_fut = new Lava::Gpan();
+        my $gp_fut = Lava::Gpan->new();
         $gp_fut->display_panel($CGP_FILE, $PANELES_FUTUROS{$btn}, "");
-        next; # Volver al Menu Principal
+        next;
     }
     elsif (exists $DIRECTOS{$btn}) {
         ejecutar_modulo_lava($DIRECTOS{$btn});

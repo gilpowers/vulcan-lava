@@ -11,14 +11,13 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
    - **Empaquetado offline (`scripts\publicar.bat`):** compila `scripts\ayudante.data\ayudante_paneles.gpan` → `ayudante_paneles.cgp` y empaqueta **`scripts\SuperSeba_dist.zip`** (solo producto, sin `config_rutas.txt`, logs ni inventarios personales).
 
 ## Estructura del repositorio
-- **`scripts/`** (raíz del producto):
-  - `ayudante.lava` (`v3.9`): Orquestador **`SuperSeba`** (bloques `Configurar → Visualizar → Crear`, botones sin números, 100% GPAN).
-  - `actualizar_superseba.bat`: Actualizador 1-clic desde GitHub sin Git ni token (PowerShell) + compilador GPAN + generador de `SuperSeba_dist.zip`.
-  - `publicar.bat`: Compilador GPAN + generador de `SuperSeba_dist.zip`.
-  - `limites_minas.lava` (`v1.6`) y `limites_bloques.lava` (`v1.4`): Scripts independientes de límites en cota `Z=2500` (+ `Min_Z`/`Max_Z` en bloques).
-  - **`ayudante.data/`**: Módulos `.lava`, GPAN e inventarios:
-    - `ayudante_paneles.gpan` (`v1.20`) + `ayudante_paneles.cgp`.
-    - `configurador_rutas.lava` (`v3.2`, Bienvenida + auto-detección), `generar_inventario.lava` (`v3.0`, 2 paneles, `.arch_d`, `.7z`/`.zip`, `.xlsx` hoja `BD`, layer `RESUMEN_<PLAN>`), `actualizar_cavidades.lava` (`v1.2`, solo modelos válidos sin subcarpetas), `actualizar_planes.lava` (`v1.4`), `visualizar_por_bloque.lava` (`v2.16`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
-- **`ejemplos/`**: Scripts de referencia pendientes de portar (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
+- **`scripts/`** (raíz del producto limpio):
+  - `ayudante.lava` (`v4.0`, **`SuperSeba 2027 - v1.3.3`**): Orquestador con **Efeméride del día** (`calendario_eventos.csv`), bloques `Configurar → Visualizar → Crear`, 100% GPAN.
+  - `actualizar_superseba.bat`: Actualizador 1-clic desde GitHub sin Git ni token (PowerShell) + compilador GPAN (Vulcan 11) + generador de `SuperSeba_dist.zip`.
+  - `publicar.bat`: Compilador GPAN + generador de `SuperSeba_dist.zip` (incluye `calendario_eventos.csv`).
+  - **`ayudante.data/`**: Módulos `.lava`, GPAN y calendario:
+    - `ayudante_paneles.gpan` (`v1.21`) + `ayudante_paneles.cgp` + `calendario_eventos.csv`.
+    - `configurador_rutas.lava` (`v3.3`, Bienvenida + nombres estándar + auto-detección), `generar_inventario.lava` (`v3.2`, 2 paneles, renombrado estándar `.arch_d` `<PLAN>_<MODELO>` + asignación manual, `.7z`/`.zip`, `.xlsx` hoja `BD`, inventario y layer resumen única `RESUMEN_<PLAN>`), `visualizar_por_bloque.lava` (`v3.0`, multi-plan `vis_plan`, `Limpiar pantalla` y carga ultrarrápida), `actualizar_cavidades.lava` (`v1.3`, solo modelos válidos sin subcarpetas, backup desmarcado), `actualizar_planes.lava` (`v1.4`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
+- **`ejemplos/`**: Scripts de referencia (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `nuevo_sol.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
 - **`documentacion/`**: Documentación oficial HTML de Maptek Vulcan (`File_html/File/Lava/`, `Macro/`, `Python/` y `View_html/View/CreateSection.htm`).
 - **`.agents/rules/`**: Reglas de desarrollo (`lava-vulcan.md`).

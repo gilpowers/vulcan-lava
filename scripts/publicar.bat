@@ -70,6 +70,7 @@ mkdir "%STAGE%\ayudante.data" >nul
 copy /y "%SCRIPT_DIR%ayudante.lava" "%STAGE%\" >nul
 copy /y "%DATA_DIR%\*.lava" "%STAGE%\ayudante.data\" >nul
 copy /y "%DATA_DIR%\*.cgp"  "%STAGE%\ayudante.data\" >nul
+if exist "%DATA_DIR%\calendario_eventos.csv" copy /y "%DATA_DIR%\calendario_eventos.csv" "%STAGE%\ayudante.data\" >nul
 
 if exist "%ZIP_OUT%" del /f /q "%ZIP_OUT%"
 powershell -NoProfile -Command "$ProgressPreference='SilentlyContinue'; Compress-Archive -Path '%STAGE%\*' -DestinationPath '%ZIP_OUT%' -Force"
@@ -86,8 +87,8 @@ echo.
 echo ============================================================================
 echo  [OK] Paquete de distribucion listo:
 echo       %ZIP_OUT%
-echo  Contenido: ayudante.lava + ayudante.data\*.lava + ayudante_paneles.cgp
-echo  ^(Excluye config_rutas.txt, rutas.txt, logs, red_simulada e inventarios^)
+echo  Contenido: ayudante.lava + ayudante.data\*.lava + .cgp + calendario_eventos.csv
+echo  ^(Excluye config_rutas.txt, logs, red_simulada e inventarios^)
 echo ============================================================================
 echo.
 pause

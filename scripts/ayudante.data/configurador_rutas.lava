@@ -1,30 +1,26 @@
 # ==============================================================================
 # Nombre:      configurador_rutas.lava
-# Version:     3.2
+# Version:     3.3 (SuperSeba 2027 - v1.3.3)
 # Objetivo:    Configurador multi-plan nativo en Lava + GPAN (sin Python) para
 #              administrar scripts/config_rutas.txt:
-#                - Bienvenida (crea arbol local geo/cavidades/planes + auto-
-#                  detecta rutas de red desde carpetas base)
+#                - Bienvenida (crea arbol local geo/cavidades/planes con
+#                  nombres estandar de planes + auto-detecta rutas de red)
 #                - Rutas Globales (Red y Local: Topos, Cavidades, Geologia
 #                  01_BD_CANALETAS / 02_BD_SONDAJES / 08_ESTRUCTURAS_MAYORES, CSV)
-#                - Plan BUDGET (Anual - Base Oficial)
-#                - Plan FORECAST (Q - Oficial LP)
-#                - Plan TRIMESTRAL (MP - Local y Red para publicar + LOG)
+#                - Plan BUDGET (LP_BUDGET_2027)
+#                - Plan FORECAST (LP_FC_2027_03+9)
+#                - Plan TRIMESTRAL (MP_TRIM_2027_01-enero)
 #                - Vinculos Simbolicos (mklink /J)
 # Autor/Fecha: 2026-12-27
 # Changelog:
 #   - [2026-12-26] v1.0-v2.3: Prototipo, paneles planos, orden Geologia y
 #                  SOLIDOS_LOCAL.
-#   - [2026-12-27] v3.0-v3.1: Arquitectura multi-plan (BUDGET/FC/TRIM),
-#                  CAVIDADES_AVANCES_RED y mkpath automatico en PC nuevo.
-#   - [2026-12-27] v3.2: Lote v1.3 (Vulcan 11):
-#                  * Boton y panel Bienvenida (cfg_bienvenida): crea arbol local
-#                    completo (geo\01_BD_CANALETAS, 02_BD_SONDAJES,
-#                    08_ESTRUCTURAS_MAYORES, cavidades, planes\<SLOT>) y
-#                    auto-detecta rutas de red desde carpetas base.
-#                  * Soporte ESTRUCTURAS_RED / ESTRUCTURAS_LOCAL.
-#                  * Auto-deteccion desde 01.Plan_Entregables en paneles de plan
-#                    (6-Ejes, 7-Solidos .7z/.zip/dir, Detalle_CWH .xlsx/.csv).
+#   - [2026-12-27] v3.0-v3.2: Multi-plan, Bienvenida, ESTRUCTURAS_RED/LOCAL y
+#                  auto-deteccion desde 01.Plan_Entregables.
+#   - [2026-12-27] v3.3: SuperSeba 2027 - v1.3.3: nombres estandar de planes
+#                  (LP_BUDGET_2027, LP_FC_2027_03+9, MP_TRIM_2027_01-enero)
+#                  para carpetas locales, limpieza de RUTAS_SOL obsoleto y
+#                  llamadas directas Lava::Gpan->new().
 # ==============================================================================
 
 use strict;
@@ -39,7 +35,12 @@ my $DATA_DIR    = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR  = dirname($DATA_DIR);
 my $CGP_FILE    = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 my $CONFIG_PATH = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
-my $RUTAS_SOL   = File::Spec->catfile($SCRIPT_DIR, "rutas.txt");
+
+my %NOMBRES_STD_PLAN = (
+    BUDGET => "LP_BUDGET_2027",
+    FC     => "LP_FC_2027_03+9",
+    TRIM   => "MP_TRIM_2027_01-enero",
+);
 
 if (!-e $CGP_FILE) {
     Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
@@ -328,7 +329,7 @@ sub guardar_config_txt {
 sub ejecutar_bienvenida {
     my %vals = leer_config_txt();
 
-    my $gp = new Lava::Gpan();
+    my $gp = Lava::Gpan->new();
     $gp->set_string("ds_base_local",      $vals{BASE_LOCAL}      // "");
     $gp->set_string("ds_base_geo_red",    "");
     $gp->set_string("ds_base_budget_red", $vals{BUDGET_BASE_RED} // "");
@@ -347,18 +348,25 @@ sub ejecutar_bienvenida {
 
     my @resumen;
 
-    # 1) Arbol local completo desde carpeta base
+    # 1) Arbol local completo desde carpeta base (usando nombres estandar de planes)
     if ($base_loc ne "") {
         $vals{BASE_LOCAL} = $base_loc;
+        my $n_bud  = $vals{BUDGET_NOMBRE} || $NOMBRES_STD_PLAN{BUDGET};
+        my $n_fc   = $vals{FC_NOMBRE}     || $NOMBRES_STD_PLAN{FC};
+        my $n_trim = $vals{TRIM_NOMBRE}   || $NOMBRES_STD_PLAN{TRIM};
+        $vals{BUDGET_NOMBRE} ||= $n_bud;
+        $vals{FC_NOMBRE}     ||= $n_fc;
+        $vals{TRIM_NOMBRE}   ||= $n_trim;
+
         my @carpetas_locales = (
-            [ "CANALETAS_LOCAL",      File::Spec->catdir($base_loc, "geo", "01_BD_CANALETAS")         ],
-            [ "SONDAJES_LOCAL",       File::Spec->catdir($base_loc, "geo", "02_BD_SONDAJES")          ],
-            [ "ESTRUCTURAS_LOCAL",    File::Spec->catdir($base_loc, "geo", "08_ESTRUCTURAS_MAYORES")  ],
-            [ "CAVIDADES_LOCAL",      File::Spec->catdir($base_loc, "cavidades")                      ],
-            [ "BUDGET_SOLIDOS_LOCAL", File::Spec->catdir($base_loc, "planes", "BUDGET", "solidos")    ],
-            [ "FC_SOLIDOS_LOCAL",     File::Spec->catdir($base_loc, "planes", "FORECAST", "solidos")  ],
-            [ "TRIM_SOLIDOS_LOCAL",   File::Spec->catdir($base_loc, "planes", "TRIMESTRAL", "solidos")],
-            [ "TRIM_EJES_LOCAL",      File::Spec->catdir($base_loc, "planes", "TRIMESTRAL", "ejes")   ],
+            [ "CANALETAS_LOCAL",      File::Spec->catdir($base_loc, "geo", "01_BD_CANALETAS")        ],
+            [ "SONDAJES_LOCAL",       File::Spec->catdir($base_loc, "geo", "02_BD_SONDAJES")         ],
+            [ "ESTRUCTURAS_LOCAL",    File::Spec->catdir($base_loc, "geo", "08_ESTRUCTURAS_MAYORES") ],
+            [ "CAVIDADES_LOCAL",      File::Spec->catdir($base_loc, "cavidades")                     ],
+            [ "BUDGET_SOLIDOS_LOCAL", File::Spec->catdir($base_loc, "planes", $n_bud,  "solidos")    ],
+            [ "FC_SOLIDOS_LOCAL",     File::Spec->catdir($base_loc, "planes", $n_fc,   "solidos")    ],
+            [ "TRIM_SOLIDOS_LOCAL",   File::Spec->catdir($base_loc, "planes", $n_trim, "solidos")    ],
+            [ "TRIM_EJES_LOCAL",      File::Spec->catdir($base_loc, "planes", $n_trim, "ejes")       ],
         );
 
         my $creadas = 0;
@@ -425,7 +433,7 @@ sub editar_y_guardar_seccion {
     my %vals = leer_config_txt();
 
     while (1) {
-        my $gp = new Lava::Gpan();
+        my $gp = Lava::Gpan->new();
         foreach my $grp (@$grupos_ref) {
             foreach my $item (@{ $grp->[1] }) {
                 my ($clave, $ctrl) = ($item->[0], $item->[1]);
@@ -527,7 +535,7 @@ sub editar_y_guardar_seccion {
 # MENU PRINCIPAL DEL CONFIGURADOR (BOTONES VERTICALES)
 # ==============================================================================
 while (1) {
-    my $gp_menu = new Lava::Gpan();
+    my $gp_menu = Lava::Gpan->new();
     my $btn = $gp_menu->display_panel($CGP_FILE, "cfg_menu", "");
     last if !defined $btn || $btn eq "cancel";
 
@@ -550,7 +558,7 @@ while (1) {
         editar_y_guardar_seccion("Plan TRIMESTRAL (MP)", "cfg_plan_trim", \@GRUPOS_TRIM, "TRIM");
     }
     elsif ($btn eq "btn_links") {
-        my $gp_lnk = new Lava::Gpan();
+        my $gp_lnk = Lava::Gpan->new();
         $gp_lnk->set_string("ds_vinc_destino", "");
         $gp_lnk->set_string("txt_vinc_corto",  "C:\\VulcanLinks\\proyecto");
         my $b_lnk = $gp_lnk->display_panel($CGP_FILE, "cfg_links", "");
