@@ -226,7 +226,7 @@ sub obtener_atributos_00t {
 
 sub obtener_bbox_xyz {
     my ($ruta) = @_;
-    my $tri = eval { Triangulation->new($ruta) };
+    my $tri = eval { "Triangulation"->new($ruta) };
     return () unless $tri && eval { $tri->is_valid() };
 
     my $n = eval { $tri->points() } || 0;
@@ -1351,9 +1351,14 @@ if ($DO_INV) {
     my $usuario = $ENV{USERNAME} || $ENV{USER} || "desconocido";
     if (open(my $fh_meta, ">:encoding(UTF-8)", File::Spec->catfile($PLAN_DIR, "plan_meta.txt"))) {
         print $fh_meta "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
-        print $fh_meta "SOLIDOS_ROOT=$SOL_ROOT\nCWH_CSV=$cwh_usar\n";
+        print $fh_meta "SOLIDOS_LOCAL=$SOL_LOCAL\nSOLIDOS_ROOT=$SOL_ROOT\nCWH_CSV=$cwh_usar\n";
         print $fh_meta "SOLIDOS=$total_00t\nLINEAS=$total_objetos\nREPORTES=$rep_creados\n";
         close($fh_meta);
+    }
+    if (open(my $fh_act, ">:encoding(UTF-8)", File::Spec->catfile($DATA_DIR, "plan_activo.txt"))) {
+        print $fh_act "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\n";
+        print $fh_act "SOLIDOS_LOCAL=$SOL_LOCAL\nSOLIDOS_DIR=$SOL_RED\nEJES_ARCHD_DIR=$EJES_SRC\n";
+        close($fh_act);
     }
 
     log_paso("Paso 4 completado: solidos=$total_00t, lineas=$total_objetos, reportes=$rep_creados");

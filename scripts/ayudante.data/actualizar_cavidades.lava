@@ -283,9 +283,9 @@ sub leer_pares_rutas {
 
 sub obtener_bbox_xyz {
     my ($ruta) = @_;
-    my $tri = new Triangulation($ruta);
-    return () unless $tri && $tri->is_valid();
-    my $n = $tri->points();
+    my $tri = eval { "Triangulation"->new($ruta) };
+    return () unless $tri && eval { $tri->is_valid() };
+    my $n = eval { $tri->points() } || 0;
     return () unless $n > 0;
 
     my ($min_x, $max_x, $min_y, $max_y, $min_z, $max_z);

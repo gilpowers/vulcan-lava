@@ -103,6 +103,19 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     close($fh_cfg);
 }
 
+# Priorizar rutas del ultimo plan importado (BUDGET / FC / TRIM) desde plan_activo.txt
+my $archivo_plan_activo = File::Spec->catfile($DATA_DIR, "plan_activo.txt");
+if (-f $archivo_plan_activo && open(my $fh_pa, "<:encoding(UTF-8)", $archivo_plan_activo)) {
+    while (my $line = <$fh_pa>) {
+        $line =~ s/^\s+|\s+$//g;
+        next if $line eq "" || $line =~ /^#/;
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            $CONFIG{$1} = $2 if exists $CONFIG{$1} && $2 ne "";
+        }
+    }
+    close($fh_pa);
+}
+
 my @NIVELES_TOPO = qw(
     540 560 580 590 610 620 650 670 690 700
     720 740 760 780 795 810 830 840 870 900
