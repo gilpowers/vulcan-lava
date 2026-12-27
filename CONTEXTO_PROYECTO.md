@@ -66,7 +66,8 @@ Construir **`ayudante.lava`**, una suite modular en **Lava (Perl de Maptek Vulca
   - **Descartados para Corto Plazo:** `AG_1..4`, `AU_1..4`, `TON_1..4`, `ZN_1..4`, `Aux 1..5`, `PASS*`, `VGSKEY` (solo Gantt), duplicados por case y atributos 1/9 exclusivos de `Mina_Este`.
 - **Dibujo de polígonos y texto en Vulcan Lava (`Lava::Obj`):**
   - En `$coords->i($idx, $x, $y, $z, $w, $t)`: vértice `0` usa `$t = 0` (`Move to`), vértices `1..N` usan `$t = 1` (`Draw to`) y repetir vértice `0` al final para cierre visual.
-  - Estilo y espesor de línea: `$poly->line(($espesor - 1) * 10 + 1)` (tipo `1` = línea sólida, espesores `1..5` → `1, 11, 21, 31, 41`) y `$poly->pattern(0)` (sin relleno).
+  - Estilo y espesor de línea: `$poly->line(($espesor - 1) * 10)` (columna `0` = línea sólida, espesores `1..10` → `0, 10, 20, 30, 40, ...`) y `$poly->pattern(0)` (sin relleno).
+  - Paleta estándar Vulcan (`alh.scd`, grilla `16×16` base `1`): `1`=Verde, `2`=Cyan, `3`=Azul, `4`=Magenta, `5`=Rojo, `6`=Naranjo, `7`=Amarillo, `23`=Celeste, `29`=Gris oscuro, `30`=Gris medio, `32`=Blanco. El archivo `<proj>.scd` es texto plano (`BEGIN$DEF BLOCK_COLOUR` / `BEGIN$TAB <LEYENDA>` con tripletas `Colour, From, To` + `GELT`/`GTLE`), por lo que podemos leer o crear leyendas directamente desde Lava.
   - Texto vectorial visible (`Lava::Obj("text")`): requiere `$txt->control("TXT_NEW")`, `$txt->text()->font(10)`, `height($m)` y `i(0, $texto)`.
 
 ---

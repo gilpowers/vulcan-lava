@@ -267,7 +267,7 @@ foreach my $modelo (sort keys %puntos_por_mina) {
     $poly->description(sprintf("Limite %s | %.0fx%.0f m | ang=%.1f deg", $modelo, $rect->{ancho}, $rect->{alto}, $rect->{angulo}));
     $poly->closed(1);
     $poly->colour($col);
-    $poly->line(1);    # linea solida estandar (tipo 1, espesor 1)
+    $poly->line(10);   # linea solida (columna 0, espesor 2) para resaltar limite de mina
     $poly->pattern(0); # sin relleno
 
     my $coords = $poly->coordinates();
