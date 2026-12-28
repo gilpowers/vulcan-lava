@@ -54,7 +54,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - `cfg_plan_edit` en 4 bloques: auto-detección, `radiobutton` tipo (`BUDGET`/`FC`/`TRIM`) + año (`2026`/`2027`) + `editbox` mes (`00`–`12`, deshabilitado en `BUDGET`), rutas en red y rutas locales automáticas (`solidos.tri`, `ejes.tri`, `cwh.csv`).
    - `Importar Plan`: verificar que `ejes.tri` guarde los `.arch_d` estandarizados, `solidos.tri` reciba los `.00t` y `cwh.csv` se cree junto al plan.
    - **Eliminar Plan**: confirmar borrado de archivos locales, layers DGD (`<PLAN>_*`, `RESUMEN_<PLAN>`), `planes/<PLAN>/`, espejos y ausencia en `Visualizar`, `Importar`, `Actualizar Planes` y `Subidor` (sin resurrección legacy).
-2. **Próximo lote — Corrección `Visualizar`, reordenamiento `Configurar` y plan activo en `Subidor`/`Actualizar Planes`:**
+2. **Próximo lote — Corrección `Visualizar`, reordenamiento `Configurar`/`Visualizar`, plan activo en `Subidor`/`Actualizar Planes` y cotas automáticas:**
    - **Corrección planes eliminados/fantasmas en `Visualizar Bloque` (`plan configurado → plan importado`):**
      - *Causa actual (`v2.0r1`):* `listar_planes_importados()` en `visualizar_por_bloque.lava` recorre todas las subcarpetas de `ayudante.data/planes/*` (dejando visibles carpetas legacy como `BUDGET/`, `FC/`, `TRIM/`) sin validar contra `PLANES_LISTA` de `config_rutas.txt` ni recargar `config_rutas.txt` dentro de `PLAN_LOOP`.
      - *Corrección:* recargar `config_rutas.txt` en `Visualizar Bloque`, listar **únicamente planes que estén configurados en `PLANES_LISTA` e importados** (`inventario_bloques.csv`), y limpiar carpetas huérfanas en `ayudante.data/planes/` + `planes_index.csv` que ya no existan en `PLANES_LISTA`.
@@ -63,6 +63,12 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
      - **`Gestionar Planes`:**
        - **`Lista de Planes`:** listar planes existentes para **Editar**, **Re-importar** o **Eliminar** (limpieza integral local + DGD).
        - **`Agregar e Importar Plan`:** panel unificado similar al actual pero reordenado: **1) Nombre del plan** (3 partes), **2) Carpeta origen con autodetección** (ruta base + Sólidos/Ejes/CWH en red) y **3) Carpetas locales según nombre** (`solidos.tri`, `ejes.tri`, `cwh.csv`) + importación directa.
+   - **Reorganización del Bloque `Visualizar` (`ayudante.lava` + `ayudante_paneles.gpan` + `geologia_generico.lava`):**
+     - **Mover `Geología` dentro de `Actualizar desde la Red` (`act_red_menu`):** retirar `btn_geol` del menú principal e integrarlo al submenú de actualización/importación a local, respetando el orden: **Plan** → **Topografías** → **Cavidades** → **Geología** (Canaletas, Sondajes y opción de actualizar sin cargar en pantalla) → **CSV** (Tarugos / Q_Barton).
+     - **Menú principal del Bloque `Visualizar` simplificado a 3 botones:**
+       1. `Actualizar desde la Red (Plan - Topografías - Cavidades - Geología - CSV)` (`btn_act_red`).
+       2. `Visualizar Bloque` (`btn_vis`).
+       3. `Conciliar Planes (Adherencia)` (`btn_comparar` / `fut_comparar`).
    - **Definición de plan objetivo en `Subidor` (`subidor.lava`) y `Actualizar Planes` (`actualizar_planes.lava`):**
      - *Comportamiento actual (`v2.0r1`):* ambos toman automáticamente el último plan de tipo `TRIM` en orden alfabético dentro de `PLANES_LISTA` (`$trims[-1]`).
      - *Mejora próxima versión:* agregar indicador explícito de **Plan Trimestral en Curso** (o selector de plan cuando exista más de un `TRIM` / plan editable) para saber con certeza sobre qué plan se publica en `Subidor` y cuál se sincroniza en `Actualizar Planes`.
@@ -71,7 +77,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
      - *Corrección (alternativas 1 + 2):*
        1. Leer coordenadas XYZ (`$s->coordinates()`) de las polilíneas `.arch_d` para construir/completar `bbox` (`Min_X..Max_Z`) y `zmin`/`zmax` del bloque cuando no tenga sólidos `.00t`.
        2. Cuando no exista información de `BE`, rellenar automáticamente `Base_Z`/`Techo_Z`, `Nivel_Inf`/`Nivel_Sup`, `Nombre_Amistoso` y `Topos_Sugeridas` usando el `bbox` disponible (de sólidos `DR` o de polilíneas `.arch_d`), habilitando además Geología `±50 m` y cortes para bloques de solo desarrollo.
-3. **`Conciliar Planes` (`fut_comparar`):** comparador mensual tabular + superposición 3D entre cualesquiera de los `N` planes importados.
+3. **`Conciliar Planes (Adherencia)` (`fut_comparar`):** comparador mensual tabular de adherencia + superposición 3D entre cualesquiera de los `N` planes importados.
 4. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
 5. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
 6. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
