@@ -66,6 +66,11 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - **Definición de plan objetivo en `Subidor` (`subidor.lava`) y `Actualizar Planes` (`actualizar_planes.lava`):**
      - *Comportamiento actual (`v2.0r1`):* ambos toman automáticamente el último plan de tipo `TRIM` en orden alfabético dentro de `PLANES_LISTA` (`$trims[-1]`).
      - *Mejora próxima versión:* agregar indicador explícito de **Plan Trimestral en Curso** (o selector de plan cuando exista más de un `TRIM` / plan editable) para saber con certeza sobre qué plan se publica en `Subidor` y cuál se sincroniza en `Actualizar Planes`.
+   - **Cotas automáticas en bloques sin `BE` / solo polilíneas (`generar_inventario.lava`):**
+     - *Diagnóstico verificado en `TRIM_2026_12`:* los `256/256` bloques con `(S/N)` tienen `Cant_Lineas > 0` y `Cant_Solidos = 0` (ejes sin sólido en ese plan), y bloques solo `DR` (ej. `BK_11`) quedan sin `Base_Z`/`Techo_Z`/`Topos_Sugeridas` por depender de `Es_BE`.
+     - *Corrección (alternativas 1 + 2):*
+       1. Leer coordenadas XYZ (`$s->coordinates()`) de las polilíneas `.arch_d` para construir/completar `bbox` (`Min_X..Max_Z`) y `zmin`/`zmax` del bloque cuando no tenga sólidos `.00t`.
+       2. Cuando no exista información de `BE`, rellenar automáticamente `Base_Z`/`Techo_Z`, `Nivel_Inf`/`Nivel_Sup`, `Nombre_Amistoso` y `Topos_Sugeridas` usando el `bbox` disponible (de sólidos `DR` o de polilíneas `.arch_d`), habilitando además Geología `±50 m` y cortes para bloques de solo desarrollo.
 3. **`Conciliar Planes` (`fut_comparar`):** comparador mensual tabular + superposición 3D entre cualesquiera de los `N` planes importados.
 4. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
 5. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
