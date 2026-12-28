@@ -1,24 +1,22 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     4.0 (SuperSeba 2027 - v2.0-estable)
+# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
 # Objetivo:    Importar Plan Oficial PLAN (n) en 2 paneles GPAN (imp_plan_menu
 #              -> imp_plan_opts), 100% estable en Maptek Vulcan 11:
 #                1) Importar ejes (.arch_d renombrados a <PLAN>_<MODELO> con
-#                   formato FMT_4 de ancho fijo y selector manual si falla)
-#                2) Importar solidos (.7z / .zip / carpeta Red -> Local, solo
-#                   carpetas de modelos validos)
-#                3) Importar CWH (.csv o .xlsx hoja BD -> CSV automatico)
-#                4) Crear inventario, indice planes_index.csv y layer resumen
-#                   unica (RESUMEN_<PLAN>)
+#                   FMT_4 y copia local en ejes.tri)
+#                2) Importar solidos (.7z/.zip/carpeta Red -> solidos.tri)
+#                3) Importar CWH (.csv/.xlsx hoja BD -> CWH_BD.csv + cwh.csv)
+#                4) Crear inventario, indice planes_index.csv y RESUMEN_<PLAN>
 # Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v1.8: Escaneo .00t, cavidades, layers, CWH y bbox XYZ.
-#   - [2026-12-27] v2.0-v3.3: Multi-plan, 2 paneles, .arch_d FMT_4, .7z/.zip,
-#                  .xlsx, filtro modelos validos, fechas CWH, RESUMEN_<PLAN>.
-#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable:
-#                  * Migrado a filosofia dinamica PLAN (n) (1..N planes).
-#                  * Indice maestro ayudante.data/planes/planes_index.csv.
-#                  * Acceso directo a configurar/agregar planes desde imp_plan_menu.
+#   - [2026-12-27] v2.0-v3.3: Multi-plan, 2 paneles, .arch_d FMT_4, .7z/.zip.
+#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (PLAN n + index CSV).
+#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
+#                  * Respeta PLANES_MIGRADOS=1 (planes borrados no resucitan).
+#                  * Persiste .arch_d en ejes.tri y CWH en cwh.csv locales.
+#                  * Default solidos.tri bajo <BASE_LOCAL>\planes\<PLAN>\.
 # ==============================================================================
 
 use strict;
@@ -82,7 +80,7 @@ if (!-e $CGP_FILE) {
 }
 
 # ==============================================================================
-# LECTURA DINAMICA DE config_rutas.txt (PLAN n + MIGRACION LEGACY)
+# LECTURA DINAMICA DE config_rutas.txt (PLAN n + MIGRACION UNICA)
 # ==============================================================================
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 my %CFG;
@@ -93,16 +91,17 @@ sub recargar_cfg_planes {
         while (my $line = <$fh_cfg>) {
             $line =~ s/^\s+|\s+$//g;
             next if $line eq "" || $line =~ /^#/;
-            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
                 $CFG{$1} = $2;
             }
         }
         close($fh_cfg);
     }
 
-    # Migracion suave en memoria si aun no existen claves PLAN_<ID>_*
+    # Migracion suave solo si NUNCA se ha migrado a PLAN (n)
+    my $ya_migrado = ($CFG{PLANES_MIGRADOS} // "") eq "1" || exists($CFG{PLANES_LISTA});
     my @existentes = grep { /^PLAN_[A-Z0-9_]+_TIPO$/ } keys %CFG;
-    if (!@existentes && ($CFG{PLANES_LISTA} // "") eq "") {
+    if (!$ya_migrado && !@existentes) {
         my @migrados;
         my %slot_leg = (
             BUDGET => [ $CFG{BUDGET_EJES_RED} || $CFG{EJES_ARCHD_DIR}, $CFG{BUDGET_SOLIDOS_RED} || $CFG{SOLIDOS_DIR}, $CFG{BUDGET_SOLIDOS_LOCAL} || $CFG{SOLIDOS_LOCAL}, $CFG{BUDGET_CWH_CSV} || $CFG{CWH_TOTAL_CSV}, $CFG{BUDGET_BASE_RED}, "", $CFG{BUDGET_NOMBRE} ],
@@ -115,9 +114,9 @@ sub recargar_cfg_planes {
             my $raw = uc($nom // "");
             $raw =~ s/[^A-Z0-9]+/_/g;
             my $pid = ($slot eq "BUDGET")
-                ? (($raw =~ /((?:19|20)\d{2})/) ? "BUDGET_$1" : "BUDGET_2027")
-                : (($raw =~ /((?:19|20)\d{2})_(\d{1,2})/ && $2 <= 12) ? sprintf("${slot}_%s_%02d", $1, $2)
-                   : (($raw =~ /((?:19|20)\d{2})/) ? "${slot}_$1_00" : "${slot}_2027_00"));
+                ? (($raw =~ /(2026|2027)/) ? "BUDGET_$1" : "BUDGET_2027")
+                : (($raw =~ /(2026|2027)_(\d{1,2})/ && $2 <= 12) ? sprintf("${slot}_%s_%02d", $1, $2)
+                   : (($raw =~ /(2026|2027)/) ? "${slot}_$1_00" : "${slot}_2027_00"));
             $CFG{"PLAN_${pid}_TIPO"}          = $slot;
             $CFG{"PLAN_${pid}_BASE_RED"}      = $br if defined($br) && $br ne "";
             $CFG{"PLAN_${pid}_EJES_RED"}      = $er if defined($er) && $er ne "";
@@ -141,7 +140,7 @@ sub obtener_planes_cfg {
         push @out, $p;
     }
     for my $k (keys %CFG) {
-        if ($k =~ /^PLAN_([A-Z0-9_]+)_(?:TIPO|BASE_RED|EJES_RED|EJES_LOCAL|SOLIDOS_RED|SOLIDOS_LOCAL|CWH_CSV)$/) {
+        if ($k =~ /^PLAN_([A-Z0-9_]+)_(?:TIPO|BASE_RED|EJES_RED|EJES_LOCAL|SOLIDOS_RED|SOLIDOS_LOCAL|CWH_CSV|CWH_LOCAL)$/) {
             my $p = $1;
             next if $seen{$p};
             $seen{$p} = 1;
@@ -786,7 +785,7 @@ sub copiar_archd_con_nombre_layer {
 }
 
 sub importar_archd_del_plan {
-    my ($ejes_dir, $plan_nombre) = @_;
+    my ($ejes_dir, $plan_nombre, $ejes_local_dir) = @_;
     return (0, [], "Carpeta de ejes no configurada o no existe")
         if !defined($ejes_dir) || $ejes_dir eq "" || !-d $ejes_dir;
 
@@ -803,6 +802,9 @@ sub importar_archd_del_plan {
     my $tmp_dir   = File::Spec->catdir($tmp_base, "SuperSeba_ejes_$$");
     rmtree($tmp_dir) if -d $tmp_dir;
     mkpath($tmp_dir);
+    if (defined($ejes_local_dir) && $ejes_local_dir ne "") {
+        eval { mkpath($ejes_local_dir) unless -d $ejes_local_dir; };
+    }
 
     my %esperadas_lc;
     my @rutas_cargar;
@@ -829,6 +831,9 @@ sub importar_archd_del_plan {
         if (copiar_archd_con_nombre_layer($full, $tmp_arch, $lay_std)) {
             push @rutas_cargar, $tmp_arch;
             $esperadas_lc{ lc($lay_std) } = 1;
+            if (defined($ejes_local_dir) && $ejes_local_dir ne "" && -d $ejes_local_dir) {
+                copy($tmp_arch, File::Spec->catfile($ejes_local_dir, "$lay_std.arch_d"));
+            }
             log_paso("Preparado .arch_d estandarizado: $f -> layer '$lay_std'");
         } else {
             push @rutas_cargar, $full;
@@ -1067,7 +1072,7 @@ sub actualizar_indice_planes_csv {
 }
 
 my ($SLOT, $PLAN_NOMBRE, $PLAN_TIPO);
-my ($EJES_SRC, $SOL_RED, $SOL_LOCAL, $CWH_SRC);
+my ($EJES_SRC, $EJES_LOCAL, $SOL_RED, $SOL_LOCAL, $CWH_SRC, $CWH_LOCAL_CFG);
 my ($DO_EJES, $DO_SOLIDOS, $DO_CWH, $DO_INV, $DO_LAYER);
 
 while (1) {
@@ -1105,10 +1110,15 @@ while (1) {
     $SLOT = $etq_a_pid{$etq_sel} // $planes[0];
     $PLAN_NOMBRE = $SLOT;
     $PLAN_TIPO   = uc($CFG{"PLAN_${SLOT}_TIPO"} || (($SLOT =~ /^(BUDGET|FC|TRIM)/) ? $1 : "PLAN"));
-    $EJES_SRC    = $CFG{"PLAN_${SLOT}_EJES_RED"}      || $CFG{"PLAN_${SLOT}_EJES_LOCAL"} || "";
-    $SOL_RED     = $CFG{"PLAN_${SLOT}_SOLIDOS_RED"}   || "";
-    $SOL_LOCAL   = $CFG{"PLAN_${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($PLANES_LOCAL_DIR, $SLOT, "solidos");
-    $CWH_SRC     = $CFG{"PLAN_${SLOT}_CWH_CSV"}       || "";
+    my $raiz_def = (($CFG{BASE_LOCAL} // "") ne "")
+        ? File::Spec->catdir($CFG{BASE_LOCAL}, "planes", $SLOT)
+        : File::Spec->catdir($PLANES_LOCAL_DIR, $SLOT);
+    $EJES_SRC      = $CFG{"PLAN_${SLOT}_EJES_RED"}      || $CFG{"PLAN_${SLOT}_EJES_LOCAL"} || "";
+    $EJES_LOCAL    = $CFG{"PLAN_${SLOT}_EJES_LOCAL"}    || File::Spec->catdir($raiz_def, "ejes.tri");
+    $SOL_RED       = $CFG{"PLAN_${SLOT}_SOLIDOS_RED"}   || "";
+    $SOL_LOCAL     = $CFG{"PLAN_${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($raiz_def, "solidos.tri");
+    $CWH_SRC       = $CFG{"PLAN_${SLOT}_CWH_CSV"}       || "";
+    $CWH_LOCAL_CFG = $CFG{"PLAN_${SLOT}_CWH_LOCAL"}     || File::Spec->catfile($raiz_def, "cwh.csv");
 
     my $gp2 = Lava::Gpan->new();
     $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($PLAN_TIPO)");
@@ -1158,17 +1168,17 @@ my @resumen_final;
 my @layers_para_inv = ();
 
 # ==============================================================================
-# PASO 1: IMPORTAR EJES (.arch_d) ESTANDARIZADOS AL DGD
+# PASO 1: IMPORTAR EJES (.arch_d) ESTANDARIZADOS AL DGD (+ COPIA ejes.tri)
 # ==============================================================================
 if ($DO_EJES) {
-    my ($n_arch, $lays_ref, $msg_ejes) = importar_archd_del_plan($EJES_SRC, $PLAN_NOMBRE);
+    my ($n_arch, $lays_ref, $msg_ejes) = importar_archd_del_plan($EJES_SRC, $PLAN_NOMBRE, $EJES_LOCAL);
     @layers_para_inv = @$lays_ref;
     log_paso("Paso 1 (Ejes): $msg_ejes");
     push @resumen_final, "Ejes (.arch_d): $msg_ejes";
 }
 
 # ==============================================================================
-# PASO 2: IMPORTAR SOLIDOS (.7z / .zip / CARPETA RED -> LOCAL)
+# PASO 2: IMPORTAR SOLIDOS (.7z / .zip / CARPETA RED -> solidos.tri)
 # ==============================================================================
 if ($DO_SOLIDOS) {
     my ($ok_sol, $msg_sol) = sincronizar_solidos_plan($SOL_RED, $SOL_LOCAL);
@@ -1177,10 +1187,15 @@ if ($DO_SOLIDOS) {
 }
 
 # ==============================================================================
-# PASO 3: IMPORTAR CWH (.csv o .xlsx HOJA BD -> CWH_BD.csv)
+# PASO 3: IMPORTAR CWH (.csv o .xlsx HOJA BD -> CWH_BD.csv + cwh.csv)
 # ==============================================================================
 if ($DO_CWH) {
     my ($ok_cwh, $msg_cwh) = convertir_cwh_a_csv($CWH_SRC, $CWH_LOCAL);
+    if ($ok_cwh && -f $CWH_LOCAL && $CWH_LOCAL_CFG ne "" && lc($CWH_LOCAL_CFG) ne lc($CWH_LOCAL)) {
+        my $d_cwh = dirname($CWH_LOCAL_CFG);
+        eval { mkpath($d_cwh) if $d_cwh ne "" && !-d $d_cwh; };
+        copy($CWH_LOCAL, $CWH_LOCAL_CFG);
+    }
     log_paso("Paso 3 (CWH): ok=$ok_cwh | $msg_cwh");
     push @resumen_final, "Planilla CWH: $msg_cwh";
 }
@@ -1694,7 +1709,7 @@ if ($DO_INV) {
     if (open(my $fh_meta, ">:encoding(UTF-8)", File::Spec->catfile($PLAN_DIR, "plan_meta.txt"))) {
         print $fh_meta "PLAN_ID=$PLAN_NOMBRE\nTIPO=$PLAN_TIPO\nSLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
         print $fh_meta "SOLIDOS_LOCAL=$SOL_LOCAL\nSOLIDOS_DIR=$SOL_RED\nSOLIDOS_ROOT=$SOL_ROOT\n";
-        print $fh_meta "EJES_ARCHD_DIR=$EJES_SRC\nCWH_CSV=$cwh_usar\n";
+        print $fh_meta "EJES_ARCHD_DIR=$EJES_SRC\nEJES_LOCAL=$EJES_LOCAL\nCWH_CSV=$cwh_usar\nCWH_LOCAL=$CWH_LOCAL_CFG\n";
         print $fh_meta "SOLIDOS=$total_00t\nLINEAS=$total_objetos\nREPORTES=$rep_creados\n";
         close($fh_meta);
     }

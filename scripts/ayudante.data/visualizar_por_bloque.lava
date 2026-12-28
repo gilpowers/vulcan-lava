@@ -1,26 +1,19 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     4.0 (SuperSeba 2027 - v2.0-estable)
+# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
 # Objetivo:    Visualizador integral dinamico PLAN (n) y de alta velocidad:
 #              elige cualquier plan importado (1..N), Modelo, Bloque, limpia
 #              pantalla sin escaneo "*" y carga Lineas, Solidos, Cavidades,
 #              Topos (.dwg auto), Geologia y Cortes.
 # Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable:
-#                  * Selector dinamico PLAN (n) (panel vis_plan combobox)
-#                    leyendo ayudante.data/planes/* (incluye legacy).
-#                  * Limpieza de capas candidatas recorriendo todos los planes.
-#   - [2026-12-28] v3.1: SuperSeba 2027 - v1.3.5 (topos auto + velocidad + log):
-#                  * Auto-importa .dwg faltantes en @no_encontradas si TOPOS_RED
-#                    esta configurado, sin exigir $es_actualizar.
-#                  * Eliminado escaneo objeto-por-objeto Lava::Selection->new(
-#                    "by layer", "*") en limpiar_pantalla_vulcan y en el respaldo
-#                    de ejes (usa candidatos de inventario/planes/topos).
-#                  * Medicion de tiempos por etapa en visualizar_bloque.log.
-#   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (velocidad + multi-plan):
-#                  * Selector de Plan importado + checkbox Limpiar pantalla.
-#                    + FILES_UNDER_REMALL).
+#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
+#                  * Recarga lista vigente de planes en cada ciclo y respeta
+#                    eliminacion completa (sin fallback fantasma si fue borrado).
+#                  * Compatible con solidos.tri, ejes.tri y cwh.csv locales.
+#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (selector PLAN n).
+#   - [2026-12-28] v3.1: SuperSeba 2027 - v1.3.5 (topos auto, sin "*", log).
+#   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (multi-plan y limpieza).
 #                  * Optimizacion critica de velocidad: eliminado escaneo global
 #                    by layer "*" con atributos y loop sobre los 39 niveles de
 #                    topo; carga directa desde inventario_objetos.csv + cache
@@ -968,6 +961,8 @@ my ($chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
 my (%inv, @modelos, $info_blk);
 
 PLAN_LOOP: while (1) {
+    @planes_imp  = listar_planes_importados();
+    $tiene_slots = @planes_imp ? 1 : 0;
     if ($tiene_slots) {
         my @etq_planes;
         my %etq_a_meta;
@@ -1084,7 +1079,7 @@ PLAN_LOOP: while (1) {
 my @resumen_log;
 abrir_log_vis();
 my $t_total = ahora_seg();
-log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v4.0 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
+log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v4.1 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
     $PLAN_NOMBRE, $PLAN_SLOT, $modelo_sel, $bloque_sel,
     $chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
     $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, ($corte_sel || "Sin corte")

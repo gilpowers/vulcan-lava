@@ -1,17 +1,16 @@
 # ==============================================================================
 # Nombre:      actualizar_planes.lava
-# Version:     1.4
-# Objetivo:    Actualizar el plan en curso (Trimestral / Mensual) desde red:
-#              carga archivos .arch_d desde TRIM_EJES_RED (o EJES_ARCHD_DIR),
-#              sincroniza solidos .00t hacia local (creando carpetas en primer
-#              uso) y muestra los ultimos 10 registros de log_cambios.csv.
-# Autor/Fecha: 2026-12-27
+# Version:     1.5 (SuperSeba 2027 - v2.0r1-estable)
+# Objetivo:    Actualizar el plan en curso (Trimestral) desde red: carga
+#              archivos .arch_d desde el plan TRIM vigente en PLAN (n) (o
+#              TRIM_EJES_RED legacy), sincroniza solidos .00t hacia local y
+#              muestra los ultimos 10 registros de log_cambios.csv.
+# Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-26] v1.0-v1.3: Modulo GPAN planes_sel, sincronizacion de solidos
-#                  y lectura de log_cambios.csv.
-#   - [2026-12-27] v1.4: Prioriza plan en curso Trimestral (TRIM_EJES_RED,
-#                  TRIM_SOLIDOS_RED, TRIM_SOLIDOS_LOCAL) y crea carpeta local
-#                  automaticamente en primer uso.
+#   - [2026-12-26] v1.0-v1.3: Modulo GPAN planes_sel, sincronizacion y log.
+#   - [2026-12-27] v1.4: Prioriza plan en curso Trimestral y crea carpeta local.
+#   - [2026-12-28] v1.5: SuperSeba 2027 - v2.0r1-estable: compatibilidad PLAN (n)
+#                  y PLANES_MIGRADOS=1 (si se elimino TRIM no reutiliza rutas viejas).
 # ==============================================================================
 
 use strict;
@@ -25,11 +24,12 @@ use File::Spec;
 use File::Basename qw(dirname);
 
 # ==============================================================================
-# CONFIGURACION (Compatible con config_rutas.txt)
+# CONFIGURACION (Compatible con config_rutas.txt y PLAN n)
 # ==============================================================================
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
+my %RAW_CFG;
 my %CONFIG = (
     EJES_ARCHD_DIR     => "",
     SOLIDOS_DIR        => "",
@@ -45,17 +45,36 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     while (my $line = <$fh_cfg>) {
         $line =~ s/^\s+|\s+$//g;
         next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
+            $RAW_CFG{$1} = $2;
+            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
         }
     }
     close($fh_cfg);
 }
 
-# Priorizar rutas del Plan en Curso (Trimestral) cuando esten configuradas
-$CONFIG{EJES_ARCHD_DIR} = $CONFIG{TRIM_EJES_RED}      if ($CONFIG{TRIM_EJES_RED}      // "") ne "";
-$CONFIG{SOLIDOS_DIR}    = $CONFIG{TRIM_SOLIDOS_RED}   if ($CONFIG{TRIM_SOLIDOS_RED}   // "") ne "";
-$CONFIG{SOLIDOS_LOCAL}  = $CONFIG{TRIM_SOLIDOS_LOCAL} if ($CONFIG{TRIM_SOLIDOS_LOCAL} // "") ne "";
+# Priorizar plan TRIM vigente en registro PLAN (n)
+my $ya_migrado = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
+if ($ya_migrado) {
+    my @trims = sort grep {
+        my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
+        $t eq "TRIM" || /^TRIM_/i;
+    } grep { $_ ne "" } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+    if (@trims) {
+        my $tr = $trims[-1];
+        $CONFIG{EJES_ARCHD_DIR} = $RAW_CFG{"PLAN_${tr}_EJES_RED"}      // "";
+        $CONFIG{SOLIDOS_DIR}    = $RAW_CFG{"PLAN_${tr}_SOLIDOS_RED"}   // "";
+        $CONFIG{SOLIDOS_LOCAL}  = $RAW_CFG{"PLAN_${tr}_SOLIDOS_LOCAL"} // "";
+    } else {
+        $CONFIG{EJES_ARCHD_DIR} = "";
+        $CONFIG{SOLIDOS_DIR}    = "";
+        $CONFIG{SOLIDOS_LOCAL}  = "";
+    }
+} else {
+    $CONFIG{EJES_ARCHD_DIR} = $CONFIG{TRIM_EJES_RED}      if ($CONFIG{TRIM_EJES_RED}      // "") ne "";
+    $CONFIG{SOLIDOS_DIR}    = $CONFIG{TRIM_SOLIDOS_RED}   if ($CONFIG{TRIM_SOLIDOS_RED}   // "") ne "";
+    $CONFIG{SOLIDOS_LOCAL}  = $CONFIG{TRIM_SOLIDOS_LOCAL} if ($CONFIG{TRIM_SOLIDOS_LOCAL} // "") ne "";
+}
 mkpath($CONFIG{SOLIDOS_LOCAL}) if $CONFIG{SOLIDOS_LOCAL} ne "" && !-d $CONFIG{SOLIDOS_LOCAL};
 
 # ==============================================================================

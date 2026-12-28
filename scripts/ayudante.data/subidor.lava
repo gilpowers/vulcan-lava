@@ -58,6 +58,7 @@ use POSIX qw(strftime);
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
+my %RAW_CFG;
 my %CONFIG = (
     SUBIDOR_ORIGEN_DIR => "",
     EJES_ARCHD_DIR     => "",
@@ -71,14 +72,31 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     while (my $line = <$fh_cfg>) {
         $line =~ s/^\s+|\s+$//g;
         next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $CONFIG{$1} = $2 if exists $CONFIG{$1};
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
+            $RAW_CFG{$1} = $2;
+            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
         }
     }
     close($fh_cfg);
 }
-$CONFIG{SUBIDOR_ORIGEN_DIR} = $CONFIG{TRIM_EJES_LOCAL} if ($CONFIG{TRIM_EJES_LOCAL} // "") ne "";
-$CONFIG{EJES_ARCHD_DIR}     = $CONFIG{TRIM_EJES_RED}   if ($CONFIG{TRIM_EJES_RED}   // "") ne "";
+my $ya_migrado_sub = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
+if ($ya_migrado_sub) {
+    my @trims = sort grep {
+        my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
+        $t eq "TRIM" || /^TRIM_/i;
+    } grep { $_ ne "" } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+    if (@trims) {
+        my $tr = $trims[-1];
+        $CONFIG{SUBIDOR_ORIGEN_DIR} = $RAW_CFG{"PLAN_${tr}_EJES_LOCAL"} // "";
+        $CONFIG{EJES_ARCHD_DIR}     = $RAW_CFG{"PLAN_${tr}_EJES_RED"}   // "";
+    } else {
+        $CONFIG{SUBIDOR_ORIGEN_DIR} = "";
+        $CONFIG{EJES_ARCHD_DIR}     = "";
+    }
+} else {
+    $CONFIG{SUBIDOR_ORIGEN_DIR} = $CONFIG{TRIM_EJES_LOCAL} if ($CONFIG{TRIM_EJES_LOCAL} // "") ne "";
+    $CONFIG{EJES_ARCHD_DIR}     = $CONFIG{TRIM_EJES_RED}   if ($CONFIG{TRIM_EJES_RED}   // "") ne "";
+}
 
 # ==============================================================================
 # SUBRUTINAS

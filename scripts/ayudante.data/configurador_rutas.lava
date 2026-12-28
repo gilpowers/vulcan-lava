@@ -1,34 +1,39 @@
 # ==============================================================================
 # Nombre:      configurador_rutas.lava
-# Version:     4.0 (SuperSeba 2027 - v2.0-estable)
+# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
 # Objetivo:    Configurador dinamico PLAN (n) nativo en Lava + GPAN para
 #              administrar scripts/config_rutas.txt:
 #                - Bienvenida (arbol local geo/cavidades/planes, cumpleanos en
 #                  calendario_personal.csv y auto-deteccion Geologia en red)
 #                - Rutas Globales (Red y Local: Topos, Cavidades, Geologia, CSV)
-#                - Gestor PLAN (n): agregar, editar y eliminar 1..N planes con
-#                  nombre estricto (BUDGET_YYYY, FC_YYYY_MM, TRIM_YYYY_MM;
-#                  MM en 00..12) y compatibilidad automatica con subidor/planes
+#                - Gestor PLAN (n) con panel cfg_plan_edit de 4 bloques:
+#                    1) Ruta del Plan (base red + auto-detectar)
+#                    2) Nombre guiado: radio tipo + radio anio + mes (00..12)
+#                    3) Carpetas Red (solidos, ejes, cwh)
+#                    4) Carpetas Local (solidos.tri, ejes.tri, cwh.csv)
+#                - Eliminacion integral (local + layers DGD + inventario/config)
+#                  sin tocar nunca la red y sin resurreccion legacy.
 #                - Vinculos Simbolicos (mklink /J)
 # Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-26] v1.0-v2.3: Prototipo, paneles planos, orden Geologia y
-#                  SOLIDOS_LOCAL.
-#   - [2026-12-27] v3.0-v3.3: Multi-plan fijo (BUDGET/FC/TRIM), Bienvenida,
-#                  ESTRUCTURAS_RED/LOCAL y auto-deteccion 01.Plan_Entregables.
-#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable:
-#                  * Cumpleanos del usuario en Bienvenida -> primer evento en
-#                    ayudante.data/calendario_personal.csv.
-#                  * Nueva filosofia dinamica PLAN (n) (1..N planes) con
-#                    checkboxes de tipo y validacion estricta de nombre:
-#                    BUDGET_YYYY | FC_YYYY_MM | TRIM_YYYY_MM (MM: 00..12).
-#                  * Migracion automatica desde claves legacy BUDGET/FC/TRIM.
+#   - [2026-12-26] v1.0-v2.3: Prototipo, paneles planos, orden Geologia.
+#   - [2026-12-27] v3.0-v3.3: Multi-plan fijo, Bienvenida, auto-deteccion.
+#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (PLAN n + cumpleanos).
+#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
+#                  * cfg_plan_edit redisenado en 4 bloques ordenados.
+#                  * Nomenclatura guiada (radiobutton BUDGET/FC/TRIM +
+#                    radiobutton 2026/2027 + editbox mes 00..12).
+#                  * Rutas locales automaticas solidos.tri, ejes.tri y cwh.csv.
+#                  * Eliminacion completa (solidos/ejes/cwh locales, layers DGD
+#                    <PLAN>_* y RESUMEN_<PLAN>, inventario, espejos y legacy)
+#                    con bandera PLANES_MIGRADOS=1.
 # ==============================================================================
 
 use strict;
 use warnings;
 use utf8;
 use Lava;
+use Macro;
 use File::Path qw(mkpath rmtree);
 use File::Spec;
 use File::Basename qw(dirname basename);
@@ -47,7 +52,7 @@ if (!-e $CGP_FILE) {
 }
 
 # ==============================================================================
-# DEFINICION DE SECCIONES GLOBALES
+# DEFINICION DE SECCIONES GLOBALES Y MODELOS ESTANDAR
 # ==============================================================================
 my @GRUPOS_RED = (
     [ "1) Topografias y Cavidades (Red)", [
@@ -77,27 +82,91 @@ my @GRUPOS_LOCALES = (
     ]],
 );
 
-my @CAMPOS_PLAN = qw(TIPO BASE_RED EJES_RED EJES_LOCAL SOLIDOS_RED SOLIDOS_LOCAL CWH_CSV);
+my @CAMPOS_PLAN = qw(TIPO BASE_RED EJES_RED EJES_LOCAL SOLIDOS_RED SOLIDOS_LOCAL CWH_CSV CWH_LOCAL);
+
+my @MODELOS_STD = qw(
+    ALHUE_CORE FANTASMA LAS_PATAGUAS MAQUI_CLAVO MARISOL
+    MINA_ESTE PEUMO PVSUR ROBLE TRIBUNA
+);
+
+my @KEYS_LEGACY_RESYNC = qw(
+    TRIM_EJES_LOCAL TRIM_EJES_RED TRIM_SOLIDOS_RED TRIM_SOLIDOS_LOCAL TRIM_CWH_CSV
+    SUBIDOR_ORIGEN_DIR EJES_ARCHD_DIR SOLIDOS_DIR SOLIDOS_LOCAL CWH_TOTAL_CSV
+);
 
 # ==============================================================================
-# VALIDACION ESTRICTA DE NOMBRES PLAN (n) Y LECTURA/GUARDADO DE CONFIG
+# UTILIDADES DE NOMENCLATURA PLAN (n), RUTAS LOCALES Y CONFIG
 # ==============================================================================
-sub validar_nombre_plan {
-    my ($tipo, $nombre) = @_;
-    $tipo   = uc($tipo   // "");
-    $nombre = uc($nombre // "");
-    $nombre =~ s/^\s+|\s+$//g;
+sub truncar_40 {
+    my ($s) = @_;
+    return "" unless defined $s;
+    return length($s) > 40 ? substr($s, 0, 40) : $s;
+}
+
+sub sanitizar_id {
+    my ($s) = @_;
+    $s = "" unless defined $s;
+    $s =~ s/[^A-Za-z0-9_]+/_/g;
+    $s =~ s/_+/_/g;
+    $s =~ s/^_+|_+$//g;
+    return $s;
+}
+
+sub construir_nombre_plan {
+    my ($tipo, $anio, $mes_raw) = @_;
+    $tipo    = uc($tipo // "");
+    $anio    = ($anio // "") =~ /^(2026|2027)$/ ? $1 : "2027";
+    $mes_raw = "" unless defined $mes_raw;
+    $mes_raw =~ s/^\s+|\s+$//g;
 
     if ($tipo eq "BUDGET") {
-        return ($nombre =~ /^BUDGET_\d{4}$/) ? (1, $nombre, "") : (0, "", "Para BUDGET use formato BUDGET_YYYY (ej. BUDGET_2027).");
+        return (1, "BUDGET_$anio", "00", "");
     }
-    elsif ($tipo eq "FC") {
-        return ($nombre =~ /^FC_\d{4}_(?:0[0-9]|1[0-2])$/) ? (1, $nombre, "") : (0, "", "Para FC use formato FC_YYYY_MM con MM entre 00 y 12 (ej. FC_2027_03, FC_2026_12).");
+    elsif ($tipo eq "FC" || $tipo eq "TRIM") {
+        $mes_raw = "00" if $mes_raw eq "";
+        if ($mes_raw !~ /^\d{1,2}$/) {
+            return (0, "", $mes_raw, "Mes invalido ('$mes_raw'). Ingrese un numero entre 00 y 12.");
+        }
+        my $mn = $mes_raw + 0;
+        if ($mn < 0 || $mn > 12) {
+            return (0, "", $mes_raw, "Mes fuera de rango ('$mes_raw'). Use un valor entre 00 y 12.");
+        }
+        my $mm = sprintf("%02d", $mn);
+        return (1, "${tipo}_${anio}_${mm}", $mm, "");
     }
-    elsif ($tipo eq "TRIM") {
-        return ($nombre =~ /^TRIM_\d{4}_(?:0[0-9]|1[0-2])$/) ? (1, $nombre, "") : (0, "", "Para TRIM use formato TRIM_YYYY_MM con MM entre 00 y 12 (ej. TRIM_2027_01).");
+    return (0, "", $mes_raw, "Seleccione un tipo de plan: BUDGET, FC o TRIM.");
+}
+
+sub parsear_nombre_plan {
+    my ($pid) = @_;
+    $pid = uc($pid // "");
+    if ($pid =~ /^BUDGET_(2026|2027)$/) {
+        return ("BUDGET", $1, "00");
     }
-    return (0, "", "Debe marcar exactamente un tipo: BUDGET, FC o TRIM.");
+    elsif ($pid =~ /^(FC|TRIM)_(2026|2027)_(0[0-9]|1[0-2])$/) {
+        return ($1, $2, $3);
+    }
+    elsif ($pid =~ /^(BUDGET|FC|TRIM)_(\d{4})(?:_(\d{2}))?/) {
+        my $t = $1;
+        my $a = ($2 eq "2026") ? "2026" : "2027";
+        my $m = defined($3) && $3 <= 12 ? $3 : "00";
+        return ($t, $a, $m);
+    }
+    return ("BUDGET", "2027", "00");
+}
+
+sub rutas_locales_por_nombre {
+    my ($vals_ref, $pid) = @_;
+    my $base_loc = $vals_ref->{BASE_LOCAL} // "";
+    $base_loc =~ s/^\s+|\s+$//g;
+    my $raiz_plan = ($base_loc ne "")
+        ? File::Spec->catdir($base_loc, "planes", $pid)
+        : File::Spec->catdir($PLANES_LOCAL_DIR, $pid);
+    return (
+        SOLIDOS_LOCAL => File::Spec->catdir($raiz_plan,  "solidos.tri"),
+        EJES_LOCAL    => File::Spec->catdir($raiz_plan,  "ejes.tri"),
+        CWH_LOCAL     => File::Spec->catfile($raiz_plan, "cwh.csv"),
+    );
 }
 
 sub obtener_lista_planes {
@@ -111,9 +180,8 @@ sub obtener_lista_planes {
         $seen{$p} = 1;
         push @lista, $p;
     }
-    # Detectar tambien cualquier PLAN_<ID>_* suelto
     for my $k (keys %$vals_ref) {
-        if ($k =~ /^PLAN_([A-Z0-9_]+)_(?:TIPO|BASE_RED|EJES_RED|EJES_LOCAL|SOLIDOS_RED|SOLIDOS_LOCAL|CWH_CSV)$/) {
+        if ($k =~ /^PLAN_([A-Z0-9_]+)_(?:TIPO|BASE_RED|EJES_RED|EJES_LOCAL|SOLIDOS_RED|SOLIDOS_LOCAL|CWH_CSV|CWH_LOCAL)$/) {
             my $p = $1;
             next if $seen{$p};
             $seen{$p} = 1;
@@ -128,17 +196,17 @@ sub normalizar_id_legacy {
     my $n = uc($raw_nombre // "");
     $n =~ s/[^A-Z0-9]+/_/g;
     if ($slot eq "BUDGET") {
-        return "BUDGET_$1" if $n =~ /((?:19|20)\d{2})/;
+        return "BUDGET_$1" if $n =~ /(2026|2027)/;
         return "BUDGET_2027";
     }
     elsif ($slot eq "FC") {
-        return sprintf("FC_%s_%02d", $1, $2) if $n =~ /((?:19|20)\d{2})_(\d{1,2})/ && $2 <= 12;
-        return "FC_$1_00" if $n =~ /((?:19|20)\d{2})/;
+        return sprintf("FC_%s_%02d", $1, $2) if $n =~ /(2026|2027)_(\d{1,2})/ && $2 <= 12;
+        return "FC_$1_00" if $n =~ /(2026|2027)/;
         return "FC_2027_00";
     }
     elsif ($slot eq "TRIM") {
-        return sprintf("TRIM_%s_%02d", $1, $2) if $n =~ /((?:19|20)\d{2})_(\d{1,2})/ && $2 <= 12;
-        return "TRIM_$1_01" if $n =~ /((?:19|20)\d{2})/;
+        return sprintf("TRIM_%s_%02d", $1, $2) if $n =~ /(2026|2027)_(\d{1,2})/ && $2 <= 12;
+        return "TRIM_$1_01" if $n =~ /(2026|2027)/;
         return "TRIM_2027_01";
     }
     return "";
@@ -150,15 +218,16 @@ sub leer_config_txt {
         while (my $line = <$fh>) {
             $line =~ s/^\s+|\s+$//g;
             next if $line eq "" || $line =~ /^#/;
-            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
                 $vals{$1} = $2;
             }
         }
         close($fh);
     }
 
-    # Migracion automatica suave desde v3.x (BUDGET/FC/TRIM fijos) si aun no existe PLANES_LISTA
-    if (!obtener_lista_planes(\%vals)) {
+    # Migracion automatica unica solo si NUNCA se ha migrado a PLAN (n)
+    my $ya_migrado = ($vals{PLANES_MIGRADOS} // "") eq "1" || exists($vals{PLANES_LISTA});
+    if (!$ya_migrado && !obtener_lista_planes(\%vals)) {
         my @migrados;
         my %slot_src = (
             BUDGET => [ "BUDGET_EJES_RED", "BUDGET_SOLIDOS_RED", "BUDGET_SOLIDOS_LOCAL", "BUDGET_CWH_CSV", "BUDGET_BASE_RED" ],
@@ -173,16 +242,19 @@ sub leer_config_txt {
             next unless $tiene;
             my $pid = normalizar_id_legacy($slot, $vals{"${slot}_NOMBRE"});
             next if $pid eq "";
+            my %rl = rutas_locales_por_nombre(\%vals, $pid);
             $vals{"PLAN_${pid}_TIPO"}          = $slot;
             $vals{"PLAN_${pid}_BASE_RED"}      = $vals{"${slot}_BASE_RED"}      if ($vals{"${slot}_BASE_RED"}      // "") ne "";
             $vals{"PLAN_${pid}_EJES_RED"}      = $vals{"${slot}_EJES_RED"}      if ($vals{"${slot}_EJES_RED"}      // "") ne "";
-            $vals{"PLAN_${pid}_EJES_LOCAL"}    = $vals{"${slot}_EJES_LOCAL"}    if ($vals{"${slot}_EJES_LOCAL"}    // "") ne "";
+            $vals{"PLAN_${pid}_EJES_LOCAL"}    = $vals{"${slot}_EJES_LOCAL"}    || $rl{EJES_LOCAL};
             $vals{"PLAN_${pid}_SOLIDOS_RED"}   = $vals{"${slot}_SOLIDOS_RED"}   if ($vals{"${slot}_SOLIDOS_RED"}   // "") ne "";
-            $vals{"PLAN_${pid}_SOLIDOS_LOCAL"} = $vals{"${slot}_SOLIDOS_LOCAL"} if ($vals{"${slot}_SOLIDOS_LOCAL"} // "") ne "";
+            $vals{"PLAN_${pid}_SOLIDOS_LOCAL"} = $vals{"${slot}_SOLIDOS_LOCAL"} || $rl{SOLIDOS_LOCAL};
             $vals{"PLAN_${pid}_CWH_CSV"}       = $vals{"${slot}_CWH_CSV"}       if ($vals{"${slot}_CWH_CSV"}       // "") ne "";
+            $vals{"PLAN_${pid}_CWH_LOCAL"}     = $rl{CWH_LOCAL};
             push @migrados, $pid;
         }
-        $vals{PLANES_LISTA} = join(",", sort @migrados) if @migrados;
+        $vals{PLANES_LISTA}    = join(",", sort @migrados) if @migrados;
+        $vals{PLANES_MIGRADOS} = "1";
     }
 
     return %vals;
@@ -224,9 +296,13 @@ sub actualizar_indice_planes_csv {
 sub guardar_config_txt {
     my ($vals_ref) = @_;
     my @planes = obtener_lista_planes($vals_ref);
-    $vals_ref->{PLANES_LISTA} = join(",", @planes);
+    $vals_ref->{PLANES_LISTA}    = join(",", @planes);
+    $vals_ref->{PLANES_MIGRADOS} = "1";
 
-    # Sincronizar claves legacy para subidor.lava y actualizar_planes.lava
+    # Limpiar primero claves legacy derivadas para que nunca sobrevivan planes borrados
+    delete $vals_ref->{$_} for @KEYS_LEGACY_RESYNC;
+
+    # Re-sincronizar claves legacy para subidor.lava y actualizar_planes.lava
     my (@trims, @budgets);
     for my $p (@planes) {
         my $t = uc($vals_ref->{"PLAN_${p}_TIPO"} // "");
@@ -239,10 +315,12 @@ sub guardar_config_txt {
         $vals_ref->{TRIM_EJES_RED}      = $vals_ref->{"PLAN_${tr}_EJES_RED"}      // "";
         $vals_ref->{TRIM_SOLIDOS_RED}   = $vals_ref->{"PLAN_${tr}_SOLIDOS_RED"}   // "";
         $vals_ref->{TRIM_SOLIDOS_LOCAL} = $vals_ref->{"PLAN_${tr}_SOLIDOS_LOCAL"} // "";
+        $vals_ref->{TRIM_CWH_CSV}       = $vals_ref->{"PLAN_${tr}_CWH_CSV"}       // "";
         $vals_ref->{SUBIDOR_ORIGEN_DIR} = $vals_ref->{TRIM_EJES_LOCAL}    if $vals_ref->{TRIM_EJES_LOCAL}    ne "";
         $vals_ref->{EJES_ARCHD_DIR}     = $vals_ref->{TRIM_EJES_RED}      if $vals_ref->{TRIM_EJES_RED}      ne "";
         $vals_ref->{SOLIDOS_DIR}        = $vals_ref->{TRIM_SOLIDOS_RED}   if $vals_ref->{TRIM_SOLIDOS_RED}   ne "";
         $vals_ref->{SOLIDOS_LOCAL}      = $vals_ref->{TRIM_SOLIDOS_LOCAL} if $vals_ref->{TRIM_SOLIDOS_LOCAL} ne "";
+        $vals_ref->{CWH_TOTAL_CSV}      = $vals_ref->{TRIM_CWH_CSV}       if $vals_ref->{TRIM_CWH_CSV}       ne "";
     }
     elsif (@budgets) {
         my $bd = $budgets[-1];
@@ -254,7 +332,7 @@ sub guardar_config_txt {
 
     my @lineas = (
         "# ==============================================================================",
-        "# config_rutas.txt - Generado por configurador_rutas.lava (PLAN n - v4.0)",
+        "# config_rutas.txt - Generado por configurador_rutas.lava (PLAN n - v4.1)",
         "# Formato: CLAVE=VALOR (leido automaticamente por los scripts .lava)",
         "# ==============================================================================",
     );
@@ -277,7 +355,8 @@ sub guardar_config_txt {
     }
 
     push @lineas, "", "# --- Registro Dinamico PLAN (n) ---";
-    push @lineas, "PLANES_LISTA=" . join(",", @planes) if @planes;
+    push @lineas, "PLANES_MIGRADOS=1";
+    push @lineas, "PLANES_LISTA=" . join(",", @planes);
     for my $p (@planes) {
         push @lineas, "# Plan $p";
         for my $campo (@CAMPOS_PLAN) {
@@ -289,7 +368,7 @@ sub guardar_config_txt {
     }
 
     push @lineas, "", "# --- Compatibilidad subidor / actualizar_planes ---";
-    for my $leg (qw(TRIM_EJES_LOCAL TRIM_EJES_RED TRIM_SOLIDOS_RED TRIM_SOLIDOS_LOCAL SUBIDOR_ORIGEN_DIR EJES_ARCHD_DIR SOLIDOS_DIR SOLIDOS_LOCAL CWH_TOTAL_CSV)) {
+    for my $leg (@KEYS_LEGACY_RESYNC) {
         my $v = $vals_ref->{$leg} // "";
         $v =~ s/^\s+|\s+$//g;
         push @lineas, "$leg=$v" if $v ne "";
@@ -299,6 +378,145 @@ sub guardar_config_txt {
         or die "No se pudo guardar $CONFIG_PATH: $!\n";
     print $fh_out join("\n", @lineas) . "\n";
     close($fh_out);
+}
+
+# ==============================================================================
+# SEGURIDAD Y ELIMINACION COMPLETA (SOLO LOCAL / DGD, NUNCA LA RED)
+# ==============================================================================
+sub norm_cmp_path {
+    my ($p) = @_;
+    return "" unless defined $p && $p ne "";
+    $p =~ s{/}{\\}g;
+    $p =~ s{\\+$}{};
+    return lc($p);
+}
+
+sub es_ruta_local_segura_para_borrar {
+    my ($ruta, $plan_id, $vals_ref) = @_;
+    return 0 unless defined $ruta && $ruta ne "";
+    $ruta =~ s/^\s+|\s+$//g;
+    return 0 if $ruta eq "";
+    # Jamas rutas UNC de red ni raices de disco
+    return 0 if $ruta =~ m{^(?:\\\\|//)};
+    return 0 if $ruta =~ m{^[A-Za-z]:[\\/]*$};
+
+    my $nr = norm_cmp_path($ruta);
+    my @seg = grep { $_ ne "" } split(/[\\\/]+/, $ruta);
+    return 0 if scalar(@seg) < 3;
+
+    # No borrar nunca carpetas globales ni la base misma
+    my @prohibidas = ($DATA_DIR, $SCRIPT_DIR, $PLANES_LOCAL_DIR, ($vals_ref->{BASE_LOCAL} // ""));
+    for my $k (keys %$vals_ref) {
+        if ($k =~ /_RED$|^CAVIDADES_|^CANALETAS_|^SONDAJES_|^ESTRUCTURAS_|^TOPOS_RED$|^CSV_/) {
+            push @prohibidas, $vals_ref->{$k};
+        }
+    }
+    for my $pr (@prohibidas) {
+        my $np = norm_cmp_path($pr);
+        next if $np eq "";
+        return 0 if $nr eq $np;
+    }
+
+    # Debe estar vinculada claramente al plan (nombre del plan o .../planes/...)
+    my $pid_lc = lc($plan_id // "");
+    return 0 if $pid_lc eq "";
+    return 1 if $nr =~ /[\\\/]planes[\\\/]\Q$pid_lc\E(?:[\\\/]|$)/;
+    return 1 if $nr =~ /[\\\/]\Q$pid_lc\E[\\\/](?:solidos\.tri|ejes\.tri|cwh\.csv|solidos|ejes)$/i;
+    return 0;
+}
+
+sub recolectar_layers_de_plan {
+    my ($plan_id, $vals_ref) = @_;
+    my %vistas;
+    my $pdir = File::Spec->catdir($PLANES_LOCAL_DIR, $plan_id);
+    my $pref = sanitizar_id(uc($plan_id));
+
+    # 1) Layers registradas en planes/<PLAN>/inventario_objetos.csv
+    my $inv_obj = File::Spec->catfile($pdir, "inventario_objetos.csv");
+    if (-f $inv_obj && open(my $fh, "<:encoding(UTF-8)", $inv_obj)) {
+        my $hdr = <$fh>;
+        while (my $ln = <$fh>) {
+            $ln =~ s/[\r\n]+$//;
+            next if $ln eq "";
+            my (undef, $ly) = split(/;/, $ln, 3);
+            $vistas{$ly} = 1 if defined $ly && $ly ne "";
+        }
+        close($fh);
+    }
+
+    # 2) Layer resumen del plan + prefijos estandar por modelo
+    if ($pref ne "") {
+        $vistas{ truncar_40("RESUMEN_" . $pref) } = 1;
+        for my $m (@MODELOS_STD) {
+            $vistas{ truncar_40("${pref}_${m}") } = 1;
+        }
+    }
+
+    # 3) Layers derivadas de nombres .arch_d locales (solo readdir)
+    my $ejes_loc = $vals_ref->{"PLAN_${plan_id}_EJES_LOCAL"} // "";
+    if ($ejes_loc ne "" && -d $ejes_loc && opendir(my $dh, $ejes_loc)) {
+        while (my $f = readdir($dh)) {
+            next unless $f =~ /\.arch_d$/i;
+            (my $b = $f) =~ s/\.arch_d$//i;
+            $vistas{ truncar_40(sanitizar_id(uc($b))) } = 1 if $b ne "";
+        }
+        closedir($dh);
+    }
+
+    return sort grep { defined && $_ ne "" } keys %vistas;
+}
+
+sub eliminar_layers_plan_dgd {
+    my ($plan_id, $vals_ref) = @_;
+    my @layers = recolectar_layers_de_plan($plan_id, $vals_ref);
+    return 0 unless @layers;
+    eval {
+        SetActiveWindow("PRIMARY");
+        RunMenu("FILES_DESIGN_DESEL", "ignore",
+            sub {
+                PanelResults("Remove Layers",
+                    "button_pressed" => "ok",
+                    "selection"      => \@layers
+                );
+            },
+            "FINISH"
+        );
+    };
+    return scalar(@layers);
+}
+
+sub limpiar_espejos_si_corresponde {
+    my ($plan_id) = @_;
+    my $act_f = File::Spec->catfile($DATA_DIR, "plan_activo.txt");
+    return 0 unless -f $act_f;
+
+    my ($act_id, $act_nom, $act_slot) = ("", "", "");
+    if (open(my $fh, "<:encoding(UTF-8)", $act_f)) {
+        while (my $ln = <$fh>) {
+            $ln =~ s/^\s+|\s+$//g;
+            $act_id   = $1 if $ln =~ /^PLAN_ID=(.+)$/;
+            $act_nom  = $1 if $ln =~ /^NOMBRE=(.+)$/;
+            $act_slot = $1 if $ln =~ /^SLOT=(.+)$/;
+        }
+        close($fh);
+    }
+    my $pid_uc = uc($plan_id);
+    return 0 unless (uc($act_id) eq $pid_uc || uc($act_nom) eq $pid_uc || uc($act_slot) eq $pid_uc);
+
+    unlink($act_f);
+    for my $csv (qw(inventario_solidos.csv inventario_objetos.csv inventario_bloques.csv inventario_mensual_bloques.csv)) {
+        my $fp = File::Spec->catfile($DATA_DIR, $csv);
+        unlink($fp) if -f $fp;
+    }
+    my $rep_dir = File::Spec->catdir($DATA_DIR, "reportes_bloques");
+    if (-d $rep_dir && opendir(my $dh, $rep_dir)) {
+        while (my $rf = readdir($dh)) {
+            next unless $rf =~ /\.csv$/i;
+            unlink(File::Spec->catfile($rep_dir, $rf));
+        }
+        closedir($dh);
+    }
+    return 1;
 }
 
 # ==============================================================================
@@ -337,42 +555,36 @@ sub buscar_archivo_recursivo {
     return @encontrados;
 }
 
-sub inferir_tipo_y_nombre_plan {
+sub inferir_partes_nombre_plan {
     my ($tipo_pref, @rutas) = @_;
     my $txt = uc(join(" ", grep { defined && $_ ne "" } @rutas));
 
     my $tipo = uc($tipo_pref // "");
     if ($tipo eq "") {
-        if    ($txt =~ /\bBUDGET\b|\bBGT\b/) { $tipo = "BUDGET"; }
+        if    ($txt =~ /\bBUDGET\b|\bBGT\b/)      { $tipo = "BUDGET"; }
         elsif ($txt =~ /\bTRIM\b|\bTRIMESTRAL\b/) { $tipo = "TRIM"; }
-        elsif ($txt =~ /\bFC\b|\bFORECAST\b/) { $tipo = "FC"; }
+        elsif ($txt =~ /\bFC\b|\bFORECAST\b/)     { $tipo = "FC"; }
     }
 
-    my ($anio) = ($txt =~ /((?:20)\d{2})/);
-    my $mes;
-    if    ($txt =~ /(?:20)\d{2}[_\-\s]+(0[0-9]|1[0-2])\b/) { $mes = $1; }
-    elsif ($txt =~ /\b(0[0-9]|1[0-2])[_\-\s]+(?:20)\d{2}\b/) { $mes = $1; }
-    elsif ($txt =~ /(?:ENE|ENERO)/i)       { $mes = "01"; }
-    elsif ($txt =~ /(?:FEB|FEBRERO)/i)     { $mes = "02"; }
-    elsif ($txt =~ /(?:MAR|MARZO)/i)       { $mes = "03"; }
-    elsif ($txt =~ /(?:ABR|ABRIL)/i)       { $mes = "04"; }
-    elsif ($txt =~ /(?:MAY|MAYO)/i)        { $mes = "05"; }
-    elsif ($txt =~ /(?:JUN|JUNIO)/i)       { $mes = "06"; }
-    elsif ($txt =~ /(?:JUL|JULIO)/i)       { $mes = "07"; }
-    elsif ($txt =~ /(?:AGO|AGOSTO)/i)      { $mes = "08"; }
+    my $anio = ($txt =~ /(2026|2027)/) ? $1 : "2027";
+    my $mes  = "00";
+    if    ($txt =~ /(?:2026|2027)[_\-\s]+(0[0-9]|1[0-2])\b/) { $mes = $1; }
+    elsif ($txt =~ /\b(0[0-9]|1[0-2])[_\-\s]+(?:2026|2027)\b/) { $mes = $1; }
+    elsif ($txt =~ /(?:ENE|ENERO)/i)          { $mes = "01"; }
+    elsif ($txt =~ /(?:FEB|FEBRERO)/i)        { $mes = "02"; }
+    elsif ($txt =~ /(?:MAR|MARZO)/i)          { $mes = "03"; }
+    elsif ($txt =~ /(?:ABR|ABRIL)/i)          { $mes = "04"; }
+    elsif ($txt =~ /(?:MAY|MAYO)/i)           { $mes = "05"; }
+    elsif ($txt =~ /(?:JUN|JUNIO)/i)          { $mes = "06"; }
+    elsif ($txt =~ /(?:JUL|JULIO)/i)          { $mes = "07"; }
+    elsif ($txt =~ /(?:AGO|AGOSTO)/i)         { $mes = "08"; }
     elsif ($txt =~ /(?:SEP|SET|SEPTIEMBRE)/i) { $mes = "09"; }
-    elsif ($txt =~ /(?:OCT|OCTUBRE)/i)     { $mes = "10"; }
-    elsif ($txt =~ /(?:NOV|NOVIEMBRE)/i)   { $mes = "11"; }
-    elsif ($txt =~ /(?:DIC|DICIEMBRE)/i)   { $mes = "12"; }
+    elsif ($txt =~ /(?:OCT|OCTUBRE)/i)        { $mes = "10"; }
+    elsif ($txt =~ /(?:NOV|NOVIEMBRE)/i)      { $mes = "11"; }
+    elsif ($txt =~ /(?:DIC|DICIEMBRE)/i)      { $mes = "12"; }
 
-    my $nombre = "";
-    if ($tipo eq "BUDGET" && defined $anio) {
-        $nombre = "BUDGET_$anio";
-    }
-    elsif (($tipo eq "FC" || $tipo eq "TRIM") && defined $anio && defined $mes) {
-        $nombre = "${tipo}_${anio}_${mes}";
-    }
-    return ($tipo, $nombre);
+    $mes = "00" if $tipo eq "BUDGET";
+    return ($tipo, $anio, $mes);
 }
 
 sub auto_detectar_plan_desde_base {
@@ -422,10 +634,10 @@ sub auto_detectar_plan_desde_base {
     if    (@cwh_csvs)  { $det{CWH_CSV} = $cwh_csvs[0];  }
     elsif (@cwh_xlsxs) { $det{CWH_CSV} = $cwh_xlsxs[0]; }
 
-    # 4) Sugerencia de tipo y nombre estricto
-    my ($t_inf, $n_inf) = inferir_tipo_y_nombre_plan($tipo_pref, $det{SOLIDOS_RED}, $base_dir, $det{EJES_RED});
-    $det{TIPO}   = $t_inf if $t_inf ne "";
-    $det{NOMBRE} = $n_inf if $n_inf ne "";
+    my ($t, $a, $m) = inferir_partes_nombre_plan($tipo_pref, $det{SOLIDOS_RED}, $base_dir, $det{EJES_RED});
+    $det{TIPO} = $t if $t ne "";
+    $det{ANIO} = $a if $a ne "";
+    $det{MES}  = $m if defined $m;
     return %det;
 }
 
@@ -457,7 +669,6 @@ sub guardar_cumpleanos_personal {
         return (1, "Calendario personal creado con tu cumpleanos ($fecha_rec).");
     }
 
-    # Si ya existe, leer y agregar solo si no existe ya un registro de tipo Cumpleanos
     my @lineas;
     my $ya_esta = 0;
     if (open(my $fh, "<:encoding(UTF-8)", $CAL_PERSONAL_FILE)) {
@@ -501,7 +712,6 @@ sub ejecutar_bienvenida {
 
     my @resumen;
 
-    # 1) Arbol local base (sin slots fijos de planes)
     if ($base_loc ne "") {
         $vals{BASE_LOCAL} = $base_loc;
         my @carpetas_locales = (
@@ -524,17 +734,12 @@ sub ejecutar_bienvenida {
         push @resumen, "Arbol local creado/asignado ($creadas/5 carpetas) en:\n  $base_loc";
     }
 
-    # 2) Cumpleanos en calendario_personal.csv
     if ($cumple ne "") {
         my ($ok_c, $msg_c) = guardar_cumpleanos_personal($cumple);
-        if ($ok_c) {
-            push @resumen, $msg_c;
-        } else {
-            Lava::Error($msg_c);
-        }
+        if ($ok_c) { push @resumen, $msg_c; }
+        else       { Lava::Error($msg_c); }
     }
 
-    # 3) Auto-deteccion Geologia en Red
     if ($base_geo_r ne "" && -d $base_geo_r) {
         my $c_r = buscar_subcarpeta_patron($base_geo_r, qr/CANALETAS/i);
         my $s_r = buscar_subcarpeta_patron($base_geo_r, qr/SONDAJES/i);
@@ -560,107 +765,136 @@ sub ejecutar_bienvenida {
 }
 
 # ==============================================================================
-# GESTOR DINAMICO PLAN (n) (AGREGAR / EDITAR / ELIMINAR)
+# GESTOR DINAMICO PLAN (n) - PANEL cfg_plan_edit EN 4 BLOQUES
 # ==============================================================================
 sub editar_plan_n {
     my ($vals_ref, $pid_inicial) = @_;
     my $editando = (defined $pid_inicial && $pid_inicial ne "") ? 1 : 0;
 
+    my ($t_ini, $a_ini, $m_ini) = $editando ? parsear_nombre_plan($pid_inicial) : ("BUDGET", "2027", "00");
+    if ($editando && ($vals_ref->{"PLAN_${pid_inicial}_TIPO"} // "") =~ /^(BUDGET|FC|TRIM)$/i) {
+        $t_ini = uc($1);
+    }
+    my ($ok_i, $nom_ini) = construir_nombre_plan($t_ini, $a_ini, $m_ini);
+    $nom_ini = $pid_inicial if $editando && !$ok_i;
+    my %loc_def_ini = rutas_locales_por_nombre($vals_ref, $nom_ini);
+
     my %f = (
-        TIPO          => $editando ? uc($vals_ref->{"PLAN_${pid_inicial}_TIPO"} // "") : "",
-        NOMBRE        => $editando ? $pid_inicial : "",
+        TIPO          => $t_ini,
+        ANIO          => $a_ini,
+        MES           => $m_ini,
+        NOMBRE        => $nom_ini,
         BASE_RED      => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_BASE_RED"}      // "") : "",
         EJES_RED      => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_EJES_RED"}      // "") : "",
-        EJES_LOCAL    => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_EJES_LOCAL"}    // "") : "",
+        EJES_LOCAL    => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_EJES_LOCAL"}    || $loc_def_ini{EJES_LOCAL})    : $loc_def_ini{EJES_LOCAL},
         SOLIDOS_RED   => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_SOLIDOS_RED"}   // "") : "",
-        SOLIDOS_LOCAL => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_SOLIDOS_LOCAL"} // "") : "",
+        SOLIDOS_LOCAL => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_SOLIDOS_LOCAL"} || $loc_def_ini{SOLIDOS_LOCAL}) : $loc_def_ini{SOLIDOS_LOCAL},
         CWH_CSV       => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_CWH_CSV"}       // "") : "",
+        CWH_LOCAL     => $editando ? ($vals_ref->{"PLAN_${pid_inicial}_CWH_LOCAL"}     || $loc_def_ini{CWH_LOCAL})     : $loc_def_ini{CWH_LOCAL},
     );
-
-    if ($f{TIPO} eq "" && $f{NOMBRE} =~ /^(BUDGET|FC|TRIM)_/) {
-        $f{TIPO} = $1;
-    }
 
     while (1) {
         my $gp = Lava::Gpan->new();
         $gp->set_string("ds_plan_base_red", $f{BASE_RED});
-        $gp->set_number("chk_tipo_budget",  ($f{TIPO} eq "BUDGET") ? 1 : 0);
-        $gp->set_number("chk_tipo_fc",      ($f{TIPO} eq "FC")     ? 1 : 0);
-        $gp->set_number("chk_tipo_trim",    ($f{TIPO} eq "TRIM")   ? 1 : 0);
+        $gp->set_number("rad_tipo_budget",  ($f{TIPO} eq "BUDGET") ? 1 : 0);
+        $gp->set_number("rad_tipo_fc",      ($f{TIPO} eq "FC")     ? 1 : 0);
+        $gp->set_number("rad_tipo_trim",    ($f{TIPO} eq "TRIM")   ? 1 : 0);
+        $gp->set_number("rad_anio_2026",    ($f{ANIO} eq "2026")   ? 1 : 0);
+        $gp->set_number("rad_anio_2027",    ($f{ANIO} eq "2027")   ? 1 : 0);
+        $gp->set_string("txt_mes",          $f{MES});
         $gp->set_string("txt_plan_nombre",  $f{NOMBRE});
-        $gp->set_string("ds_plan_ejes_red", $f{EJES_RED});
-        $gp->set_string("ds_plan_ejes_loc", $f{EJES_LOCAL});
+
         $gp->set_string("fs_plan_sol_red",  $f{SOLIDOS_RED});
-        $gp->set_string("ds_plan_sol_loc",  $f{SOLIDOS_LOCAL});
+        $gp->set_string("ds_plan_ejes_red", $f{EJES_RED});
         $gp->set_string("fs_plan_cwh",      $f{CWH_CSV});
+
+        $gp->set_string("ds_plan_sol_loc",  $f{SOLIDOS_LOCAL});
+        $gp->set_string("ds_plan_ejes_loc", $f{EJES_LOCAL});
+        $gp->set_string("fs_plan_cwh_loc",  $f{CWH_LOCAL});
 
         my $btn = $gp->display_panel($CGP_FILE, "cfg_plan_edit", "");
         return 0 unless defined $btn && ($btn eq "ok" || $btn eq "btn_autodetectar");
 
         $f{BASE_RED}      = $gp->get_string("ds_plan_base_red") // "";
-        $f{NOMBRE}        = uc($gp->get_string("txt_plan_nombre") // "");
-        $f{EJES_RED}      = $gp->get_string("ds_plan_ejes_red") // "";
-        $f{EJES_LOCAL}    = $gp->get_string("ds_plan_ejes_loc") // "";
+        $f{MES}           = $gp->get_string("txt_mes")          // "";
         $f{SOLIDOS_RED}   = $gp->get_string("fs_plan_sol_red")  // "";
-        $f{SOLIDOS_LOCAL} = $gp->get_string("ds_plan_sol_loc")  // "";
+        $f{EJES_RED}      = $gp->get_string("ds_plan_ejes_red") // "";
         $f{CWH_CSV}       = $gp->get_string("fs_plan_cwh")      // "";
+        $f{SOLIDOS_LOCAL} = $gp->get_string("ds_plan_sol_loc")  // "";
+        $f{EJES_LOCAL}    = $gp->get_string("ds_plan_ejes_loc") // "";
+        $f{CWH_LOCAL}     = $gp->get_string("fs_plan_cwh_loc")  // "";
         $_ =~ s/^\s+|\s+$//g for values %f;
 
-        my $cb_b = $gp->get_number("chk_tipo_budget") ? 1 : 0;
-        my $cb_f = $gp->get_number("chk_tipo_fc")     ? 1 : 0;
-        my $cb_t = $gp->get_number("chk_tipo_trim")   ? 1 : 0;
-        my $cnt_t = $cb_b + $cb_f + $cb_t;
-        my $tipo_sel = $cb_b ? "BUDGET" : ($cb_f ? "FC" : ($cb_t ? "TRIM" : ""));
+        my $tipo_sel = $gp->get_number("rad_tipo_fc")   ? "FC"
+                     : $gp->get_number("rad_tipo_trim") ? "TRIM"
+                     : "BUDGET";
+        my $anio_sel = $gp->get_number("rad_anio_2026") ? "2026" : "2027";
+        $f{TIPO} = $tipo_sel;
+        $f{ANIO} = $anio_sel;
 
         if ($btn eq "btn_autodetectar") {
             if ($f{BASE_RED} eq "" || !-d $f{BASE_RED}) {
-                Lava::Error("Seleccione primero una carpeta valida en 'Ruta Base' antes de auto-detectar.");
+                Lava::Error("Seleccione primero una carpeta valida en '1) Ruta del Plan' antes de auto-detectar.");
                 next;
             }
-            my %det = auto_detectar_plan_desde_base($f{BASE_RED}, ($cnt_t == 1 ? $tipo_sel : ""));
-            $f{EJES_RED}    = $det{EJES_RED}    if ($det{EJES_RED}    // "") ne "";
+            my %det = auto_detectar_plan_desde_base($f{BASE_RED}, "");
             $f{SOLIDOS_RED} = $det{SOLIDOS_RED} if ($det{SOLIDOS_RED} // "") ne "";
+            $f{EJES_RED}    = $det{EJES_RED}    if ($det{EJES_RED}    // "") ne "";
             $f{CWH_CSV}     = $det{CWH_CSV}     if ($det{CWH_CSV}     // "") ne "";
-            $f{TIPO}        = ($cnt_t == 1) ? $tipo_sel : ($det{TIPO} || "");
-            $f{NOMBRE}      = $det{NOMBRE} if $f{NOMBRE} eq "" && ($det{NOMBRE} // "") ne "";
+            $f{TIPO}        = $det{TIPO}        if ($det{TIPO}        // "") ne "";
+            $f{ANIO}        = $det{ANIO}        if ($det{ANIO}        // "") ne "";
+            $f{MES}         = $det{MES}         if defined $det{MES};
+
+            my ($ok_n, $nom_n, $mm_n) = construir_nombre_plan($f{TIPO}, $f{ANIO}, $f{MES});
+            if ($ok_n) {
+                $f{NOMBRE} = $nom_n;
+                $f{MES}    = $mm_n;
+                my %loc_auto = rutas_locales_por_nombre($vals_ref, $nom_n);
+                $f{SOLIDOS_LOCAL} = $loc_auto{SOLIDOS_LOCAL};
+                $f{EJES_LOCAL}    = $loc_auto{EJES_LOCAL};
+                $f{CWH_LOCAL}     = $loc_auto{CWH_LOCAL};
+            }
 
             Lava::Message(
                 "Auto-deteccion completada:\n" .
-                "- Tipo sugerido:   " . ($f{TIPO}        || "(marque BUDGET/FC/TRIM)") . "\n" .
-                "- Nombre sugerido: " . ($f{NOMBRE}      || "(ingrese segun formula)") . "\n" .
-                "- Ejes:            " . ($det{EJES_RED}    || "(no detectado)") . "\n" .
-                "- Solidos:         " . ($det{SOLIDOS_RED} || "(no detectado)") . "\n" .
-                "- CWH:             " . ($det{CWH_CSV}     || "(no detectado)") . "\n\n" .
+                "- Nombre sugerido: " . ($f{NOMBRE}        || "(revise bloque 2)") . "\n" .
+                "- Solidos (Red):   " . ($det{SOLIDOS_RED} || "(no detectado)") . "\n" .
+                "- Ejes (Red):      " . ($det{EJES_RED}    || "(no detectado)") . "\n" .
+                "- CWH (Red):       " . ($det{CWH_CSV}     || "(no detectado)") . "\n" .
+                "- Solidos local:   $f{SOLIDOS_LOCAL}\n" .
+                "- Ejes local:      $f{EJES_LOCAL}\n" .
+                "- CWH local:       $f{CWH_LOCAL}\n\n" .
                 "Revise los campos y presione Guardar Plan."
             );
             next;
         }
 
-        # Validacion estricta al guardar
-        if ($cnt_t != 1) {
-            Lava::Error("Debe marcar EXACTAMENTE UNA clasificacion: BUDGET, FC o TRIM.");
-            $f{TIPO} = $tipo_sel;
-            next;
-        }
-        $f{TIPO} = $tipo_sel;
-
-        my ($ok_nom, $pid_final, $err_nom) = validar_nombre_plan($f{TIPO}, $f{NOMBRE});
+        # Validacion final y armado automatico de nombre y rutas locales
+        my ($ok_nom, $pid_final, $mm_ok, $err_nom) = construir_nombre_plan($f{TIPO}, $f{ANIO}, $f{MES});
         if (!$ok_nom) {
             Lava::Error($err_nom);
             next;
         }
+        $f{MES}    = $mm_ok;
+        $f{NOMBRE} = $pid_final;
 
-        # Default local para solidos si se dejo vacio
-        if ($f{SOLIDOS_LOCAL} eq "") {
-            my $base_loc = $vals_ref->{BASE_LOCAL} // "";
-            $f{SOLIDOS_LOCAL} = ($base_loc ne "")
-                ? File::Spec->catdir($base_loc, "planes", $pid_final, "solidos")
-                : File::Spec->catdir($PLANES_LOCAL_DIR, $pid_final, "solidos");
+        my %loc_def = rutas_locales_por_nombre($vals_ref, $pid_final);
+        # Si el usuario cambio el nombre (o dejo rutas vacias o apuntando al plan anterior), actualizar rutas locales
+        if ($f{SOLIDOS_LOCAL} eq "" || ($editando && $pid_inicial ne $pid_final && $f{SOLIDOS_LOCAL} =~ /\Q$pid_inicial\E/i)) {
+            $f{SOLIDOS_LOCAL} = $loc_def{SOLIDOS_LOCAL};
         }
-        eval { mkpath($f{SOLIDOS_LOCAL}) unless -d $f{SOLIDOS_LOCAL}; };
-        eval { mkpath($f{EJES_LOCAL})    if $f{EJES_LOCAL} ne "" && !-d $f{EJES_LOCAL}; };
+        if ($f{EJES_LOCAL} eq "" || ($editando && $pid_inicial ne $pid_final && $f{EJES_LOCAL} =~ /\Q$pid_inicial\E/i)) {
+            $f{EJES_LOCAL} = $loc_def{EJES_LOCAL};
+        }
+        if ($f{CWH_LOCAL} eq "" || ($editando && $pid_inicial ne $pid_final && $f{CWH_LOCAL} =~ /\Q$pid_inicial\E/i)) {
+            $f{CWH_LOCAL} = $loc_def{CWH_LOCAL};
+        }
 
-        # Si se renombro un plan existente, remover sus claves anteriores
+        eval { mkpath($f{SOLIDOS_LOCAL}) unless -d $f{SOLIDOS_LOCAL}; };
+        eval { mkpath($f{EJES_LOCAL})    unless -d $f{EJES_LOCAL}; };
+        my $cwh_dir_loc = dirname($f{CWH_LOCAL});
+        eval { mkpath($cwh_dir_loc) if $cwh_dir_loc ne "" && !-d $cwh_dir_loc; };
+
         if ($editando && $pid_inicial ne $pid_final) {
             delete $vals_ref->{"PLAN_${pid_inicial}_${_}"} for @CAMPOS_PLAN;
             my @rest = grep { $_ ne $pid_inicial } obtener_lista_planes($vals_ref);
@@ -673,7 +907,13 @@ sub editar_plan_n {
         $vals_ref->{PLANES_LISTA} = join(",", sort keys %seen);
 
         guardar_config_txt($vals_ref);
-        Lava::Message("Plan '$pid_final' ($f{TIPO}) guardado correctamente en:\n$CONFIG_PATH\n\nSolidos locales:\n$f{SOLIDOS_LOCAL}");
+        Lava::Message(
+            "Plan '$pid_final' ($f{TIPO}) guardado correctamente en:\n$CONFIG_PATH\n\n" .
+            "Rutas locales:\n" .
+            "- Solidos: $f{SOLIDOS_LOCAL}\n" .
+            "- Ejes:    $f{EJES_LOCAL}\n" .
+            "- CWH:     $f{CWH_LOCAL}"
+        );
         return 1;
     }
 }
@@ -711,27 +951,72 @@ sub gestionar_planes_n {
                 next;
             }
 
-            my $borrar_inv = 0;
+            my $del_archivos = 1;
+            my $del_layers   = 1;
+            my $del_inv      = 1;
             my $panel_conf = Lava::Panel->new();
-            $panel_conf->text("Confirmar eliminacion del registro '$sel' de config_rutas.txt.\n(NUNCA elimina archivos de la red.)");
-            $panel_conf->logical_button("Eliminar tambien inventario local en ayudante.data/planes/$sel/", \$borrar_inv);
+            $panel_conf->text("Eliminar Plan '$sel' de SuperSeba.\n(SEGURIDAD: NUNCA se eliminan archivos de la red.)");
+            $panel_conf->logical_button("Eliminar solidos.tri, ejes.tri y cwh.csv locales", \$del_archivos);
+            $panel_conf->logical_button("Eliminar layers importadas y RESUMEN_$sel del DGD", \$del_layers);
+            $panel_conf->logical_button("Eliminar inventario local y metadatos (planes/$sel/)", \$del_inv);
             next unless $panel_conf->execute("Eliminar Plan $sel");
 
+            my @res;
+
+            # 1) Eliminar layers del DGD (antes de borrar inventario_objetos.csv)
+            if ($del_layers) {
+                my $n_lay = eliminar_layers_plan_dgd($sel, \%vals);
+                push @res, "Layers DGD solicitadas para quitar: $n_lay";
+            }
+
+            # 2) Eliminar solidos.tri, ejes.tri y cwh.csv locales (con guarda estricta)
+            if ($del_archivos) {
+                my @candidatos = (
+                    $vals{"PLAN_${sel}_SOLIDOS_LOCAL"} // "",
+                    $vals{"PLAN_${sel}_EJES_LOCAL"}    // "",
+                    $vals{"PLAN_${sel}_CWH_LOCAL"}     // "",
+                );
+                my $n_del = 0;
+                my $n_omi = 0;
+                for my $ruta (@candidatos) {
+                    next if $ruta eq "" || !-e $ruta;
+                    if (es_ruta_local_segura_para_borrar($ruta, $sel, \%vals)) {
+                        if (-d $ruta) { eval { rmtree($ruta); }; $n_del++ unless -d $ruta; }
+                        elsif (-f $ruta) { $n_del++ if unlink($ruta); }
+                    } else {
+                        $n_omi++;
+                    }
+                }
+                # Si la carpeta contenedora <BASE_LOCAL>\planes\<PLAN> quedo vacia, borrarla
+                if (($vals{BASE_LOCAL} // "") ne "") {
+                    my $raiz_p = File::Spec->catdir($vals{BASE_LOCAL}, "planes", $sel);
+                    if (-d $raiz_p && es_ruta_local_segura_para_borrar($raiz_p, $sel, \%vals)) {
+                        rmdir($raiz_p); # Solo elimina si esta vacia
+                    }
+                }
+                push @res, "Archivos/carpetas locales eliminados: $n_del" . ($n_omi ? " ($n_omi omitidos por seguridad)" : "");
+            }
+
+            # 3) Eliminar inventario, metadatos y espejos locales si correspondian a este plan
+            if ($del_inv) {
+                my $pdir = File::Spec->catdir($PLANES_LOCAL_DIR, $sel);
+                if (-d $pdir && es_ruta_local_segura_para_borrar($pdir, $sel, \%vals)) {
+                    eval { rmtree($pdir); };
+                    push @res, (-d $pdir ? "No se pudo borrar completamente $pdir" : "Inventario local eliminado: $pdir");
+                }
+                my $limp_esp = limpiar_espejos_si_corresponde($sel);
+                push @res, "Espejos raiz y plan_activo.txt limpiados" if $limp_esp;
+                actualizar_indice_planes_csv();
+            }
+
+            # 4) Quitar del registro y re-sincronizar claves legacy (sin resurreccion)
             delete $vals{"PLAN_${sel}_${_}"} for @CAMPOS_PLAN;
             my @rest = grep { $_ ne $sel } @planes;
             $vals{PLANES_LISTA} = join(",", @rest);
+            $vals{PLANES_MIGRADOS} = "1";
             guardar_config_txt(\%vals);
 
-            my $msg = "Plan '$sel' eliminado de config_rutas.txt.";
-            if ($borrar_inv) {
-                my $pdir = File::Spec->catdir($PLANES_LOCAL_DIR, $sel);
-                if (-d $pdir) {
-                    eval { rmtree($pdir); };
-                    $msg .= "\nInventario local eliminado: $pdir" if !-d $pdir;
-                }
-                actualizar_indice_planes_csv();
-            }
-            Lava::Message($msg);
+            Lava::Message("Plan '$sel' eliminado de config_rutas.txt.\n\n- " . join("\n- ", @res));
         }
     }
 }
