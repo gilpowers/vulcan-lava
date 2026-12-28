@@ -49,37 +49,42 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Compilar y validar `v2.0r1-estable` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` en Windows para recompilar `ayudante_paneles.gpan` (`v2.1`) → `.cgp` y validar:
-   - Menú `SuperSeba 2027 - v2.0r1-estable`, Efeméride dual y botón `Conciliar Planes`.
-   - `cfg_plan_edit` en 4 bloques: auto-detección, `radiobutton` tipo (`BUDGET`/`FC`/`TRIM`) + año (`2026`/`2027`) + `editbox` mes (`00`–`12`, deshabilitado en `BUDGET`), rutas en red y rutas locales automáticas (`solidos.tri`, `ejes.tri`, `cwh.csv`).
-   - `Importar Plan`: verificar que `ejes.tri` guarde los `.arch_d` estandarizados, `solidos.tri` reciba los `.00t` y `cwh.csv` se cree junto al plan.
-   - **Eliminar Plan**: confirmar borrado de archivos locales, layers DGD (`<PLAN>_*`, `RESUMEN_<PLAN>`), `planes/<PLAN>/`, espejos y ausencia en `Visualizar`, `Importar`, `Actualizar Planes` y `Subidor` (sin resurrección legacy).
-2. **Próximo lote — Corrección `Visualizar`, reordenamiento `Configurar`/`Visualizar`, plan activo en `Subidor`/`Actualizar Planes` y cotas automáticas:**
+1. **Validación `v2.0r1-estable` en Maptek Vulcan 11 (completada):** testeo realizado en terreno; los hallazgos y mejoras detectadas quedaron consolidados en el lote siguiente (punto 2).
+2. **Próximo lote (`v2.1` — en preparación para implementar y compilar):**
    - **Corrección planes eliminados/fantasmas en `Visualizar Bloque` (`plan configurado → plan importado`):**
      - *Causa actual (`v2.0r1`):* `listar_planes_importados()` en `visualizar_por_bloque.lava` recorre todas las subcarpetas de `ayudante.data/planes/*` (dejando visibles carpetas legacy como `BUDGET/`, `FC/`, `TRIM/`) sin validar contra `PLANES_LISTA` de `config_rutas.txt` ni recargar `config_rutas.txt` dentro de `PLAN_LOOP`.
      - *Corrección:* recargar `config_rutas.txt` en `Visualizar Bloque`, listar **únicamente planes que estén configurados en `PLANES_LISTA` e importados** (`inventario_bloques.csv`), y limpiar carpetas huérfanas en `ayudante.data/planes/` + `planes_index.csv` que ya no existan en `PLANES_LISTA`.
    - **Reorganización del Bloque `Configurar` (flujo unificado):**
      - **`Configurador de Rutas`:** `Bienvenida (Asistente)`, `Carpetas en RED`, `Carpetas Locales` (y vínculos `mklink /J`).
      - **`Gestionar Planes`:**
-       - **`Lista de Planes`:** listar planes existentes para **Editar**, **Re-importar** o **Eliminar** (limpieza integral local + DGD).
+       - **`Lista de Planes`:** listar planes existentes para **Editar**, **Re-importar**, **Marcar como Plan Actual** (solo `TRIM`, nunca `BUDGET` ni `FC`) o **Eliminar** (limpieza integral local + DGD).
        - **`Agregar e Importar Plan`:** panel unificado similar al actual pero reordenado: **1) Nombre del plan** (3 partes), **2) Carpeta origen con autodetección** (ruta base + Sólidos/Ejes/CWH en red) y **3) Carpetas locales según nombre** (`solidos.tri`, `ejes.tri`, `cwh.csv`) + importación directa.
    - **Reorganización del Bloque `Visualizar` (`ayudante.lava` + `ayudante_paneles.gpan` + `geologia_generico.lava`):**
-     - **Mover `Geología` dentro de `Actualizar desde la Red` (`act_red_menu`):** retirar `btn_geol` del menú principal e integrarlo al submenú de actualización/importación a local, respetando el orden: **Plan** → **Topografías** → **Cavidades** → **Geología** (Canaletas, Sondajes y opción de actualizar sin cargar en pantalla) → **CSV** (Tarugos / Q_Barton).
+     - **Mover `Geología` dentro de `Actualizar desde la Red` (`act_red_menu`):** retirar `btn_geol` del menú principal e integrarlo en orden: **Plan** → **Topografías** → **Cavidades** → **Geología** → **CSV** (`Tarugos` / `Q_Barton`).
+     - **Rediseño de `Geología` (`geologia_generico.lava` + `geol_menu`):**
+       - **3 checkboxes:** `Canaletas`, `Sondajes` y `Estructuras Mayores` (`08_ESTRUCTURAS_MAYORES`, sincronizado con lógica tipo `nuevo_sol`: detección de fecha en `.00t`, copia de versión más reciente por nombre base y limpieza de duplicados obsoletos).
+       - **2 botones:** `Actualizar` (solo descarga/sincronización a local sin cargar en Vulcan) y `Actualizar y Cargar`.
      - **Menú principal del Bloque `Visualizar` simplificado a 3 botones:**
        1. `Actualizar desde la Red (Plan - Topografías - Cavidades - Geología - CSV)` (`btn_act_red`).
        2. `Visualizar Bloque` (`btn_vis`).
-       3. `Conciliar Planes (Adherencia)` (`btn_comparar` / `fut_comparar`).
-   - **Definición de plan objetivo en `Subidor` (`subidor.lava`) y `Actualizar Planes` (`actualizar_planes.lava`):**
-     - *Comportamiento actual (`v2.0r1`):* ambos toman automáticamente el último plan de tipo `TRIM` en orden alfabético dentro de `PLANES_LISTA` (`$trims[-1]`).
-     - *Mejora próxima versión:* agregar indicador explícito de **Plan Trimestral en Curso** (o selector de plan cuando exista más de un `TRIM` / plan editable) para saber con certeza sobre qué plan se publica en `Subidor` y cuál se sincroniza en `Actualizar Planes`.
+       3. `Conciliar Planes (Adherencia)` (`btn_comparar`).
+   - **Plan Actual único y aislamiento en `Subidor` (`subidor.lava`) y `Actualizar Planes` (`actualizar_planes.lava`):**
+     - Se define **UN único Plan Actual** de trabajo (`PLAN_ACTUAL=<PLAN>`, restringido a planes `TRIM`, nunca `BUDGET` ni `FC`).
+     - `Subidor` y `Actualizar Planes` operan exclusivamente sobre `PLAN_ACTUAL`, leyendo `planes/<PLAN_ACTUAL>/inventario_bloques.csv` (no el espejo raíz), exigiendo el prefijo `<PLAN_ACTUAL>_` al detectar la layer en Vulcan (`Subidor`), y sincronizando también `ejes.tri` local (`Actualizar Planes`).
    - **Cotas automáticas en bloques sin `BE` / solo polilíneas (`generar_inventario.lava`):**
      - *Diagnóstico verificado en `TRIM_2026_12`:* los `256/256` bloques con `(S/N)` tienen `Cant_Lineas > 0` y `Cant_Solidos = 0` (ejes sin sólido en ese plan), y bloques solo `DR` (ej. `BK_11`) quedan sin `Base_Z`/`Techo_Z`/`Topos_Sugeridas` por depender de `Es_BE`.
-     - *Corrección (alternativas 1 + 2):*
-       1. Leer coordenadas XYZ (`$s->coordinates()`) de las polilíneas `.arch_d` para construir/completar `bbox` (`Min_X..Max_Z`) y `zmin`/`zmax` del bloque cuando no tenga sólidos `.00t`.
-       2. Cuando no exista información de `BE`, rellenar automáticamente `Base_Z`/`Techo_Z`, `Nivel_Inf`/`Nivel_Sup`, `Nombre_Amistoso` y `Topos_Sugeridas` usando el `bbox` disponible (de sólidos `DR` o de polilíneas `.arch_d`), habilitando además Geología `±50 m` y cortes para bloques de solo desarrollo.
-3. **`Conciliar Planes (Adherencia)` (`fut_comparar`):** comparador mensual tabular de adherencia + superposición 3D entre cualesquiera de los `N` planes importados.
-4. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
-5. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
-6. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
-7. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo (`alh.scd` + LOG en red).
-8. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
+     - *Corrección:* leer XYZ (`$s->coordinates()`) de polilíneas `.arch_d` para completar `bbox`, rellenar `Base_Z`/`Techo_Z`, `Nivel_Inf`/`Nivel_Sup`, `Topos_Sugeridas` y `Nombre_Amistoso` **solo con cotas `(zmin-zmax)`** (sin etiquetas extra de tipo `DR`/`Eje`), habilitando además Geología `±50 m` y cortes para bloques de solo desarrollo.
+   - **`Conciliar Planes (Adherencia)` — Versión inicial sobre Sólidos `BE` (`conciliar_planes.lava`):**
+     - Fuente de datos: únicamente sólidos **`BE`** (`Es_BE = 1` en `planes/<PLAN>/inventario_solidos.csv`) de `1..N` planes importados.
+     - Modos de consulta:
+       1. **Comparar Bloque:** muestra la programación por **mes** de un bloque seleccionado a través de los planes elegidos.
+       2. **Comparar Mes:** muestra todos los **bloques** programados en un mes elegido a través de los planes comparados.
+       3. **Comparar Modelos (Mayores diferencias):** ranking de **top discrepancias** por modelo (y vista global) entre planes.
+     - Propuesta de métricas de Adherencia y salidas:
+       - Comparación `Plan Base` vs `Plan(es) Comparado(s)` con estado por bloque/mes (**Mismo Mes**, **Adelantado**, **Atrasado**, **Agregado**, **Eliminado**), % de adherencia en bloques y tonelaje `Ton_BE`, más `Δ Ton_BE` y `Δ Oz_Au`.
+       - Resumen legible en panel + **exportación automática a CSV** + carga 3D opcional en Vulcan coloreada por estado/plan.
+3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
+4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
+5. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
+6. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo (`alh.scd` + LOG en red).
+7. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
