@@ -57,8 +57,13 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - `Visualizar Bloque`: sin planes eliminados/fantasmas; cotas automáticas `(zmin-zmax)` en bloques sin `BE` tras re-importar.
    - `Subidor` y `Actualizar Planes`: mostrar `txt_plan_actual`, operar exclusivamente sobre `PLAN_ACTUAL` y exigir layer del plan activo.
    - `Conciliar Planes (Adherencia)`: probar los 3 modos sobre sólidos `BE` (`Comparar Bloque`, `Comparar Mes`, `Comparar Modelos`), CSV exportado y carga 3D opcional.
-2. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
-3. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
-4. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
-5. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo (`alh.scd` + LOG en red).
-6. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
+2. **Próximo lote (`v2.2`) — `Gestionar Planes` (`cfg_plan_edit` en `configurador_rutas.lava` + `ayudante_paneles.gpan`):**
+   - **Separar `Nombre Sugerido` vs `Nombre del Plan` (prioridad al nombre del usuario):** actualmente `Auto-detectar` (`btn_autodetectar`) sobrescribe `Tipo`/`Año`/`Mes` y desestima el nombre ingresado manualmente (ej. `FC_2026_09` pisado por `FC_2026_00`).
+   - **`Nombre Sugerido` (no editable):** campo `readonly = true` poblado por la autodetección desde la carpeta de Red, acompañado de un botón **`Copiar a Nombre del Plan`** (`btn_copiar_sugerido`) para adoptarlo explícitamente si el usuario lo desea.
+   - **`Nombre del Plan` (editable en 3 partes):** mantiene los selectores de `Tipo` (`BUDGET`/`FC`/`TRIM`), `Año` (`2026`/`2027`) y `Mes` (`00..12`), junto con el botón **`Actualizar Carpetas Locales`** (`btn_act_locales`) para recalcular `<BASE_LOCAL>\planes\<PLAN>\{solidos.tri,ejes.tri,cwh.csv}` sin perder la selección manual.
+   - **Propagación:** el `Nombre del Plan` definitivo (construido en 3 partes o copiado desde el sugerido) es el que gobierna tanto las carpetas locales como las **layers** a importar en Vulcan (`generar_inventario.lava`).
+3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
+4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
+5. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
+6. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo (`alh.scd` + LOG en red).
+7. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
