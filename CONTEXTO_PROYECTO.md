@@ -23,7 +23,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
 - **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
-- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, copia `calendario_eventos.csv`, elimina obsoletos `limites_*.lava`, compila `ayudante_paneles.gpan` (`v1.23`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`).
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/`calendario_personal.csv`/logs/`planes/`, copia `calendario_eventos.csv`, compila `ayudante_paneles.gpan` (`v1.23`) → `.cgp` con `pc.exe` de Vulcan 11 y se auto-actualiza si el `.bat` cambió).
 - **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`.
 
 ---
@@ -58,10 +58,13 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Compilar y validar `v1.3.5` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (o `publicar.bat` offline) en Windows para recompilar `ayudante_paneles.gpan` (`v1.23`) → `.cgp` y validar `Importar Plan`, `Visualizar Bloque` (`visualizar_bloque.log`, auto-importación de topos `.dwg` y limpieza sin `"*"`), `Actualizar Cavidades` (`octurbe`, umbral `0.65`, limpieza de duplicados/obsoletos) y `Efeméride del día`.
-2. **`Comparar Planes` (`fut_comparar`):** comparador mensual tabular (deltas de metros, ton, Oz Au, Ley g/t, bloques nuevos/postergados/adelantados) + superposición 3D en Vulcan entre `BUDGET`, `FORECAST` y `TRIMESTRAL`.
-3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de objetos `(SIN_BLOQUE)` (incl. `Mina_Este`) con **sugerencia inteligente de bloques** por cercanía XYZ, geometría, nombre de vetas y agrupación instintiva según lo archivado + herramientas de diseño (`megajoint`, largos/pendientes, `limpiador.py`).
-4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido asociando **sondajes, canaletas, vetas, fallas, diques y filones** (incluyendo `08_ESTRUCTURAS_MAYORES`) e integración con `Visualizar Bloque`.
-5. **`NailBox (Revisión Geomecánica)`:** revisión por bloque en CSV compartido que **asocia cavidades**, registra condiciones geomecánicas (`Q_Barton`, `Tarugos`), asigna **fortificación** y evalúa **riesgos geomecánicos del proyecto (factibilidad)** (`RIESGO_GEO1/2`), desplegado automáticamente en `Visualizar Bloque`.
-6. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo con atributos estandarizados (`NIVEL`/`TECHO`, `MES_BUDGET`/`MES_FC`/`MES_TRIMESTRAL`, `COMENTARIO_MP`), pintado según leyenda `alh.scd` y LOG en red.
-7. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
+1. **Compilar y validar `v1.3.5` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` en Windows para recompilar `ayudante_paneles.gpan` (`v1.23`) → `.cgp` y validar `Importar Plan`, `Visualizar Bloque` (`visualizar_bloque.log`, auto-importación de topos `.dwg` y limpieza sin `"*"`), `Actualizar Cavidades` (`octurbe`, umbral `0.65`, limpieza de duplicados/obsoletos) y `Efeméride del día`.
+2. **Próximo lote `ayudante` (Calendario dual y cumpleaños):**
+   - Soportar **2 calendarios de eventos** en `ayudante.lava`: el calendario general (`ayudante.data/calendario_eventos.csv`, actualizado desde el repo) y un **calendario personal** (`ayudante.data/calendario_personal.csv`, conservado por `actualizar_superseba.bat`).
+   - En la **primera configuración** (`configurador_rutas.lava` / `Bienvenida`), pedir el **cumpleaños del usuario** e ingresarlo automáticamente como primer evento en `calendario_personal.csv`.
+3. **`Comparar Planes` (`fut_comparar`):** comparador mensual tabular (deltas de metros, ton, Oz Au, Ley g/t, bloques nuevos/postergados/adelantados) + superposición 3D en Vulcan entre `BUDGET`, `FORECAST` y `TRIMESTRAL`.
+4. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de objetos `(SIN_BLOQUE)` (incl. `Mina_Este`) con **sugerencia inteligente de bloques** por cercanía XYZ, geometría, nombre de vetas y agrupación instintiva según lo archivado + herramientas de diseño (`megajoint`, largos/pendientes, `limpiador.py`).
+5. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido asociando **sondajes, canaletas, vetas, fallas, diques y filones** (incluyendo `08_ESTRUCTURAS_MAYORES`) e integración con `Visualizar Bloque`.
+6. **`NailBox (Revisión Geomecánica)`:** revisión por bloque en CSV compartido que **asocia cavidades**, registra condiciones geomecánicas (`Q_Barton`, `Tarugos`), asigna **fortificación** y evalúa **riesgos geomecánicos del proyecto (factibilidad)** (`RIESGO_GEO1/2`), desplegado automáticamente en `Visualizar Bloque`.
+7. **`Alvarito (Generar Plan)`:** emisión de sólidos `.00t` y líneas `.arch_d` limpios para Corto Plazo con atributos estandarizados (`NIVEL`/`TECHO`, `MES_BUDGET`/`MES_FC`/`MES_TRIMESTRAL`, `COMENTARIO_MP`), pintado según leyenda `alh.scd` y LOG en red.
+8. **Importaciones adicionales:** `.arch_d` de *Proyectos*, *Troyas* y *Rutas*, y sincronización opcional de estándares Vulcan (`.scd`, `.pcd`, `.sdf.spec`).
