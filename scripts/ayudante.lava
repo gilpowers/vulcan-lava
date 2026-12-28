@@ -1,6 +1,6 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     5.1 (SuperSeba 2027 - v2.0r1-estable)
+# Version:     5.2 (SuperSeba 2027 - v2.1-estable)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
 #              vulcan-lava. Muestra efemeride del dia combinando
 #              calendario_eventos.csv (general) + calendario_personal.csv
@@ -12,10 +12,11 @@
 #   - [2026-12-27] v3.7-v4.1: SuperSeba 2027, Efemeride, Vulcan 11, FMT_4.
 #   - [2026-12-28] v4.2-v5.0: v1.3.5 y v2.0-estable (calendario dual, PLAN n,
 #                  Conciliar Planes).
-#   - [2026-12-28] v5.1: SuperSeba 2027 - v2.0r1-estable:
-#                  * cfg_plan_edit en 4 bloques (nombre guiado + solidos.tri,
-#                    ejes.tri, cwh.csv), eliminacion integral y compatibilidad
-#                    global al borrar planes.
+#   - [2026-12-28] v5.1: SuperSeba 2027 - v2.0r1-estable.
+#   - [2026-12-28] v5.2: SuperSeba 2027 - v2.1-estable:
+#                  * Configurar: Configurador de Rutas + Gestionar Planes directo.
+#                  * Visualizar en 3 botones: Actualizar desde la Red (incluye
+#                    Geologia), Visualizar Bloque y Conciliar Planes (Adherencia).
 # ==============================================================================
 
 use strict;
@@ -100,7 +101,6 @@ if (!-e $CGP_FILE) {
 }
 
 my %PANELES_FUTUROS = (
-    "btn_comparar"   => "fut_comparar",
     "btn_cepedeitor" => "fut_cepedeitor",
     "btn_onimus"     => "fut_onimus",
     "btn_nailbox"    => "fut_nailbox",
@@ -108,11 +108,10 @@ my %PANELES_FUTUROS = (
 );
 
 my %DIRECTOS = (
-    "btn_subidor" => "subidor.lava",
-    "btn_vis"     => "visualizar_por_bloque.lava",
-    "btn_geol"    => "geologia_generico.lava",
-    "btn_inv"     => "generar_inventario.lava",
-    "btn_cfg"     => "configurador_rutas.lava",
+    "btn_subidor"  => "subidor.lava",
+    "btn_vis"      => "visualizar_por_bloque.lava",
+    "btn_comparar" => "conciliar_planes.lava",
+    "btn_inv"      => "generar_inventario.lava",
 );
 
 my $efemeride_hoy = obtener_efemeride_hoy();
@@ -124,7 +123,17 @@ while (1) {
     my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
     last if !defined $btn || $btn eq "cancel";
 
-    if ($btn eq "btn_act_red") {
+    if ($btn eq "btn_cfg") {
+        $::CFG_MODO_AUTO = "RUTAS";
+        ejecutar_modulo_lava("configurador_rutas.lava");
+        next;
+    }
+    elsif ($btn eq "btn_planes_mgr") {
+        $::CFG_MODO_AUTO = "PLANES";
+        ejecutar_modulo_lava("configurador_rutas.lava");
+        next;
+    }
+    elsif ($btn eq "btn_act_red") {
         my $gp_red = Lava::Gpan->new();
         my $sub_btn = $gp_red->display_panel($CGP_FILE, "act_red_menu", "");
         next if !defined $sub_btn || $sub_btn eq "cancel";
@@ -139,9 +148,10 @@ while (1) {
         }
         else {
             my %SUB_RED = (
-                "btn_topos"     => "topos_2027_r5.lava",
                 "btn_planes"    => "actualizar_planes.lava",
+                "btn_topos"     => "topos_2027_r5.lava",
                 "btn_cavidades" => "actualizar_cavidades.lava",
+                "btn_geol"      => "geologia_generico.lava",
             );
             ejecutar_modulo_lava($SUB_RED{$sub_btn}) if exists $SUB_RED{$sub_btn};
         }

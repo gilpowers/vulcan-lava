@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.1 (SuperSeba 2027 - v2.0r1-estable)
+// Version:     2.2 (SuperSeba 2027 - v2.1-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -9,14 +9,15 @@
 //                  configurador plano, cortes automaticos y filtros geologicos.
 //   - [2026-12-27] v1.15-v1.22: Multi-plan, SuperSeba, bloques, paneles fut_*,
 //                  cfg_bienvenida, imp_plan 2 pasos, Efemeride, vis_plan.
-//   - [2026-12-28] v1.23-v2.0: v1.3.5 y v2.0-estable (PLAN n, Conciliar,
-//                  calendario dual + cumpleanos).
-//   - [2026-12-28] v2.1: SuperSeba 2027 - v2.0r1-estable:
-//                  * Rediseño cfg_plan_edit en 4 bloques ordenados:
-//                    1) Ruta del Plan, 2) Nombre guiado (radiobutton tipo +
-//                    radiobutton anio 2026/2027 + editbox mes 00..12),
-//                    3) Carpetas Red (Solidos/Ejes/CWH), 4) Carpetas Local
-//                    (solidos.tri, ejes.tri, cwh.csv).
+//   - [2026-12-28] v1.23-v2.1: v1.3.5, v2.0-estable y v2.0r1-estable.
+//   - [2026-12-28] v2.2: SuperSeba 2027 - v2.1-estable:
+//                  * Bloque Configurar: Configurador de Rutas + Gestionar Planes
+//                    (con Plan Actual TRIM y panel reordenado 1-Nombre 2-Origen 3-Local).
+//                  * Bloque Visualizar en 3 botones (Geologia movido a act_red_menu
+//                    en orden Plan -> Topos -> Cavidades -> Geologia -> CSV).
+//                  * geol_menu: 3 checkboxes (+Estructuras Mayores) y 2 botones.
+//                  * Paneles conciliar_menu / conciliar_sel (Adherencia BE).
+//                  * txt_plan_actual en subidor_modelo y planes_sel.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -24,7 +25,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v2.0r1-estable";
+    title = "SuperSeba 2027 - v2.1-estable";
     borders = 8;
     resizable = true;
 
@@ -60,8 +61,8 @@ panel ayudante_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_cfg { label = "Configurador de Rutas (Multi-Plan)";             expand_x = true; align_left = 1; }
-        button btn_inv { label = "Importar Plan (Generar Inventario)";             expand_x = true; align_left = 1; }
+        button btn_cfg        { label = "Configurador de Rutas (Bienvenida / Red / Local)";    expand_x = true; align_left = 1; }
+        button btn_planes_mgr { label = "Gestionar Planes (Lista / Agregar e Importar)";       expand_x = true; align_left = 1; }
     }
 
     block blk_menu_1
@@ -73,10 +74,9 @@ panel ayudante_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_act_red  { label = "Actualizar desde la Red (Topos / Planes / Cavidades / CSV)"; expand_x = true; align_left = 1; }
-        button btn_geol     { label = "Geologia (Canaletas y Sondajes)";                            expand_x = true; align_left = 1; }
-        button btn_vis      { label = "Visualizar Bloque (Inventario)";                             expand_x = true; align_left = 1; }
-        button btn_comparar { label = "Conciliar Planes (Multi-Plan: 1..N)";                          expand_x = true; align_left = 1; }
+        button btn_act_red  { label = "Actualizar desde la Red (Plan - Topografias - Cavidades - Geologia - CSV)"; expand_x = true; align_left = 1; }
+        button btn_vis      { label = "Visualizar Bloque";                                                         expand_x = true; align_left = 1; }
+        button btn_comparar { label = "Conciliar Planes (Adherencia)";                                             expand_x = true; align_left = 1; }
     }
 
     block blk_menu_2
@@ -102,35 +102,140 @@ panel ayudante_menu
 }
 
 // -----------------------------------------------------------------------------
-// 1A. PANELES INFORMATIVOS DE MODULOS EN DESARROLLO (statictext 1.5x alto)
+// 1A. CONCILIAR PLANES (ADHERENCIA BE) (conciliar_planes.lava)
 // -----------------------------------------------------------------------------
-panel fut_comparar
+panel conciliar_menu
 {
-    title = "SuperSeba - Conciliar Planes";
-    borders = 12;
+    title = "Conciliar Planes - Adherencia (Solidos BE)";
+    borders = 8;
     resizable = true;
 
-    block blk_fc_txt
+    block blk_conc_planes
     {
-        title = "Conciliar Planes (Multi-Plan: BUDGET / FC / TRIM)";
+        title = "1) Seleccione Planes a comparar (solo solidos BE)";
         drawbox = true;
         expand_x = true;
-        expand_y = true;
-        borders = 10;
+        borders = 6;
 
-        statictext st_desc
+        editbox txt_conc_info
         {
-            value = "Conciliacion mensual tabular entre cualesquiera de los N planes importados (BUDGET_YYYY, FC_YYYY_MM, TRIM_YYYY_MM): deltas de Des (m), Prep (m), Drift (t), Bench (t), Oz Au Tot y Ley (g/t), identificando bloques nuevos, postergados, adelantados o modificados.\n\nIncluye comparacion espacial 3D en Vulcan para superponer solidos (.00t) y ejes de dos planes por mes o por bloque, con cruce por proximidad XYZ.";
-            wrap = true;
-            width = 480;
-            height = 175;
+            label = "Planes BE:";
+            readonly = true;
+            width = 50;
             expand_x = true;
-            expand_y = true;
+        }
+
+        combobox cmb_plan_base
+        {
+            label = "Plan Base:";
+            width = 45;
+            read_only = true;
+            expand_x = true;
+        }
+
+        combobox cmb_plan_cmp
+        {
+            label = "Comparar con:";
+            width = 45;
+            read_only = true;
+            expand_x = true;
         }
     }
 
-    button btn_volver { label = "Volver al Menu Principal"; default = 1; }
+    block blk_conc_out
+    {
+        title = "2) Salidas";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        checkbox chk_conc_csv
+        {
+            label = "Exportar CSV completo de conciliacion";
+            initial = true;
+        }
+
+        checkbox chk_conc_3d
+        {
+            label = "Carga 3D opcional en Vulcan (coloreado por estado/plan)";
+            initial = false;
+        }
+    }
+
+    block blk_conc_modos
+    {
+        title = "3) Modo de Comparacion";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        button btn_cmp_bloque  { label = "Comparar Bloque (todos los meses con Ton_BE > 0)";  expand_x = true; align_left = 1; }
+        button btn_cmp_mes     { label = "Comparar Mes (bloques con Ton_BE > 0)";             expand_x = true; align_left = 1; }
+        button btn_cmp_modelos { label = "Comparar Modelos (Mayores diferencias)";            expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Volver";
+    }
 }
+
+panel conciliar_sel
+{
+    title = "Conciliar Planes - Parametros";
+    borders = 8;
+    resizable = true;
+
+    block blk_cs
+    {
+        title = "Seleccione filtro de comparacion";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_cs_modo
+        {
+            label = "Modo:";
+            readonly = true;
+            width = 45;
+            expand_x = true;
+        }
+
+        combobox cmb_cs_modelo
+        {
+            label = "Modelo:";
+            width = 45;
+            read_only = true;
+            expand_x = true;
+        }
+
+        combobox cmb_cs_item
+        {
+            label = "Bloque / Mes:";
+            width = 45;
+            read_only = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Ejecutar Conciliacion";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Volver";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1B. PANELES INFORMATIVOS DE MODULOS EN DESARROLLO (statictext 1.5x alto)
+// -----------------------------------------------------------------------------
 
 panel fut_cepedeitor
 {
@@ -261,11 +366,12 @@ panel act_red_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                          expand_x = true; align_left = 1; }
-        button btn_planes    { label = "Plan en Curso - Trimestral (.arch_d + Solidos + Log)"; expand_x = true; align_left = 1; }
-        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)"; expand_x = true; align_left = 1; }
-        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                expand_x = true; align_left = 1; }
-        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                               expand_x = true; align_left = 1; }
+        button btn_planes    { label = "Plan Actual - Trimestral (.arch_d + Solidos + ejes.tri + Log)"; expand_x = true; align_left = 1; }
+        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                                     expand_x = true; align_left = 1; }
+        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)";            expand_x = true; align_left = 1; }
+        button btn_geol      { label = "Geologia (Canaletas / Sondajes / Estructuras Mayores)";         expand_x = true; align_left = 1; }
+        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                           expand_x = true; align_left = 1; }
+        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                                          expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -279,7 +385,7 @@ panel act_red_menu
 // -----------------------------------------------------------------------------
 panel planes_sel
 {
-    title = "Actualizar Planes (.arch_d)";
+    title = "Actualizar Plan Actual (.arch_d + Solidos)";
     borders = 8;
     resizable = true;
 
@@ -289,6 +395,14 @@ panel planes_sel
         drawbox = true;
         expand_x = true;
         borders = 6;
+
+        editbox txt_plan_actual
+        {
+            label = "Plan Actual:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
 
         editbox txt_info
         {
@@ -558,6 +672,14 @@ panel subidor_modelo
         expand_x = true;
         borders = 6;
 
+        editbox txt_plan_actual
+        {
+            label = "Plan Actual:";
+            readonly = true;
+            width = 30;
+            expand_x = true;
+        }
+
         editbox txt_usuario
         {
             label = "Usuario:";
@@ -775,13 +897,13 @@ panel topos_niveles
 // -----------------------------------------------------------------------------
 panel geol_menu
 {
-    title = "Geologia - Canaletas y Sondajes";
+    title = "Geologia - Actualizar desde la Red";
     borders = 8;
     resizable = true;
 
     block blk_geol_tipos
     {
-        title = "Bases de datos a incluir";
+        title = "Bases de datos / capas a incluir";
         drawbox = true;
         expand_x = true;
         borders = 6;
@@ -797,6 +919,12 @@ panel geol_menu
             label = "Sondajes (.son / .ddh.isis)";
             initial = true;
         }
+
+        checkbox chk_estructuras
+        {
+            label = "Estructuras Mayores (08_ESTRUCTURAS_MAYORES)";
+            initial = true;
+        }
     }
 
     block blk_geol_acciones
@@ -808,7 +936,7 @@ panel geol_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_cargar     { label = "Cargar";              expand_x = true; }
+        button btn_actualizar { label = "Actualizar";          expand_x = true; }
         button btn_act_cargar { label = "Actualizar y Cargar"; expand_x = true; }
     }
 
@@ -907,33 +1035,21 @@ panel cfg_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_bienvenida { label = "Bienvenida (Arbol Local + Cumpleanos + Geologia en Red)"; expand_x = true; align_left = 1; }
+        button btn_bienvenida { label = "Bienvenida (Asistente: Arbol Local + Cumpleanos + Geologia)"; expand_x = true; align_left = 1; }
     }
 
     block blk_cfg_globales
     {
-        title = "Rutas Globales (Mina)";
+        title = "Carpetas Globales (Mina)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 6;
 
-        button btn_red   { label = "Rutas Globales en Red (Topos / Cavidades / Geologia / CSV)"; expand_x = true; align_left = 1; }
-        button btn_local { label = "Rutas Globales Locales (Cavidades / Geologia / Estructuras)"; expand_x = true; align_left = 1; }
-        button btn_links { label = "Vinculos Simbolicos (mklink /J)";                             expand_x = true; align_left = 1; }
-    }
-
-    block blk_cfg_planes
-    {
-        title = "Planes Importables (PLAN n: 1..N)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        inplace_buttons = true;
-        borders = 6;
-
-        button btn_planes_n { label = "Gestionar Planes PLAN (n) (Agregar / Editar / Eliminar)"; expand_x = true; align_left = 1; }
+        button btn_red   { label = "Carpetas en RED (Topos / Cavidades / Geologia / CSV)";    expand_x = true; align_left = 1; }
+        button btn_local { label = "Carpetas Locales (Cavidades / Geologia / Estructuras)";   expand_x = true; align_left = 1; }
+        button btn_links { label = "Vinculos Simbolicos (mklink /J)";                         expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -1215,16 +1331,24 @@ panel cfg_local
 // -----------------------------------------------------------------------------
 panel cfg_planes_menu
 {
-    title = "Configurador - Gestionar Planes PLAN (n)";
+    title = "Gestionar Planes PLAN (n)";
     borders = 8;
     resizable = true;
 
     block blk_pn_lista
     {
-        title = "Planes registrados (1..N)";
+        title = "Lista de Planes (1..N)";
         drawbox = true;
         expand_x = true;
         borders = 6;
+
+        editbox txt_plan_actual
+        {
+            label = "Plan Actual (TRIM):";
+            readonly = true;
+            width = 50;
+            expand_x = true;
+        }
 
         editbox txt_planes_cnt
         {
@@ -1236,7 +1360,7 @@ panel cfg_planes_menu
 
         combobox cmb_plan_existente
         {
-            label = "Plan existente:";
+            label = "Plan seleccionado:";
             width = 50;
             read_only = true;
             expand_x = true;
@@ -1252,9 +1376,11 @@ panel cfg_planes_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_nuevo_plan  { label = "Agregar Nuevo Plan (PLAN n)";                          expand_x = true; align_left = 1; }
-        button btn_editar_plan { label = "Editar Plan Seleccionado";                             expand_x = true; align_left = 1; }
-        button btn_elim_plan   { label = "Eliminar Plan Seleccionado (registro y copia local)";  expand_x = true; align_left = 1; }
+        button btn_nuevo_plan  { label = "Agregar e Importar Plan (PLAN n)";                       expand_x = true; align_left = 1; }
+        button btn_editar_plan { label = "Editar Plan Seleccionado";                               expand_x = true; align_left = 1; }
+        button btn_reimp_plan  { label = "Re-importar Plan Seleccionado";                          expand_x = true; align_left = 1; }
+        button btn_set_actual  { label = "Marcar como Plan Actual (solo TRIM)";                    expand_x = true; align_left = 1; }
+        button btn_elim_plan   { label = "Eliminar Plan Seleccionado (local + layers DGD)";        expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -1268,38 +1394,14 @@ panel cfg_planes_menu
 // -----------------------------------------------------------------------------
 panel cfg_plan_edit
 {
-    title = "Configurador - Plan (n)";
+    title = "Gestionar Plan (n) - Configurar e Importar";
     borders = 8;
     resizable = true;
 
-    block blk_pe_ruta
-    {
-        title = "1) Ruta del Plan (carpeta base en red)";
-        drawbox = true;
-        expand_x = true;
-        inplace_buttons = true;
-        borders = 5;
-
-        dirselector ds_plan_base_red
-        {
-            label = "Ruta del Plan (01.Plan_Entregables):";
-            browse_title = "Seleccionar carpeta 01.Plan_Entregables del Plan";
-            width = 50;
-            expand_x = true;
-        }
-
-        button btn_autodetectar
-        {
-            label = "Auto-detectar Nombre, Rutas en Red y Rutas Locales";
-            expand_x = true;
-        }
-    }
-
     block blk_pe_nombre
     {
-        title = "2) Nombre del Plan (tipo + anio + mes)";
+        title = "1) Nombre del Plan (tipo + anio + mes)";
         drawbox = true;
-        position = "skip line";
         expand_x = true;
         borders = 5;
 
@@ -1356,13 +1458,28 @@ panel cfg_plan_edit
         }
     }
 
-    block blk_pe_red
+    block blk_pe_ruta
     {
-        title = "3) Carpetas del Plan en Red (poblado automaticamente)";
+        title = "2) Carpeta Origen con Autodeteccion (Red)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
+        inplace_buttons = true;
         borders = 5;
+
+        dirselector ds_plan_base_red
+        {
+            label = "Carpeta Origen (01.Plan_Entregables):";
+            browse_title = "Seleccionar carpeta 01.Plan_Entregables del Plan";
+            width = 50;
+            expand_x = true;
+        }
+
+        button btn_autodetectar
+        {
+            label = "Auto-detectar Solidos / Ejes / CWH y Carpetas Locales";
+            expand_x = true;
+        }
 
         fileselector fs_plan_sol_red
         {
@@ -1393,7 +1510,7 @@ panel cfg_plan_edit
 
     block blk_pe_loc
     {
-        title = "4) Carpetas del Plan Local (automatico a partir del nombre del plan)";
+        title = "3) Carpetas Locales segun Nombre (automaticas)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -1425,10 +1542,15 @@ panel cfg_plan_edit
         }
     }
 
+    button btn_guardar_imp
+    {
+        label = "Guardar e Importar";
+        default = 1;
+    }
+
     button ok
     {
-        label = "Guardar Plan";
-        default = 1;
+        label = "Solo Guardar";
     }
 
     button cancel

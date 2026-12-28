@@ -1,43 +1,19 @@
 # ==============================================================================
 # Nombre:      subidor.lava
-# Version:     2.5
-# Objetivo:    Elegir Modelo desde inventario, detectar automaticamente su
-#              layer cargada en Vulcan, archivarla a .arch_d (FILES_DESIGN_ARCHIVE),
-#              elegir Bloque y Motivo, respaldar version previa (_vN), comparar
-#              POLHED y registrar en log_cambios.csv.
-# Autor/Fecha: 2026-12-26
+# Version:     2.7 (SuperSeba 2027 - v2.1-estable)
+# Objetivo:    Elegir Modelo desde inventario del PLAN_ACTUAL (solo TRIM),
+#              detectar su layer cargada exigiendo pertenencia a PLAN_ACTUAL,
+#              archivarla a .arch_d (FILES_DESIGN_ARCHIVE), elegir Bloque y
+#              Motivo, respaldar version previa (_vN), comparar POLHED y
+#              registrar en log_cambios.csv.
+# Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-26] v1.0: Primera version en Lava basada en subidor.py v0.4.1,
-#                  agregando respaldo del archivo previo, diff de POLHED y
-#                  registro en log_cambios.csv.
-#   - [2026-12-26] v1.1: Flujo de 2 paneles. Usuario no editable (solo lectura
-#                  via $panel->text). Lista de Bloques cargada dinamicamente
-#                  desde inventario_bloques.csv segun el modelo elegido.
-#   - [2026-12-26] v1.2: Panel 1 simplificado: solo se selecciona el archivo
-#                  .arch_d y el Modelo se deduce automaticamente para cargar
-#                  los Bloques desde el inventario.
-#   - [2026-12-26] v1.3: Soporte GPAN (ayudante_paneles.cgp: subidor_archivo y
-#                  subidor_bloque) con respaldo automatico a Lava::Panel.
-#   - [2026-12-26] v1.4: Solo GPAN; error controlado si falta .cgp compilado.
-#   - [2026-12-26] v1.5: Usuario/Archivo/Modelo en editbox readonly para
-#                  visualizacion confiable en runtime.
-#   - [2026-12-26] v2.0: Nueva logica: elegir Modelo -> detectar layer cargada
-#                  en Vulcan -> elegir Bloque y Motivo -> archivar con
-#                  FILES_DESIGN_ARCHIVE -> diff POLHED, backup y log_cambios.csv.
-#   - [2026-12-26] v2.1: Portabilidad: defaults de %CONFIG relativos a $SCRIPT_DIR.
-#   - [2026-12-26] v2.2: Unificada carpeta destino en EJES_ARCHD_DIR (misma clave
-#                  que visualizar_por_bloque.lava) y log_cambios.csv ubicado
-#                  automaticamente dentro de EJES_ARCHD_DIR.
-#   - [2026-12-26] v2.3: Movido a scripts/data/; lee config_rutas.txt desde
-#                  scripts/ e inventario/GPAN desde scripts/data/.
-#   - [2026-12-26] v2.4: Fix "Macros out of sync" en FILES_DESIGN_ARCHIVE: usa
-#                  inputArchFile => "" (como la macro grabada), limpia .arch_d
-#                  previo en cwd para evitar dialogo de sobrescritura, asegura
-#                  visibilidad de la layer y mueve el .arch_d generado a
-#                  SUBIDOR_ORIGEN_DIR. Agrega trazas de depuracion en consola.
-#   - [2026-12-26] v2.5: Cambiado modo de RunMenu a "ignore" sin die prematuro
-#                  (Vulcan ya archivaba el .ARCH_D antes del warning de cierre)
-#                  y agregada busqueda explicita de extension .ARCH_D mayuscula.
+#   - [2026-12-26] v1.0-v2.5: Flujo GPAN, FILES_DESIGN_ARCHIVE (ignore).
+#   - [2026-12-28] v2.6: SuperSeba 2027 - v2.0r1-estable (PLAN n).
+#   - [2026-12-28] v2.7: SuperSeba 2027 - v2.1-estable:
+#                  * Opera exclusivamente sobre PLAN_ACTUAL (solo TRIM).
+#                  * Lee planes/<PLAN_ACTUAL>/inventario_bloques.csv y exige
+#                    prefijo/registro del plan al detectar la layer en Vulcan.
 # ==============================================================================
 
 use strict;
@@ -53,7 +29,7 @@ use Cwd qw(getcwd);
 use POSIX qw(strftime);
 
 # ==============================================================================
-# CONFIGURACION (Compatible con config_rutas.txt)
+# CONFIGURACION (Estrictamente sobre PLAN_ACTUAL de tipo TRIM)
 # ==============================================================================
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
@@ -62,9 +38,8 @@ my %RAW_CFG;
 my %CONFIG = (
     SUBIDOR_ORIGEN_DIR => "",
     EJES_ARCHD_DIR     => "",
-    TRIM_EJES_LOCAL    => "",
-    TRIM_EJES_RED      => "",
-    INVENTARIO_BLOQUES => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
+    INVENTARIO_BLOQUES => "",
+    INVENTARIO_OBJETOS => "",
 );
 
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -74,28 +49,49 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
         next if $line eq "" || $line =~ /^#/;
         if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
             $RAW_CFG{$1} = $2;
-            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
         }
     }
     close($fh_cfg);
 }
-my $ya_migrado_sub = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
-if ($ya_migrado_sub) {
-    my @trims = sort grep {
-        my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
-        $t eq "TRIM" || /^TRIM_/i;
-    } grep { $_ ne "" } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
-    if (@trims) {
-        my $tr = $trims[-1];
-        $CONFIG{SUBIDOR_ORIGEN_DIR} = $RAW_CFG{"PLAN_${tr}_EJES_LOCAL"} // "";
-        $CONFIG{EJES_ARCHD_DIR}     = $RAW_CFG{"PLAN_${tr}_EJES_RED"}   // "";
-    } else {
-        $CONFIG{SUBIDOR_ORIGEN_DIR} = "";
-        $CONFIG{EJES_ARCHD_DIR}     = "";
-    }
-} else {
-    $CONFIG{SUBIDOR_ORIGEN_DIR} = $CONFIG{TRIM_EJES_LOCAL} if ($CONFIG{TRIM_EJES_LOCAL} // "") ne "";
-    $CONFIG{EJES_ARCHD_DIR}     = $CONFIG{TRIM_EJES_RED}   if ($CONFIG{TRIM_EJES_RED}   // "") ne "";
+
+my @planes_cfg = grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+my @trims_cfg  = sort grep {
+    my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
+    $t eq "TRIM" || /^TRIM_/i;
+} @planes_cfg;
+
+my $PLAN_ACTUAL = uc($RAW_CFG{PLAN_ACTUAL} // "");
+$PLAN_ACTUAL =~ s/^\s+|\s+$//g;
+if ($PLAN_ACTUAL ne "" && !grep { $_ eq $PLAN_ACTUAL } @trims_cfg) {
+    $PLAN_ACTUAL = "";
+}
+if ($PLAN_ACTUAL eq "" && scalar(@trims_cfg) == 1) {
+    $PLAN_ACTUAL = $trims_cfg[0];
+}
+
+if ($PLAN_ACTUAL eq "") {
+    Lava::Error(
+        "No hay un Plan Actual (TRIM) definido para Subidor.\n\n" .
+        "Abra 'Configurar -> Gestionar Planes', seleccione un plan de tipo TRIM\n" .
+        "(nunca BUDGET ni FC) y presione 'Marcar como Plan Actual (solo TRIM)'."
+    );
+    return 1 if caller;
+    exit 0;
+}
+
+my $PLAN_DIR = File::Spec->catdir($DATA_DIR, "planes", $PLAN_ACTUAL);
+$CONFIG{SUBIDOR_ORIGEN_DIR} = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_LOCAL"} // "";
+$CONFIG{EJES_ARCHD_DIR}     = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_RED"}   // "";
+$CONFIG{INVENTARIO_BLOQUES} = File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv");
+$CONFIG{INVENTARIO_OBJETOS} = File::Spec->catfile($PLAN_DIR, "inventario_objetos.csv");
+if (!-f $CONFIG{INVENTARIO_BLOQUES}) {
+    Lava::Error(
+        "El Plan Actual '$PLAN_ACTUAL' no tiene inventario importado:\n" .
+        "$CONFIG{INVENTARIO_BLOQUES}\n\n" .
+        "Importe el plan primero desde 'Gestionar Planes -> Re-importar'."
+    );
+    return 1 if caller;
+    exit 0;
 }
 
 # ==============================================================================
@@ -235,7 +231,8 @@ if (!-e $cgp_file) {
 
 my $modelo_sel = $modelos_inv[0];
 my $gp1 = new Lava::Gpan();
-$gp1->set_string("txt_usuario", $usuario);
+$gp1->set_string("txt_plan_actual", $PLAN_ACTUAL);
+$gp1->set_string("txt_usuario",     $usuario);
 $gp1->set_string("cmb_modelo.list", join("\n", @modelos_inv));
 $gp1->set_string("cmb_modelo.edit", $modelo_sel);
 my $btn1 = $gp1->display_panel($cgp_file, "subidor_modelo", "");
@@ -243,14 +240,27 @@ exit 0 unless defined $btn1 && $btn1 eq "ok";
 $modelo_sel = $gp1->get_string("cmb_modelo");
 
 if (!exists $bloques_por_modelo{$modelo_sel}) {
-    Lava::Error("El modelo '$modelo_sel' no existe en el inventario.");
+    Lava::Error("El modelo '$modelo_sel' no existe en el inventario de '$PLAN_ACTUAL'.");
     exit 0;
 }
 
 # ==============================================================================
-# 2. DETECTAR LAYER CARGADA EN VULCAN Y NOMBRE DE .arch_d DESTINO
+# 2. DETECTAR LAYER CARGADA EN VULCAN (AISLADA A PLAN_ACTUAL) Y .arch_d DESTINO
 # ==============================================================================
-my $layer_lp    = "";
+my %layers_plan_actual;
+if (-f $CONFIG{INVENTARIO_OBJETOS} && open(my $fh_lo, "<:encoding(UTF-8)", $CONFIG{INVENTARIO_OBJETOS})) {
+    my $hdr_lo = <$fh_lo>;
+    while (my $ln = <$fh_lo>) {
+        $ln =~ s/[\r\n]+$//;
+        next if $ln eq "";
+        my (undef, $ly) = split(/;/, $ln, 3);
+        $layers_plan_actual{ uc($ly) } = 1 if defined($ly) && $ly ne "";
+    }
+    close($fh_lo);
+}
+
+my $pref_plan_uc = uc($PLAN_ACTUAL) . "_";
+my $layer_lp     = "";
 my $layer_fallback = "";
 my %layers_vistas;
 
@@ -259,7 +269,15 @@ for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
     next if !defined $ly || $ly eq "" || $layers_vistas{$ly};
     $layers_vistas{$ly} = 1;
 
-    next unless normalizar_modelo($ly, \@modelos_inv) eq $modelo_sel;
+    my $ly_uc = uc($ly);
+    my $pertenece_plan = (exists $layers_plan_actual{$ly_uc})
+                      || (index($ly_uc, $pref_plan_uc) == 0);
+    next unless $pertenece_plan;
+
+    my $ly_sin_pref = $ly;
+    $ly_sin_pref =~ s/^\Q${PLAN_ACTUAL}\E_//i;
+    next unless normalizar_modelo($ly_sin_pref, \@modelos_inv) eq $modelo_sel
+             || normalizar_modelo($ly, \@modelos_inv) eq $modelo_sel;
 
     my $attr = $s->attributes();
     if ($attr && grep { lc($_) eq "lp" } $attr->get_templates()) {
@@ -273,8 +291,10 @@ for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
 my $layer_real = ($layer_lp ne "") ? $layer_lp : $layer_fallback;
 if ($layer_real eq "") {
     Lava::Error(
-        "No se encontro una layer cargada en Vulcan para el modelo '$modelo_sel'.\n" .
-        "Carga la layer del proyecto en Vulcan antes de ejecutar el subidor."
+        "No se encontro una layer del Plan Actual '$PLAN_ACTUAL' cargada en Vulcan\n" .
+        "para el modelo '$modelo_sel'.\n\n" .
+        "Cargue la layer correspondiente (prefijo ${PLAN_ACTUAL}_) desde 'Visualizar Bloque'\n" .
+        "o 'Actualizar desde la Red -> Plan Actual' antes de ejecutar el Subidor."
     );
     exit 0;
 }
@@ -445,12 +465,13 @@ close($fh_log);
 
 Lava::Message(
     "Subida completada con exito:\n" .
-    "- Layer:   $layer_real\n" .
-    "- Archivo: $archivo_sel\n" .
-    "- Bloque:  $bloque\n" .
-    "- Backup:  $backup_nombre\n" .
-    "- Cambios: " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
-    "- Log:     $log_cambios"
+    "- Plan Actual: $PLAN_ACTUAL\n" .
+    "- Layer:       $layer_real\n" .
+    "- Archivo:     $archivo_sel\n" .
+    "- Bloque:      $bloque\n" .
+    "- Backup:      $backup_nombre\n" .
+    "- Cambios:     " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
+    "- Log:         $log_cambios"
 );
 
 1;

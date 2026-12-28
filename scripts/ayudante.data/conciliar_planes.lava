@@ -1,0 +1,662 @@
+# ==============================================================================
+# Nombre:      conciliar_planes.lava
+# Version:     1.0 (SuperSeba 2027 - v2.1-estable)
+# Objetivo:    Conciliar Planes (Adherencia) exclusivamente sobre solidos BE
+#              (Es_BE = 1 en planes/<PLAN>/inventario_solidos.csv):
+#                1) Comparar Bloque: desglose en todos los meses con Ton_BE > 0
+#                   (mas mes de inicio / principal) entre planes.
+#                2) Comparar Mes: bloques con Ton_BE > 0 en ese mes entre planes.
+#                3) Comparar Modelos: ranking de mayores diferencias ordenado
+#                   por |Delta Ton_BE| + desfase de mes (|Delta Meses|, Oz Au).
+#              Salidas: resumen en pantalla + consola, CSV completo y carga 3D
+#              opcional en Vulcan coloreada por estado/plan.
+# Autor/Fecha: 2026-12-28
+# Changelog:
+#   - [2026-12-28] v1.0: Primera version funcional en SuperSeba 2027 v2.1.
+# ==============================================================================
+
+use strict;
+use warnings;
+use utf8;
+use Lava;
+use Macro;
+use File::Spec;
+use File::Basename qw(dirname);
+use POSIX qw(strftime);
+
+my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR = dirname($DATA_DIR);
+my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+my $CFG_FILE   = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
+
+if (!-e $CGP_FILE) {
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
+    return 1 if caller;
+    exit 0;
+}
+
+# ==============================================================================
+# 1. CARGAR CONFIGURACION Y PLANES IMPORTADOS CON inventario_solidos.csv
+# ==============================================================================
+sub leer_cfg_conc {
+    my %cfg;
+    if (-f $CFG_FILE && open(my $fh, "<:encoding(UTF-8)", $CFG_FILE)) {
+        while (my $ln = <$fh>) {
+            $ln =~ s/^\s+|\s+$//g;
+            next if $ln eq "" || $ln =~ /^#/;
+            $cfg{$1} = $2 if $ln =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/;
+        }
+        close($fh);
+    }
+    return %cfg;
+}
+
+sub leer_meta_conc {
+    my ($pdir) = @_;
+    my %m;
+    my $mf = File::Spec->catfile($pdir, "plan_meta.txt");
+    if (-f $mf && open(my $fh, "<:encoding(UTF-8)", $mf)) {
+        while (my $ln = <$fh>) {
+            $ln =~ s/^\s+|\s+$//g;
+            $m{$1} = $2 if $ln =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/;
+        }
+        close($fh);
+    }
+    return %m;
+}
+
+sub listar_planes_be {
+    my %cfg = leer_cfg_conc();
+    my $planes_dir = File::Spec->catdir($DATA_DIR, "planes");
+    my @out;
+    return @out unless -d $planes_dir;
+
+    my $tiene_reg = ($cfg{PLANES_MIGRADOS} // "") eq "1" || exists($cfg{PLANES_LISTA});
+    my %permitidos;
+    if ($tiene_reg) {
+        for my $p (split(/[,;\s]+/, ($cfg{PLANES_LISTA} // ""))) {
+            $p = uc($p);
+            $permitidos{$p} = 1 if $p ne "";
+        }
+    }
+
+    opendir(my $dh, $planes_dir) or return @out;
+    my @subs = sort grep { !/^\.\.?$/ } readdir($dh);
+    closedir($dh);
+
+    for my $sub (@subs) {
+        my $pdir = File::Spec->catdir($planes_dir, $sub);
+        next unless -d $pdir;
+        next if $tiene_reg && !exists $permitidos{ uc($sub) };
+        my $inv_sol = File::Spec->catfile($pdir, "inventario_solidos.csv");
+        next unless -f $inv_sol && (-s $inv_sol) > 0;
+        my %meta = leer_meta_conc($pdir);
+        my $pid  = uc($meta{PLAN_ID} || $meta{NOMBRE} || $sub);
+        my $sol_loc = $meta{SOLIDOS_LOCAL} || $cfg{"PLAN_${pid}_SOLIDOS_LOCAL"} || "";
+        push @out, {
+            id        => $pid,
+            tipo      => uc($meta{TIPO} || $cfg{"PLAN_${pid}_TIPO"} || "PLAN"),
+            plan_dir  => $pdir,
+            inv_sol   => $inv_sol,
+            sol_local => $sol_loc,
+        };
+    }
+    return @out;
+}
+
+sub normalizar_ym {
+    my ($year, $mes) = @_;
+    $year = "" unless defined $year;
+    $mes  = "" unless defined $mes;
+    $year =~ s/\D+//g;
+    my $mm = "";
+    if ($mes =~ /(\d{1,2})/) {
+        $mm = sprintf("%02d", $1 + 0);
+    }
+    return "$year-$mm" if length($year) == 4 && $mm ne "" && $mm >= 1 && $mm <= 12;
+    return "SIN_FECHA";
+}
+
+sub ym_a_indice {
+    my ($ym) = @_;
+    return undef unless defined($ym) && $ym =~ /^(\d{4})-(\d{2})$/;
+    return ($1 * 12) + ($2 - 1);
+}
+
+sub a_num {
+    my ($v) = @_;
+    return 0.0 unless defined $v && $v ne "";
+    $v =~ s/,/./g;
+    return ($v =~ /^-?\d+(?:\.\d+)?$/) ? ($v + 0.0) : 0.0;
+}
+
+# Carga solo solidos BE (Es_BE == 1) de un plan
+sub cargar_solidos_be_plan {
+    my ($info_plan) = @_;
+    my $ruta = $info_plan->{inv_sol};
+    my %por_mb;   # $por_mb{"$mod|$blk"}{meses}{$ym} = { ton, oz, rutas => [] }
+    my %modelos;
+    my %bloques;  # $bloques{$mod}{$blk} = 1
+    my %meses;
+
+    open(my $fh, "<:encoding(UTF-8)", $ruta) or return ();
+    my $hdr_line = <$fh>;
+    close($fh), return () unless defined $hdr_line;
+    $hdr_line =~ s/^\x{FEFF}//;
+    $hdr_line =~ s/[\r\n]+$//;
+    my @hdr = split(/;/, $hdr_line, -1);
+    my %col;
+    for (my $i = 0; $i < @hdr; $i++) {
+        my $k = uc($hdr[$i] // "");
+        $k =~ s/^\s+|\s+$//g;
+        $col{$k} = $i unless exists $col{$k};
+    }
+
+    my $i_mod  = $col{MODELO}        // 0;
+    my $i_year = $col{YEAR}          // 1;
+    my $i_mes  = $col{MES}           // 2;
+    my $i_ruta = $col{RUTA_COMPLETA} // 4;
+    my $i_be   = $col{ES_BE}         // 5;
+    my $i_blk  = exists($col{BLOQUE})  ? $col{BLOQUE}  : -1;
+    my $i_ton  = exists($col{TON_RES}) ? $col{TON_RES} : (exists($col{TONNES}) ? $col{TONNES} : -1);
+    my $i_au   = exists($col{AU_RES})  ? $col{AU_RES}  : -1;
+    my $i_oz   = exists($col{OZ_AU})   ? $col{OZ_AU}   : -1;
+
+    while (my $ln = <$fh>) {
+        $ln =~ s/[\r\n]+$//;
+        next if $ln eq "";
+        my @c = split(/;/, $ln, -1);
+        my $es_be = ($c[$i_be] // "0") + 0;
+        next unless $es_be == 1;
+
+        my $mod = $c[$i_mod] // "";
+        my $blk = ($i_blk >= 0) ? ($c[$i_blk] // "") : "";
+        $mod =~ s/^\s+|\s+$//g;
+        $blk =~ s/^\s+|\s+$//g;
+        $blk = uc($blk);
+        next if $mod eq "" || $blk eq "" || $blk eq "(SIN_BLOQUE)";
+
+        my $ym  = normalizar_ym($c[$i_year], $c[$i_mes]);
+        my $ton = ($i_ton >= 0) ? a_num($c[$i_ton]) : 0.0;
+        my $oz  = ($i_oz >= 0 && ($c[$i_oz] // "") ne "")
+            ? a_num($c[$i_oz])
+            : (($i_au >= 0 && $ton > 0) ? ($ton * a_num($c[$i_au]) / 31.1034768) : 0.0);
+        my $rel = $c[$i_ruta] // "";
+
+        my $mb = "$mod|$blk";
+        my $rec = ($por_mb{$mb}{meses}{$ym} ||= { ton => 0.0, oz => 0.0, cnt => 0, rutas => [] });
+        $rec->{ton} += $ton;
+        $rec->{oz}  += $oz;
+        $rec->{cnt}++;
+        push @{ $rec->{rutas} }, $rel if $rel ne "";
+
+        $por_mb{$mb}{modelo}  = $mod;
+        $por_mb{$mb}{bloque}  = $blk;
+        $por_mb{$mb}{ton_tot} = ($por_mb{$mb}{ton_tot} // 0.0) + $ton;
+        $por_mb{$mb}{oz_tot}  = ($por_mb{$mb}{oz_tot}  // 0.0) + $oz;
+
+        $modelos{$mod} = 1;
+        $bloques{$mod}{$blk} = 1;
+        $meses{$ym} = 1 if $ym ne "SIN_FECHA";
+    }
+    close($fh);
+
+    # Calcular mes de inicio y mes principal (mayor Ton_BE) por bloque
+    for my $mb (keys %por_mb) {
+        my $ms = $por_mb{$mb}{meses};
+        my @m_valid = sort grep { $_ ne "SIN_FECHA" && $ms->{$_}{ton} > 0 } keys %$ms;
+        if (@m_valid) {
+            $por_mb{$mb}{mes_ini}  = $m_valid[0];
+            my @ord_ton = sort { $ms->{$b}{ton} <=> $ms->{$a}{ton} || $a cmp $b } @m_valid;
+            $por_mb{$mb}{mes_ppal} = $ord_ton[0];
+        } else {
+            $por_mb{$mb}{mes_ini}  = "SIN_FECHA";
+            $por_mb{$mb}{mes_ppal} = "SIN_FECHA";
+        }
+    }
+
+    return (
+        por_mb  => \%por_mb,
+        modelos => \%modelos,
+        bloques => \%bloques,
+        meses   => \%meses,
+    );
+}
+
+sub clasificar_estado {
+    my ($has_b, $has_c, $ym_b, $ym_c) = @_;
+    return ("AGREGADO", 0)  if !$has_b && $has_c;
+    return ("ELIMINADO", 0) if $has_b && !$has_c;
+    return ("SIN_DATOS", 0) if !$has_b && !$has_c;
+
+    my $ib = ym_a_indice($ym_b);
+    my $ic = ym_a_indice($ym_c);
+    if (defined($ib) && defined($ic)) {
+        my $dm = $ic - $ib;
+        return ("MISMO_MES",  0)   if $dm == 0;
+        return ("ADELANTADO", $dm) if $dm < 0;
+        return ("ATRASADO",   $dm) if $dm > 0;
+    }
+    return ($ym_b eq $ym_c ? "MISMO_MES" : "CAMBIO_FECHA", 0);
+}
+
+sub cargar_solidos_3d {
+    my ($rutas_info_ref) = @_;
+    my $cargados = 0;
+    SetActiveWindow("PRIMARY");
+    for my $it (@$rutas_info_ref) {
+        my $ruta = $it->{ruta};
+        next unless defined($ruta) && -f $ruta;
+        eval { RunMenu("TRI_UTE_LOAD:$ruta", "ignore", "FINISH"); };
+        $cargados++;
+    }
+    SetActiveWindow("PRIMARY");
+    return $cargados;
+}
+
+sub resolver_tri_local {
+    my ($sol_local, $rel) = @_;
+    return "" if !defined($sol_local) || $sol_local eq "" || !defined($rel) || $rel eq "";
+    return $rel if File::Spec->file_name_is_absolute($rel) && -f $rel;
+    my $cand = File::Spec->catfile($sol_local, $rel);
+    return $cand if -f $cand;
+    return "";
+}
+
+sub escribir_csv_conciliacion {
+    my ($nombre_base, $headers_ref, $rows_ref) = @_;
+    my $ts   = strftime("%Y%m%d_%H%M%S", localtime);
+    my $path = File::Spec->catfile($DATA_DIR, "${nombre_base}_${ts}.csv");
+    if (open(my $fh, ">:encoding(UTF-8)", $path)) {
+        print $fh join(";", @$headers_ref) . "\n";
+        for my $r (@$rows_ref) {
+            print $fh join(";", @$r) . "\n";
+        }
+        close($fh);
+        return $path;
+    }
+    return "";
+}
+
+# ==============================================================================
+# 2. FLUJO PRINCIPAL GPAN
+# ==============================================================================
+my @planes = listar_planes_be();
+if (@planes < 2) {
+    Lava::Error(
+        "Conciliar Planes requiere al menos 2 planes importados con inventario_solidos.csv.\n" .
+        "Actualmente se encontraron: " . scalar(@planes) . " plan(es).\n\n" .
+        "Importe sus planes desde 'Configurar -> Gestionar Planes'."
+    );
+    return 1 if caller;
+    exit 0;
+}
+
+my %plan_by_id = map { $_->{id} => $_ } @planes;
+my @ids_planes = map { $_->{id} } @planes;
+my %cache_be;
+for my $p (@planes) {
+    my %d = cargar_solidos_be_plan($p);
+    $cache_be{ $p->{id} } = \%d;
+}
+
+MAIN_LOOP: while (1) {
+    my $gp = Lava::Gpan->new();
+    $gp->set_string("txt_conc_info", scalar(@ids_planes) . " plan(es): " . join(", ", @ids_planes));
+    $gp->set_string("cmb_plan_base.list", join("\n", @ids_planes));
+    $gp->set_string("cmb_plan_base.edit", $ids_planes[0]);
+
+    my @cmp_opts = ("-- TODOS LOS DEMAS --", @ids_planes);
+    $gp->set_string("cmb_plan_cmp.list", join("\n", @cmp_opts));
+    $gp->set_string("cmb_plan_cmp.edit", @ids_planes >= 2 ? $ids_planes[1] : $ids_planes[0]);
+    $gp->set_number("chk_conc_csv", 1);
+    $gp->set_number("chk_conc_3d",  0);
+
+    my $btn = $gp->display_panel($CGP_FILE, "conciliar_menu", "");
+    last if !defined $btn || $btn eq "cancel";
+
+    my $base_id = uc($gp->get_string("cmb_plan_base") // $ids_planes[0]);
+    my $cmp_sel = $gp->get_string("cmb_plan_cmp") // "-- TODOS LOS DEMAS --";
+    my $do_csv  = $gp->get_number("chk_conc_csv") || 0;
+    my $do_3d   = $gp->get_number("chk_conc_3d")  || 0;
+
+    my @cmp_ids = ($cmp_sel eq "-- TODOS LOS DEMAS --")
+        ? grep { $_ ne $base_id } @ids_planes
+        : (uc($cmp_sel));
+    @cmp_ids = grep { $_ ne $base_id && exists $cache_be{$_} } @cmp_ids;
+
+    if (!@cmp_ids) {
+        Lava::Message("Seleccione un Plan Comparado distinto del Plan Base.");
+        next;
+    }
+
+    my @todos_planes = ($base_id, @cmp_ids);
+    my %mods_u;
+    my %meses_u;
+    my %blks_por_mod;
+    for my $pid (@todos_planes) {
+        my $d = $cache_be{$pid};
+        $mods_u{$_} = 1 for keys %{ $d->{modelos} };
+        $meses_u{$_} = 1 for keys %{ $d->{meses} };
+        for my $m (keys %{ $d->{bloques} }) {
+            $blks_por_mod{$m}{$_} = 1 for keys %{ $d->{bloques}{$m} };
+        }
+    }
+    my @mods_ord  = sort keys %mods_u;
+    my @meses_ord = sort keys %meses_u;
+
+    # --------------------------------------------------------------------------
+    # MODO 1: COMPARAR BLOQUE (todos los meses con Ton_BE > 0)
+    # --------------------------------------------------------------------------
+    if ($btn eq "btn_cmp_bloque") {
+        my @items_blk;
+        for my $m (@mods_ord) {
+            for my $b (sort keys %{ $blks_por_mod{$m} }) {
+                push @items_blk, "$m | $b";
+            }
+        }
+        next unless @items_blk;
+
+        my $gp_s = Lava::Gpan->new();
+        $gp_s->set_string("txt_cs_modo", "Comparar Bloque (meses con Ton_BE > 0)");
+        $gp_s->set_string("cmb_cs_modelo.list", join("\n", "-- TODOS --", @mods_ord));
+        $gp_s->set_string("cmb_cs_modelo.edit", "-- TODOS --");
+        $gp_s->set_string("cmb_cs_item.list", join("\n", @items_blk));
+        $gp_s->set_string("cmb_cs_item.edit", $items_blk[0]);
+        my $b_s = $gp_s->display_panel($CGP_FILE, "conciliar_sel", "");
+        next unless defined $b_s && $b_s eq "ok";
+
+        my $item_sel = $gp_s->get_string("cmb_cs_item") // $items_blk[0];
+        my ($mod_sel, $blk_sel) = split(/\s*\|\s*/, $item_sel, 2);
+        next unless defined($mod_sel) && defined($blk_sel);
+        my $mb = "$mod_sel|$blk_sel";
+
+        my %meses_blk;
+        for my $pid (@todos_planes) {
+            my $rec = $cache_be{$pid}{por_mb}{$mb};
+            next unless $rec;
+            for my $ym (keys %{ $rec->{meses} }) {
+                $meses_blk{$ym} = 1 if $rec->{meses}{$ym}{ton} > 0;
+            }
+        }
+        my @m_blk_ord = sort keys %meses_blk;
+
+        my @csv_rows;
+        my @res_lines = ("BLOQUE: $mod_sel | $blk_sel (BE)", "Base: $base_id vs " . join(", ", @cmp_ids));
+        print "\n=====================================================================\n";
+        print " CONCILIACION POR BLOQUE (BE): $mod_sel | $blk_sel\n";
+        print "=====================================================================\n";
+        for my $pid (@todos_planes) {
+            my $rec = $cache_be{$pid}{por_mb}{$mb};
+            my $ini = $rec ? $rec->{mes_ini}  : "(Sin BE)";
+            my $ppa = $rec ? $rec->{mes_ppal} : "(Sin BE)";
+            my $tt  = $rec ? $rec->{ton_tot}  : 0;
+            my $oz  = $rec ? $rec->{oz_tot}   : 0;
+            my $ln_p = sprintf("  %-14s | Ini: %-9s | Ppal: %-9s | Ton_BE: %9.1f | Oz_Au: %7.1f",
+                $pid, $ini, $ppa, $tt, $oz);
+            print "$ln_p\n";
+            push @res_lines, sprintf("%s: Ini=%s Ppal=%s Ton=%.0f Oz=%.1f", $pid, $ini, $ppa, $tt, $oz);
+        }
+
+        my @rutas_3d;
+        for my $ym (@m_blk_ord) {
+            my $bt = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
+            my $bo = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{oz}  // 0;
+            if ($do_3d && $bt > 0) {
+                for my $rel (@{ $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{rutas} || [] }) {
+                    my $f = resolver_tri_local($plan_by_id{$base_id}{sol_local}, $rel);
+                    push @rutas_3d, { ruta => $f, plan => $base_id } if $f ne "";
+                }
+            }
+            for my $cid (@cmp_ids) {
+                my $ct = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
+                my $co = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{oz}  // 0;
+                push @csv_rows, [
+                    $mod_sel, $blk_sel, $ym, $base_id, $cid,
+                    sprintf("%.2f", $bt), sprintf("%.2f", $ct), sprintf("%.2f", $ct - $bt),
+                    sprintf("%.2f", $bo), sprintf("%.2f", $co), sprintf("%.2f", $co - $bo),
+                ];
+                if ($do_3d && $ct > 0) {
+                    for my $rel (@{ $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{rutas} || [] }) {
+                        my $f = resolver_tri_local($plan_by_id{$cid}{sol_local}, $rel);
+                        push @rutas_3d, { ruta => $f, plan => $cid } if $f ne "";
+                    }
+                }
+            }
+        }
+
+        my $csv_msg = "";
+        if ($do_csv) {
+            my $cp = escribir_csv_conciliacion(
+                "conciliacion_bloque_${blk_sel}",
+                [qw(Modelo Bloque Mes Plan_Base Plan_Cmp Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
+                \@csv_rows
+            );
+            $csv_msg = "\nCSV: $cp" if $cp ne "";
+        }
+        my $n3d = $do_3d ? cargar_solidos_3d(\@rutas_3d) : 0;
+        $csv_msg .= "\nCarga 3D: $n3d solidos .00t cargados" if $do_3d;
+
+        Lava::Message(join("\n", @res_lines) . "\n\nMeses con Ton_BE > 0: " . (@m_blk_ord ? join(", ", @m_blk_ord) : "(ninguno)") . $csv_msg);
+    }
+
+    # --------------------------------------------------------------------------
+    # MODO 2: COMPARAR MES (bloques con Ton_BE > 0 en ese mes)
+    # --------------------------------------------------------------------------
+    elsif ($btn eq "btn_cmp_mes") {
+        next unless @meses_ord;
+        my $gp_s = Lava::Gpan->new();
+        $gp_s->set_string("txt_cs_modo", "Comparar Mes (bloques con Ton_BE > 0)");
+        $gp_s->set_string("cmb_cs_modelo.list", join("\n", "-- TODOS --", @mods_ord));
+        $gp_s->set_string("cmb_cs_modelo.edit", "-- TODOS --");
+        $gp_s->set_string("cmb_cs_item.list", join("\n", @meses_ord));
+        $gp_s->set_string("cmb_cs_item.edit", $meses_ord[0]);
+        my $b_s = $gp_s->display_panel($CGP_FILE, "conciliar_sel", "");
+        next unless defined $b_s && $b_s eq "ok";
+
+        my $mod_filt = $gp_s->get_string("cmb_cs_modelo") // "-- TODOS --";
+        my $ym_sel   = $gp_s->get_string("cmb_cs_item")   // $meses_ord[0];
+
+        my %mb_set;
+        for my $pid (@todos_planes) {
+            for my $mb (keys %{ $cache_be{$pid}{por_mb} }) {
+                my $rec = $cache_be{$pid}{por_mb}{$mb};
+                next if $mod_filt ne "-- TODOS --" && $rec->{modelo} ne $mod_filt;
+                $mb_set{$mb} = 1 if ($rec->{meses}{$ym_sel}{ton} // 0) > 0;
+            }
+        }
+
+        my @csv_rows;
+        my @rutas_3d;
+        my ($cid_pri) = $cmp_ids[0];
+        my ($n_match, $n_total, $ton_b_tot, $ton_c_tot, $ton_match) = (0, 0, 0.0, 0.0, 0.0);
+
+        my @mb_ord = sort keys %mb_set;
+        for my $mb (@mb_ord) {
+            my ($m, $b) = split(/\|/, $mb, 2);
+            my $bt = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{ton} // 0;
+            my $bo = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{oz}  // 0;
+            my $b_ini = $cache_be{$base_id}{por_mb}{$mb}{mes_ini} // "";
+
+            for my $cid (@cmp_ids) {
+                my $ct = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{ton} // 0;
+                my $co = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{oz}  // 0;
+                my $c_ini = $cache_be{$cid}{por_mb}{$mb}{mes_ini} // "";
+                my ($est, $dm) = clasificar_estado($bt > 0, $ct > 0, $b_ini, $c_ini);
+
+                if ($cid eq $cid_pri) {
+                    $n_total++;
+                    $ton_b_tot += $bt;
+                    $ton_c_tot += $ct;
+                    if ($bt > 0 && $ct > 0) {
+                        $n_match++;
+                        $ton_match += ($bt < $ct ? $bt : $ct);
+                    }
+                }
+                push @csv_rows, [
+                    $ym_sel, $m, $b, $base_id, $cid, $est, $dm,
+                    sprintf("%.2f", $bt), sprintf("%.2f", $ct), sprintf("%.2f", $ct - $bt),
+                    sprintf("%.2f", $bo), sprintf("%.2f", $co), sprintf("%.2f", $co - $bo),
+                ];
+                if ($do_3d && $cid eq $cid_pri) {
+                    if ($bt > 0) {
+                        for my $rel (@{ $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{rutas} || [] }) {
+                            my $f = resolver_tri_local($plan_by_id{$base_id}{sol_local}, $rel);
+                            push @rutas_3d, { ruta => $f, estado => $est } if $f ne "";
+                        }
+                    }
+                    if ($ct > 0) {
+                        for my $rel (@{ $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{rutas} || [] }) {
+                            my $f = resolver_tri_local($plan_by_id{$cid}{sol_local}, $rel);
+                            push @rutas_3d, { ruta => $f, estado => $est } if $f ne "";
+                        }
+                    }
+                }
+            }
+        }
+
+        my $adh_blk = $n_total > 0 ? ($n_match * 100.0 / $n_total) : 0;
+        my $adh_ton = $ton_b_tot > 0 ? ($ton_match * 100.0 / $ton_b_tot) : 0;
+        my $csv_msg = "";
+        if ($do_csv) {
+            my $cp = escribir_csv_conciliacion(
+                "conciliacion_mes_${ym_sel}",
+                [qw(Mes Modelo Bloque Plan_Base Plan_Cmp Estado Delta_Meses Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
+                \@csv_rows
+            );
+            $csv_msg = "\nCSV: $cp" if $cp ne "";
+        }
+        my $n3d = $do_3d ? cargar_solidos_3d(\@rutas_3d) : 0;
+        $csv_msg .= "\nCarga 3D: $n3d solidos .00t cargados" if $do_3d;
+
+        Lava::Message(
+            sprintf("Conciliacion Mes %s (%s vs %s | Filtro: %s)\n", $ym_sel, $base_id, $cid_pri, $mod_filt) .
+            sprintf("- Bloques en mes: %d (coinciden: %d -> %.1f%% adherencia)\n", $n_total, $n_match, $adh_blk) .
+            sprintf("- Ton_BE Base: %.0f t | Cmp: %.0f t | Delta: %+.0f t\n", $ton_b_tot, $ton_c_tot, $ton_c_tot - $ton_b_tot) .
+            sprintf("- Adherencia Ton_BE: %.1f%%%s", $adh_ton, $csv_msg)
+        );
+    }
+
+    # --------------------------------------------------------------------------
+    # MODO 3: COMPARAR MODELOS (Ranking de mayores diferencias BE)
+    # --------------------------------------------------------------------------
+    elsif ($btn eq "btn_cmp_modelos") {
+        my $gp_s = Lava::Gpan->new();
+        $gp_s->set_string("txt_cs_modo", "Comparar Modelos (Mayores diferencias BE)");
+        $gp_s->set_string("cmb_cs_modelo.list", join("\n", "-- TODOS --", @mods_ord));
+        $gp_s->set_string("cmb_cs_modelo.edit", "-- TODOS --");
+        $gp_s->set_string("cmb_cs_item.list", "Top diferencias (Delta Ton_BE + desfase mes)");
+        $gp_s->set_string("cmb_cs_item.edit", "Top diferencias (Delta Ton_BE + desfase mes)");
+        my $b_s = $gp_s->display_panel($CGP_FILE, "conciliar_sel", "");
+        next unless defined $b_s && $b_s eq "ok";
+
+        my $mod_filt = $gp_s->get_string("cmb_cs_modelo") // "-- TODOS --";
+        my $cid_pri  = $cmp_ids[0];
+
+        my %all_mb;
+        for my $pid ($base_id, $cid_pri) {
+            for my $mb (keys %{ $cache_be{$pid}{por_mb} }) {
+                my $rec = $cache_be{$pid}{por_mb}{$mb};
+                next if $mod_filt ne "-- TODOS --" && $rec->{modelo} ne $mod_filt;
+                $all_mb{$mb} = 1;
+            }
+        }
+
+        my (@detalle, %por_mod_agg, %cnt_est);
+        my ($tb_glob, $tc_glob, $ob_glob, $oc_glob, $match_glob, $tot_glob) = (0, 0, 0, 0, 0, 0);
+
+        for my $mb (keys %all_mb) {
+            my ($m, $b) = split(/\|/, $mb, 2);
+            my $rb = $cache_be{$base_id}{por_mb}{$mb};
+            my $rc = $cache_be{$cid_pri}{por_mb}{$mb};
+            my $bt = $rb ? $rb->{ton_tot} : 0.0;
+            my $ct = $rc ? $rc->{ton_tot} : 0.0;
+            my $bo = $rb ? $rb->{oz_tot}  : 0.0;
+            my $co = $rc ? $rc->{oz_tot}  : 0.0;
+            my $ib = $rb ? $rb->{mes_ppal} : "";
+            my $ic = $rc ? $rc->{mes_ppal} : "";
+
+            my ($est, $dm) = clasificar_estado(defined($rb), defined($rc), $ib, $ic);
+            $cnt_est{$est}++;
+            $tot_glob++;
+            $match_glob++ if $est eq "MISMO_MES";
+
+            my $dton = $ct - $bt;
+            my $doz  = $co - $bo;
+            my $score = abs($dton) + (abs($dm) * 1000.0);
+
+            $tb_glob += $bt; $tc_glob += $ct;
+            $ob_glob += $bo; $oc_glob += $co;
+
+            my $ag = ($por_mod_agg{$m} ||= { tb => 0, tc => 0, ob => 0, oc => 0, tot => 0, match => 0 });
+            $ag->{tb} += $bt; $ag->{tc} += $ct;
+            $ag->{ob} += $bo; $ag->{oc} += $co;
+            $ag->{tot}++; $ag->{match}++ if $est eq "MISMO_MES";
+
+            push @detalle, {
+                mod => $m, blk => $b, est => $est, dm => $dm,
+                ym_b => $ib, ym_c => $ic,
+                bt => $bt, ct => $ct, dton => $dton,
+                bo => $bo, co => $co, doz => $doz,
+                score => $score,
+            };
+        }
+
+        @detalle = sort { $b->{score} <=> $a->{score} || abs($b->{dton}) <=> abs($a->{dton}) } @detalle;
+
+        my @csv_rows = map {
+            [
+                $_->{mod}, $_->{blk}, $_->{est}, $_->{ym_b}, $_->{ym_c}, $_->{dm},
+                sprintf("%.2f", $_->{bt}), sprintf("%.2f", $_->{ct}), sprintf("%.2f", $_->{dton}),
+                sprintf("%.2f", $_->{bo}), sprintf("%.2f", $_->{co}), sprintf("%.2f", $_->{doz}),
+            ]
+        } @detalle;
+
+        print "\n=====================================================================\n";
+        print " CONCILIACION POR MODELO (BE): $base_id vs $cid_pri\n";
+        print "=====================================================================\n";
+        for my $m (sort keys %por_mod_agg) {
+            my $a = $por_mod_agg{$m};
+            my $adh = $a->{tot} > 0 ? ($a->{match} * 100.0 / $a->{tot}) : 0;
+            printf " %-16s | Base: %9.0f t | Cmp: %9.0f t | Delta: %+9.0f t | Adh: %5.1f%%\n",
+                $m, $a->{tb}, $a->{tc}, $a->{tc} - $a->{tb}, $adh;
+        }
+        print "\n TOP 10 MAYORES DIFERENCIAS (|Delta Ton_BE| + desfase de mes):\n";
+        my @top_txt;
+        my $lim = @detalle < 10 ? scalar(@detalle) : 10;
+        for (my $i = 0; $i < $lim; $i++) {
+            my $d = $detalle[$i];
+            my $ln = sprintf("%d) %s | %s [%s %+dm] %+.0f t (%+.1f oz)",
+                $i + 1, $d->{mod}, $d->{blk}, $d->{est}, $d->{dm}, $d->{dton}, $d->{doz});
+            print "  $ln\n";
+            push @top_txt, $ln;
+        }
+
+        my $csv_msg = "";
+        if ($do_csv) {
+            my $cp = escribir_csv_conciliacion(
+                "conciliacion_modelos_${base_id}_vs_${cid_pri}",
+                [qw(Modelo Bloque Estado Mes_Ppal_Base Mes_Ppal_Cmp Delta_Meses Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
+                \@csv_rows
+            );
+            $csv_msg = "\nCSV: $cp" if $cp ne "";
+        }
+
+        my $adh_g = $tot_glob > 0 ? ($match_glob * 100.0 / $tot_glob) : 0;
+        Lava::Message(
+            sprintf("Conciliacion BE: %s vs %s (%s)\n", $base_id, $cid_pri, $mod_filt) .
+            sprintf("- Adherencia Mismo Mes: %d/%d bloques (%.1f%%)\n", $match_glob, $tot_glob, $adh_g) .
+            sprintf("- Estados: Mismo=%d Adel=%d Atras=%d Agreg=%d Elim=%d\n",
+                ($cnt_est{MISMO_MES} // 0), ($cnt_est{ADELANTADO} // 0),
+                ($cnt_est{ATRASADO}  // 0), ($cnt_est{AGREGADO}   // 0),
+                ($cnt_est{ELIMINADO} // 0)) .
+            sprintf("- Ton_BE Base: %.0f t | Cmp: %.0f t | Delta: %+.0f t | Delta Oz: %+.1f\n\n",
+                $tb_glob, $tc_glob, $tc_glob - $tb_glob, $oc_glob - $ob_glob) .
+            "Top diferencias (detalle completo en consola):\n" .
+            join("\n", @top_txt[0 .. ($lim > 5 ? 4 : $lim - 1)]) .
+            $csv_msg
+        );
+    }
+}
+
+1;

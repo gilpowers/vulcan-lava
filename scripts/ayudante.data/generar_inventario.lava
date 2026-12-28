@@ -1,22 +1,24 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
+# Version:     4.2 (SuperSeba 2027 - v2.1-estable)
 # Objetivo:    Importar Plan Oficial PLAN (n) en 2 paneles GPAN (imp_plan_menu
 #              -> imp_plan_opts), 100% estable en Maptek Vulcan 11:
 #                1) Importar ejes (.arch_d renombrados a <PLAN>_<MODELO> con
 #                   FMT_4 y copia local en ejes.tri)
 #                2) Importar solidos (.7z/.zip/carpeta Red -> solidos.tri)
 #                3) Importar CWH (.csv/.xlsx hoja BD -> CWH_BD.csv + cwh.csv)
-#                4) Crear inventario, indice planes_index.csv y RESUMEN_<PLAN>
+#                4) Crear inventario (cotas automaticas desde polilineas/bbox),
+#                   indice planes_index.csv y RESUMEN_<PLAN>
 # Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v1.8: Escaneo .00t, cavidades, layers, CWH y bbox XYZ.
 #   - [2026-12-27] v2.0-v3.3: Multi-plan, 2 paneles, .arch_d FMT_4, .7z/.zip.
-#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (PLAN n + index CSV).
-#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
-#                  * Respeta PLANES_MIGRADOS=1 (planes borrados no resucitan).
-#                  * Persiste .arch_d en ejes.tri y CWH en cwh.csv locales.
-#                  * Default solidos.tri bajo <BASE_LOCAL>\planes\<PLAN>\.
+#   - [2026-12-28] v4.0-v4.1: v2.0-estable y v2.0r1-estable.
+#   - [2026-12-28] v4.2: SuperSeba 2027 - v2.1-estable:
+#                  * Soporta $::IMP_PLAN_AUTO desde Gestionar Planes.
+#                  * Extrae bbox XYZ de polilineas .arch_d ($s->coordinates()).
+#                  * Rellena Base_Z/Techo_Z/Topos/Nombre_Amistoso (solo cotas)
+#                    desde bbox cuando no existen solidos BE.
 # ==============================================================================
 
 use strict;
@@ -1075,39 +1077,64 @@ my ($SLOT, $PLAN_NOMBRE, $PLAN_TIPO);
 my ($EJES_SRC, $EJES_LOCAL, $SOL_RED, $SOL_LOCAL, $CWH_SRC, $CWH_LOCAL_CFG);
 my ($DO_EJES, $DO_SOLIDOS, $DO_CWH, $DO_INV, $DO_LAYER);
 
+my $plan_auto = uc($::IMP_PLAN_AUTO // "");
+$plan_auto =~ s/^\s+|\s+$//g;
+undef $::IMP_PLAN_AUTO;
+my $usado_auto = 0;
+
 while (1) {
     recargar_cfg_planes();
     my @planes = obtener_planes_cfg();
-    my @etiquetas;
-    my %etq_a_pid;
-    for my $p (@planes) {
-        my ($etq) = describir_plan_n($p);
-        push @etiquetas, $etq;
-        $etq_a_pid{$etq} = $p;
+
+    if ($plan_auto ne "" && !$usado_auto) {
+        $usado_auto = 1;
+        if (grep { $_ eq $plan_auto } @planes) {
+            $SLOT = $plan_auto;
+        } else {
+            Lava::Error("El plan '$plan_auto' no se encontro en config_rutas.txt.");
+            return 1 if caller;
+            exit 0;
+        }
+    } else {
+        my @etiquetas;
+        my %etq_a_pid;
+        for my $p (@planes) {
+            my ($etq) = describir_plan_n($p);
+            push @etiquetas, $etq;
+            $etq_a_pid{$etq} = $p;
+        }
+
+        my $gp1 = Lava::Gpan->new();
+        $gp1->set_string("txt_planes_cnt", @planes ? scalar(@planes) . " plan(es) configurado(s)" : "Sin planes (pulse Configurar / Agregar Planes)");
+        $gp1->set_string("cmb_plan.list", join("\n", @etiquetas));
+        $gp1->set_string("cmb_plan.edit", @etiquetas ? $etiquetas[0] : "");
+
+        my $btn_plan = $gp1->display_panel($CGP_FILE, "imp_plan_menu", "");
+        if (!defined($btn_plan) || $btn_plan eq "cancel") {
+            return 1 if caller;
+            exit 0;
+        }
+
+        if ($btn_plan eq "btn_gestionar") {
+            my $cfg_script = File::Spec->catfile($DATA_DIR, "configurador_rutas.lava");
+            {
+                no warnings 'once';
+                $::CFG_MODO_AUTO = "PLANES";
+            }
+            $! = 0; $@ = "";
+            do $cfg_script if -e $cfg_script;
+            next;
+        }
+
+        if (!@planes) {
+            Lava::Message("Primero agregue un plan en 'Configurar / Agregar Planes (PLAN n)'.");
+            next;
+        }
+
+        my $etq_sel = $gp1->get_string("cmb_plan") // "";
+        $SLOT = $etq_a_pid{$etq_sel} // $planes[0];
     }
 
-    my $gp1 = Lava::Gpan->new();
-    $gp1->set_string("txt_planes_cnt", @planes ? scalar(@planes) . " plan(es) configurado(s)" : "Sin planes (pulse Configurar / Agregar Planes)");
-    $gp1->set_string("cmb_plan.list", join("\n", @etiquetas));
-    $gp1->set_string("cmb_plan.edit", @etiquetas ? $etiquetas[0] : "");
-
-    my $btn_plan = $gp1->display_panel($CGP_FILE, "imp_plan_menu", "");
-    exit 0 if !defined($btn_plan) || $btn_plan eq "cancel";
-
-    if ($btn_plan eq "btn_gestionar") {
-        my $cfg_script = File::Spec->catfile($DATA_DIR, "configurador_rutas.lava");
-        $! = 0; $@ = "";
-        do $cfg_script if -e $cfg_script;
-        next;
-    }
-
-    if (!@planes) {
-        Lava::Message("Primero agregue un plan en 'Configurar / Agregar Planes (PLAN n)'.");
-        next;
-    }
-
-    my $etq_sel = $gp1->get_string("cmb_plan") // "";
-    $SLOT = $etq_a_pid{$etq_sel} // $planes[0];
     $PLAN_NOMBRE = $SLOT;
     $PLAN_TIPO   = uc($CFG{"PLAN_${SLOT}_TIPO"} || (($SLOT =~ /^(BUDGET|FC|TRIM)/) ? $1 : "PLAN"));
     my $raiz_def = (($CFG{BASE_LOCAL} // "") ne "")
@@ -1132,7 +1159,13 @@ while (1) {
     $gp2->set_number("chk_crear_inv_res", 1);
 
     my $btn_opt = $gp2->display_panel($CGP_FILE, "imp_plan_opts", "");
-    next if !defined($btn_opt) || $btn_opt eq "cancel";
+    if (!defined($btn_opt) || $btn_opt eq "cancel") {
+        if ($plan_auto ne "") {
+            return 1 if caller;
+            exit 0;
+        }
+        next;
+    }
 
     $DO_EJES    = $gp2->get_number("chk_imp_ejes")      || 0;
     $DO_SOLIDOS = $gp2->get_number("chk_imp_solidos")   || 0;
@@ -1143,6 +1176,7 @@ while (1) {
 
     if (!$DO_EJES && !$DO_SOLIDOS && !$DO_CWH && !$DO_INV) {
         Lava::Message("Seleccione al menos una opcion para ejecutar.");
+        $usado_auto = 0 if $plan_auto ne "";
         next;
     }
     last;
@@ -1409,6 +1443,41 @@ if ($DO_INV) {
             $sin_blk_obj++ if $blk_key eq "(SIN_BLOQUE)";
             $resumen{$modelo_norm}{$blk_key}{lineas}++;
             $resumen{$modelo_norm}{$blk_key}{vetas}{$veta} = 1 if $veta ne "";
+
+            # Alternativa 1: extraer bbox XYZ desde las polilineas .arch_d
+            my $coords = eval { $s->coordinates() };
+            if ($coords) {
+                my $n_pts = eval { $coords->n() } || 0;
+                my ($lx0, $lx1, $ly0, $ly1, $lz0, $lz1);
+                for (my $pi = 0; $pi < $n_pts; $pi++) {
+                    my ($px, $py, $pz) = eval { $coords->i($pi) };
+                    next unless defined($px) && defined($py) && defined($pz);
+                    next unless $px =~ /^-?\d+(?:\.\d+)?$/ && $py =~ /^-?\d+(?:\.\d+)?$/ && $pz =~ /^-?\d+(?:\.\d+)?$/;
+                    $lx0 = $px if !defined($lx0) || $px < $lx0;
+                    $lx1 = $px if !defined($lx1) || $px > $lx1;
+                    $ly0 = $py if !defined($ly0) || $py < $ly0;
+                    $ly1 = $py if !defined($ly1) || $py > $ly1;
+                    $lz0 = $pz if !defined($lz0) || $pz < $lz0;
+                    $lz1 = $pz if !defined($lz1) || $pz > $lz1;
+                }
+                if (defined($lz0) && defined($lz1)) {
+                    my $bb = $resumen{$modelo_norm}{$blk_key}{bbox};
+                    if (!$bb) {
+                        $resumen{$modelo_norm}{$blk_key}{bbox} = {
+                            min_x => $lx0, max_x => $lx1,
+                            min_y => $ly0, max_y => $ly1,
+                            min_z => $lz0, max_z => $lz1,
+                        };
+                    } else {
+                        $bb->{min_x} = $lx0 if $lx0 < $bb->{min_x};
+                        $bb->{max_x} = $lx1 if $lx1 > $bb->{max_x};
+                        $bb->{min_y} = $ly0 if $ly0 < $bb->{min_y};
+                        $bb->{max_y} = $ly1 if $ly1 > $bb->{max_y};
+                        $bb->{min_z} = $lz0 if $lz0 < $bb->{min_z};
+                        $bb->{max_z} = $lz1 if $lz1 > $bb->{max_z};
+                    }
+                }
+            }
         }
     }
 
@@ -1572,8 +1641,10 @@ if ($DO_INV) {
             my $info    = $resumen{$modelo}{$blk};
             my $lineas  = $info->{lineas}  || 0;
             my $solidos = $info->{solidos} || 0;
-            my $min_z   = defined($info->{min_z}) ? $info->{min_z} : "";
-            my $max_z   = defined($info->{max_z}) ? $info->{max_z} : "";
+            my $min_z   = defined($info->{min_z}) ? $info->{min_z}
+                        : ($info->{bbox} && defined($info->{bbox}{min_z}) ? sprintf("%.2f", $info->{bbox}{min_z}) : "");
+            my $max_z   = defined($info->{max_z}) ? $info->{max_z}
+                        : ($info->{bbox} && defined($info->{bbox}{max_z}) ? sprintf("%.2f", $info->{bbox}{max_z}) : "");
             my $vetas   = $info->{vetas} ? join(",", sort keys %{ $info->{vetas} }) : "";
 
             my $topos = "";

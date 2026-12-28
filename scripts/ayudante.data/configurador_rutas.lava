@@ -1,32 +1,26 @@
 # ==============================================================================
 # Nombre:      configurador_rutas.lava
-# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
+# Version:     4.2 (SuperSeba 2027 - v2.1-estable)
 # Objetivo:    Configurador dinamico PLAN (n) nativo en Lava + GPAN para
 #              administrar scripts/config_rutas.txt:
 #                - Bienvenida (arbol local geo/cavidades/planes, cumpleanos en
 #                  calendario_personal.csv y auto-deteccion Geologia en red)
-#                - Rutas Globales (Red y Local: Topos, Cavidades, Geologia, CSV)
-#                - Gestor PLAN (n) con panel cfg_plan_edit de 4 bloques:
-#                    1) Ruta del Plan (base red + auto-detectar)
-#                    2) Nombre guiado: radio tipo + radio anio + mes (00..12)
-#                    3) Carpetas Red (solidos, ejes, cwh)
-#                    4) Carpetas Local (solidos.tri, ejes.tri, cwh.csv)
-#                - Eliminacion integral (local + layers DGD + inventario/config)
-#                  sin tocar nunca la red y sin resurreccion legacy.
+#                - Carpetas Globales (Red y Local: Topos, Cavidades, Geologia, CSV)
+#                - Gestionar Planes (directo desde menu principal): Lista de
+#                  Planes (Editar / Re-importar / Marcar Plan Actual TRIM /
+#                  Eliminar integral) + Agregar e Importar (1 Nombre, 2 Origen
+#                  con autodeteccion, 3 Locales + Guardar e Importar).
 #                - Vinculos Simbolicos (mklink /J)
 # Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v2.3: Prototipo, paneles planos, orden Geologia.
 #   - [2026-12-27] v3.0-v3.3: Multi-plan fijo, Bienvenida, auto-deteccion.
-#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (PLAN n + cumpleanos).
-#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
-#                  * cfg_plan_edit redisenado en 4 bloques ordenados.
-#                  * Nomenclatura guiada (radiobutton BUDGET/FC/TRIM +
-#                    radiobutton 2026/2027 + editbox mes 00..12).
-#                  * Rutas locales automaticas solidos.tri, ejes.tri y cwh.csv.
-#                  * Eliminacion completa (solidos/ejes/cwh locales, layers DGD
-#                    <PLAN>_* y RESUMEN_<PLAN>, inventario, espejos y legacy)
-#                    con bandera PLANES_MIGRADOS=1.
+#   - [2026-12-28] v4.0-v4.1: v2.0-estable y v2.0r1-estable.
+#   - [2026-12-28] v4.2: SuperSeba 2027 - v2.1-estable:
+#                  * PLAN_ACTUAL unico (solo TRIM, nunca BUDGET ni FC).
+#                  * Entrada directa via $::CFG_MODO_AUTO ("PLANES" / "RUTAS").
+#                  * cfg_plan_edit reordenado + boton "Guardar e Importar".
+#                  * Botones Re-importar y Marcar como Plan Actual.
 # ==============================================================================
 
 use strict;
@@ -299,40 +293,42 @@ sub guardar_config_txt {
     $vals_ref->{PLANES_LISTA}    = join(",", @planes);
     $vals_ref->{PLANES_MIGRADOS} = "1";
 
+    # Validar PLAN_ACTUAL: solo puede ser UN plan existente de tipo TRIM (nunca BUDGET ni FC)
+    my @trims;
+    for my $p (@planes) {
+        my $t = uc($vals_ref->{"PLAN_${p}_TIPO"} // "");
+        push @trims, $p if $t eq "TRIM" || $p =~ /^TRIM_/i;
+    }
+    my $pa = uc($vals_ref->{PLAN_ACTUAL} // "");
+    $pa =~ s/^\s+|\s+$//g;
+    if ($pa ne "" && !grep { $_ eq $pa } @trims) {
+        $pa = "";
+    }
+    if ($pa eq "" && scalar(@trims) == 1) {
+        $pa = $trims[0];
+    }
+    $vals_ref->{PLAN_ACTUAL} = $pa;
+
     # Limpiar primero claves legacy derivadas para que nunca sobrevivan planes borrados
     delete $vals_ref->{$_} for @KEYS_LEGACY_RESYNC;
 
-    # Re-sincronizar claves legacy para subidor.lava y actualizar_planes.lava
-    my (@trims, @budgets);
-    for my $p (@planes) {
-        my $t = uc($vals_ref->{"PLAN_${p}_TIPO"} // "");
-        push @trims,   $p if $t eq "TRIM"   || $p =~ /^TRIM_/;
-        push @budgets, $p if $t eq "BUDGET" || $p =~ /^BUDGET_/;
-    }
-    if (@trims) {
-        my $tr = $trims[-1];
-        $vals_ref->{TRIM_EJES_LOCAL}    = $vals_ref->{"PLAN_${tr}_EJES_LOCAL"}    // "";
-        $vals_ref->{TRIM_EJES_RED}      = $vals_ref->{"PLAN_${tr}_EJES_RED"}      // "";
-        $vals_ref->{TRIM_SOLIDOS_RED}   = $vals_ref->{"PLAN_${tr}_SOLIDOS_RED"}   // "";
-        $vals_ref->{TRIM_SOLIDOS_LOCAL} = $vals_ref->{"PLAN_${tr}_SOLIDOS_LOCAL"} // "";
-        $vals_ref->{TRIM_CWH_CSV}       = $vals_ref->{"PLAN_${tr}_CWH_CSV"}       // "";
+    # Re-sincronizar claves legacy estrictamente desde PLAN_ACTUAL (TRIM)
+    if ($pa ne "") {
+        $vals_ref->{TRIM_EJES_LOCAL}    = $vals_ref->{"PLAN_${pa}_EJES_LOCAL"}    // "";
+        $vals_ref->{TRIM_EJES_RED}      = $vals_ref->{"PLAN_${pa}_EJES_RED"}      // "";
+        $vals_ref->{TRIM_SOLIDOS_RED}   = $vals_ref->{"PLAN_${pa}_SOLIDOS_RED"}   // "";
+        $vals_ref->{TRIM_SOLIDOS_LOCAL} = $vals_ref->{"PLAN_${pa}_SOLIDOS_LOCAL"} // "";
+        $vals_ref->{TRIM_CWH_CSV}       = $vals_ref->{"PLAN_${pa}_CWH_CSV"}       // "";
         $vals_ref->{SUBIDOR_ORIGEN_DIR} = $vals_ref->{TRIM_EJES_LOCAL}    if $vals_ref->{TRIM_EJES_LOCAL}    ne "";
         $vals_ref->{EJES_ARCHD_DIR}     = $vals_ref->{TRIM_EJES_RED}      if $vals_ref->{TRIM_EJES_RED}      ne "";
         $vals_ref->{SOLIDOS_DIR}        = $vals_ref->{TRIM_SOLIDOS_RED}   if $vals_ref->{TRIM_SOLIDOS_RED}   ne "";
         $vals_ref->{SOLIDOS_LOCAL}      = $vals_ref->{TRIM_SOLIDOS_LOCAL} if $vals_ref->{TRIM_SOLIDOS_LOCAL} ne "";
         $vals_ref->{CWH_TOTAL_CSV}      = $vals_ref->{TRIM_CWH_CSV}       if $vals_ref->{TRIM_CWH_CSV}       ne "";
     }
-    elsif (@budgets) {
-        my $bd = $budgets[-1];
-        $vals_ref->{EJES_ARCHD_DIR} = $vals_ref->{"PLAN_${bd}_EJES_RED"}      if ($vals_ref->{"PLAN_${bd}_EJES_RED"}      // "") ne "";
-        $vals_ref->{SOLIDOS_DIR}    = $vals_ref->{"PLAN_${bd}_SOLIDOS_RED"}   if ($vals_ref->{"PLAN_${bd}_SOLIDOS_RED"}   // "") ne "";
-        $vals_ref->{SOLIDOS_LOCAL}  = $vals_ref->{"PLAN_${bd}_SOLIDOS_LOCAL"} if ($vals_ref->{"PLAN_${bd}_SOLIDOS_LOCAL"} // "") ne "";
-        $vals_ref->{CWH_TOTAL_CSV}  = $vals_ref->{"PLAN_${bd}_CWH_CSV"}       if ($vals_ref->{"PLAN_${bd}_CWH_CSV"}       // "") ne "";
-    }
 
     my @lineas = (
         "# ==============================================================================",
-        "# config_rutas.txt - Generado por configurador_rutas.lava (PLAN n - v4.1)",
+        "# config_rutas.txt - Generado por configurador_rutas.lava (PLAN n - v4.2)",
         "# Formato: CLAVE=VALOR (leido automaticamente por los scripts .lava)",
         "# ==============================================================================",
     );
@@ -356,6 +352,7 @@ sub guardar_config_txt {
 
     push @lineas, "", "# --- Registro Dinamico PLAN (n) ---";
     push @lineas, "PLANES_MIGRADOS=1";
+    push @lineas, "PLAN_ACTUAL=$pa" if $pa ne "";
     push @lineas, "PLANES_LISTA=" . join(",", @planes);
     for my $p (@planes) {
         push @lineas, "# Plan $p";
@@ -813,7 +810,7 @@ sub editar_plan_n {
         $gp->set_string("fs_plan_cwh_loc",  $f{CWH_LOCAL});
 
         my $btn = $gp->display_panel($CGP_FILE, "cfg_plan_edit", "");
-        return 0 unless defined $btn && ($btn eq "ok" || $btn eq "btn_autodetectar");
+        return "" unless defined $btn && ($btn eq "ok" || $btn eq "btn_guardar_imp" || $btn eq "btn_autodetectar");
 
         $f{BASE_RED}      = $gp->get_string("ds_plan_base_red") // "";
         $f{MES}           = $gp->get_string("txt_mes")          // "";
@@ -834,7 +831,7 @@ sub editar_plan_n {
 
         if ($btn eq "btn_autodetectar") {
             if ($f{BASE_RED} eq "" || !-d $f{BASE_RED}) {
-                Lava::Error("Seleccione primero una carpeta valida en '1) Ruta del Plan' antes de auto-detectar.");
+                Lava::Error("Seleccione primero una carpeta valida en '2) Carpeta Origen' antes de auto-detectar.");
                 next;
             }
             my %det = auto_detectar_plan_desde_base($f{BASE_RED}, "");
@@ -857,14 +854,14 @@ sub editar_plan_n {
 
             Lava::Message(
                 "Auto-deteccion completada:\n" .
-                "- Nombre sugerido: " . ($f{NOMBRE}        || "(revise bloque 2)") . "\n" .
+                "- Nombre sugerido: " . ($f{NOMBRE}        || "(revise bloque 1)") . "\n" .
                 "- Solidos (Red):   " . ($det{SOLIDOS_RED} || "(no detectado)") . "\n" .
                 "- Ejes (Red):      " . ($det{EJES_RED}    || "(no detectado)") . "\n" .
                 "- CWH (Red):       " . ($det{CWH_CSV}     || "(no detectado)") . "\n" .
                 "- Solidos local:   $f{SOLIDOS_LOCAL}\n" .
                 "- Ejes local:      $f{EJES_LOCAL}\n" .
                 "- CWH local:       $f{CWH_LOCAL}\n\n" .
-                "Revise los campos y presione Guardar Plan."
+                "Revise los campos y presione 'Guardar e Importar' o 'Solo Guardar'."
             );
             next;
         }
@@ -879,7 +876,6 @@ sub editar_plan_n {
         $f{NOMBRE} = $pid_final;
 
         my %loc_def = rutas_locales_por_nombre($vals_ref, $pid_final);
-        # Si el usuario cambio el nombre (o dejo rutas vacias o apuntando al plan anterior), actualizar rutas locales
         if ($f{SOLIDOS_LOCAL} eq "" || ($editando && $pid_inicial ne $pid_final && $f{SOLIDOS_LOCAL} =~ /\Q$pid_inicial\E/i)) {
             $f{SOLIDOS_LOCAL} = $loc_def{SOLIDOS_LOCAL};
         }
@@ -899,6 +895,9 @@ sub editar_plan_n {
             delete $vals_ref->{"PLAN_${pid_inicial}_${_}"} for @CAMPOS_PLAN;
             my @rest = grep { $_ ne $pid_inicial } obtener_lista_planes($vals_ref);
             $vals_ref->{PLANES_LISTA} = join(",", @rest);
+            if (uc($vals_ref->{PLAN_ACTUAL} // "") eq $pid_inicial) {
+                $vals_ref->{PLAN_ACTUAL} = ($f{TIPO} eq "TRIM") ? $pid_final : "";
+            }
         }
 
         $vals_ref->{"PLAN_${pid_final}_${_}"} = $f{$_} for @CAMPOS_PLAN;
@@ -907,6 +906,9 @@ sub editar_plan_n {
         $vals_ref->{PLANES_LISTA} = join(",", sort keys %seen);
 
         guardar_config_txt($vals_ref);
+        if ($btn eq "btn_guardar_imp") {
+            return "IMP:$pid_final";
+        }
         Lava::Message(
             "Plan '$pid_final' ($f{TIPO}) guardado correctamente en:\n$CONFIG_PATH\n\n" .
             "Rutas locales:\n" .
@@ -914,7 +916,25 @@ sub editar_plan_n {
             "- Ejes:    $f{EJES_LOCAL}\n" .
             "- CWH:     $f{CWH_LOCAL}"
         );
-        return 1;
+        return $pid_final;
+    }
+}
+
+sub ejecutar_importacion_plan {
+    my ($pid) = @_;
+    my $imp_script = File::Spec->catfile($DATA_DIR, "generar_inventario.lava");
+    if (!-e $imp_script) {
+        Lava::Error("No se encontro generar_inventario.lava en:\n$DATA_DIR");
+        return;
+    }
+    $::IMP_PLAN_AUTO = $pid;
+    $! = 0; $@ = "";
+    my $ok = do $imp_script;
+    undef $::IMP_PLAN_AUTO;
+    if ($@) {
+        Lava::Error("Error al importar plan '$pid':\n$@");
+    } elsif (!defined $ok && !-r $imp_script) {
+        Lava::Error("No se pudo leer generar_inventario.lava:\n$!");
     }
 }
 
@@ -922,17 +942,23 @@ sub gestionar_planes_n {
     while (1) {
         my %vals   = leer_config_txt();
         my @planes = obtener_lista_planes(\%vals);
+        my $pa     = uc($vals{PLAN_ACTUAL} // "");
+        $pa = "" if $pa ne "" && !grep { $_ eq $pa } @planes;
 
         my $gp = Lava::Gpan->new();
+        $gp->set_string("txt_plan_actual", $pa ne "" ? $pa : "(Sin definir - marque un TRIM)");
         $gp->set_string("txt_planes_cnt", @planes ? scalar(@planes) . " plan(es): " . join(", ", @planes) : "Sin planes registrados");
         $gp->set_string("cmb_plan_existente.list", join("\n", @planes));
-        $gp->set_string("cmb_plan_existente.edit", @planes ? $planes[0] : "");
+        $gp->set_string("cmb_plan_existente.edit", ($pa ne "" && grep { $_ eq $pa } @planes) ? $pa : (@planes ? $planes[0] : ""));
 
         my $btn = $gp->display_panel($CGP_FILE, "cfg_planes_menu", "");
         return unless defined $btn && $btn ne "cancel";
 
         if ($btn eq "btn_nuevo_plan") {
-            editar_plan_n(\%vals, "");
+            my $res = editar_plan_n(\%vals, "");
+            if (defined($res) && $res =~ /^IMP:(.+)$/) {
+                ejecutar_importacion_plan($1);
+            }
         }
         elsif ($btn eq "btn_editar_plan") {
             my $sel = uc($gp->get_string("cmb_plan_existente") // "");
@@ -941,7 +967,41 @@ sub gestionar_planes_n {
                 Lava::Message("Primero agregue o seleccione un plan de la lista.");
                 next;
             }
-            editar_plan_n(\%vals, $sel);
+            my $res = editar_plan_n(\%vals, $sel);
+            if (defined($res) && $res =~ /^IMP:(.+)$/) {
+                ejecutar_importacion_plan($1);
+            }
+        }
+        elsif ($btn eq "btn_reimp_plan") {
+            my $sel = uc($gp->get_string("cmb_plan_existente") // "");
+            $sel =~ s/^\s+|\s+$//g;
+            if ($sel eq "" || !grep { $_ eq $sel } @planes) {
+                Lava::Message("Seleccione un plan de la lista para re-importar.");
+                next;
+            }
+            ejecutar_importacion_plan($sel);
+        }
+        elsif ($btn eq "btn_set_actual") {
+            my $sel = uc($gp->get_string("cmb_plan_existente") // "");
+            $sel =~ s/^\s+|\s+$//g;
+            if ($sel eq "" || !grep { $_ eq $sel } @planes) {
+                Lava::Message("Seleccione un plan de la lista para marcar como Plan Actual.");
+                next;
+            }
+            my $tipo_sel = uc($vals{"PLAN_${sel}_TIPO"} // (($sel =~ /^(BUDGET|FC|TRIM)/i) ? $1 : ""));
+            if ($tipo_sel ne "TRIM") {
+                Lava::Error(
+                    "Solo un plan de tipo TRIM puede marcarse como Plan Actual.\n" .
+                    "El plan '$sel' es de tipo '$tipo_sel' (no se permite BUDGET ni FC)."
+                );
+                next;
+            }
+            $vals{PLAN_ACTUAL} = $sel;
+            guardar_config_txt(\%vals);
+            Lava::Message(
+                "Plan Actual actualizado a: $sel\n\n" .
+                "Subidor y Actualizar Planes operaran exclusivamente sobre '$sel'."
+            );
         }
         elsif ($btn eq "btn_elim_plan") {
             my $sel = uc($gp->get_string("cmb_plan_existente") // "");
@@ -987,11 +1047,10 @@ sub gestionar_planes_n {
                         $n_omi++;
                     }
                 }
-                # Si la carpeta contenedora <BASE_LOCAL>\planes\<PLAN> quedo vacia, borrarla
                 if (($vals{BASE_LOCAL} // "") ne "") {
                     my $raiz_p = File::Spec->catdir($vals{BASE_LOCAL}, "planes", $sel);
                     if (-d $raiz_p && es_ruta_local_segura_para_borrar($raiz_p, $sel, \%vals)) {
-                        rmdir($raiz_p); # Solo elimina si esta vacia
+                        rmdir($raiz_p);
                     }
                 }
                 push @res, "Archivos/carpetas locales eliminados: $n_del" . ($n_omi ? " ($n_omi omitidos por seguridad)" : "");
@@ -1009,8 +1068,9 @@ sub gestionar_planes_n {
                 actualizar_indice_planes_csv();
             }
 
-            # 4) Quitar del registro y re-sincronizar claves legacy (sin resurreccion)
+            # 4) Quitar del registro, limpiar PLAN_ACTUAL si aplicaba y guardar
             delete $vals{"PLAN_${sel}_${_}"} for @CAMPOS_PLAN;
+            delete $vals{PLAN_ACTUAL} if uc($vals{PLAN_ACTUAL} // "") eq $sel;
             my @rest = grep { $_ ne $sel } @planes;
             $vals{PLANES_LISTA} = join(",", @rest);
             $vals{PLANES_MIGRADOS} = "1";
@@ -1070,8 +1130,15 @@ sub editar_y_guardar_seccion {
 }
 
 # ==============================================================================
-# MENU PRINCIPAL DEL CONFIGURADOR
+# MENU PRINCIPAL DEL CONFIGURADOR (o entrada directa a Gestionar Planes)
 # ==============================================================================
+my $modo_auto = uc($::CFG_MODO_AUTO // "");
+undef $::CFG_MODO_AUTO;
+if ($modo_auto eq "PLANES") {
+    gestionar_planes_n();
+    return 1;
+}
+
 while (1) {
     my $gp_menu = Lava::Gpan->new();
     my $btn = $gp_menu->display_panel($CGP_FILE, "cfg_menu", "");

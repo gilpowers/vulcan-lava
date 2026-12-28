@@ -1,23 +1,24 @@
 # ==============================================================================
 # Nombre:      geologia_generico.lava
-# Version:     1.5
-# Objetivo:    Modulo unificado de Geologia (Canaletas y Sondajes) con dos
-#              funciones: Actualizar desde red (por fecha de modificacion) y
-#              Cargar en Vulcan (todas o una BD especifica).
-# Autor/Fecha: 2026-12-26
+# Version:     2.0 (SuperSeba 2027 - v2.1-estable)
+# Objetivo:    Modulo unificado de Geologia integrado en "Actualizar desde la
+#              Red" (act_red_menu):
+#                - 3 checkboxes: Canaletas, Sondajes y Estructuras Mayores
+#                  (08_ESTRUCTURAS_MAYORES).
+#                - 2 botones: Actualizar (solo red -> local) y Actualizar y
+#                  Cargar (red -> local + carga en Vulcan).
+#                - Estructuras Mayores usa logica tipo nuevo_sol adaptada a
+#                  nombre referencial + fecha en atributos (mtime/stat): omite
+#                  carpetas backup/old/obsolet, sincroniza por mtime mas
+#                  reciente preservando utime y limpia duplicados obsoletos.
+# Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-26] v1.0: Unificacion de Actualizar_Canalas 1.py,
-#                  Canaletas_Total 1.lava y allDrillholes3-1.lava en Lava.
-#   - [2026-12-26] v1.1: Soporte GPAN (ayudante_paneles.cgp: geol_menu,
-#                  geol_tipo, geol_bd) con respaldo automatico a Lava::Panel.
-#   - [2026-12-26] v1.2: Solo GPAN; error controlado si falta .cgp compilado.
-#   - [2026-12-26] v1.3: geol_menu y geol_tipo con botones directos; lbl_info
-#                  cambiado a editbox readonly txt_info.
-#   - [2026-12-26] v1.4: Flujo unificado en geol_menu con checkboxes
-#                  (chk_canaletas, chk_sondajes) y 2 botones verticales
-#                  (btn_cargar, btn_act_cargar); eliminado geol_tipo.
-#   - [2026-12-26] v1.5: Movido a scripts/data/; lee config_rutas.txt desde
-#                  scripts/ y ayudante_paneles.cgp desde scripts/data/.
+#   - [2026-12-26] v1.0-v1.5: Unificacion Canaletas/Sondajes en GPAN.
+#   - [2026-12-28] v2.0: SuperSeba 2027 - v2.1-estable:
+#                  * Movido dentro de Actualizar desde la Red (act_red_menu).
+#                  * Agregado checkbox Estructuras Mayores con sync por mtime
+#                    y limpieza de obsoletos (.00t / .arch_d).
+#                  * Botones: Actualizar y Actualizar y Cargar.
 # ==============================================================================
 
 use strict;
@@ -28,29 +29,29 @@ use Macro;
 use File::Copy qw(copy);
 use File::Path qw(mkpath);
 use File::Spec;
-use File::Basename qw(dirname);
+use File::Basename qw(dirname basename);
 
 # ==============================================================================
-# CONFIGURACION DE RUTAS (Valores por defecto; se pueden sobreescribir con
-# config_rutas.txt en la misma carpeta del script)
+# CONFIGURACION DE RUTAS (leida desde scripts/config_rutas.txt)
 # ==============================================================================
 my %CONFIG = (
-    CANALETAS_RED   => "",
-    CANALETAS_LOCAL => "",
-    SONDAJES_RED    => "",
-    SONDAJES_LOCAL  => "",
+    CANALETAS_RED     => "",
+    CANALETAS_LOCAL   => "",
+    SONDAJES_RED      => "",
+    SONDAJES_LOCAL    => "",
+    ESTRUCTURAS_RED   => "",
+    ESTRUCTURAS_LOCAL => "",
 );
 
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
 
-# Lectura opcional desde archivo externo (formato: CLAVE=VALOR)
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh>) {
         $line =~ s/^\s+|\s+$//g;
         next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
             $CONFIG{$1} = $2 if exists $CONFIG{$1};
         }
     }
@@ -63,7 +64,7 @@ if (-e $archivo_config && open(my $fh, "<:encoding(UTF-8)", $archivo_config)) {
 sub listar_isis {
     my ($carpeta, $patron_regex) = @_;
     my @archivos;
-    return () unless -d $carpeta;
+    return () unless defined $carpeta && -d $carpeta;
 
     opendir(my $dh, $carpeta) or return ();
     while (my $entry = readdir($dh)) {
@@ -75,12 +76,12 @@ sub listar_isis {
     return sort @archivos;
 }
 
-sub actualizar_carpeta {
+sub actualizar_carpeta_isis {
     my ($etiqueta, $dir_red, $dir_local, $patron_regex) = @_;
     my ($copiados, $omitidos, $errores) = (0, 0, 0);
 
-    if (!-d $dir_red) {
-        Lava::Error("No se puede acceder a la ruta de red ($etiqueta):\n$dir_red");
+    if (!defined $dir_red || $dir_red eq "" || !-d $dir_red) {
+        Lava::Error("No se puede acceder a la ruta de red ($etiqueta):\n" . ($dir_red || "(Sin configurar)"));
         return (0, 0, 1);
     }
 
@@ -99,6 +100,7 @@ sub actualizar_carpeta {
 
             if (!-f $dst || $mtime_src > $mtime_dst) {
                 if (copy($src, $dst)) {
+                    utime($mtime_src, $mtime_src, $dst) if $mtime_src > 0;
                     $copiados++;
                 } else {
                     $errores++;
@@ -109,6 +111,127 @@ sub actualizar_carpeta {
         }
     }
     return ($copiados, $omitidos, $errores);
+}
+
+# Logica tipo nuevo_sol para 08_ESTRUCTURAS_MAYORES:
+# archivos con nombre referencial cuya vigencia viene en atributos (mtime)
+sub es_carpeta_est_valida {
+    my ($nombre) = @_;
+    my $n = lc($nombre // "");
+    return 0 if $n eq "" || $n =~ /^\.\.?$/;
+    return 0 if $n =~ /(?:backup|respald|old|obsolet|antigu|histor|tmp|temp|trash|archiv)/;
+    return 1;
+}
+
+sub clave_est_referencial {
+    my ($rel_path) = @_;
+    my $k = lc($rel_path // "");
+    $k =~ s{/}{\\}g;
+    # Normalizar posibles sufijos de revision/copia para detectar duplicados obsoletos
+    if ($k =~ /^(.*?)(\.(?:00t|arch_d))$/i) {
+        my ($base, $ext) = ($1, $2);
+        $base =~ s/[_\-\s]+(?:v\d+|rev\d+|copia|copy|\(\d+\))$//i;
+        $base =~ s/[\s\-]+/_/g;
+        return $base . $ext;
+    }
+    return $k;
+}
+
+sub recolectar_estructuras_rec {
+    my ($base, $cur, $out_ref) = @_;
+    return unless defined $cur && -d $cur;
+    opendir(my $dh, $cur) or return;
+    my @entries = sort readdir($dh);
+    closedir($dh);
+
+    for my $e (@entries) {
+        next if $e =~ /^\.\.?$/;
+        my $full = File::Spec->catfile($cur, $e);
+        if (-d $full) {
+            next unless es_carpeta_est_valida($e);
+            recolectar_estructuras_rec($base, $full, $out_ref);
+        } elsif (-f $full && $e =~ /\.(?:00t|arch_d)$/i) {
+            my $rel   = File::Spec->abs2rel($full, $base);
+            my $mtime = (stat($full))[9] || 0;
+            my $size  = (stat($full))[7] || 0;
+            push @$out_ref, {
+                rel   => $rel,
+                full  => $full,
+                mtime => $mtime,
+                size  => $size,
+                clave => clave_est_referencial($rel),
+            };
+        }
+    }
+}
+
+sub actualizar_estructuras_mayores {
+    my ($dir_red, $dir_local) = @_;
+    my ($copiados, $omitidos, $limpiados, $errores) = (0, 0, 0, 0);
+
+    if (!defined $dir_red || $dir_red eq "" || !-d $dir_red) {
+        Lava::Error("No se puede acceder a 08_ESTRUCTURAS_MAYORES (Red):\n" . ($dir_red || "(Sin configurar)"));
+        return (0, 0, 0, 1);
+    }
+    if (!defined $dir_local || $dir_local eq "") {
+        Lava::Error("No se ha configurado ESTRUCTURAS_LOCAL en Configurador de Rutas.");
+        return (0, 0, 0, 1);
+    }
+    mkpath($dir_local) unless -d $dir_local;
+
+    # 1) Indexar archivos de red y quedarse con la version de mtime mas reciente por clave referencial
+    my @red_raw;
+    recolectar_estructuras_rec($dir_red, $dir_red, \@red_raw);
+
+    my %ganador_red;
+    for my $f (@red_raw) {
+        my $k = $f->{clave};
+        if (!exists($ganador_red{$k}) || $f->{mtime} > $ganador_red{$k}{mtime}) {
+            $ganador_red{$k} = $f;
+        }
+    }
+
+    # 2) Copiar nuevos o con atributo mtime mas reciente (preservando mtime con utime)
+    for my $k (sort keys %ganador_red) {
+        my $info = $ganador_red{$k};
+        my $dst  = File::Spec->catfile($dir_local, $info->{rel});
+        my $dst_dir = dirname($dst);
+        mkpath($dst_dir) unless -d $dst_dir;
+
+        my $mtime_src = $info->{mtime};
+        my $size_src  = $info->{size};
+        my $existe    = -f $dst ? 1 : 0;
+        my $mtime_dst = $existe ? ((stat($dst))[9] || 0) : -1;
+        my $size_dst  = $existe ? ((stat($dst))[7] || 0) : -1;
+
+        if (!$existe || $mtime_src > $mtime_dst || ($mtime_src == $mtime_dst && $size_src != $size_dst)) {
+            if (copy($info->{full}, $dst)) {
+                utime($mtime_src, $mtime_src, $dst) if $mtime_src > 0;
+                $copiados++;
+            } else {
+                $errores++;
+            }
+        } else {
+            $omitidos++;
+        }
+    }
+
+    # 3) Limpiar duplicados/versiones obsoletas locales cuando existe version oficial en red
+    my @loc_raw;
+    recolectar_estructuras_rec($dir_local, $dir_local, \@loc_raw);
+    for my $lf (@loc_raw) {
+        my $k = $lf->{clave};
+        next unless exists $ganador_red{$k};
+        my $oficial_rel = lc($ganador_red{$k}{rel});
+        $oficial_rel =~ s{/}{\\}g;
+        my $loc_rel = lc($lf->{rel});
+        $loc_rel =~ s{/}{\\}g;
+        if ($loc_rel ne $oficial_rel) {
+            $limpiados++ if unlink($lf->{full});
+        }
+    }
+
+    return ($copiados, $omitidos, $limpiados, $errores);
 }
 
 sub abrir_y_cargar_isis {
@@ -167,33 +290,72 @@ sub abrir_y_cargar_isis {
     ) || die "Error al cargar BD: $db_path\n";
 }
 
+sub cargar_estructuras_en_vulcan {
+    my ($lista_ref) = @_;
+    my (@tris, @archds);
+    for my $f (@$lista_ref) {
+        if ($f->{full} =~ /\.00t$/i)    { push @tris,   $f->{full}; }
+        elsif ($f->{full} =~ /\.arch_d$/i) { push @archds, $f->{full}; }
+    }
+    SetActiveWindow("PRIMARY");
+    for my $t (@tris) {
+        eval { RunMenu("TRI_UTE_LOAD:$t", "ignore", "FINISH"); };
+    }
+    if (@archds) {
+        eval {
+            RunMenu("FILES_DESIGN_LDARCH", "ignore",
+                sub {
+                    PanelResults("Select Archive Files",
+                        "button_pressed"      => "ok",
+                        "files"               => \@archds,
+                        "save_selection"      => "0",
+                        "use_defaults"        => "1",
+                        "filter_index"        => "0",
+                        "readonly"            => "0",
+                        "dgd_open_on_startup" => "0"
+                    );
+                },
+                "FINISH"
+            );
+        };
+    }
+    SetActiveWindow("PRIMARY");
+    return (scalar(@tris), scalar(@archds));
+}
+
 # ==============================================================================
-# PANEL PRINCIPAL DE GEOLOGIA
+# PANEL PRINCIPAL DE GEOLOGIA (3 checkboxes, 2 botones)
 # ==============================================================================
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
-
 if (!-e $cgp_file) {
     Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
+    return 1 if caller;
     exit 0;
 }
 
 my $gp = new Lava::Gpan();
-$gp->set_number("chk_canaletas", 1);
-$gp->set_number("chk_sondajes",  1);
+$gp->set_number("chk_canaletas",   1);
+$gp->set_number("chk_sondajes",    1);
+$gp->set_number("chk_estructuras", 1);
 my $btn = $gp->display_panel($cgp_file, "geol_menu", "");
-exit 0 if !defined $btn || ($btn ne "btn_cargar" && $btn ne "btn_act_cargar");
-
-my $usar_canaletas = $gp->get_number("chk_canaletas");
-my $usar_sondajes  = $gp->get_number("chk_sondajes");
-
-if (!$usar_canaletas && !$usar_sondajes) {
-    Lava::Error("Debe seleccionar al menos Canaletas o Sondajes.");
+if (!defined $btn || ($btn ne "btn_actualizar" && $btn ne "btn_act_cargar")) {
+    return 1 if caller;
     exit 0;
 }
 
-my @tipos_sel;
+my $usar_canaletas   = $gp->get_number("chk_canaletas");
+my $usar_sondajes    = $gp->get_number("chk_sondajes");
+my $usar_estructuras = $gp->get_number("chk_estructuras");
+
+if (!$usar_canaletas && !$usar_sondajes && !$usar_estructuras) {
+    Lava::Error("Debe seleccionar al menos una opcion (Canaletas, Sondajes o Estructuras Mayores).");
+    return 1 if caller;
+    exit 0;
+}
+
+my @tipos_isis;
 if ($usar_canaletas) {
-    push @tipos_sel, {
+    push @tipos_isis, {
         nombre         => "Canaletas",
         dir_red        => $CONFIG{CANALETAS_RED},
         dir_local      => $CONFIG{CANALETAS_LOCAL},
@@ -203,7 +365,7 @@ if ($usar_canaletas) {
     };
 }
 if ($usar_sondajes) {
-    push @tipos_sel, {
+    push @tipos_isis, {
         nombre         => "Sondajes",
         dir_red        => $CONFIG{SONDAJES_RED},
         dir_local      => $CONFIG{SONDAJES_LOCAL},
@@ -214,48 +376,78 @@ if ($usar_sondajes) {
 }
 
 my @resumen;
+
+# 1) Actualizar desde red (siempre se ejecuta en ambos botones)
+foreach my $t (@tipos_isis) {
+    my ($c, $o, $e) = actualizar_carpeta_isis(
+        $t->{nombre}, $t->{dir_red}, $t->{dir_local}, $t->{patron}
+    );
+    push @resumen, "$t->{nombre} actualizacion: $c copiados, $o sin cambios, $e errores";
+}
+
+if ($usar_estructuras) {
+    my ($c, $o, $l, $e) = actualizar_estructuras_mayores(
+        $CONFIG{ESTRUCTURAS_RED}, $CONFIG{ESTRUCTURAS_LOCAL}
+    );
+    push @resumen, "Estructuras Mayores (mtime): $c actualizados, $o sin cambios, $l obsoletos limpiados, $e errores";
+}
+
+# 2) Cargar en Vulcan solo si se pulso "Actualizar y Cargar"
 if ($btn eq "btn_act_cargar") {
-    foreach my $t (@tipos_sel) {
-        my ($c, $o, $e) = actualizar_carpeta(
-            $t->{nombre}, $t->{dir_red}, $t->{dir_local}, $t->{patron}
-        );
-        push @resumen, "$t->{nombre} actualizacion: $c copiados, $o sin cambios, $e errores";
-    }
-}
+    foreach my $t (@tipos_isis) {
+        my @disponibles = listar_isis($t->{dir_local}, $t->{patron});
+        if (!@disponibles) {
+            Lava::Error("No se encontraron archivos ISIS de $t->{nombre} en:\n$t->{dir_local}");
+            next;
+        }
 
-foreach my $t (@tipos_sel) {
-    my @disponibles = listar_isis($t->{dir_local}, $t->{patron});
-    if (!@disponibles) {
-        Lava::Error("No se encontraron archivos ISIS de $t->{nombre} en:\n$t->{dir_local}");
-        next;
-    }
+        my @opciones_bd = ("-- TODAS --", @disponibles);
+        my $bd_sel = $opciones_bd[0];
 
-    my @opciones_bd = ("-- TODAS --", @disponibles);
-    my $bd_sel = $opciones_bd[0];
+        my $gp_bd = new Lava::Gpan();
+        $gp_bd->set_string("txt_info", "$t->{nombre} (" . scalar(@disponibles) . " disponibles)");
+        $gp_bd->set_string("cmb_bd.list", join("\n", @opciones_bd));
+        $gp_bd->set_string("cmb_bd.edit", $bd_sel);
+        my $btn_bd = $gp_bd->display_panel($cgp_file, "geol_bd", "");
+        next unless defined $btn_bd && $btn_bd eq "ok";
+        $bd_sel = $gp_bd->get_string("cmb_bd");
 
-    my $gp_bd = new Lava::Gpan();
-    $gp_bd->set_string("txt_info", "$t->{nombre} (" . scalar(@disponibles) . " disponibles)");
-    $gp_bd->set_string("cmb_bd.list", join("\n", @opciones_bd));
-    $gp_bd->set_string("cmb_bd.edit", $bd_sel);
-    my $btn_bd = $gp_bd->display_panel($cgp_file, "geol_bd", "");
-    next unless defined $btn_bd && $btn_bd eq "ok";
-    $bd_sel = $gp_bd->get_string("cmb_bd");
-
-    my @a_cargar = ($bd_sel eq "-- TODAS --") ? @disponibles : ($bd_sel);
-    foreach my $bd (@a_cargar) {
-        my $ruta_completa = File::Spec->catfile($t->{dir_local}, $bd);
-        my $colour = ($bd =~ /^alhall\.son\.isis$/i) ? "4" : $t->{default_colour};
-        abrir_y_cargar_isis($ruta_completa, $t->{line_style}, $colour);
+        my @a_cargar = ($bd_sel eq "-- TODAS --") ? @disponibles : ($bd_sel);
+        foreach my $bd (@a_cargar) {
+            my $ruta_completa = File::Spec->catfile($t->{dir_local}, $bd);
+            my $colour = ($bd =~ /^alhall\.son\.isis$/i) ? "4" : $t->{default_colour};
+            abrir_y_cargar_isis($ruta_completa, $t->{line_style}, $colour);
+        }
+        push @resumen, "$t->{nombre} carga: " . scalar(@a_cargar) . " BD cargadas";
     }
 
-    push @resumen, "$t->{nombre} carga: " . scalar(@a_cargar) . " BD cargadas";
+    if ($usar_estructuras && -d $CONFIG{ESTRUCTURAS_LOCAL}) {
+        my @est_loc;
+        recolectar_estructuras_rec($CONFIG{ESTRUCTURAS_LOCAL}, $CONFIG{ESTRUCTURAS_LOCAL}, \@est_loc);
+        if (@est_loc) {
+            my @rels = sort map { $_->{rel} } @est_loc;
+            my %map_est = map { $_->{rel} => $_ } @est_loc;
+            my @opciones_e = ("-- TODAS --", @rels);
+
+            my $gp_e = new Lava::Gpan();
+            $gp_e->set_string("txt_info", "Estructuras Mayores (" . scalar(@est_loc) . " disponibles)");
+            $gp_e->set_string("cmb_bd.list", join("\n", @opciones_e));
+            $gp_e->set_string("cmb_bd.edit", $opciones_e[0]);
+            my $btn_e = $gp_e->display_panel($cgp_file, "geol_bd", "");
+            if (defined $btn_e && $btn_e eq "ok") {
+                my $e_sel = $gp_e->get_string("cmb_bd");
+                my @cargar_e = ($e_sel eq "-- TODAS --")
+                    ? @est_loc
+                    : (exists $map_est{$e_sel} ? ($map_est{$e_sel}) : ());
+                my ($nt, $na) = cargar_estructuras_en_vulcan(\@cargar_e);
+                push @resumen, "Estructuras Mayores carga: $nt .00t, $na .arch_d";
+            }
+        }
+    }
+    SetActiveWindow("PRIMARY");
 }
 
-SetActiveWindow("PRIMARY");
-if (@resumen) {
-    Lava::Message("Proceso de Geologia completado:\n- " . join("\n- ", @resumen));
-} else {
-    Lava::Message("No se cargaron bases de datos de Geologia.");
-}
+my $titulo_res = ($btn eq "btn_act_cargar") ? "Actualizar y Cargar" : "Actualizar (Solo Local)";
+Lava::Message("Geologia - $titulo_res completado:\n- " . join("\n- ", @resumen));
 
 1;

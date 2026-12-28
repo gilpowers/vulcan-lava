@@ -1,16 +1,18 @@
 # ==============================================================================
 # Nombre:      actualizar_planes.lava
-# Version:     1.5 (SuperSeba 2027 - v2.0r1-estable)
-# Objetivo:    Actualizar el plan en curso (Trimestral) desde red: carga
-#              archivos .arch_d desde el plan TRIM vigente en PLAN (n) (o
-#              TRIM_EJES_RED legacy), sincroniza solidos .00t hacia local y
-#              muestra los ultimos 10 registros de log_cambios.csv.
+# Version:     1.6 (SuperSeba 2027 - v2.1-estable)
+# Objetivo:    Actualizar el PLAN_ACTUAL (solo Trimestral) desde red: carga
+#              archivos .arch_d, sincroniza solidos .00t y ejes.tri hacia local
+#              y muestra los ultimos 10 registros de log_cambios.csv.
 # Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v1.3: Modulo GPAN planes_sel, sincronizacion y log.
 #   - [2026-12-27] v1.4: Prioriza plan en curso Trimestral y crea carpeta local.
-#   - [2026-12-28] v1.5: SuperSeba 2027 - v2.0r1-estable: compatibilidad PLAN (n)
-#                  y PLANES_MIGRADOS=1 (si se elimino TRIM no reutiliza rutas viejas).
+#   - [2026-12-28] v1.5: SuperSeba 2027 - v2.0r1-estable.
+#   - [2026-12-28] v1.6: SuperSeba 2027 - v2.1-estable:
+#                  * Opera exclusivamente sobre PLAN_ACTUAL (solo TRIM).
+#                  * Lee planes/<PLAN_ACTUAL>/inventario_bloques.csv.
+#                  * Sincroniza tambien ejes.tri local (.arch_d).
 # ==============================================================================
 
 use strict;
@@ -24,7 +26,7 @@ use File::Spec;
 use File::Basename qw(dirname);
 
 # ==============================================================================
-# CONFIGURACION (Compatible con config_rutas.txt y PLAN n)
+# CONFIGURACION (Estrictamente sobre PLAN_ACTUAL de tipo TRIM)
 # ==============================================================================
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
@@ -32,12 +34,10 @@ my $SCRIPT_DIR = dirname($DATA_DIR);
 my %RAW_CFG;
 my %CONFIG = (
     EJES_ARCHD_DIR     => "",
+    EJES_LOCAL         => "",
     SOLIDOS_DIR        => "",
     SOLIDOS_LOCAL      => "",
-    TRIM_EJES_RED      => "",
-    TRIM_SOLIDOS_RED   => "",
-    TRIM_SOLIDOS_LOCAL => "",
-    INVENTARIO_BLOQUES => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
+    INVENTARIO_BLOQUES => "",
 );
 
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -47,35 +47,44 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
         next if $line eq "" || $line =~ /^#/;
         if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
             $RAW_CFG{$1} = $2;
-            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
         }
     }
     close($fh_cfg);
 }
 
-# Priorizar plan TRIM vigente en registro PLAN (n)
-my $ya_migrado = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
-if ($ya_migrado) {
-    my @trims = sort grep {
-        my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
-        $t eq "TRIM" || /^TRIM_/i;
-    } grep { $_ ne "" } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
-    if (@trims) {
-        my $tr = $trims[-1];
-        $CONFIG{EJES_ARCHD_DIR} = $RAW_CFG{"PLAN_${tr}_EJES_RED"}      // "";
-        $CONFIG{SOLIDOS_DIR}    = $RAW_CFG{"PLAN_${tr}_SOLIDOS_RED"}   // "";
-        $CONFIG{SOLIDOS_LOCAL}  = $RAW_CFG{"PLAN_${tr}_SOLIDOS_LOCAL"} // "";
-    } else {
-        $CONFIG{EJES_ARCHD_DIR} = "";
-        $CONFIG{SOLIDOS_DIR}    = "";
-        $CONFIG{SOLIDOS_LOCAL}  = "";
-    }
-} else {
-    $CONFIG{EJES_ARCHD_DIR} = $CONFIG{TRIM_EJES_RED}      if ($CONFIG{TRIM_EJES_RED}      // "") ne "";
-    $CONFIG{SOLIDOS_DIR}    = $CONFIG{TRIM_SOLIDOS_RED}   if ($CONFIG{TRIM_SOLIDOS_RED}   // "") ne "";
-    $CONFIG{SOLIDOS_LOCAL}  = $CONFIG{TRIM_SOLIDOS_LOCAL} if ($CONFIG{TRIM_SOLIDOS_LOCAL} // "") ne "";
+my @planes_cfg = grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+my @trims_cfg  = sort grep {
+    my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
+    $t eq "TRIM" || /^TRIM_/i;
+} @planes_cfg;
+
+my $PLAN_ACTUAL = uc($RAW_CFG{PLAN_ACTUAL} // "");
+$PLAN_ACTUAL =~ s/^\s+|\s+$//g;
+if ($PLAN_ACTUAL ne "" && !grep { $_ eq $PLAN_ACTUAL } @trims_cfg) {
+    $PLAN_ACTUAL = "";
 }
+if ($PLAN_ACTUAL eq "" && scalar(@trims_cfg) == 1) {
+    $PLAN_ACTUAL = $trims_cfg[0];
+}
+
+if ($PLAN_ACTUAL eq "") {
+    Lava::Error(
+        "No hay un Plan Actual (TRIM) definido para Actualizar Planes.\n\n" .
+        "Abra 'Configurar -> Gestionar Planes', seleccione un plan de tipo TRIM\n" .
+        "(nunca BUDGET ni FC) y presione 'Marcar como Plan Actual (solo TRIM)'."
+    );
+    return 1 if caller;
+    exit 0;
+}
+
+my $PLAN_DIR = File::Spec->catdir($DATA_DIR, "planes", $PLAN_ACTUAL);
+$CONFIG{EJES_ARCHD_DIR}     = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_RED"}      // "";
+$CONFIG{EJES_LOCAL}         = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_LOCAL"}    // "";
+$CONFIG{SOLIDOS_DIR}        = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_SOLIDOS_RED"}   // "";
+$CONFIG{SOLIDOS_LOCAL}      = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_SOLIDOS_LOCAL"} // "";
+$CONFIG{INVENTARIO_BLOQUES} = File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv");
 mkpath($CONFIG{SOLIDOS_LOCAL}) if $CONFIG{SOLIDOS_LOCAL} ne "" && !-d $CONFIG{SOLIDOS_LOCAL};
+mkpath($CONFIG{EJES_LOCAL})    if $CONFIG{EJES_LOCAL}    ne "" && !-d $CONFIG{EJES_LOCAL};
 
 # ==============================================================================
 # SUBRUTINAS AUXILIARES
@@ -214,6 +223,7 @@ foreach my $f (@archivos) {
 
 my $sel = $opciones_combo[0];
 my $gp  = new Lava::Gpan();
+$gp->set_string("txt_plan_actual", $PLAN_ACTUAL);
 $gp->set_string("txt_info", scalar(@archivos) . " archivo(s) .arch_d disponibles");
 $gp->set_string("cmb_plan.list", join("\n", @opciones_combo));
 $gp->set_string("cmb_plan.edit", $sel);
@@ -232,8 +242,31 @@ if ($sel eq "-- TODOS --") {
 }
 
 # ==============================================================================
-# 2. IMPORTAR .arch_d CON FILES_DESIGN_LDARCH
+# 2. SINCRONIZAR .arch_d HACIA ejes.tri LOCAL E IMPORTAR CON FILES_DESIGN_LDARCH
 # ==============================================================================
+my $resumen_ejes_loc = "";
+if ($CONFIG{EJES_LOCAL} ne "") {
+    mkpath($CONFIG{EJES_LOCAL}) unless -d $CONFIG{EJES_LOCAL};
+    my ($ej_c, $ej_o, $ej_e) = (0, 0, 0);
+    foreach my $f (@elegidos) {
+        my $src = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
+        my $dst = File::Spec->catfile($CONFIG{EJES_LOCAL},     $f);
+        my $ms  = (stat($src))[9] || 0;
+        my $md  = (-f $dst) ? ((stat($dst))[9] || 0) : -1;
+        if (!-f $dst || $ms > $md) {
+            if (copy($src, $dst)) {
+                utime($ms, $ms, $dst) if $ms > 0;
+                $ej_c++;
+            } else {
+                $ej_e++;
+            }
+        } else {
+            $ej_o++;
+        }
+    }
+    $resumen_ejes_loc = "\nEjes local (ejes.tri): $ej_c actualizados, $ej_o sin cambios, $ej_e errores.";
+}
+
 my @rutas_cargar = map { File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $_) } @elegidos;
 
 SetActiveWindow("PRIMARY");
@@ -295,7 +328,8 @@ my $ruta_log      = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.cs
 my @lineas_log    = leer_ultimos_cambios($ruta_log, \%mapa_cargados, 10);
 
 Lava::Message(
-    "Planes actualizados en Vulcan: " . scalar(@elegidos) . " archivo(s) .arch_d cargado(s)." .
+    "Plan Actual [$PLAN_ACTUAL] actualizado en Vulcan: " . scalar(@elegidos) . " archivo(s) .arch_d cargado(s)." .
+    $resumen_ejes_loc .
     $resumen_solidos . "\n\n" .
     "Ultimos registros en log_cambios.csv (max. 10):\n" .
     "- " . join("\n- ", @lineas_log)

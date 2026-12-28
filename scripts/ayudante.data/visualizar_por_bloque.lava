@@ -1,71 +1,20 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     4.1 (SuperSeba 2027 - v2.0r1-estable)
+# Version:     4.2 (SuperSeba 2027 - v2.1-estable)
 # Objetivo:    Visualizador integral dinamico PLAN (n) y de alta velocidad:
-#              elige cualquier plan importado (1..N), Modelo, Bloque, limpia
-#              pantalla sin escaneo "*" y carga Lineas, Solidos, Cavidades,
-#              Topos (.dwg auto), Geologia y Cortes.
+#              elige cualquier plan configurado e importado (1..N), Modelo,
+#              Bloque, limpia pantalla sin escaneo "*" y carga Lineas, Solidos,
+#              Cavidades, Topos (.dwg auto), Geologia y Cortes.
 # Autor/Fecha: 2026-12-28
 # Changelog:
-#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable:
-#                  * Recarga lista vigente de planes en cada ciclo y respeta
-#                    eliminacion completa (sin fallback fantasma si fue borrado).
-#                  * Compatible con solidos.tri, ejes.tri y cwh.csv locales.
+#   - [2026-12-28] v4.2: SuperSeba 2027 - v2.1-estable:
+#                  * Recarga config_rutas.txt en cada ciclo de PLAN_LOOP.
+#                  * Filtra estrictamente PLANES_LISTA + inventario_bloques.csv
+#                    y limpia carpetas huerfanas/legacy en ayudante.data/planes/.
+#   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable.
 #   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (selector PLAN n).
-#   - [2026-12-28] v3.1: SuperSeba 2027 - v1.3.5 (topos auto, sin "*", log).
-#   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (multi-plan y limpieza).
-#                  * Optimizacion critica de velocidad: eliminado escaneo global
-#                    by layer "*" con atributos y loop sobre los 39 niveles de
-#                    topo; carga directa desde inventario_objetos.csv + cache
-#                    de template/atributo.
-#                  * Llamadas directas Lava::*->new() para Maptek Vulcan 11.
-#   - [2026-12-26] v1.0: Version inicial con deteccion automatica de modelos.
-#   - [2026-12-26] v1.1: Busqueda case-insensitive de template/atributo y ancho.
-#   - [2026-12-26] v1.2: Aislamiento ocultando tambien otras layers de modelos.
-#   - [2026-12-26] v1.3: Ejecucion directa de aislar bloque por defecto.
-#   - [2026-12-26] v2.0: Integracion con inventario_*.csv, checkboxes de capas
-#                  (Lineas, Solidos, Cavidades, Topos), limpieza con
-#                  FILES_UNDER_REMALL y carga con TRI_UTE_LOAD.
-#   - [2026-12-26] v2.1: Reemplazado ComboBox de Modo por checkbox directo
-#                  "Actualizar desde red antes de cargar".
-#   - [2026-12-26] v2.2: Soporte GPAN (ayudante_paneles.cgp: vis_modelo y
-#                  vis_bloque) con respaldo automatico a Lava::Panel.
-#   - [2026-12-26] v2.3: Solo GPAN; error controlado si falta .cgp compilado.
-#   - [2026-12-26] v2.4: lbl_modelo -> editbox readonly txt_modelo.
-#   - [2026-12-26] v2.5: Portabilidad: $SCRIPT_DIR con dirname(__FILE__),
-#                  soporte SOLIDOS_DIR/CAVIDADES_DIR y rutas relativas en CSVs.
-#   - [2026-12-26] v2.6: Al actualizar .arch_d desde red, incluye los ultimos
-#                  cambios registrados en EJES_ARCHD_DIR\log_cambios.csv.
-#   - [2026-12-26] v2.7: Movido a scripts/data/; lee config_rutas.txt desde
-#                  scripts/ e inventario/GPAN desde scripts/data/.
-#   - [2026-12-26] v2.8: Carga 100% desde carpetas locales (SOLIDOS_LOCAL y
-#                  CAVIDADES_LOCAL). Solo actualiza desde red al marcar el
-#                  checkbox: sincroniza solidos del bloque (SOLIDOS_DIR ->
-#                  SOLIDOS_LOCAL) y ejecuta nuevo_sol.py --ninja --modelo.
-#   - [2026-12-26] v2.9: Quitada la llamada a nuevo_sol.py en cavidades; al
-#                  marcar "Actualizar desde red" solo actualiza Plan (.arch_d +
-#                  solidos) y Topos (.dwg). Cavidades siempre se cargan local.
-#   - [2026-12-26] v2.10: Carga automatica de la layer del modelo desde el DGD
-#                  (leyendo su nombre en inventario_objetos.csv) y carga en lote
-#                  de topos con FILES_DESIGN_SELECT + cierre "cancel" (sin
-#                  dialogos de confirmacion).
-#   - [2026-12-26] v2.11: ComboBox de bloque muestra Nombre_Amistoso (BK - VETA
-#                  NivelInf-NivelSup); imprime informe mensual alineado en
-#                  consola (Desarrollo -> Preparacion -> Bench + Oz Au + fechas)
-#                  desde reportes_bloques/ y resumen corto en Lava::Message.
-#   - [2026-12-26] v2.12: Integrado corte automatico (Planta Horizontal por Z y
-#                  Longitudinal por 2 puntos) usando VIEW_SEC_CREATE y el bbox
-#                  XYZ (Min_X..Max_Z) de inventario_bloques.csv.
-#   - [2026-12-26] v2.13: Renombrada columna a "Oz Au Tot" y agregados KPIs
-#                  calculados al final del informe: Ley Au (g/t) y Oz Au / m.
-#   - [2026-12-26] v2.14: Fechas del informe y tabla mensual formateadas como
-#                  mmm-yy (ej. Ene-27).
-#   - [2026-12-26] v2.15: Agregados checkboxes Canaletas y Sondajes con filtro
-#                  espacial XYZ (+-50 m alrededor del bounding box del bloque)
-#                  usando GEOL_DRILL_OPEN + GEOL_DRILL_LOAD (restrict=1).
-#   - [2026-12-27] v2.16: Agregado checkbox on-demand "Buscar cavidades abiertas
-#                  / avances" desde CAVIDADES_AVANCES_RED (<Anio>/<Mes>/*.00t),
-#                  filtrando por Veta + Nivel (+-15 m) y copiando a %TEMP%.
+#   - [2026-12-27] v3.0-v3.1: SuperSeba 2027 - v1.3.3-v1.3.5.
+#   - [2026-12-26] v1.0-v2.16: Base, reportes, cortes, geologia y avances.
 # ==============================================================================
 
 use strict;
@@ -74,7 +23,7 @@ use utf8;
 use Lava;
 use Macro;
 use File::Copy qw(copy);
-use File::Path qw(mkpath);
+use File::Path qw(mkpath rmtree);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
@@ -151,17 +100,22 @@ my %CONFIG = (
 
 my %RAW_CFG;
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
-if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
-    while (my $line = <$fh_cfg>) {
-        $line =~ s/^\s+|\s+$//g;
-        next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $RAW_CFG{$1} = $2;
-            $CONFIG{$1}  = $2 if exists $CONFIG{$1};
+
+sub recargar_config_rutas_vis {
+    %RAW_CFG = ();
+    if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
+        while (my $line = <$fh_cfg>) {
+            $line =~ s/^\s+|\s+$//g;
+            next if $line eq "" || $line =~ /^#/;
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
+                $RAW_CFG{$1} = $2;
+                $CONFIG{$1}  = $2 if exists $CONFIG{$1} && $2 ne "";
+            }
         }
+        close($fh_cfg);
     }
-    close($fh_cfg);
 }
+recargar_config_rutas_vis();
 
 # Priorizar inventario_cavidades.csv local en CAVIDADES_LOCAL si existe
 if (($CONFIG{CAVIDADES_LOCAL} // "") ne "") {
@@ -789,17 +743,85 @@ sub leer_plan_meta {
     return %meta;
 }
 
+sub actualizar_indice_planes_vis {
+    my $planes_dir = File::Spec->catdir($DATA_DIR, "planes");
+    my $idx_csv    = File::Spec->catfile($planes_dir, "planes_index.csv");
+    return unless -d $planes_dir;
+    my @filas;
+    if (opendir(my $dh, $planes_dir)) {
+        for my $sub (sort grep { !/^\.\.?$/ } readdir($dh)) {
+            my $pdir = File::Spec->catdir($planes_dir, $sub);
+            next unless -d $pdir;
+            my $meta_f = File::Spec->catfile($pdir, "plan_meta.txt");
+            next unless -f $meta_f;
+            my %m = leer_plan_meta($sub);
+            next unless %m;
+            push @filas, join(";",
+                ($m{PLAN_ID} || $m{NOMBRE} || $sub),
+                ($m{TIPO} || "PLAN"),
+                ($m{FECHA} // ""),
+                ($m{USUARIO} // ""),
+                ($m{SOLIDOS} // 0),
+                ($m{LINEAS} // 0),
+                ($m{REPORTES} // 0),
+                $pdir
+            );
+        }
+        closedir($dh);
+    }
+    if (open(my $out, ">:encoding(UTF-8)", $idx_csv)) {
+        print $out "PLAN_ID;TIPO;FECHA;USUARIO;SOLIDOS;LINEAS;REPORTES;PLAN_DIR\n";
+        print $out "$_\n" for @filas;
+        close($out);
+    }
+}
+
 sub listar_planes_importados {
+    recargar_config_rutas_vis();
     my $planes_dir = File::Spec->catdir($DATA_DIR, "planes");
     my @lista;
-    return @lista unless -d $planes_dir && opendir(my $dh, $planes_dir);
-    for my $sub (sort grep { !/^\.\.?$/ } readdir($dh)) {
+    return @lista unless -d $planes_dir;
+
+    my $tiene_registro = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
+    my %configurados;
+    if ($tiene_registro) {
+        for my $p (split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""))) {
+            $p = uc($p);
+            $configurados{$p} = 1 if $p ne "";
+        }
+    }
+
+    my $limpio_huerfanos = 0;
+    return @lista unless opendir(my $dh, $planes_dir);
+    my @subs = sort grep { !/^\.\.?$/ } readdir($dh);
+    closedir($dh);
+
+    for my $sub (@subs) {
         my $pdir = File::Spec->catdir($planes_dir, $sub);
         next unless -d $pdir;
+
+        if ($tiene_registro && !exists $configurados{ uc($sub) }) {
+            # Carpeta huerfana o legacy (ej. BUDGET/, FC/, TRIM/ o plan eliminado)
+            eval { rmtree($pdir); };
+            $limpio_huerfanos = 1;
+            next;
+        }
+
+        my $inv_b = File::Spec->catfile($pdir, "inventario_bloques.csv");
+        next unless -f $inv_b && (-s $inv_b) > 0;
+
         my %m = leer_plan_meta($sub);
-        push @lista, \%m if %m;
+        if (!%m) {
+            $m{SLOT}     = $sub;
+            $m{PLAN_ID}  = uc($sub);
+            $m{NOMBRE}   = uc($sub);
+            $m{TIPO}     = uc($RAW_CFG{"PLAN_" . uc($sub) . "_TIPO"} // (($sub =~ /^(BUDGET|FC|TRIM)/i) ? $1 : "PLAN"));
+            $m{PLAN_DIR} = $pdir;
+        }
+        push @lista, \%m;
     }
-    closedir($dh);
+
+    actualizar_indice_planes_vis() if $limpio_huerfanos;
     return @lista;
 }
 
@@ -950,8 +972,10 @@ if (!-e $cgp_file) {
 my @planes_imp  = listar_planes_importados();
 my $tiene_slots = @planes_imp ? 1 : 0;
 
-if (!$tiene_slots && !-e $CONFIG{INVENTARIO_BLOQUES}) {
-    Lava::Error("No existe ningun plan importado.\nEjecute primero 'Importar Plan (Generar Inventario)'.");
+my $ya_migrado_vis = ($RAW_CFG{PLANES_MIGRADOS} // "") eq "1" || exists($RAW_CFG{PLANES_LISTA});
+if (!$tiene_slots && ($ya_migrado_vis || !-e $CONFIG{INVENTARIO_BLOQUES})) {
+    Lava::Error("No existe ningun plan configurado e importado.\nUse 'Configurar -> Gestionar Planes -> Agregar e Importar Plan'.");
+    return 1 if caller;
     exit 0;
 }
 
