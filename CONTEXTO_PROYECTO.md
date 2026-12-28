@@ -58,7 +58,10 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Validar `v1.3.4` en Maptek Vulcan 11:** actualizar con `actualizar_superseba.bat`, probar `Importar Plan` (filtro estricto que omite `00_TOTAL` y carpetas auxiliares, layers limpias `<PLAN>_<MODELO>` con cabecera `FMT_4` de 40 chars sin `CREATEDL`, y `Fechas Metros`/`Fechas Solidos` normalizadas con respaldo `AÑO-MES`), `Visualizar Bloque` (multi-plan `vis_plan`, `Limpiar pantalla` y velocidad optimizada), `Actualizar Cavidades` y `Efeméride del día`.
+1. **Lote pendiente listo para compilar (`v1.3.5`):**
+   - **`Visualizar Bloque` (`visualizar_por_bloque.lava`):** (a) si faltan layers de topografía en el DGD (`@no_encontradas`) y `TOPOS_RED` está configurado, importar automáticamente los `.dwg` faltantes con `importar_dwg_nivel` sin exigir `$es_actualizar`; (b) eliminar el escaneo objeto-por-objeto `Lava::Selection->new("by layer", "*")` en `limpiar_pantalla_vulcan` (y en el respaldo de ejes) y agregar medición de tiempos por etapa en `visualizar_bloque.log`.
+   - **`Actualizar Cavidades` (`actualizar_cavidades.lava`):** agregar `octurbe => 10` en `%MESES_BASE`, bajar umbral de `mes_a_num` a `>= 0.65` y limpiar duplicados/obsoletos locales sin fecha válida cuando exista versión oficial en red.
+2. **Validar `v1.3.4` / `v1.3.5` en Maptek Vulcan 11:** actualizar con `actualizar_superseba.bat`, probar `Importar Plan`, `Visualizar Bloque`, `Actualizar Cavidades` y `Efeméride del día`.
 2. **`Comparar Planes` (`fut_comparar`):** comparador mensual tabular (deltas de metros, ton, Oz Au, Ley g/t, bloques nuevos/postergados/adelantados) + superposición 3D en Vulcan entre `BUDGET`, `FORECAST` y `TRIMESTRAL`.
 3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de objetos `(SIN_BLOQUE)` (incl. `Mina_Este`) con **sugerencia inteligente de bloques** por cercanía XYZ, geometría, nombre de vetas y agrupación instintiva según lo archivado + herramientas de diseño (`megajoint`, largos/pendientes, `limpiador.py`).
 4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido asociando **sondajes, canaletas, vetas, fallas, diques y filones** (incluyendo `08_ESTRUCTURAS_MAYORES`) e integración con `Visualizar Bloque`.
