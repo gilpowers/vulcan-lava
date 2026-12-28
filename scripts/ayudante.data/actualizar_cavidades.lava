@@ -1,17 +1,21 @@
 # ==============================================================================
 # Nombre:      actualizar_cavidades.lava
-# Version:     1.3 (SuperSeba 2027 - v1.3.3)
+# Version:     1.4 (SuperSeba 2027 - v1.3.5)
 # Objetivo:    Sincronizador e inventariador de cavidades .00t en Lava (sin
 #              Python ni rutas.txt): filtra estrictamente carpetas de modelos
 #              validos (sin subcarpetas), backup desmarcado por defecto,
 #              checkboxes separados para descarga vs inventario incremental.
-# Autor/Fecha: 2026-12-27
+# Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-27] v1.0-v1.2: Port nativo de nuevo_sol, filtro de modelos
 #                  validos sin subcarpetas y sin barras de progreso.
 #   - [2026-12-27] v1.3: SuperSeba 2027 - v1.3.3: backup desmarcado por defecto
 #                  ($hacer_backup = 0), agregados modelos fantasma y pvsur, y
 #                  llamada directa Lava::Panel->new.
+#   - [2026-12-28] v1.4: SuperSeba 2027 - v1.3.5: agregado octurbe => 10 en
+#                  %MESES_BASE, umbral mes_a_num bajado a >= 0.65 y limpieza de
+#                  duplicados/obsoletos locales sin fecha valida cuando existe
+#                  version oficial en red.
 # ==============================================================================
 
 use strict;
@@ -73,7 +77,7 @@ my %MESES_BASE = (
     sept => 9, set => 9, oct => 10, nov => 11, dic => 12,
     juliol => 7, deciembre => 12, diciembe => 12, dicimebre => 12,
     marxo => 3, abrll => 4, maio => 5, juno => 6, juino => 6,
-    agosot => 8, octubr => 10, octub => 10, nobiembre => 11, noviemre => 11,
+    agosot => 8, octubr => 10, octub => 10, octurbe => 10, nobiembre => 11, noviemre => 11,
 );
 
 sub quitar_acentos {
@@ -122,7 +126,7 @@ sub mes_a_num {
             $mejor_m  = $MESES_BASE{$k};
         }
     }
-    return ($mejor_sc >= 0.75) ? $mejor_m : undef;
+    return ($mejor_sc >= 0.65) ? $mejor_m : undef;
 }
 
 sub fecha_valida_int {
@@ -165,6 +169,18 @@ sub base_de_nombre {
     my $base = ($pos > 0) ? substr($nombre, 0, $pos) : $nombre;
     $base =~ s/[_\-\s\.]+$//;
     $base = $nombre if $base eq "";
+    my $bk = quitar_acentos($base);
+    $bk =~ s/[\s\-]+/_/g;
+    $bk =~ s/[^a-z0-9_\.]+//g;
+    return $bk;
+}
+
+sub clave_base_sin_fecha {
+    my ($nombre) = @_;
+    my $base = $nombre // "";
+    $base =~ s/\.00t$//i;
+    $base =~ s/[_\-\s\.]+(?:\d{1,2}[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+\d{2,4}|(?:19|20)\d{6})(?:[_\-\s\.].*)?$//;
+    $base =~ s/[_\-\s\.]+$//;
     my $bk = quitar_acentos($base);
     $bk =~ s/[\s\-]+/_/g;
     $bk =~ s/[^a-z0-9_\.]+//g;
@@ -341,7 +357,7 @@ $panel->text("AVISO: Este proceso puede tardar MUCHO tiempo (sin barra de progre
 $panel->logical_button("Descargar cavidades desde red (Servidor -> Local)", \$hacer_descarga) if @pares;
 $panel->logical_button("Respaldar archivos obsoletos locales en carpeta backup/", \$hacer_backup) if @pares;
 $panel->logical_button("Actualizar inventario_cavidades.csv local (incremental)", \$actualizar_inv);
-$panel->execute("Actualizar Cavidades (v1.3)") or do {
+$panel->execute("Actualizar Cavidades (v1.4)") or do {
     close($FH_LOG) if $FH_LOG;
     exit 0;
 };
@@ -354,9 +370,9 @@ if (!$hacer_descarga && !$actualizar_inv) {
 # ==============================================================================
 # 4. SINCRONIZACION UNIDIRECCIONAL (SERVIDOR -> LOCAL, SOLO MODELOS VALIDOS)
 # ==============================================================================
-log_info("--- Inicio actualizar_cavidades.lava v1.2 (descarga=$hacer_descarga, inv=$actualizar_inv, pares=" . scalar(@pares) . ") ---");
+log_info("--- Inicio actualizar_cavidades.lava v1.4 (descarga=$hacer_descarga, inv=$actualizar_inv, backup=$hacer_backup, pares=" . scalar(@pares) . ") ---");
 
-my ($descargados, $actualizados, $omitidos, $errores) = (0, 0, 0, 0);
+my ($descargados, $actualizados, $omitidos, $limpiados, $errores) = (0, 0, 0, 0, 0);
 my %modificados_abs;
 
 if ($hacer_descarga && @pares) {
@@ -371,6 +387,7 @@ if ($hacer_descarga && @pares) {
 
         my %m_loc = agrupar_por_base($dir_loc);
         my %m_srv = agrupar_por_base($dir_srv);
+        my %oficial_loc_abs;
 
         foreach my $base (sort keys %m_srv) {
             my $S = $m_srv{$base};
@@ -380,7 +397,9 @@ if ($hacer_descarga && @pares) {
                 my $dst = File::Spec->catfile($dir_loc, $S->{nombre});
                 if (copy($S->{path}, $dst)) {
                     $descargados++;
-                    $modificados_abs{ lc(File::Spec->canonpath($dst)) } = 1;
+                    my $canon = lc(File::Spec->canonpath($dst));
+                    $modificados_abs{$canon} = 1;
+                    $oficial_loc_abs{$canon} = 1;
                     log_info("NUEVO [$titulo] $S->{nombre}");
                 } else {
                     $errores++;
@@ -398,7 +417,9 @@ if ($hacer_descarga && @pares) {
                 my $dst = File::Spec->catfile($dir_loc, $S->{nombre});
                 if (copy($S->{path}, $dst)) {
                     $actualizados++;
-                    $modificados_abs{ lc(File::Spec->canonpath($dst)) } = 1;
+                    my $canon = lc(File::Spec->canonpath($dst));
+                    $modificados_abs{$canon} = 1;
+                    $oficial_loc_abs{$canon} = 1;
                     log_info("ACT [$titulo] $L->{nombre} -> $S->{nombre}");
                 } else {
                     $errores++;
@@ -407,6 +428,61 @@ if ($hacer_descarga && @pares) {
             }
             else {
                 $omitidos++;
+                $oficial_loc_abs{ lc(File::Spec->canonpath($L->{path})) } = 1;
+            }
+        }
+
+        # Limpieza de duplicados/obsoletos locales (con fecha antigua/igual o sin fecha valida)
+        # cuando existe una version oficial equivalente en red (%m_srv).
+        if (%m_srv && opendir(my $dh_l, $dir_loc)) {
+            my @locales_00t = sort grep { !/^\.\.?$/ && /\.00t$/i } readdir($dh_l);
+            closedir($dh_l);
+
+            foreach my $lf (@locales_00t) {
+                my $lpath = File::Spec->catfile($dir_loc, $lf);
+                next unless -f $lpath;
+                my $canon_l = lc(File::Spec->canonpath($lpath));
+                next if $oficial_loc_abs{$canon_l};
+
+                my ($fint, $pos) = localizar_fecha_en_nombre($lf);
+                my $es_obsoleto  = 0;
+                my $motivo       = "";
+
+                if (defined $fint) {
+                    my $bk = base_de_nombre($lf, $pos);
+                    if (exists($m_srv{$bk}) && $fint <= $m_srv{$bk}{fecha}) {
+                        $es_obsoleto = 1;
+                        $motivo      = "duplicado/antiguo vs $m_srv{$bk}{nombre}";
+                    }
+                } else {
+                    my $bk_sf = clave_base_sin_fecha($lf);
+                    if ($bk_sf ne "" && exists($m_srv{$bk_sf})) {
+                        $es_obsoleto = 1;
+                        $motivo      = "sin fecha valida vs $m_srv{$bk_sf}{nombre}";
+                    }
+                }
+
+                next unless $es_obsoleto;
+
+                if ($hacer_backup) {
+                    my $bk_dir = File::Spec->catdir($dir_loc, "backup");
+                    mkpath($bk_dir) unless -d $bk_dir;
+                    if (move($lpath, File::Spec->catfile($bk_dir, $lf))) {
+                        $limpiados++;
+                        log_info("LIMPIEZA_BK [$titulo] $lf ($motivo)");
+                    } else {
+                        $errores++;
+                        log_info("ERROR respaldando obsoleto $lf: $!");
+                    }
+                } else {
+                    if (unlink($lpath)) {
+                        $limpiados++;
+                        log_info("LIMPIEZA [$titulo] $lf ($motivo)");
+                    } else {
+                        $errores++;
+                        log_info("ERROR eliminando obsoleto $lf: $!");
+                    }
+                }
             }
         }
     }
@@ -474,12 +550,12 @@ if ($actualizar_inv) {
     }
 }
 
-log_info("--- Fin actualizar_cavidades.lava v1.2 (nuevos=$descargados, act=$actualizados, err=$errores) ---");
+log_info("--- Fin actualizar_cavidades.lava v1.4 (nuevos=$descargados, act=$actualizados, limp=$limpiados, err=$errores) ---");
 close($FH_LOG) if $FH_LOG;
 
 Lava::Message(
-    "Actualizar Cavidades (v1.2) completado:\n" .
-    "- Descarga red: " . ($hacer_descarga ? "$descargados nuevos, $actualizados actualizados, $omitidos sin cambios, $errores errores" : "Omitida") . "\n" .
+    "Actualizar Cavidades (v1.4) completado:\n" .
+    "- Descarga red: " . ($hacer_descarga ? "$descargados nuevos, $actualizados actualizados, $limpiados duplicados/obsoletos limpiados, $omitidos sin cambios, $errores errores" : "Omitida") . "\n" .
     "- Inventario local: $inv_msg\n" .
     "- Log: $LOG_PATH"
 );

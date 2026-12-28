@@ -12,12 +12,12 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
 
 ## Estructura del repositorio
 - **`scripts/`** (raíz del producto limpio):
-  - `ayudante.lava` (`v4.0`, **`SuperSeba 2027 - v1.3.3`**): Orquestador con **Efeméride del día** (`calendario_eventos.csv`), bloques `Configurar → Visualizar → Crear`, 100% GPAN.
+  - `ayudante.lava` (`v4.2`, **`SuperSeba 2027 - v1.3.5`**): Orquestador con **Efeméride del día** (`calendario_eventos.csv`), bloques `Configurar → Visualizar → Crear`, 100% GPAN.
   - `actualizar_superseba.bat`: Actualizador 1-clic desde GitHub sin Git ni token (PowerShell) + compilador GPAN (Vulcan 11) + generador de `SuperSeba_dist.zip`.
   - `publicar.bat`: Compilador GPAN + generador de `SuperSeba_dist.zip` (incluye `calendario_eventos.csv`).
   - **`ayudante.data/`**: Módulos `.lava`, GPAN y calendario:
-    - `ayudante_paneles.gpan` (`v1.21`) + `ayudante_paneles.cgp` + `calendario_eventos.csv`.
-    - `configurador_rutas.lava` (`v3.3`, Bienvenida + nombres estándar + auto-detección), `generar_inventario.lava` (`v3.2`, 2 paneles, renombrado estándar `.arch_d` `<PLAN>_<MODELO>` + asignación manual, `.7z`/`.zip`, `.xlsx` hoja `BD`, inventario y layer resumen única `RESUMEN_<PLAN>`), `visualizar_por_bloque.lava` (`v3.0`, multi-plan `vis_plan`, `Limpiar pantalla` y carga ultrarrápida), `actualizar_cavidades.lava` (`v1.3`, solo modelos válidos sin subcarpetas, backup desmarcado), `actualizar_planes.lava` (`v1.4`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
+    - `ayudante_paneles.gpan` (`v1.23`) + `ayudante_paneles.cgp` + `calendario_eventos.csv`.
+    - `configurador_rutas.lava` (`v3.3`, Bienvenida + nombres estándar + auto-detección), `generar_inventario.lava` (`v3.3`, 2 paneles, filtro modelos válidos, `FMT_4`, normalizador fechas CWH, renombrado estándar `.arch_d` `<PLAN>_<MODELO>` + asignación manual, `.7z`/`.zip`, `.xlsx` hoja `BD`, inventario y layer resumen única `RESUMEN_<PLAN>`), `visualizar_por_bloque.lava` (`v3.1`, multi-plan `vis_plan`, `Limpiar pantalla` y respaldo de ejes sin `"*"`, auto-import `.dwg` faltantes y log de tiempos `visualizar_bloque.log`), `actualizar_cavidades.lava` (`v1.4`, solo modelos válidos sin subcarpetas, backup desmarcado, `octurbe => 10`, umbral `0.65` y limpieza de duplicados/obsoletos locales), `actualizar_planes.lava` (`v1.4`), `subidor.lava` (`v2.5`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v1.5`), `importar_csv_generico.lava` (`v1.7`).
 - **`ejemplos/`**: Scripts de referencia (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `nuevo_sol.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
 - **`documentacion/`**: Documentación oficial HTML de Maptek Vulcan (`File_html/File/Lava/`, `Macro/`, `Python/` y `View_html/View/CreateSection.htm`).
 - **`.agents/rules/`**: Reglas de desarrollo (`lava-vulcan.md`).

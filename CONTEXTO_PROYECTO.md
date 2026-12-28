@@ -1,19 +1,19 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v1.3.4`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v1.3.5`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
 ---
 
 ## 1. Filosofía Operativa y Bloques de `SuperSeba 2027`
-`SuperSeba 2027` (`scripts/ayudante.lava` `v4.0`) muestra arriba la **Efeméride del día** (`ayudante.data/calendario_eventos.csv`, incluido en distribución), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`), botones sin números y una regla estricta sobre la red:
+`SuperSeba 2027` (`scripts/ayudante.lava` `v4.2`) muestra arriba la **Efeméride del día** (`ayudante.data/calendario_eventos.csv`, incluido en distribución), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`), botones sin números y una regla estricta sobre la red:
 
 1. **Bloque `Configurar`:**
    - **`Configurador de Rutas (Multi-Plan)`** (`configurador_rutas.lava` `v3.3`): botón **`Bienvenida`** (`cfg_bienvenida`) que crea automáticamente el árbol local completo desde una carpeta base (`geo\01_BD_CANALETAS`, `geo\02_BD_SONDAJES`, `geo\08_ESTRUCTURAS_MAYORES`, `cavidades\`, `planes\<LP_BUDGET_2027|LP_FC_2027_03+9|MP_TRIM_2027_01-enero>\`) y auto-detecta rutas en red desde `01.Plan_Entregables`. Soporte `.7z`/`.zip` en sólidos red y `.xlsx`/`.csv` en CWH.
-   - **`Importar Plan (Generar Inventario)`** (`generar_inventario.lava` `v3.2`): flujo en **2 paneles GPAN** (`imp_plan_menu` → `imp_plan_opts`): *Importar ejes `.arch_d`* (renombrado estándar `<PLAN>_<MODELO>` + asignación manual si no se detecta), *Importar sólidos* (`.7z/.zip/carpeta` Red→Local con caché `.solidos_sync.meta`), *Importar CWH* (`.csv/.xlsx` hoja `BD`), y opción unificada **`Crear inventario y layer resumen del plan`** (`RESUMEN_<PLAN>`, réplica 1:1 de `limites_minas` + `limites_bloques` con textos por bloque). Sin `Lava::Show()` ni barras de progreso.
+   - **`Importar Plan (Generar Inventario)`** (`generar_inventario.lava` `v3.3`): flujo en **2 paneles GPAN** (`imp_plan_menu` → `imp_plan_opts`): *Importar ejes `.arch_d`* (renombrado estándar `<PLAN>_<MODELO>` + asignación manual si no se detecta), *Importar sólidos* (`.7z/.zip/carpeta` Red→Local con caché `.solidos_sync.meta`), *Importar CWH* (`.csv/.xlsx` hoja `BD`, cabecera `FMT_4` y fechas normalizadas), y opción unificada **`Crear inventario y layer resumen del plan`** (`RESUMEN_<PLAN>`, réplica 1:1 de `limites_minas` + `limites_bloques` con textos por bloque). Sin `Lava::Show()` ni barras de progreso.
 2. **Bloque `Visualizar` (Solo local — NUNCA modifica la red):**
-   - **`Actualizar desde la Red`** (`act_red_menu`): Topografías DWG (`topos_2027_r5.lava`), **Plan en Curso - Trimestral** (`actualizar_planes.lava` `v1.4`), **Cavidades `.00t`** (`actualizar_cavidades.lava` `v1.3`: solo carpetas de modelos válidos sin subcarpetas, backup desmarcado por defecto), y 2 botones directos para **Puntos CSV: Tarugos** y **Q_Barton** (`importar_csv_generico.lava`).
+   - **`Actualizar desde la Red`** (`act_red_menu`): Topografías DWG (`topos_2027_r5.lava`), **Plan en Curso - Trimestral** (`actualizar_planes.lava` `v1.4`), **Cavidades `.00t`** (`actualizar_cavidades.lava` `v1.4`: solo carpetas de modelos válidos sin subcarpetas, backup desmarcado por defecto, `octurbe => 10`, umbral `0.65` y limpieza de duplicados/obsoletos locales), y 2 botones directos para **Puntos CSV: Tarugos** y **Q_Barton** (`importar_csv_generico.lava`).
    - **`Geologia (Canaletas y Sondajes)`** (`geologia_generico.lava` `v1.5`, validado OK).
-   - **`Visualizar Bloque (Inventario)`** (`visualizar_por_bloque.lava` `v3.0`): flujo **Multi-Plan en 3 pasos** (`vis_plan` → `vis_modelo` → `vis_bloque`), checkbox **`Limpiar pantalla antes de cargar`** (`FILES_DESIGN_DESEL` + `FILES_UNDER_REMALL`), carga ultrarrápida (sin escaneo global `*` con atributos ni loop de 39 topos), informe mensual en consola (`mmm-yy`, `Oz Au Tot`, Ley g/t, Oz/m), cortes `VIEW_SEC_CREATE`, Geología `±50 m` y avances on-demand.
+   - **`Visualizar Bloque (Inventario)`** (`visualizar_por_bloque.lava` `v3.1`): flujo **Multi-Plan en 3 pasos** (`vis_plan` → `vis_modelo` → `vis_bloque`), checkbox **`Limpiar pantalla antes de cargar`** (`FILES_DESIGN_DESEL` sin escaneo global `"*"` + `FILES_UNDER_REMALL`), respaldo de ejes sin `"*"`, auto-importación de `.dwg` faltantes si `TOPOS_RED` está configurado, medición de tiempos por etapa en `visualizar_bloque.log`, informe mensual en consola (`mmm-yy`, `Oz Au Tot`, Ley g/t, Oz/m), cortes `VIEW_SEC_CREATE`, Geología `±50 m` y avances on-demand.
    - *Futuro:* **`Comparar Planes (Budget / Forecast / Trimestral)`** (`fut_comparar`).
 3. **Bloque `Crear` (Escribe en la red / BD compartida — SIEMPRE con LOG):**
    - **`Modificar un Diseno`** (`subidor.lava` `v2.5`, validado OK): archiva `.arch_d` vía `FILES_DESIGN_ARCHIVE` (`ignore`), diff `POLHED`, respaldo en `backup/` y registro en `log_cambios.csv`.
@@ -23,8 +23,8 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
 - **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
-- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, copia `calendario_eventos.csv`, elimina obsoletos `limites_*.lava`, compila `ayudante_paneles.gpan` (`v1.21`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`).
-- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`.
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (baja `main` vía PowerShell sin token, conserva `config_rutas.txt`/logs/`planes/`, copia `calendario_eventos.csv`, elimina obsoletos `limites_*.lava`, compila `ayudante_paneles.gpan` (`v1.23`) → `.cgp` con `pc.exe` de Vulcan 11 y genera `SuperSeba_dist.zip`).
+- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`.
 
 ---
 
@@ -58,10 +58,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Lote pendiente listo para compilar (`v1.3.5`):**
-   - **`Visualizar Bloque` (`visualizar_por_bloque.lava`):** (a) si faltan layers de topografía en el DGD (`@no_encontradas`) y `TOPOS_RED` está configurado, importar automáticamente los `.dwg` faltantes con `importar_dwg_nivel` sin exigir `$es_actualizar`; (b) eliminar el escaneo objeto-por-objeto `Lava::Selection->new("by layer", "*")` en `limpiar_pantalla_vulcan` (y en el respaldo de ejes) y agregar medición de tiempos por etapa en `visualizar_bloque.log`.
-   - **`Actualizar Cavidades` (`actualizar_cavidades.lava`):** agregar `octurbe => 10` en `%MESES_BASE`, bajar umbral de `mes_a_num` a `>= 0.65` y limpiar duplicados/obsoletos locales sin fecha válida cuando exista versión oficial en red.
-2. **Validar `v1.3.4` / `v1.3.5` en Maptek Vulcan 11:** actualizar con `actualizar_superseba.bat`, probar `Importar Plan`, `Visualizar Bloque`, `Actualizar Cavidades` y `Efeméride del día`.
+1. **Compilar y validar `v1.3.5` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (o `publicar.bat` offline) en Windows para recompilar `ayudante_paneles.gpan` (`v1.23`) → `.cgp` y validar `Importar Plan`, `Visualizar Bloque` (`visualizar_bloque.log`, auto-importación de topos `.dwg` y limpieza sin `"*"`), `Actualizar Cavidades` (`octurbe`, umbral `0.65`, limpieza de duplicados/obsoletos) y `Efeméride del día`.
 2. **`Comparar Planes` (`fut_comparar`):** comparador mensual tabular (deltas de metros, ton, Oz Au, Ley g/t, bloques nuevos/postergados/adelantados) + superposición 3D en Vulcan entre `BUDGET`, `FORECAST` y `TRIMESTRAL`.
 3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de objetos `(SIN_BLOQUE)` (incl. `Mina_Este`) con **sugerencia inteligente de bloques** por cercanía XYZ, geometría, nombre de vetas y agrupación instintiva según lo archivado + herramientas de diseño (`megajoint`, largos/pendientes, `limpiador.py`).
 4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido asociando **sondajes, canaletas, vetas, fallas, diques y filones** (incluyendo `08_ESTRUCTURAS_MAYORES`) e integración con `Visualizar Bloque`.

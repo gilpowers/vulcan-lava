@@ -1,12 +1,19 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     3.0 (SuperSeba 2027 - v1.3.3)
+# Version:     3.1 (SuperSeba 2027 - v1.3.5)
 # Objetivo:    Visualizador integral multi-plan y de alta velocidad basado en
 #              inventario local: permite elegir Plan (BUDGET/FORECAST/TRIM),
 #              Modelo, Bloque, limpiar pantalla (layers + triangulaciones) y
 #              cargar Lineas, Solidos .00t, Cavidades, Topos, Geologia y Cortes.
-# Autor/Fecha: 2026-12-27
+# Autor/Fecha: 2026-12-28
 # Changelog:
+#   - [2026-12-28] v3.1: SuperSeba 2027 - v1.3.5 (topos auto + velocidad + log):
+#                  * Auto-importa .dwg faltantes en @no_encontradas si TOPOS_RED
+#                    esta configurado, sin exigir $es_actualizar.
+#                  * Eliminado escaneo objeto-por-objeto Lava::Selection->new(
+#                    "by layer", "*") en limpiar_pantalla_vulcan y en el respaldo
+#                    de ejes (usa candidatos de inventario/planes/topos).
+#                  * Medicion de tiempos por etapa en visualizar_bloque.log.
 #   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (velocidad + multi-plan):
 #                  * Selector de Plan importado (panel vis_plan: BUDGET/FC/TRIM).
 #                  * Checkbox "Limpiar pantalla antes de cargar" (FILES_DESIGN_DESEL
@@ -75,11 +82,56 @@ use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
+my $TIENE_HIRES = eval { require Time::HiRes; 1 } ? 1 : 0;
+sub ahora_seg {
+    return $TIENE_HIRES ? Time::HiRes::time() : time();
+}
+
 # ==============================================================================
 # CONFIGURACION (Compatible con config_rutas.txt)
 # ==============================================================================
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
+my $LOG_PATH   = File::Spec->catfile($SCRIPT_DIR, "visualizar_bloque.log");
+
+my $FH_LOG;
+sub abrir_log_vis {
+    return if $FH_LOG;
+    if (open($FH_LOG, ">>:encoding(UTF-8)", $LOG_PATH)) {
+        my $old = select($FH_LOG);
+        $| = 1;
+        select($old);
+    }
+}
+
+sub log_vis {
+    my ($msg) = @_;
+    return unless $FH_LOG;
+    my ($s,$m,$h,$d,$mo,$y) = localtime();
+    my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $y+1900, $mo+1, $d, $h, $m, $s);
+    print $FH_LOG "[$ts] $msg\n";
+}
+
+sub marcar_etapa {
+    my ($etapa, $t0, $detalle) = @_;
+    my $dt = ahora_seg() - $t0;
+    my $txt = sprintf("ETAPA %-22s : %6.2f s", $etapa, $dt);
+    $txt .= " | $detalle" if defined($detalle) && $detalle ne "";
+    log_vis($txt);
+    return $dt;
+}
+
+sub cerrar_log_vis {
+    close($FH_LOG) if $FH_LOG;
+    $FH_LOG = undef;
+}
+
+my @TOPOS_NIVELES_STD = qw(
+    540 560 580 590 610 620 650 670 690 700
+    720 740 760 780 795 810 830 840 870 900
+    920 940 955 960 975 990 1000 1020 1040 1060
+    1080 1090 1100 1105 1125 1145 1165 1185 1200
+);
 
 my %CONFIG = (
     INVENTARIO_BLOQUES   => File::Spec->catfile($DATA_DIR, "inventario_bloques.csv"),
@@ -733,15 +785,132 @@ sub leer_plan_meta {
     return %meta;
 }
 
-sub limpiar_pantalla_vulcan {
-    my %abiertas;
-    eval {
-        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
-            my $ly = $s->layer();
-            $abiertas{$ly} = 1 if defined $ly && $ly ne "";
+sub truncar_40 {
+    my ($s) = @_;
+    return "" unless defined $s;
+    return length($s) > 40 ? substr($s, 0, 40) : $s;
+}
+
+sub sanitizar_id {
+    my ($s) = @_;
+    $s = "" unless defined $s;
+    $s =~ s/[^A-Za-z0-9_]+/_/g;
+    $s =~ s/_+/_/g;
+    $s =~ s/^_+|_+$//g;
+    return $s;
+}
+
+sub leer_layers_de_inv_objetos {
+    my ($ruta_csv, $seen_ref) = @_;
+    return unless defined $ruta_csv && -f $ruta_csv;
+    open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return;
+    my $hdr = <$fh>;
+    while (my $line = <$fh>) {
+        $line =~ s/[\r\n]+$//;
+        next if $line eq "";
+        my (undef, $ly) = split(/;/, $line, 3);
+        if (defined $ly && $ly ne "") {
+            $seen_ref->{$ly} = 1;
         }
+    }
+    close($fh);
+}
+
+sub recolectar_layers_candidatas_limpieza {
+    my ($inv_bloques_ref) = @_;
+    my %vistas;
+
+    # 1) Layers registradas en inventario_objetos.csv (activo + raiz + todos los slots)
+    leer_layers_de_inv_objetos($CONFIG{INVENTARIO_OBJETOS}, \%vistas);
+    leer_layers_de_inv_objetos(File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"), \%vistas);
+
+    foreach my $slot (qw(BUDGET FC TRIM)) {
+        my $pdir = File::Spec->catdir($DATA_DIR, "planes", $slot);
+        leer_layers_de_inv_objetos(File::Spec->catfile($pdir, "inventario_objetos.csv"), \%vistas);
+
+        # 2) Layers RESUMEN_<PLAN> generadas por generar_inventario.lava
+        my $nombre = $RAW_CFG{"${slot}_NOMBRE"} || "";
+        my $meta_f = File::Spec->catfile($pdir, "plan_meta.txt");
+        if (-f $meta_f && open(my $fh, "<:encoding(UTF-8)", $meta_f)) {
+            while (my $ln = <$fh>) {
+                $ln =~ s/^\s+|\s+$//g;
+                if ($ln =~ /^NOMBRE\s*=\s*(.+)$/) {
+                    $nombre = $1;
+                    last;
+                }
+            }
+            close($fh);
+        }
+        if ($nombre ne "") {
+            my $res_lay = truncar_40("RESUMEN_" . sanitizar_id(uc($nombre)));
+            $vistas{$res_lay} = 1 if $res_lay ne "";
+        }
+    }
+
+    # 3) Niveles estandar de topografias + niveles declarados en inventario activo
+    foreach my $lvl (@TOPOS_NIVELES_STD) {
+        $vistas{$lvl} = 1;
+    }
+    if (ref($inv_bloques_ref) eq "HASH") {
+        foreach my $mod (keys %$inv_bloques_ref) {
+            foreach my $blk (keys %{ $inv_bloques_ref->{$mod} }) {
+                foreach my $t (keys %{ $inv_bloques_ref->{$mod}{$blk}{topos} || {} }) {
+                    $vistas{$t} = 1 if defined $t && $t ne "";
+                }
+            }
+        }
+    }
+
+    return sort keys %vistas;
+}
+
+sub candidatas_layer_modelo {
+    my ($modelo_obj, $plan_nombre, $ejes_dir, $modelos_ref) = @_;
+    my %vistas;
+    my @orden;
+    my $add = sub {
+        my ($cand) = @_;
+        return if !defined($cand) || $cand eq "";
+        my $k = lc($cand);
+        return if $vistas{$k};
+        $vistas{$k} = 1;
+        push @orden, $cand;
     };
-    my @lista = sort keys %abiertas;
+
+    # 1) Patron estandar de generar_inventario.lava (<PREF_PLAN>_<MODELO>)
+    if (defined($plan_nombre) && $plan_nombre ne "") {
+        my $pref = sanitizar_id(uc($plan_nombre));
+        $add->(truncar_40($pref . "_" . uc($modelo_obj))) if $pref ne "";
+    }
+
+    # 2) Nombres derivados de los .arch_d reales en EJES_ARCHD_DIR (readdir rapido)
+    if (defined($ejes_dir) && $ejes_dir ne "" && -d $ejes_dir) {
+        if (opendir(my $dh, $ejes_dir)) {
+            while (my $f = readdir($dh)) {
+                next unless $f =~ /\.arch_d$/i;
+                (my $base = $f) =~ s/\.arch_d$//i;
+                if (normalizar_modelo($base, $modelos_ref) eq $modelo_obj) {
+                    $add->(truncar_40(sanitizar_id(uc($base))));
+                    $add->(uc($base));
+                    $add->($base);
+                }
+            }
+            closedir($dh);
+        }
+    }
+
+    # 3) Respaldos directos por nombre de modelo
+    $add->(uc($modelo_obj));
+    $add->("LAS_" . uc($modelo_obj));
+    $add->($modelo_obj);
+
+    return @orden;
+}
+
+sub limpiar_pantalla_vulcan {
+    my ($inv_bloques_ref) = @_;
+    # Sin escaneo global Lava::Selection->new("by layer", "*")
+    my @lista = recolectar_layers_candidatas_limpieza($inv_bloques_ref);
 
     SetActiveWindow("PRIMARY");
     if (@lista) {
@@ -895,19 +1064,29 @@ PLAN_LOOP: while (1) {
 }
 
 my @resumen_log;
+abrir_log_vis();
+my $t_total = ahora_seg();
+log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v3.1 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
+    $PLAN_NOMBRE, $PLAN_SLOT, $modelo_sel, $bloque_sel,
+    $chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
+    $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, ($corte_sel || "Sin corte")
+));
 
 # ==============================================================================
-# 2B. LIMPIAR PANTALLA (SI ESTA MARCADO: TODAS LAS LAYERS + TRIANGULACIONES)
+# 2B. LIMPIAR PANTALLA (SI ESTA MARCADO: CANDIDATAS + TRIANGULACIONES)
 # ==============================================================================
 if ($chk_limpiar) {
-    my $n_rem = limpiar_pantalla_vulcan();
-    push @resumen_log, "Pantalla limpiada ($n_rem layer(s) + triangulaciones removidas)";
+    my $t0 = ahora_seg();
+    my $n_rem = limpiar_pantalla_vulcan(\%inv);
+    marcar_etapa("limpiar_pantalla", $t0, "candidatas=$n_rem");
+    push @resumen_log, "Pantalla limpiada ($n_rem layer(s) candidatas + triangulaciones removidas)";
 }
 
 # ==============================================================================
 # 3. LINEAS DEL PROYECTO (CARGA DIRECTA DESDE INVENTARIO, SIN ESCANEO GLOBAL "*")
 # ==============================================================================
 if ($chk_lineas) {
+    my $t0 = ahora_seg();
     if ($es_actualizar && $CONFIG{EJES_ARCHD_DIR} ne "" && -d $CONFIG{EJES_ARCHD_DIR}) {
         opendir(my $dh, $CONFIG{EJES_ARCHD_DIR});
         while (my $f = readdir($dh)) {
@@ -966,23 +1145,33 @@ if ($chk_lineas) {
         }
     }
 
-    # Respaldo liviano solo si inventario_objetos.csv no tenia la layer (NO lee atributos)
+    # Respaldo liviano SIN escaneo global "*": prueba nombres candidatos conocidos
     if (!$esta_cargada) {
-        my %vistas;
-        for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
-            my $ly = $s->layer();
-            next if !defined $ly || $vistas{$ly};
-            $vistas{$ly} = 1;
-            if (normalizar_modelo($ly, \@modelos) eq $modelo_sel) {
-                $layer_objetivo = $ly;
+        my $ya_probado_lc = lc($layer_objetivo // "");
+        my @candidatas = candidatas_layer_modelo($modelo_sel, $PLAN_NOMBRE, $CONFIG{EJES_ARCHD_DIR}, \@modelos);
+        foreach my $cand (@candidatas) {
+            next if lc($cand) eq $ya_probado_lc;
+            if (!$chk_limpiar) {
+                for (my $s = Lava::Selection->new("by layer", $cand); $s->has_more(); $s->next()) {
+                    $layer_objetivo = $cand;
+                    $esta_cargada   = 1;
+                    last;
+                }
+                last if $esta_cargada;
+            }
+            cargar_layers_dgd($cand);
+            for (my $s = Lava::Selection->new("by layer", $cand); $s->has_more(); $s->next()) {
+                $layer_objetivo = $cand;
                 $esta_cargada   = 1;
                 last;
             }
+            last if $esta_cargada;
         }
     }
 
     if (!$esta_cargada || $layer_objetivo eq "") {
         push @resumen_log, "Lineas: layer de '$modelo_sel' no encontrada en DGD (importe ejes primero)";
+        marcar_etapa("lineas_ejes", $t0, "no_encontrada=$modelo_sel");
     } else {
         # Aislar bloque solo dentro de $layer_objetivo, cacheando template/atributo
         my ($tpl_cache, $attr_cache);
@@ -1008,6 +1197,7 @@ if ($chk_lineas) {
             $vis_cnt++ if $modo_vis == 0;
         }
         push @resumen_log, "Lineas visibles ($layer_objetivo | $bloque_sel): $vis_cnt";
+        marcar_etapa("lineas_ejes", $t0, "layer=$layer_objetivo, visibles=$vis_cnt");
     }
 }
 
@@ -1015,6 +1205,7 @@ if ($chk_lineas) {
 # 4. SOLIDOS (.00t) Y CAVIDADES (.00t) - SIEMPRE DESDE LOCAL
 # ==============================================================================
 if ($chk_solidos || $chk_cavs) {
+    my $t0 = ahora_seg();
     SetActiveWindow("PRIMARY");
 
     my @rutas_cargar;
@@ -1064,24 +1255,34 @@ if ($chk_solidos || $chk_cavs) {
         RunMenu("TRI_UTE_LOAD:$cadena", "ignore", "FINISH");
     }
     push @resumen_log, "Triangulaciones (.00t) cargadas desde local: " . scalar(@rutas_cargar);
+    marcar_etapa("solidos_cavidades", $t0, "cargadas=" . scalar(@rutas_cargar) . ", faltantes=" . scalar(@faltantes));
 }
 
 if ($chk_avances) {
-    push @resumen_log, buscar_y_cargar_avances($info_blk, $CONFIG{CAVIDADES_AVANCES_RED});
+    my $t0 = ahora_seg();
+    my $msg_av = buscar_y_cargar_avances($info_blk, $CONFIG{CAVIDADES_AVANCES_RED});
+    push @resumen_log, $msg_av;
+    marcar_etapa("avances_red", $t0, $msg_av);
 }
 
 # ==============================================================================
-# 5. TOPOGRAFIAS SUGERIDAS (+-10 m) - CARGA DIRECTA SIN LOOP DE 39 NIVELES
+# 5. TOPOGRAFIAS SUGERIDAS (+-10 m) - AUTO-IMPORTA .dwg FALTANTES DESDE RED
 # ==============================================================================
 if ($chk_topos) {
+    my $t0 = ahora_seg();
     my @topos_obj = sort keys %{ $info_blk->{topos} };
     if (!@topos_obj) {
         push @resumen_log, "Topografias: sin rango BE* definido en inventario.";
+        marcar_etapa("topografias", $t0, "sin_rango");
     } else {
-        my %antes_00t = $es_actualizar ? listar_00t_locales() : ();
+        my %antes_00t;
+        my $se_importo_dwg = 0;
         my @no_encontradas;
+        my @auto_importadas;
 
         if ($es_actualizar && $CONFIG{TOPOS_RED} ne "" && -d $CONFIG{TOPOS_RED}) {
+            %antes_00t     = listar_00t_locales();
+            $se_importo_dwg = 1;
             foreach my $lvl (@topos_obj) {
                 if (!importar_dwg_nivel($lvl, $CONFIG{TOPOS_RED})) {
                     push @no_encontradas, $lvl;
@@ -1112,19 +1313,39 @@ if ($chk_topos) {
                 }
                 push @no_encontradas, $lvl unless $existe;
             }
+
+            # Auto-importar .dwg faltantes sin exigir $es_actualizar si TOPOS_RED esta disponible
+            if (@no_encontradas && $CONFIG{TOPOS_RED} ne "" && -d $CONFIG{TOPOS_RED}) {
+                %antes_00t     = listar_00t_locales();
+                $se_importo_dwg = 1;
+                my @aun_faltantes;
+                foreach my $lvl (@no_encontradas) {
+                    if (importar_dwg_nivel($lvl, $CONFIG{TOPOS_RED})) {
+                        push @auto_importadas, $lvl;
+                    } else {
+                        push @aun_faltantes, $lvl;
+                    }
+                }
+                @no_encontradas = @aun_faltantes;
+            }
         }
 
-        if ($es_actualizar) {
+        if ($se_importo_dwg) {
             my %despues_00t = listar_00t_locales();
             foreach my $f (keys %despues_00t) {
                 unlink $f unless $antes_00t{$f};
             }
         }
 
+        if (@auto_importadas) {
+            push @resumen_log, "Topografias auto-importadas (.dwg): " . join(", ", @auto_importadas);
+        }
         if (@no_encontradas) {
             push @resumen_log, "Topografias faltantes en DGD: " . join(", ", @no_encontradas);
         }
         push @resumen_log, "Topografias sugeridas: " . join(", ", @topos_obj);
+        marcar_etapa("topografias", $t0, sprintf("sug=%d, auto_dwg=%d, falt=%d",
+            scalar(@topos_obj), scalar(@auto_importadas), scalar(@no_encontradas)));
     }
 }
 
@@ -1132,26 +1353,44 @@ if ($chk_topos) {
 # 6. GEOLOGIA CON FILTRO ESPACIAL (+-50 m DEL BLOQUE)
 # ==============================================================================
 if ($chk_canaletas) {
-    push @resumen_log, cargar_geologia_bloque(
+    my $t0 = ahora_seg();
+    my $msg_can = cargar_geologia_bloque(
         "Canaletas", $CONFIG{CANALETAS_LOCAL}, qr/\.chn\.isis$/i,
         "20", "1", $info_blk, $CONFIG{GEOL_MARGEN}
     );
+    push @resumen_log, $msg_can;
+    marcar_etapa("geologia_canaletas", $t0, $msg_can);
 }
 if ($chk_sondajes) {
-    push @resumen_log, cargar_geologia_bloque(
+    my $t0 = ahora_seg();
+    my $msg_son = cargar_geologia_bloque(
         "Sondajes", $CONFIG{SONDAJES_LOCAL}, qr/\.(?:son|ddh)\.isis$/i,
         "40", "1", $info_blk, $CONFIG{GEOL_MARGEN}
     );
+    push @resumen_log, $msg_son;
+    marcar_etapa("geologia_sondajes", $t0, $msg_son);
 }
 
+my $t0_corte = ahora_seg();
 my $msg_corte = aplicar_corte_bloque($corte_sel, $info_blk);
-push @resumen_log, $msg_corte if $msg_corte ne "";
+if ($msg_corte ne "") {
+    push @resumen_log, $msg_corte;
+    marcar_etapa("corte_automatico", $t0_corte, $msg_corte);
+}
 
+my $t0_rep = ahora_seg();
 my @resumen_plan = imprimir_reporte_bloque_consola($modelo_sel, $bloque_sel, $info_blk);
-my $etq_titulo   = $info_blk->{nombre_amistoso} || $bloque_sel;
+marcar_etapa("reporte_consola", $t0_rep, "");
+
+my $dt_total = marcar_etapa("TOTAL", $t_total, "$PLAN_SLOT/$modelo_sel/$bloque_sel");
+log_vis("--- Fin visualizar_por_bloque.lava v3.1 ---");
+cerrar_log_vis();
+
+my $etq_titulo = $info_blk->{nombre_amistoso} || $bloque_sel;
 Lava::Message(
     "Visualizar [$PLAN_NOMBRE] ($modelo_sel | $etq_titulo):\n- " .
     join("\n- ", @resumen_plan, @resumen_log) .
+    sprintf("\n- Tiempo total: %.2f s (log: %s)", $dt_total, $LOG_PATH) .
     "\n\n(Tabla mensual completa impresa en la consola de Vulcan)"
 );
 
