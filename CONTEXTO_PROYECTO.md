@@ -68,11 +68,15 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - `Bienvenida`: árbol local + cumpleaños en `calendario_personal.csv`.
    - `PLAN (n)`: agregar/editar/eliminar planes con validación de fórmulas (`BUDGET_2027`, `FC_2027_03`, `FC_2026_12`, `TRIM_2027_01`), migración legacy, `Importar Plan` y selector dinámico en `Visualizar Bloque`.
    - `Visualizar Bloque` (`visualizar_bloque.log`, auto-importación `.dwg`, limpieza sin `"*"`) y `Actualizar Cavidades` (`octurbe`, umbral `0.65`, limpieza obsoletos).
-2. **Próximo lote `PLAN (n)` — Nomenclatura guiada, eliminación completa y compatibilidad global:**
-   - **Nomenclatura guiada en 3 partes** en `cfg_plan_edit` (`configurador_rutas.lava` + `ayudante_paneles.gpan`):
-     1. **Radio box** (`radiobutton` bank): `BUDGET` / `FC` / `TRIM`.
-     2. **Panel/selector con año**: `2026` / `2027`.
-     3. **Cuadro de texto para meses** (`editbox`, `00` a `12`): deshabilitado si es `BUDGET` (o valor por defecto `00`), armando automáticamente `BUDGET_YYYY`, `FC_YYYY_MM` o `TRIM_YYYY_MM`.
+2. **Próximo lote `PLAN (n)` — Rediseño `cfg_plan_edit`, eliminación completa y compatibilidad global:**
+   - **Rediseño integral del panel `cfg_plan_edit`** (`ayudante_paneles.gpan` + `configurador_rutas.lava`) en **4 bloques ordenados**:
+     1. **1) Ruta del Plan:** carpeta base en red (`01.Plan_Entregables`) + botón auto-detectar.
+     2. **2) Nombre del Plan según especificaciones:**
+        - **Radio box** (`radiobutton` bank): `BUDGET` / `FC` / `TRIM`.
+        - **Panel/selector con año**: `2026` / `2027`.
+        - **Cuadro de texto para meses** (`editbox`, `00` a `12`): deshabilitado si es `BUDGET` (o valor por defecto `00`), armando automáticamente `BUDGET_YYYY`, `FC_YYYY_MM` o `TRIM_YYYY_MM`.
+     3. **3) Carpetas del Plan en Red** (pobladas automáticamente desde la ruta del plan): **Sólidos** (`.7z`/`.zip`/carpeta), **Ejes** (`.arch_d`) y **CWH** (`.xlsx`/`.csv`).
+     4. **4) Carpetas del Plan Local** (nombre automático a partir del nombre del plan, bajo `<BASE_LOCAL>\planes\<NOMBRE_PLAN>\`): carpeta **`solidos.tri`**, carpeta **`ejes.tri`** (para contener los `.arch_d`) y archivo **`cwh.csv`**.
    - En `Gestionar Planes PLAN (n)` (`configurador_rutas.lava`), **Eliminar Plan** debe limpiar de forma integral (**solo local / DGD, nunca la red**):
      - Registro en `config_rutas.txt` (`PLANES_LISTA` y `PLAN_<PLAN>_*`), incluyendo limpieza/reasignación de claves legacy (`TRIM_*`, `SUBIDOR_ORIGEN_DIR`, `EJES_ARCHD_DIR`, `SOLIDOS_*`, `CWH_TOTAL_CSV`) si apuntaban al plan eliminado.
      - **Sólidos locales** del plan (`PLAN_<PLAN>_SOLIDOS_LOCAL`, con validación estricta de que sea ruta local y no de red).
