@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.2 (SuperSeba 2027 - v2.1-estable)
+// Version:     2.3 (SuperSeba 2027 - v2.2-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -9,15 +9,13 @@
 //                  configurador plano, cortes automaticos y filtros geologicos.
 //   - [2026-12-27] v1.15-v1.22: Multi-plan, SuperSeba, bloques, paneles fut_*,
 //                  cfg_bienvenida, imp_plan 2 pasos, Efemeride, vis_plan.
-//   - [2026-12-28] v1.23-v2.1: v1.3.5, v2.0-estable y v2.0r1-estable.
-//   - [2026-12-28] v2.2: SuperSeba 2027 - v2.1-estable:
-//                  * Bloque Configurar: Configurador de Rutas + Gestionar Planes
-//                    (con Plan Actual TRIM y panel reordenado 1-Nombre 2-Origen 3-Local).
-//                  * Bloque Visualizar en 3 botones (Geologia movido a act_red_menu
-//                    en orden Plan -> Topos -> Cavidades -> Geologia -> CSV).
-//                  * geol_menu: 3 checkboxes (+Estructuras Mayores) y 2 botones.
-//                  * Paneles conciliar_menu / conciliar_sel (Adherencia BE).
-//                  * txt_plan_actual en subidor_modelo y planes_sel.
+//   - [2026-12-28] v1.23-v2.2: v1.3.5, v2.0, v2.0r1 y v2.1-estable.
+//   - [2026-12-28] v2.3: SuperSeba 2027 - v2.2-estable:
+//                  * ayudante_menu: efemerides en ventana de 10 dias (-2 a +7).
+//                  * cfg_plan_edit: separa Nombre Sugerido (readonly + Copiar)
+//                    vs Nombre del Plan (editable 3 partes + Actualizar Locales).
+//                  * conciliar_menu / conciliar_sel_mod / conciliar_sel: filtro
+//                    efectivo por Modelo + Nombre_Amistoso y carga 3D por copia.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -25,7 +23,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v2.1-estable";
+    title = "SuperSeba 2027 - v2.2-estable";
     borders = 8;
     resizable = true;
 
@@ -39,16 +37,30 @@ panel ayudante_menu
         {
             label = "Usuario:";
             readonly = true;
-            width = 48;
+            width = 52;
             expand_x = true;
         }
 
         editbox txt_efemeride
         {
-            label = "Efemeride del dia:";
+            label = "Efemeride hoy:";
             readonly = true;
-            width = 48;
+            width = 52;
             expand_x = true;
+        }
+
+        statictext st_efem_win
+        {
+            value = "Ventana de efemerides (-2 dias atras a +7 dias adelante = 10 dias):";
+            highlight = true;
+            width = 460;
+        }
+
+        listbox lst_efemerides
+        {
+            readonly = true;
+            sort = false;
+            width = 62;
         }
     }
 
@@ -152,13 +164,13 @@ panel conciliar_menu
 
         checkbox chk_conc_csv
         {
-            label = "Exportar CSV completo de conciliacion";
+            label = "Exportar CSV (ayudante.data\\conciliaciones\\adherencia_*.csv)";
             initial = true;
         }
 
         checkbox chk_conc_3d
         {
-            label = "Carga 3D opcional en Vulcan (coloreado por estado/plan)";
+            label = "Carga 3D en Vulcan (copia local y coloreado sin alterar originales)";
             initial = false;
         }
     }
@@ -172,9 +184,59 @@ panel conciliar_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_cmp_bloque  { label = "Comparar Bloque (todos los meses con Ton_BE > 0)";  expand_x = true; align_left = 1; }
-        button btn_cmp_mes     { label = "Comparar Mes (bloques con Ton_BE > 0)";             expand_x = true; align_left = 1; }
-        button btn_cmp_modelos { label = "Comparar Modelos (Mayores diferencias)";            expand_x = true; align_left = 1; }
+        button btn_cmp_bloque  { label = "Comparar Bloque (colorea por mes alh.scd / todos los meses Ton_BE > 0)"; expand_x = true; align_left = 1; }
+        button btn_cmp_mes     { label = "Comparar Mes (colorea por bloque / bloques con Ton_BE > 0)";            expand_x = true; align_left = 1; }
+        button btn_cmp_modelos { label = "Comparar Modelos (ranking + colorea por estado en 3D)";                  expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Volver";
+    }
+}
+
+panel conciliar_sel_mod
+{
+    title = "Conciliar Planes - Paso 1: Elegir Modelo";
+    borders = 8;
+    resizable = true;
+
+    block blk_csm
+    {
+        title = "Seleccione Modelo para filtrar bloques o meses";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_csm_modo
+        {
+            label = "Modo:";
+            readonly = true;
+            width = 50;
+            expand_x = true;
+        }
+
+        editbox txt_csm_planes
+        {
+            label = "Comparacion:";
+            readonly = true;
+            width = 50;
+            expand_x = true;
+        }
+
+        combobox cmb_csm_modelo
+        {
+            label = "Modelo:";
+            width = 48;
+            read_only = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Continuar";
+        default = 1;
     }
 
     button cancel
@@ -185,13 +247,13 @@ panel conciliar_menu
 
 panel conciliar_sel
 {
-    title = "Conciliar Planes - Parametros";
+    title = "Conciliar Planes - Paso 2: Parametros";
     borders = 8;
     resizable = true;
 
     block blk_cs
     {
-        title = "Seleccione filtro de comparacion";
+        title = "Seleccione elemento filtrado";
         drawbox = true;
         expand_x = true;
         borders = 6;
@@ -200,22 +262,22 @@ panel conciliar_sel
         {
             label = "Modo:";
             readonly = true;
-            width = 45;
+            width = 52;
             expand_x = true;
         }
 
-        combobox cmb_cs_modelo
+        editbox txt_cs_modelo
         {
             label = "Modelo:";
-            width = 45;
-            read_only = true;
+            readonly = true;
+            width = 52;
             expand_x = true;
         }
 
         combobox cmb_cs_item
         {
             label = "Bloque / Mes:";
-            width = 45;
+            width = 56;
             read_only = true;
             expand_x = true;
         }
@@ -1398,11 +1460,35 @@ panel cfg_plan_edit
     borders = 8;
     resizable = true;
 
-    block blk_pe_nombre
+    block blk_pe_sugerido
     {
-        title = "1) Nombre del Plan (tipo + anio + mes)";
+        title = "1) Nombre Sugerido (desde Red - no editable)";
         drawbox = true;
         expand_x = true;
+        inplace_buttons = true;
+        borders = 5;
+
+        editbox txt_plan_sugerido
+        {
+            label = "Nombre Sugerido:";
+            readonly = true;
+            width = 26;
+        }
+
+        button btn_copiar_sugerido
+        {
+            label = "Copiar a Nombre del Plan";
+            position = "same line";
+        }
+    }
+
+    block blk_pe_nombre
+    {
+        title = "2) Nombre del Plan (editable en 3 partes - gobierna carpetas y layers)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        inplace_buttons = true;
         borders = 5;
 
         block blk_pe_tipo
@@ -1450,17 +1536,22 @@ panel cfg_plan_edit
 
         editbox txt_plan_nombre
         {
-            label = "Nombre resultante:";
+            label = "Nombre del Plan:";
             position = "skip line";
             readonly = true;
-            width = 28;
-            expand_x = true;
+            width = 26;
+        }
+
+        button btn_act_locales
+        {
+            label = "Actualizar Carpetas Locales";
+            position = "same line";
         }
     }
 
     block blk_pe_ruta
     {
-        title = "2) Carpeta Origen con Autodeteccion (Red)";
+        title = "3) Carpeta Origen con Autodeteccion (Red)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -1477,7 +1568,7 @@ panel cfg_plan_edit
 
         button btn_autodetectar
         {
-            label = "Auto-detectar Solidos / Ejes / CWH y Carpetas Locales";
+            label = "Auto-detectar Solidos / Ejes / CWH y Nombre Sugerido";
             expand_x = true;
         }
 
@@ -1510,7 +1601,7 @@ panel cfg_plan_edit
 
     block blk_pe_loc
     {
-        title = "3) Carpetas Locales segun Nombre (automaticas)";
+        title = "4) Carpetas Locales segun Nombre del Plan";
         drawbox = true;
         position = "skip line";
         expand_x = true;

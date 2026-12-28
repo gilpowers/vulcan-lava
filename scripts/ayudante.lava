@@ -1,22 +1,19 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     5.2 (SuperSeba 2027 - v2.1-estable)
+# Version:     5.3 (SuperSeba 2027 - v2.2-estable)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
-#              vulcan-lava. Muestra efemeride del dia combinando
-#              calendario_eventos.csv (general) + calendario_personal.csv
-#              (personal) y ejecuta modulos GPAN.
+#              vulcan-lava. Muestra efemerides en ventana de 10 dias (-2 dias
+#              atras a +7 dias adelante) combinando calendario_eventos.csv
+#              (general) + calendario_personal.csv (personal) y ejecuta modulos.
 # Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, configurador nativo y
 #                  limpieza de $!/$@.
 #   - [2026-12-27] v3.7-v4.1: SuperSeba 2027, Efemeride, Vulcan 11, FMT_4.
-#   - [2026-12-28] v4.2-v5.0: v1.3.5 y v2.0-estable (calendario dual, PLAN n,
-#                  Conciliar Planes).
-#   - [2026-12-28] v5.1: SuperSeba 2027 - v2.0r1-estable.
-#   - [2026-12-28] v5.2: SuperSeba 2027 - v2.1-estable:
-#                  * Configurar: Configurador de Rutas + Gestionar Planes directo.
-#                  * Visualizar en 3 botones: Actualizar desde la Red (incluye
-#                    Geologia), Visualizar Bloque y Conciliar Planes (Adherencia).
+#   - [2026-12-28] v4.2-v5.2: v1.3.5, v2.0, v2.0r1 y v2.1-estable.
+#   - [2026-12-28] v5.3: SuperSeba 2027 - v2.2-estable:
+#                  * Efemerides en ventana de 10 dias (-2 a +7 dias desde hoy)
+#                    en listbox cronologico + resumen del dia en txt_efemeride.
 # ==============================================================================
 
 use strict;
@@ -25,6 +22,7 @@ use utf8;
 use Lava;
 use File::Spec;
 use File::Basename qw(dirname);
+use Time::Local qw(timelocal);
 
 my $SCRIPT_DIR        = dirname(File::Spec->rel2abs(__FILE__));
 my $DATA_DIR          = File::Spec->catdir($SCRIPT_DIR, "ayudante.data");
@@ -33,7 +31,7 @@ my $CAL_FILE          = File::Spec->catfile($DATA_DIR, "calendario_eventos.csv")
 my $CAL_PERSONAL_FILE = File::Spec->catfile($DATA_DIR, "calendario_personal.csv");
 my $usuario           = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
 
-sub leer_eventos_csv_hoy {
+sub leer_eventos_csv_fecha {
     my ($ruta, $dd, $mm, $yyyy, $prefijo, $out_ref) = @_;
     return unless defined $ruta && -f $ruta;
     return unless open(my $fh, "<:encoding(UTF-8)", $ruta);
@@ -59,23 +57,57 @@ sub leer_eventos_csv_hoy {
     close($fh);
 }
 
-sub obtener_efemeride_hoy {
+sub obtener_efemerides_ventana {
+    my ($dias_atras, $dias_adelante) = @_;
+    $dias_atras    = 2 unless defined $dias_atras;
+    $dias_adelante = 7 unless defined $dias_adelante;
+
     my @meses = qw(ene feb mar abr may jun jul ago sep oct nov dic);
-    my ($s,$mi,$h,$d,$m,$y) = localtime();
-    my $dd    = sprintf("%02d", $d);
-    my $mm    = sprintf("%02d", $m + 1);
-    my $yyyy  = $y + 1900;
-    my $yy    = sprintf("%02d", $yyyy % 100);
-    my $f_txt = "$dd/$meses[$m]/$yy";
+    my (undef, undef, undef, $hd, $hm, $hy) = localtime();
+    my $mediodia_hoy = timelocal(0, 0, 12, $hd, $hm, $hy);
 
-    my @hoy;
-    leer_eventos_csv_hoy($CAL_PERSONAL_FILE, $dd, $mm, $yyyy, "[Personal]", \@hoy);
-    leer_eventos_csv_hoy($CAL_FILE,          $dd, $mm, $yyyy, "",           \@hoy);
+    my @hoy_ev;
+    my @lista_win;
+    my ($f_ini, $f_fin) = ("", "");
 
-    if (@hoy) {
-        return "- " . join(" | ", @hoy) . " ($f_txt)";
+    for my $off (-$dias_atras .. $dias_adelante) {
+        my $t = $mediodia_hoy + ($off * 86400);
+        my (undef, undef, undef, $d, $m, $y) = localtime($t);
+        my $dd    = sprintf("%02d", $d);
+        my $mm    = sprintf("%02d", $m + 1);
+        my $yyyy  = $y + 1900;
+        my $yy    = sprintf("%02d", $yyyy % 100);
+        my $f_txt = "$dd/$meses[$m]/$yy";
+        $f_ini = "$dd/$meses[$m]" if $off == -$dias_atras;
+        $f_fin = "$dd/$meses[$m]" if $off ==  $dias_adelante;
+
+        my @evs;
+        leer_eventos_csv_fecha($CAL_PERSONAL_FILE, $dd, $mm, $yyyy, "[Personal]", \@evs);
+        leer_eventos_csv_fecha($CAL_FILE,          $dd, $mm, $yyyy, "",           \@evs);
+
+        @hoy_ev = @evs if $off == 0;
+        next unless @evs;
+
+        my $tag = ($off == 0)  ? "[HOY]"
+                : ($off == -1) ? "[AYER]"
+                : ($off == 1)  ? "[MANANA]"
+                : sprintf("[%+dd]", $off);
+
+        for my $ev (@evs) {
+            push @lista_win, sprintf("%-8s %s | %s", $tag, $f_txt, $ev);
+        }
     }
-    return "Sin eventos hoy ($f_txt)";
+
+    my $f_hoy = sprintf("%02d/%s/%02d", $hd, $meses[$hm], ($hy + 1900) % 100);
+    my $resumen_hoy = @hoy_ev
+        ? "- " . join(" | ", @hoy_ev) . " ($f_hoy)"
+        : "Sin eventos hoy ($f_hoy) | " . scalar(@lista_win) . " en ventana $f_ini - $f_fin";
+
+    if (!@lista_win) {
+        push @lista_win, "Sin eventos entre $f_ini y $f_fin (-$dias_atras/+$dias_adelante dias)";
+    }
+
+    return ($resumen_hoy, \@lista_win);
 }
 
 sub ejecutar_modulo_lava {
@@ -114,12 +146,13 @@ my %DIRECTOS = (
     "btn_inv"      => "generar_inventario.lava",
 );
 
-my $efemeride_hoy = obtener_efemeride_hoy();
+my ($efemeride_hoy, $efemerides_win) = obtener_efemerides_ventana(2, 7);
 
 while (1) {
     my $gpan = Lava::Gpan->new();
-    $gpan->set_string("txt_usuario",   $usuario);
-    $gpan->set_string("txt_efemeride", $efemeride_hoy);
+    $gpan->set_string("txt_usuario",         $usuario);
+    $gpan->set_string("txt_efemeride",       $efemeride_hoy);
+    $gpan->set_string("lst_efemerides.list", join("\n", @$efemerides_win));
     my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
     last if !defined $btn || $btn eq "cancel";
 

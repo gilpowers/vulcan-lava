@@ -17,7 +17,7 @@ REM   4) Se auto-actualiza a si mismo si hay cambios en el repositorio.
 REM
 REM Uso:
 REM   actualizar_superseba.bat              -> baja rama main y compila
-REM   actualizar_superseba.bat v2.1-estable -> baja tag/rama v2.1-estable
+REM   actualizar_superseba.bat v2.2-estable -> baja tag/rama v2.2-estable
 REM   (Arrastrar un .zip sobre este .bat)   -> instala desde ZIP local sin red
 REM ============================================================================
 
@@ -117,6 +117,7 @@ if not exist "%DATA_DIR%" mkdir "%DATA_DIR%" >nul
 copy /y "%SRC_SCRIPTS%\ayudante.lava" "%SCRIPT_DIR%" >nul
 
 if exist "%SRC_SCRIPTS%\ayudante.data\*.lava"                 copy /y "%SRC_SCRIPTS%\ayudante.data\*.lava"                 "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\*.py"                   copy /y "%SRC_SCRIPTS%\ayudante.data\*.py"                   "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\*.gpan"                 copy /y "%SRC_SCRIPTS%\ayudante.data\*.gpan"                 "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  copy /y "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" copy /y "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" "%DATA_DIR%\" >nul
