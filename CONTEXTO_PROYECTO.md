@@ -62,7 +62,8 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - **Reorganización del Bloque `Visualizar` (`ayudante.lava` + `ayudante_paneles.gpan` + `geologia_generico.lava`):**
      - **Mover `Geología` dentro de `Actualizar desde la Red` (`act_red_menu`):** retirar `btn_geol` del menú principal e integrarlo en orden: **Plan** → **Topografías** → **Cavidades** → **Geología** → **CSV** (`Tarugos` / `Q_Barton`).
      - **Rediseño de `Geología` (`geologia_generico.lava` + `geol_menu`):**
-       - **3 checkboxes:** `Canaletas`, `Sondajes` y `Estructuras Mayores` (`08_ESTRUCTURAS_MAYORES`, sincronizado con lógica tipo `nuevo_sol`: detección de fecha en `.00t`, copia de versión más reciente por nombre base y limpieza de duplicados obsoletos).
+       - **3 checkboxes:** `Canaletas`, `Sondajes` y `Estructuras Mayores` (`08_ESTRUCTURAS_MAYORES`).
+       - **`Estructuras Mayores` con lógica tipo `nuevo_sol` + fecha por atributos (`mtime`):** archivos con nombre referencial (sin fecha en el nombre), filtro de carpetas válidas (sin `backup`), sincronización incremental comparando timestamp `mtime` (`stat`), preservación de `mtime` en local (`utime`) y limpieza de duplicados obsoletos; soporte `.00t` (y `.arch_d` si aplica).
        - **2 botones:** `Actualizar` (solo descarga/sincronización a local sin cargar en Vulcan) y `Actualizar y Cargar`.
      - **Menú principal del Bloque `Visualizar` simplificado a 3 botones:**
        1. `Actualizar desde la Red (Plan - Topografías - Cavidades - Geología - CSV)` (`btn_act_red`).
@@ -77,12 +78,12 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
    - **`Conciliar Planes (Adherencia)` — Versión inicial sobre Sólidos `BE` (`conciliar_planes.lava`):**
      - Fuente de datos: únicamente sólidos **`BE`** (`Es_BE = 1` en `planes/<PLAN>/inventario_solidos.csv`) de `1..N` planes importados.
      - Modos de consulta:
-       1. **Comparar Bloque:** muestra la programación por **mes** de un bloque seleccionado a través de los planes elegidos.
-       2. **Comparar Mes:** muestra todos los **bloques** programados en un mes elegido a través de los planes comparados.
-       3. **Comparar Modelos (Mayores diferencias):** ranking de **top discrepancias** por modelo (y vista global) entre planes.
-     - Propuesta de métricas de Adherencia y salidas:
-       - Comparación `Plan Base` vs `Plan(es) Comparado(s)` con estado por bloque/mes (**Mismo Mes**, **Adelantado**, **Atrasado**, **Agregado**, **Eliminado**), % de adherencia en bloques y tonelaje `Ton_BE`, más `Δ Ton_BE` y `Δ Oz_Au`.
-       - Resumen legible en panel + **exportación automática a CSV** + carga 3D opcional en Vulcan coloreada por estado/plan.
+       1. **Comparar Bloque:** desglose en **todos los meses** donde el bloque tiene `Ton_BE > 0` (más mes de inicio/principal) a través de los planes elegidos.
+       2. **Comparar Mes:** muestra todos los **bloques** con `Ton_BE > 0` en ese mes a través de los planes comparados.
+       3. **Comparar Modelos (Mayores diferencias):** ranking ordenado por **`Δ Ton_BE` + desfase de mes (`Δ Meses`, `Δ Oz_Au`)** por modelo y global.
+     - Métricas de Adherencia y salidas:
+       - Comparación `Plan Base` vs `Plan(es) Comparado(s)` con estado (**Mismo Mes**, **Adelantado**, **Atrasado**, **Agregado**, **Eliminado**), % de adherencia en bloques y `Ton_BE`, `Δ Ton_BE` y `Δ Oz_Au`.
+       - Salida triple: **panel resumen en pantalla** + **exportación CSV completa** + **carga 3D opcional en Vulcan** coloreada por estado/plan.
 3. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
 4. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).
 5. **`NailBox (Revisión Geomecánica)`:** asociación de cavidades, `Q_Barton`, `Tarugos`, fortificación y riesgos (`RIESGO_GEO1/2`).
