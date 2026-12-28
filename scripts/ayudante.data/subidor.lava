@@ -211,7 +211,7 @@ my $usuario  = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) }
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 
 if (!-e $cgp_file) {
-    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
     exit 0;
 }
 

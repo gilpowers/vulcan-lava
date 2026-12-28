@@ -1,35 +1,24 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     3.3 (SuperSeba 2027 - v1.3.4)
-# Objetivo:    Importar Plan Oficial en 2 paneles GPAN (imp_plan_menu ->
-#              imp_plan_opts), 100% estable en Maptek Vulcan 11:
+# Version:     4.0 (SuperSeba 2027 - v2.0-estable)
+# Objetivo:    Importar Plan Oficial PLAN (n) en 2 paneles GPAN (imp_plan_menu
+#              -> imp_plan_opts), 100% estable en Maptek Vulcan 11:
 #                1) Importar ejes (.arch_d renombrados a <PLAN>_<MODELO> con
 #                   formato FMT_4 de ancho fijo y selector manual si falla)
 #                2) Importar solidos (.7z / .zip / carpeta Red -> Local, solo
 #                   carpetas de modelos validos)
 #                3) Importar CWH (.csv o .xlsx hoja BD -> CSV automatico)
-#                4) Crear inventario y layer resumen unica (RESUMEN_<PLAN>:
-#                   replica 1:1 limites_minas v1.6 + limites_bloques v1.4)
-# Autor/Fecha: 2026-12-27
+#                4) Crear inventario, indice planes_index.csv y layer resumen
+#                   unica (RESUMEN_<PLAN>)
+# Autor/Fecha: 2026-12-28
 # Changelog:
 #   - [2026-12-26] v1.0-v1.8: Escaneo .00t, cavidades, layers, CWH y bbox XYZ.
-#   - [2026-12-27] v2.0-v3.1: Multi-plan, 2 paneles, .arch_d, .7z/.zip, .xlsx,
-#                  sin Lava::Show y "Triangulation"->new() para Vulcan 11.
-#   - [2026-12-27] v3.2: SuperSeba 2027 - v1.3.3:
-#                  * Unificada opcion chk_crear_inv_res (inventario + resumen).
-#                  * Renombrado estandar de layers .arch_d (<PLAN>_<MODELO>) +
-#                    selector manual si no se detecta el modelo.
-#                  * RESUMEN_<PLAN> 1:1 con limites_minas v1.6 + limites_bloques
-#                    v1.4 (paleta minas 1..10 + textos vectoriales por bloque).
-#                  * Nombres estandar: LP_BUDGET_2027, LP_FC_2027_03+9,
-#                    MP_TRIM_2027_01-enero.
-#   - [2026-12-27] v3.3: SuperSeba 2027 - v1.3.4:
-#                  * Filtro estricto de modelos validos (omite 00_TOTAL y otras
-#                    carpetas auxiliares en robocopy e inventario).
-#                  * Cabecera FMT_4 ancho fijo (40 chars) en .arch_d para evitar
-#                    sufijo CREATEDL en nombres de layers importadas.
-#                  * Normalizador de fechas START/FINISH (ISO, DD/MM/YYYY,
-#                    DD-MMM-YYYY, serial Excel) + respaldo automatico AÑO-MES.
+#   - [2026-12-27] v2.0-v3.3: Multi-plan, 2 paneles, .arch_d FMT_4, .7z/.zip,
+#                  .xlsx, filtro modelos validos, fechas CWH, RESUMEN_<PLAN>.
+#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable:
+#                  * Migrado a filosofia dinamica PLAN (n) (1..N planes).
+#                  * Indice maestro ayudante.data/planes/planes_index.csv.
+#                  * Acceso directo a configurar/agregar planes desde imp_plan_menu.
 # ==============================================================================
 
 use strict;
@@ -43,15 +32,11 @@ use File::Path qw(mkpath rmtree);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
-my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
-my $SCRIPT_DIR = dirname($DATA_DIR);
-my $CGP_FILE   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
-
-my %NOMBRES_STD_PLAN = (
-    BUDGET => "LP_BUDGET_2027",
-    FC     => "LP_FC_2027_03+9",
-    TRIM   => "MP_TRIM_2027_01-enero",
-);
+my $DATA_DIR         = dirname(File::Spec->rel2abs(__FILE__));
+my $SCRIPT_DIR       = dirname($DATA_DIR);
+my $CGP_FILE         = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+my $PLANES_LOCAL_DIR = File::Spec->catdir($DATA_DIR, "planes");
+my $PLANES_INDEX_CSV = File::Spec->catfile($PLANES_LOCAL_DIR, "planes_index.csv");
 
 my @MODELOS_STD = qw(
     Alhue_Core
@@ -92,32 +77,81 @@ sub es_carpeta_modelo_valida {
 }
 
 if (!-e $CGP_FILE) {
-    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
     exit 0;
 }
 
 # ==============================================================================
-# LECTURA DE config_rutas.txt (SIN FALLBACKS A red_simulada)
+# LECTURA DINAMICA DE config_rutas.txt (PLAN n + MIGRACION LEGACY)
 # ==============================================================================
-my %CFG;
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
-if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
-    while (my $line = <$fh_cfg>) {
-        $line =~ s/^\s+|\s+$//g;
-        next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
-            $CFG{$1} = $2;
+my %CFG;
+
+sub recargar_cfg_planes {
+    %CFG = ();
+    if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
+        while (my $line = <$fh_cfg>) {
+            $line =~ s/^\s+|\s+$//g;
+            next if $line eq "" || $line =~ /^#/;
+            if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/) {
+                $CFG{$1} = $2;
+            }
         }
+        close($fh_cfg);
     }
-    close($fh_cfg);
+
+    # Migracion suave en memoria si aun no existen claves PLAN_<ID>_*
+    my @existentes = grep { /^PLAN_[A-Z0-9_]+_TIPO$/ } keys %CFG;
+    if (!@existentes && ($CFG{PLANES_LISTA} // "") eq "") {
+        my @migrados;
+        my %slot_leg = (
+            BUDGET => [ $CFG{BUDGET_EJES_RED} || $CFG{EJES_ARCHD_DIR}, $CFG{BUDGET_SOLIDOS_RED} || $CFG{SOLIDOS_DIR}, $CFG{BUDGET_SOLIDOS_LOCAL} || $CFG{SOLIDOS_LOCAL}, $CFG{BUDGET_CWH_CSV} || $CFG{CWH_TOTAL_CSV}, $CFG{BUDGET_BASE_RED}, "", $CFG{BUDGET_NOMBRE} ],
+            FC     => [ $CFG{FC_EJES_RED},     $CFG{FC_SOLIDOS_RED},     $CFG{FC_SOLIDOS_LOCAL},     $CFG{FC_CWH_CSV},     $CFG{FC_BASE_RED},     "",                  $CFG{FC_NOMBRE} ],
+            TRIM   => [ $CFG{TRIM_EJES_RED},   $CFG{TRIM_SOLIDOS_RED},   $CFG{TRIM_SOLIDOS_LOCAL},   $CFG{TRIM_CWH_CSV},   $CFG{TRIM_BASE_RED},   $CFG{TRIM_EJES_LOCAL} || $CFG{SUBIDOR_ORIGEN_DIR}, $CFG{TRIM_NOMBRE} ],
+        );
+        for my $slot (qw(BUDGET FC TRIM)) {
+            my ($er, $sr, $sl, $cw, $br, $el, $nom) = @{ $slot_leg{$slot} };
+            next unless grep { defined($_) && $_ ne "" } ($er, $sr, $sl, $cw, $el);
+            my $raw = uc($nom // "");
+            $raw =~ s/[^A-Z0-9]+/_/g;
+            my $pid = ($slot eq "BUDGET")
+                ? (($raw =~ /((?:19|20)\d{2})/) ? "BUDGET_$1" : "BUDGET_2027")
+                : (($raw =~ /((?:19|20)\d{2})_(\d{1,2})/ && $2 <= 12) ? sprintf("${slot}_%s_%02d", $1, $2)
+                   : (($raw =~ /((?:19|20)\d{2})/) ? "${slot}_$1_00" : "${slot}_2027_00"));
+            $CFG{"PLAN_${pid}_TIPO"}          = $slot;
+            $CFG{"PLAN_${pid}_BASE_RED"}      = $br if defined($br) && $br ne "";
+            $CFG{"PLAN_${pid}_EJES_RED"}      = $er if defined($er) && $er ne "";
+            $CFG{"PLAN_${pid}_EJES_LOCAL"}    = $el if defined($el) && $el ne "";
+            $CFG{"PLAN_${pid}_SOLIDOS_RED"}   = $sr if defined($sr) && $sr ne "";
+            $CFG{"PLAN_${pid}_SOLIDOS_LOCAL"} = $sl if defined($sl) && $sl ne "";
+            $CFG{"PLAN_${pid}_CWH_CSV"}       = $cw if defined($cw) && $cw ne "";
+            push @migrados, $pid;
+        }
+        $CFG{PLANES_LISTA} = join(",", sort @migrados) if @migrados;
+    }
 }
 
-# Compatibilidad suave solo con claves configuradas por el usuario (sin defaults falsos)
-$CFG{BUDGET_EJES_RED}      ||= $CFG{EJES_ARCHD_DIR}     // "";
-$CFG{BUDGET_SOLIDOS_RED}   ||= $CFG{SOLIDOS_DIR}        // "";
-$CFG{BUDGET_SOLIDOS_LOCAL} ||= $CFG{SOLIDOS_LOCAL}      // "";
-$CFG{BUDGET_CWH_CSV}       ||= $CFG{CWH_TOTAL_CSV}      // "";
-$CFG{TRIM_EJES_LOCAL}      ||= $CFG{SUBIDOR_ORIGEN_DIR} // "";
+sub obtener_planes_cfg {
+    my %seen;
+    my @out;
+    for my $p (split(/[,;\s]+/, ($CFG{PLANES_LISTA} // ""))) {
+        $p = uc($p);
+        next if $p eq "" || $seen{$p};
+        $seen{$p} = 1;
+        push @out, $p;
+    }
+    for my $k (keys %CFG) {
+        if ($k =~ /^PLAN_([A-Z0-9_]+)_(?:TIPO|BASE_RED|EJES_RED|EJES_LOCAL|SOLIDOS_RED|SOLIDOS_LOCAL|CWH_CSV)$/) {
+            my $p = $1;
+            next if $seen{$p};
+            $seen{$p} = 1;
+            push @out, $p;
+        }
+    }
+    return sort @out;
+}
+
+recargar_cfg_planes();
 
 my $ATTR_BLOQUE      = "Bloque";
 my $ATTR_VETA        = "Veta";
@@ -980,57 +1014,104 @@ sub agregar_poligono_cerrado {
 }
 
 # ==============================================================================
-# 0. FLUJO DE 2 PANELES GPAN: (1) ELEGIR PLAN -> (2) ELEGIR PASOS A EJECUTAR
+# 0. FLUJO DE 2 PANELES GPAN: (1) ELEGIR PLAN (n) -> (2) ELEGIR PASOS A EJECUTAR
 # ==============================================================================
-sub describir_plan {
-    my ($slot) = @_;
-    my $ejes  = $CFG{"${slot}_EJES_RED"}      || $CFG{"${slot}_EJES_LOCAL"}    || "";
-    my $sol_r = $CFG{"${slot}_SOLIDOS_RED"}   || "";
-    my $sol_l = $CFG{"${slot}_SOLIDOS_LOCAL"} || "";
-    my $cwh   = $CFG{"${slot}_CWH_CSV"}       || "";
-    my $nom   = $CFG{"${slot}_NOMBRE"}        || $slot;
+sub describir_plan_n {
+    my ($pid) = @_;
+    my $tipo  = uc($CFG{"PLAN_${pid}_TIPO"}        || (($pid =~ /^(BUDGET|FC|TRIM)/) ? $1 : "PLAN"));
+    my $ejes  = $CFG{"PLAN_${pid}_EJES_RED"}       || $CFG{"PLAN_${pid}_EJES_LOCAL"}    || "";
+    my $sol_r = $CFG{"PLAN_${pid}_SOLIDOS_RED"}    || "";
+    my $sol_l = $CFG{"PLAN_${pid}_SOLIDOS_LOCAL"}  || "";
+    my $cwh   = $CFG{"PLAN_${pid}_CWH_CSV"}        || "";
 
     my @partes;
     push @partes, "Ejes"    if $ejes  ne "" && -e $ejes;
     push @partes, "Solidos" if ($sol_r ne "" && -e $sol_r) || ($sol_l ne "" && -d $sol_l);
     push @partes, "CWH"     if $cwh   ne "" && -f $cwh;
 
-    if (@partes) {
-        return (1, "$nom  [" . join(" + ", @partes) . "]");
-    }
-    return (0, "Sin configurar");
+    my $estado = @partes ? join(" + ", @partes) : "sin rutas";
+    return ("[$tipo] $pid ($estado)", $tipo);
 }
 
-my ($SLOT, $PLAN_NOMBRE);
+sub actualizar_indice_planes_csv {
+    return unless -d $PLANES_LOCAL_DIR;
+    my @filas;
+    if (opendir(my $dh, $PLANES_LOCAL_DIR)) {
+        for my $sub (sort grep { !/^\.\.?$/ } readdir($dh)) {
+            my $pdir = File::Spec->catdir($PLANES_LOCAL_DIR, $sub);
+            next unless -d $pdir;
+            my $meta_f = File::Spec->catfile($pdir, "plan_meta.txt");
+            next unless -f $meta_f;
+            my %m;
+            if (open(my $fh, "<:encoding(UTF-8)", $meta_f)) {
+                while (my $ln = <$fh>) {
+                    $ln =~ s/^\s+|\s+$//g;
+                    $m{$1} = $2 if $ln =~ /^([A-Za-z0-9_]+)\s*=\s*(.+)$/;
+                }
+                close($fh);
+            }
+            my $pid = $m{PLAN_ID} || $m{NOMBRE} || $m{SLOT} || $sub;
+            my $tip = $m{TIPO}    || (($pid =~ /^(BUDGET|FC|TRIM)/i) ? uc($1) : "OTRO");
+            push @filas, join(";",
+                $pid, $tip, ($m{FECHA} // ""), ($m{USUARIO} // ""),
+                ($m{SOLIDOS} // 0), ($m{LINEAS} // 0), ($m{REPORTES} // 0), $pdir
+            );
+        }
+        closedir($dh);
+    }
+    if (open(my $out, ">:encoding(UTF-8)", $PLANES_INDEX_CSV)) {
+        print $out "PLAN_ID;TIPO;FECHA;USUARIO;SOLIDOS;LINEAS;REPORTES;PLAN_DIR\n";
+        print $out "$_\n" for @filas;
+        close($out);
+    }
+}
+
+my ($SLOT, $PLAN_NOMBRE, $PLAN_TIPO);
 my ($EJES_SRC, $SOL_RED, $SOL_LOCAL, $CWH_SRC);
 my ($DO_EJES, $DO_SOLIDOS, $DO_CWH, $DO_INV, $DO_LAYER);
 
 while (1) {
-    my ($ok_b, $inf_b) = describir_plan("BUDGET");
-    my ($ok_f, $inf_f) = describir_plan("FC");
-    my ($ok_t, $inf_t) = describir_plan("TRIM");
+    recargar_cfg_planes();
+    my @planes = obtener_planes_cfg();
+    my @etiquetas;
+    my %etq_a_pid;
+    for my $p (@planes) {
+        my ($etq) = describir_plan_n($p);
+        push @etiquetas, $etq;
+        $etq_a_pid{$etq} = $p;
+    }
 
     my $gp1 = Lava::Gpan->new();
-    $gp1->set_string("txt_info_budget", $inf_b);
-    $gp1->set_string("txt_info_fc",     $inf_f);
-    $gp1->set_string("txt_info_trim",   $inf_t);
+    $gp1->set_string("txt_planes_cnt", @planes ? scalar(@planes) . " plan(es) configurado(s)" : "Sin planes (pulse Configurar / Agregar Planes)");
+    $gp1->set_string("cmb_plan.list", join("\n", @etiquetas));
+    $gp1->set_string("cmb_plan.edit", @etiquetas ? $etiquetas[0] : "");
 
     my $btn_plan = $gp1->display_panel($CGP_FILE, "imp_plan_menu", "");
     exit 0 if !defined($btn_plan) || $btn_plan eq "cancel";
 
-    if    ($btn_plan eq "btn_imp_budget") { $SLOT = "BUDGET"; }
-    elsif ($btn_plan eq "btn_imp_fc")     { $SLOT = "FC";     }
-    elsif ($btn_plan eq "btn_imp_trim")   { $SLOT = "TRIM";   }
-    else                                  { exit 0; }
+    if ($btn_plan eq "btn_gestionar") {
+        my $cfg_script = File::Spec->catfile($DATA_DIR, "configurador_rutas.lava");
+        $! = 0; $@ = "";
+        do $cfg_script if -e $cfg_script;
+        next;
+    }
 
-    $PLAN_NOMBRE = $CFG{"${SLOT}_NOMBRE"} || $NOMBRES_STD_PLAN{$SLOT} || $SLOT;
-    $EJES_SRC    = $CFG{"${SLOT}_EJES_RED"} || $CFG{"${SLOT}_EJES_LOCAL"} || "";
-    $SOL_RED     = $CFG{"${SLOT}_SOLIDOS_RED"}   || "";
-    $SOL_LOCAL   = $CFG{"${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($DATA_DIR, "planes", $SLOT, "solidos_local");
-    $CWH_SRC     = $CFG{"${SLOT}_CWH_CSV"}       || "";
+    if (!@planes) {
+        Lava::Message("Primero agregue un plan en 'Configurar / Agregar Planes (PLAN n)'.");
+        next;
+    }
+
+    my $etq_sel = $gp1->get_string("cmb_plan") // "";
+    $SLOT = $etq_a_pid{$etq_sel} // $planes[0];
+    $PLAN_NOMBRE = $SLOT;
+    $PLAN_TIPO   = uc($CFG{"PLAN_${SLOT}_TIPO"} || (($SLOT =~ /^(BUDGET|FC|TRIM)/) ? $1 : "PLAN"));
+    $EJES_SRC    = $CFG{"PLAN_${SLOT}_EJES_RED"}      || $CFG{"PLAN_${SLOT}_EJES_LOCAL"} || "";
+    $SOL_RED     = $CFG{"PLAN_${SLOT}_SOLIDOS_RED"}   || "";
+    $SOL_LOCAL   = $CFG{"PLAN_${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($PLANES_LOCAL_DIR, $SLOT, "solidos");
+    $CWH_SRC     = $CFG{"PLAN_${SLOT}_CWH_CSV"}       || "";
 
     my $gp2 = Lava::Gpan->new();
-    $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($SLOT)");
+    $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($PLAN_TIPO)");
     $gp2->set_string("txt_ruta_ejes", $EJES_SRC  || "(Sin configurar)");
     $gp2->set_string("txt_ruta_sol",  ($SOL_RED || $SOL_LOCAL) || "(Sin configurar)");
     $gp2->set_string("txt_ruta_cwh",  $CWH_SRC   || "(Sin configurar)");
@@ -1611,17 +1692,18 @@ if ($DO_INV) {
     my $ts = sprintf("%04d-%02d-%02d %02d:%02d:%02d", $yr+1900, $mon+1, $mday, $hour, $min, $sec);
     my $usuario = $ENV{USERNAME} || $ENV{USER} || "desconocido";
     if (open(my $fh_meta, ">:encoding(UTF-8)", File::Spec->catfile($PLAN_DIR, "plan_meta.txt"))) {
-        print $fh_meta "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
+        print $fh_meta "PLAN_ID=$PLAN_NOMBRE\nTIPO=$PLAN_TIPO\nSLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\nUSUARIO=$usuario\n";
         print $fh_meta "SOLIDOS_LOCAL=$SOL_LOCAL\nSOLIDOS_DIR=$SOL_RED\nSOLIDOS_ROOT=$SOL_ROOT\n";
         print $fh_meta "EJES_ARCHD_DIR=$EJES_SRC\nCWH_CSV=$cwh_usar\n";
         print $fh_meta "SOLIDOS=$total_00t\nLINEAS=$total_objetos\nREPORTES=$rep_creados\n";
         close($fh_meta);
     }
     if (open(my $fh_act, ">:encoding(UTF-8)", File::Spec->catfile($DATA_DIR, "plan_activo.txt"))) {
-        print $fh_act "SLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\n";
+        print $fh_act "PLAN_ID=$PLAN_NOMBRE\nTIPO=$PLAN_TIPO\nSLOT=$SLOT\nNOMBRE=$PLAN_NOMBRE\nFECHA=$ts\n";
         print $fh_act "SOLIDOS_LOCAL=$SOL_LOCAL\nSOLIDOS_DIR=$SOL_RED\nEJES_ARCHD_DIR=$EJES_SRC\n";
         close($fh_act);
     }
+    actualizar_indice_planes_csv();
 
     my $omit_txt = @omitidas_inv ? " | Carpetas omitidas: " . join(", ", @omitidas_inv) : "";
     log_paso("Paso 4 completado: solidos=$total_00t, lineas=$total_objetos, reportes=$rep_creados$omit_txt");

@@ -1,12 +1,16 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     3.1 (SuperSeba 2027 - v1.3.5)
-# Objetivo:    Visualizador integral multi-plan y de alta velocidad basado en
-#              inventario local: permite elegir Plan (BUDGET/FORECAST/TRIM),
-#              Modelo, Bloque, limpiar pantalla (layers + triangulaciones) y
-#              cargar Lineas, Solidos .00t, Cavidades, Topos, Geologia y Cortes.
+# Version:     4.0 (SuperSeba 2027 - v2.0-estable)
+# Objetivo:    Visualizador integral dinamico PLAN (n) y de alta velocidad:
+#              elige cualquier plan importado (1..N), Modelo, Bloque, limpia
+#              pantalla sin escaneo "*" y carga Lineas, Solidos, Cavidades,
+#              Topos (.dwg auto), Geologia y Cortes.
 # Autor/Fecha: 2026-12-28
 # Changelog:
+#   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable:
+#                  * Selector dinamico PLAN (n) (panel vis_plan combobox)
+#                    leyendo ayudante.data/planes/* (incluye legacy).
+#                  * Limpieza de capas candidatas recorriendo todos los planes.
 #   - [2026-12-28] v3.1: SuperSeba 2027 - v1.3.5 (topos auto + velocidad + log):
 #                  * Auto-importa .dwg faltantes en @no_encontradas si TOPOS_RED
 #                    esta configurado, sin exigir $es_actualizar.
@@ -15,8 +19,7 @@
 #                    de ejes (usa candidatos de inventario/planes/topos).
 #                  * Medicion de tiempos por etapa en visualizar_bloque.log.
 #   - [2026-12-27] v3.0: SuperSeba 2027 - v1.3.3 (velocidad + multi-plan):
-#                  * Selector de Plan importado (panel vis_plan: BUDGET/FC/TRIM).
-#                  * Checkbox "Limpiar pantalla antes de cargar" (FILES_DESIGN_DESEL
+#                  * Selector de Plan importado + checkbox Limpiar pantalla.
 #                    + FILES_UNDER_REMALL).
 #                  * Optimizacion critica de velocidad: eliminado escaneo global
 #                    by layer "*" con atributos y loop sobre los 39 niveles de
@@ -770,7 +773,13 @@ sub leer_plan_meta {
     my $inv_blk  = File::Spec->catfile($plan_dir, "inventario_bloques.csv");
     return () unless -f $inv_blk;
 
-    my %meta = ( SLOT => $slot, PLAN_DIR => $plan_dir, NOMBRE => ($RAW_CFG{"${slot}_NOMBRE"} || $slot) );
+    my %meta = (
+        SLOT     => $slot,
+        PLAN_ID  => $slot,
+        PLAN_DIR => $plan_dir,
+        NOMBRE   => ($RAW_CFG{"${slot}_NOMBRE"} || $slot),
+        TIPO     => ($RAW_CFG{"PLAN_${slot}_TIPO"} || (($slot =~ /^(BUDGET|FC|TRIM)/i) ? uc($1) : "PLAN")),
+    );
     my $meta_f = File::Spec->catfile($plan_dir, "plan_meta.txt");
     if (-f $meta_f && open(my $fh, "<:encoding(UTF-8)", $meta_f)) {
         while (my $ln = <$fh>) {
@@ -782,7 +791,23 @@ sub leer_plan_meta {
         }
         close($fh);
     }
+    $meta{PLAN_ID} ||= $meta{NOMBRE} || $slot;
+    $meta{NOMBRE}  ||= $meta{PLAN_ID};
     return %meta;
+}
+
+sub listar_planes_importados {
+    my $planes_dir = File::Spec->catdir($DATA_DIR, "planes");
+    my @lista;
+    return @lista unless -d $planes_dir && opendir(my $dh, $planes_dir);
+    for my $sub (sort grep { !/^\.\.?$/ } readdir($dh)) {
+        my $pdir = File::Spec->catdir($planes_dir, $sub);
+        next unless -d $pdir;
+        my %m = leer_plan_meta($sub);
+        push @lista, \%m if %m;
+    }
+    closedir($dh);
+    return @lista;
 }
 
 sub truncar_40 {
@@ -820,27 +845,16 @@ sub recolectar_layers_candidatas_limpieza {
     my ($inv_bloques_ref) = @_;
     my %vistas;
 
-    # 1) Layers registradas en inventario_objetos.csv (activo + raiz + todos los slots)
+    # 1) Layers registradas en inventario_objetos.csv (activo + raiz + todos los PLAN n)
     leer_layers_de_inv_objetos($CONFIG{INVENTARIO_OBJETOS}, \%vistas);
     leer_layers_de_inv_objetos(File::Spec->catfile($DATA_DIR, "inventario_objetos.csv"), \%vistas);
 
-    foreach my $slot (qw(BUDGET FC TRIM)) {
-        my $pdir = File::Spec->catdir($DATA_DIR, "planes", $slot);
+    for my $m (listar_planes_importados()) {
+        my $pdir = $m->{PLAN_DIR};
         leer_layers_de_inv_objetos(File::Spec->catfile($pdir, "inventario_objetos.csv"), \%vistas);
 
         # 2) Layers RESUMEN_<PLAN> generadas por generar_inventario.lava
-        my $nombre = $RAW_CFG{"${slot}_NOMBRE"} || "";
-        my $meta_f = File::Spec->catfile($pdir, "plan_meta.txt");
-        if (-f $meta_f && open(my $fh, "<:encoding(UTF-8)", $meta_f)) {
-            while (my $ln = <$fh>) {
-                $ln =~ s/^\s+|\s+$//g;
-                if ($ln =~ /^NOMBRE\s*=\s*(.+)$/) {
-                    $nombre = $1;
-                    last;
-                }
-            }
-            close($fh);
-        }
+        my $nombre = $m->{NOMBRE} || $m->{PLAN_ID} || "";
         if ($nombre ne "") {
             my $res_lay = truncar_40("RESUMEN_" . sanitizar_id(uc($nombre)));
             $vistas{$res_lay} = 1 if $res_lay ne "";
@@ -932,18 +946,16 @@ sub limpiar_pantalla_vulcan {
 }
 
 # ==============================================================================
-# 1. FLUJO MULTI-PLAN (1/3 PLAN -> 2/3 MODELO -> 3/3 BLOQUE)
+# 1. FLUJO DINAMICO PLAN (n) (1/3 PLAN -> 2/3 MODELO -> 3/3 BLOQUE)
 # ==============================================================================
 my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 if (!-e $cgp_file) {
-    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat o publicar.bat.");
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
     exit 0;
 }
 
-my %m_bud  = leer_plan_meta("BUDGET");
-my %m_fc   = leer_plan_meta("FC");
-my %m_trim = leer_plan_meta("TRIM");
-my $tiene_slots = (%m_bud || %m_fc || %m_trim) ? 1 : 0;
+my @planes_imp  = listar_planes_importados();
+my $tiene_slots = @planes_imp ? 1 : 0;
 
 if (!$tiene_slots && !-e $CONFIG{INVENTARIO_BLOQUES}) {
     Lava::Error("No existe ningun plan importado.\nEjecute primero 'Importar Plan (Generar Inventario)'.");
@@ -957,32 +969,38 @@ my (%inv, @modelos, $info_blk);
 
 PLAN_LOOP: while (1) {
     if ($tiene_slots) {
-        my $inf_b = %m_bud  ? "$m_bud{NOMBRE}  ("  . ($m_bud{FECHA}  || "importado") . ")" : "Sin importar";
-        my $inf_f = %m_fc   ? "$m_fc{NOMBRE}  ("   . ($m_fc{FECHA}   || "importado") . ")" : "Sin importar";
-        my $inf_t = %m_trim ? "$m_trim{NOMBRE}  (" . ($m_trim{FECHA} || "importado") . ")" : "Sin importar";
+        my @etq_planes;
+        my %etq_a_meta;
+        for my $m (@planes_imp) {
+            my $tip = $m->{TIPO} || "PLAN";
+            my $pid = $m->{PLAN_ID} || $m->{NOMBRE} || $m->{SLOT};
+            my $fec = $m->{FECHA} || "importado";
+            my $etq = "[$tip] $pid ($fec)";
+            push @etq_planes, $etq;
+            $etq_a_meta{$etq} = $m;
+        }
 
         my $gp_pl = Lava::Gpan->new();
-        $gp_pl->set_string("txt_vp_budget", $inf_b);
-        $gp_pl->set_string("txt_vp_fc",     $inf_f);
-        $gp_pl->set_string("txt_vp_trim",   $inf_t);
+        $gp_pl->set_string("txt_vp_cnt", scalar(@planes_imp) . " plan(es) importado(s)");
+        $gp_pl->set_string("cmb_vis_plan.list", join("\n", @etq_planes));
+        $gp_pl->set_string("cmb_vis_plan.edit", $etq_planes[0]);
         my $btn_pl = $gp_pl->display_panel($cgp_file, "vis_plan", "");
-        exit 0 if !defined($btn_pl) || $btn_pl eq "cancel";
+        exit 0 if !defined($btn_pl) || $btn_pl ne "ok";
 
-        my %meta_sel;
-        if    ($btn_pl eq "btn_vis_budget") { $PLAN_SLOT = "BUDGET"; %meta_sel = %m_bud;  }
-        elsif ($btn_pl eq "btn_vis_fc")     { $PLAN_SLOT = "FC";     %meta_sel = %m_fc;   }
-        elsif ($btn_pl eq "btn_vis_trim")   { $PLAN_SLOT = "TRIM";   %meta_sel = %m_trim; }
-        else                                { exit 0; }
+        my $etq_p    = $gp_pl->get_string("cmb_vis_plan") // "";
+        my $meta_ref = $etq_a_meta{$etq_p} // $planes_imp[0];
+        my %meta_sel = %$meta_ref;
 
-        $PLAN_NOMBRE = $meta_sel{NOMBRE} || $PLAN_SLOT;
-        my $pdir = $meta_sel{PLAN_DIR};
+        $PLAN_SLOT   = $meta_sel{SLOT}    || $meta_sel{PLAN_ID};
+        $PLAN_NOMBRE = $meta_sel{NOMBRE}  || $meta_sel{PLAN_ID} || $PLAN_SLOT;
+        my $pdir     = $meta_sel{PLAN_DIR};
         $CONFIG{INVENTARIO_BLOQUES}   = File::Spec->catfile($pdir, "inventario_bloques.csv");
         $CONFIG{INVENTARIO_SOLIDOS}   = File::Spec->catfile($pdir, "inventario_solidos.csv");
         $CONFIG{INVENTARIO_OBJETOS}   = File::Spec->catfile($pdir, "inventario_objetos.csv");
         $CONFIG{REPORTES_BLOQUES_DIR} = File::Spec->catdir($pdir,  "reportes_bloques");
-        $CONFIG{SOLIDOS_LOCAL}        = $meta_sel{SOLIDOS_LOCAL}  || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_LOCAL"} || "";
-        $CONFIG{SOLIDOS_DIR}          = $meta_sel{SOLIDOS_DIR}    || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_RED"}   || "";
-        $CONFIG{EJES_ARCHD_DIR}       = $meta_sel{EJES_ARCHD_DIR} || $RAW_CFG{"${PLAN_SLOT}_EJES_RED"}      || $RAW_CFG{"${PLAN_SLOT}_EJES_LOCAL"} || "";
+        $CONFIG{SOLIDOS_LOCAL}        = $meta_sel{SOLIDOS_LOCAL}  || $RAW_CFG{"PLAN_${PLAN_SLOT}_SOLIDOS_LOCAL"} || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_LOCAL"} || "";
+        $CONFIG{SOLIDOS_DIR}          = $meta_sel{SOLIDOS_DIR}    || $RAW_CFG{"PLAN_${PLAN_SLOT}_SOLIDOS_RED"}   || $RAW_CFG{"${PLAN_SLOT}_SOLIDOS_RED"}   || "";
+        $CONFIG{EJES_ARCHD_DIR}       = $meta_sel{EJES_ARCHD_DIR} || $RAW_CFG{"PLAN_${PLAN_SLOT}_EJES_RED"}      || $RAW_CFG{"PLAN_${PLAN_SLOT}_EJES_LOCAL"} || $RAW_CFG{"${PLAN_SLOT}_EJES_RED"} || $RAW_CFG{"${PLAN_SLOT}_EJES_LOCAL"} || "";
     } else {
         $PLAN_SLOT   = "ACTIVO";
         $PLAN_NOMBRE = "Plan Activo";
@@ -1066,7 +1084,7 @@ PLAN_LOOP: while (1) {
 my @resumen_log;
 abrir_log_vis();
 my $t_total = ahora_seg();
-log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v3.1 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
+log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v4.0 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
     $PLAN_NOMBRE, $PLAN_SLOT, $modelo_sel, $bloque_sel,
     $chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
     $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, ($corte_sel || "Sin corte")

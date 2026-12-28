@@ -1,27 +1,21 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     1.23 (SuperSeba 2027 - v1.3.5)
+// Version:     2.0 (SuperSeba 2027 - v2.0-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
-//              Compilar con actualizar_superseba.bat o publicar.bat -> ayudante_paneles.cgp
+//              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
 // Changelog:
 //   - [2026-12-26] v1.0-v1.14: Paneles base, menus directos, geologia, subidor,
 //                  configurador plano, cortes automaticos y filtros geologicos.
-//   - [2026-12-27] v1.15-v1.20: Multi-plan, SuperSeba, bloques Configurar ->
-//                  Visualizar -> Crear, 5 paneles fut_* 1.5x mas altos,
-//                  cfg_bienvenida, ESTRUCTURAS_RED/LOCAL, imp_plan 2 pasos.
-//   - [2026-12-27] v1.21: SuperSeba 2027 - v1.3.3 (estabilidad + velocidad):
-//                  * Titulo "SuperSeba 2027 - v1.3.3" + Efemeride del dia en
-//                    ayudante_menu (calendario_eventos.csv).
-//                  * Panel vis_plan (elegir plan en Visualizar Bloque) +
-//                    checkbox chk_limpiar en vis_bloque.
-//                  * Unificada opcion chk_crear_inv_res en imp_plan_opts.
-//   - [2026-12-27] v1.22: SuperSeba 2027 - v1.3.4:
-//                  * Titulo "SuperSeba 2027 - v1.3.4".
-//                  * Alcances actualizados en fut_cepedeitor, fut_onimus y
-//                    fut_nailbox.
-//   - [2026-12-28] v1.23: SuperSeba 2027 - v1.3.5:
-//                  * Titulo "SuperSeba 2027 - v1.3.5".
+//   - [2026-12-27] v1.15-v1.22: Multi-plan, SuperSeba, bloques, paneles fut_*,
+//                  cfg_bienvenida, imp_plan 2 pasos, Efemeride, vis_plan.
+//   - [2026-12-28] v1.23: SuperSeba 2027 - v1.3.5.
+//   - [2026-12-28] v2.0: SuperSeba 2027 - v2.0-estable:
+//                  * Titulo "SuperSeba 2027 - v2.0-estable".
+//                  * Renombrado "Comparar Planes" -> "Conciliar Planes".
+//                  * Cumpleanos en cfg_bienvenida (calendario_personal.csv).
+//                  * Nueva filosofia dinamica PLAN (n): paneles cfg_planes_menu,
+//                    cfg_plan_edit, imp_plan_menu y vis_plan dinamicos.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -29,7 +23,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v1.3.5";
+    title = "SuperSeba 2027 - v2.0-estable";
     borders = 8;
     resizable = true;
 
@@ -81,7 +75,7 @@ panel ayudante_menu
         button btn_act_red  { label = "Actualizar desde la Red (Topos / Planes / Cavidades / CSV)"; expand_x = true; align_left = 1; }
         button btn_geol     { label = "Geologia (Canaletas y Sondajes)";                            expand_x = true; align_left = 1; }
         button btn_vis      { label = "Visualizar Bloque (Inventario)";                             expand_x = true; align_left = 1; }
-        button btn_comparar { label = "Comparar Planes (Budget / Forecast / Trimestral)";           expand_x = true; align_left = 1; }
+        button btn_comparar { label = "Conciliar Planes (Multi-Plan: 1..N)";                          expand_x = true; align_left = 1; }
     }
 
     block blk_menu_2
@@ -111,13 +105,13 @@ panel ayudante_menu
 // -----------------------------------------------------------------------------
 panel fut_comparar
 {
-    title = "SuperSeba - Comparar Planes";
+    title = "SuperSeba - Conciliar Planes";
     borders = 12;
     resizable = true;
 
     block blk_fc_txt
     {
-        title = "Comparar Planes (Budget / Forecast / Trimestral)";
+        title = "Conciliar Planes (Multi-Plan: BUDGET / FC / TRIM)";
         drawbox = true;
         expand_x = true;
         expand_y = true;
@@ -125,7 +119,7 @@ panel fut_comparar
 
         statictext st_desc
         {
-            value = "Comparacion mensual tabular entre BUDGET, FORECAST y TRIMESTRAL: deltas de Des (m), Prep (m), Drift (t), Bench (t), Oz Au Tot y Ley (g/t), identificando bloques nuevos, postergados, adelantados o modificados.\n\nIncluye comparacion espacial 3D en Vulcan para superponer solidos (.00t) y ejes de dos planes por mes o por bloque, con cruce por proximidad XYZ.";
+            value = "Conciliacion mensual tabular entre cualesquiera de los N planes importados (BUDGET_YYYY, FC_YYYY_MM, TRIM_YYYY_MM): deltas de Des (m), Prep (m), Drift (t), Bench (t), Oz Au Tot y Ley (g/t), identificando bloques nuevos, postergados, adelantados o modificados.\n\nIncluye comparacion espacial 3D en Vulcan para superponer solidos (.00t) y ejes de dos planes por mes o por bloque, con cruce por proximidad XYZ.";
             wrap = true;
             width = 480;
             height = 175;
@@ -325,58 +319,43 @@ panel planes_sel
 }
 
 // -----------------------------------------------------------------------------
-// 2A. VISUALIZAR POR BLOQUE - PASO 1/3: PLAN (visualizar_por_bloque.lava)
+// 2A. VISUALIZAR POR BLOQUE - PASO 1/3: PLAN (n) (visualizar_por_bloque.lava)
 // -----------------------------------------------------------------------------
 panel vis_plan
 {
-    title = "Visualizar (1/3) - Seleccionar Plan";
+    title = "Visualizar (1/3) - Seleccionar Plan (n)";
     borders = 8;
     resizable = true;
 
     block blk_vp_info
     {
-        title = "Planes importados disponibles en local";
+        title = "Planes importados disponibles en local (1..N)";
         drawbox = true;
         expand_x = true;
-        borders = 5;
-
-        editbox txt_vp_budget { label = "BUDGET:";     readonly = true; width = 52; expand_x = true; }
-        editbox txt_vp_fc     { label = "FORECAST:";   readonly = true; width = 52; expand_x = true; }
-        editbox txt_vp_trim   { label = "TRIMESTRAL:"; readonly = true; width = 52; expand_x = true; }
-    }
-
-    block blk_vp_btns
-    {
-        title = "Seleccione el Plan a visualizar (en gris si aun no ha sido importado)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        inplace_buttons = true;
         borders = 6;
 
-        button btn_vis_budget
+        editbox txt_vp_cnt
         {
-            label = "Visualizar Plan BUDGET (LP)";
-            enable = "$(txt_vp_budget)!Sin importar";
+            label = "Planes disponibles:";
+            readonly = true;
+            width = 48;
             expand_x = true;
-            align_left = 1;
         }
 
-        button btn_vis_fc
+        combobox cmb_vis_plan
         {
-            label = "Visualizar Plan FORECAST (LP)";
-            enable = "$(txt_vp_fc)!Sin importar";
+            label = "Plan:";
+            width = 52;
+            read_only = true;
+            mandatory = true;
             expand_x = true;
-            align_left = 1;
         }
+    }
 
-        button btn_vis_trim
-        {
-            label = "Visualizar Plan TRIMESTRAL (MP)";
-            enable = "$(txt_vp_trim)!Sin importar";
-            expand_x = true;
-            align_left = 1;
-        }
+    button ok
+    {
+        label = "Siguiente (Seleccionar Modelo)";
+        default = 1;
     }
 
     button cancel
@@ -911,11 +890,11 @@ panel csv_perfil
 }
 
 // -----------------------------------------------------------------------------
-// 10. CONFIGURADOR DE RUTAS - MENU PRINCIPAL MULTI-PLAN (configurador_rutas.lava)
+// 10. CONFIGURADOR DE RUTAS - MENU PRINCIPAL PLAN (n) (configurador_rutas.lava)
 // -----------------------------------------------------------------------------
 panel cfg_menu
 {
-    title = "Configurador de Rutas - SuperSeba";
+    title = "Configurador de Rutas - SuperSeba 2027";
     borders = 8;
     resizable = true;
 
@@ -927,7 +906,7 @@ panel cfg_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_bienvenida { label = "Bienvenida (Crear Arbol Local + Auto-detectar Rutas de Red)"; expand_x = true; align_left = 1; }
+        button btn_bienvenida { label = "Bienvenida (Arbol Local + Cumpleanos + Geologia en Red)"; expand_x = true; align_left = 1; }
     }
 
     block blk_cfg_globales
@@ -946,16 +925,14 @@ panel cfg_menu
 
     block blk_cfg_planes
     {
-        title = "Planes (Multi-Plan)";
+        title = "Planes Importables (PLAN n: 1..N)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 6;
 
-        button btn_plan_budget { label = "Plan BUDGET (Anual - Base Oficial)";                    expand_x = true; align_left = 1; }
-        button btn_plan_fc     { label = "Plan FORECAST (Q - Oficial LP)";                        expand_x = true; align_left = 1; }
-        button btn_plan_trim   { label = "Plan TRIMESTRAL (MP - Local y Red para Publicar)";      expand_x = true; align_left = 1; }
+        button btn_planes_n { label = "Gestionar Planes PLAN (n) (Agregar / Editar / Eliminar)"; expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -969,7 +946,7 @@ panel cfg_menu
 // -----------------------------------------------------------------------------
 panel cfg_bienvenida
 {
-    title = "Bienvenida SuperSeba - Configuracion Inicial";
+    title = "Bienvenida SuperSeba 2027 - Configuracion Inicial";
     borders = 8;
     resizable = true;
 
@@ -990,16 +967,39 @@ panel cfg_bienvenida
 
         statictext st_bv_arbol
         {
-            value = "Se crearan y asignaran automaticamente:\n- geo\\01_BD_CANALETAS, geo\\02_BD_SONDAJES, geo\\08_ESTRUCTURAS_MAYORES\n- cavidades\\\n- planes\\BUDGET\\solidos, planes\\FORECAST\\solidos, planes\\TRIMESTRAL\\(ejes y solidos)";
+            value = "Se crearan y asignaran automaticamente:\n- geo\\01_BD_CANALETAS, geo\\02_BD_SONDAJES, geo\\08_ESTRUCTURAS_MAYORES\n- cavidades\\\n- planes\\ (aqui se guardaran los planes PLAN (n) que agregues)";
             wrap = true;
             width = 500;
             height = 68;
         }
     }
 
+    block blk_bv_personal
+    {
+        title = "2) Calendario Personal (opcional)";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_cumple
+        {
+            label = "Tu Cumpleanos (DD/MM o DD/MM/AAAA):";
+            width = 20;
+        }
+
+        statictext st_bv_cumple
+        {
+            value = "Se guardara como primer evento en ayudante.data\\calendario_personal.csv (no se sobrescribe al actualizar SuperSeba).";
+            wrap = true;
+            width = 500;
+            height = 38;
+        }
+    }
+
     block blk_bv_red
     {
-        title = "2) Rutas Base en Red (opcional: auto-detecta Ejes, Solidos, CWH y Geologia)";
+        title = "3) Geologia en Red (opcional: auto-detecta Canaletas, Sondajes y Estructuras)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -1012,35 +1012,11 @@ panel cfg_bienvenida
             width = 52;
             expand_x = true;
         }
-
-        dirselector ds_base_budget_red
-        {
-            label = "Base Plan BUDGET (Red):";
-            browse_title = "Carpeta 01.Plan_Entregables del Plan BUDGET";
-            width = 52;
-            expand_x = true;
-        }
-
-        dirselector ds_base_fc_red
-        {
-            label = "Base Plan FORECAST (Red):";
-            browse_title = "Carpeta 01.Plan_Entregables del Plan FORECAST";
-            width = 52;
-            expand_x = true;
-        }
-
-        dirselector ds_base_trim_red
-        {
-            label = "Base Plan TRIMESTRAL (Red):";
-            browse_title = "Carpeta base en red del Plan TRIMESTRAL";
-            width = 52;
-            expand_x = true;
-        }
     }
 
     button ok
     {
-        label = "Crear Carpetas y Auto-configurar";
+        label = "Crear Carpetas y Guardar";
         default = 1;
     }
 
@@ -1234,384 +1210,228 @@ panel cfg_local
 }
 
 // -----------------------------------------------------------------------------
-// 10D. CONFIGURADOR - PLAN BUDGET (ANUAL) (configurador_rutas.lava)
+// 10D. CONFIGURADOR - GESTOR DE PLANES PLAN (n) (configurador_rutas.lava)
 // -----------------------------------------------------------------------------
-panel cfg_plan_budget
+panel cfg_planes_menu
 {
-    title = "Configurador - Plan BUDGET (Anual Base)";
+    title = "Configurador - Gestionar Planes PLAN (n)";
     borders = 8;
     resizable = true;
 
-    block blk_b_auto
+    block blk_pn_lista
     {
-        title = "Auto-deteccion desde Ruta Base en Red (opcional)";
+        title = "Planes registrados (1..N)";
         drawbox = true;
         expand_x = true;
-        inplace_buttons = true;
-        borders = 5;
+        borders = 6;
 
-        dirselector ds_plan_base_red
+        editbox txt_planes_cnt
         {
-            label = "Ruta Base (01.Plan_Entregables):";
-            browse_title = "Seleccionar carpeta 01.Plan_Entregables del Plan BUDGET";
+            label = "Total planes:";
+            readonly = true;
             width = 50;
             expand_x = true;
         }
 
-        button btn_autodetectar
+        combobox cmb_plan_existente
         {
-            label = "Auto-detectar Ejes, Solidos (.7z/.zip/dir) y CWH (.xlsx/.csv)";
-            expand_x = true;
-        }
-    }
-
-    block blk_b_id
-    {
-        title = "Identificacion del Plan (vacio = auto-detectar desde carpeta)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        editbox txt_plan_nombre
-        {
-            label = "Nombre Plan:";
-            width = 35;
-            expand_x = true;
-        }
-    }
-
-    block blk_b_rutas
-    {
-        title = "Carpetas y Archivos del Plan BUDGET";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        dirselector ds_plan_ejes_red
-        {
-            label = "Ejes .arch_d (Red):";
-            browse_title = "Seleccionar carpeta 6-Ejes del Plan BUDGET (Red)";
+            label = "Plan existente:";
             width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_plan_sol_red
-        {
-            label = "Solidos .7z/.zip o Carpeta (Red):";
-            browse_title = "Seleccionar .7z/.zip o escribir carpeta de Solidos (Red)";
-            wildcard = "Comprimidos (*.7z;*.zip)|*.7z;*.zip|Todos (*.*)|*.*";
-            width = 50;
-            expand_x = true;
-        }
-
-        dirselector ds_plan_sol_loc
-        {
-            label = "Solidos .00t (Local):";
-            browse_title = "Seleccionar carpeta Solidos .00t del Plan BUDGET (Local)";
-            width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_plan_cwh
-        {
-            label = "Planilla CWH (.xlsx / .csv):";
-            browse_title = "Seleccionar archivo CWH (.xlsx hoja BD o .csv) del Plan BUDGET";
-            wildcard = "Excel / CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Todos (*.*)|*.*";
-            width = 50;
+            read_only = true;
             expand_x = true;
         }
     }
 
-    button ok
+    block blk_pn_acciones
     {
-        label = "Guardar Plan BUDGET";
-        default = 1;
-    }
-
-    button cancel
-    {
-        label = "Cancelar";
-    }
-}
-
-// -----------------------------------------------------------------------------
-// 10E. CONFIGURADOR - PLAN FORECAST (Q OFICIAL LP) (configurador_rutas.lava)
-// -----------------------------------------------------------------------------
-panel cfg_plan_fc
-{
-    title = "Configurador - Plan FORECAST (Q Oficial LP)";
-    borders = 8;
-    resizable = true;
-
-    block blk_fc_auto
-    {
-        title = "Auto-deteccion desde Ruta Base en Red (opcional)";
-        drawbox = true;
-        expand_x = true;
-        inplace_buttons = true;
-        borders = 5;
-
-        dirselector ds_plan_base_red
-        {
-            label = "Ruta Base (01.Plan_Entregables):";
-            browse_title = "Seleccionar carpeta 01.Plan_Entregables del Plan FORECAST";
-            width = 50;
-            expand_x = true;
-        }
-
-        button btn_autodetectar
-        {
-            label = "Auto-detectar Ejes, Solidos (.7z/.zip/dir) y CWH (.xlsx/.csv)";
-            expand_x = true;
-        }
-    }
-
-    block blk_fc_id
-    {
-        title = "Identificacion del Plan (vacio = auto-detectar desde carpeta)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        editbox txt_plan_nombre
-        {
-            label = "Nombre Plan:";
-            width = 35;
-            expand_x = true;
-        }
-    }
-
-    block blk_fc_rutas
-    {
-        title = "Carpetas y Archivos del Plan FORECAST";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        dirselector ds_plan_ejes_red
-        {
-            label = "Ejes .arch_d (Red):";
-            browse_title = "Seleccionar carpeta 6-Ejes del Plan FORECAST (Red)";
-            width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_plan_sol_red
-        {
-            label = "Solidos .7z/.zip o Carpeta (Red):";
-            browse_title = "Seleccionar .7z/.zip o escribir carpeta de Solidos (Red)";
-            wildcard = "Comprimidos (*.7z;*.zip)|*.7z;*.zip|Todos (*.*)|*.*";
-            width = 50;
-            expand_x = true;
-        }
-
-        dirselector ds_plan_sol_loc
-        {
-            label = "Solidos .00t (Local):";
-            browse_title = "Seleccionar carpeta Solidos .00t del Plan FORECAST (Local)";
-            width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_plan_cwh
-        {
-            label = "Planilla CWH (.xlsx / .csv):";
-            browse_title = "Seleccionar archivo CWH (.xlsx hoja BD o .csv) del Plan FORECAST";
-            wildcard = "Excel / CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Todos (*.*)|*.*";
-            width = 50;
-            expand_x = true;
-        }
-    }
-
-    button ok
-    {
-        label = "Guardar Plan FORECAST";
-        default = 1;
-    }
-
-    button cancel
-    {
-        label = "Cancelar";
-    }
-}
-
-// -----------------------------------------------------------------------------
-// 10F. CONFIGURADOR - PLAN TRIMESTRAL (MP - LOCAL Y RED) (configurador_rutas.lava)
-// -----------------------------------------------------------------------------
-panel cfg_plan_trim
-{
-    title = "Configurador - Plan TRIMESTRAL (MP - Local y Red)";
-    borders = 8;
-    resizable = true;
-
-    block blk_tr_auto
-    {
-        title = "Auto-deteccion desde Ruta Base en Red (opcional)";
-        drawbox = true;
-        expand_x = true;
-        inplace_buttons = true;
-        borders = 5;
-
-        dirselector ds_plan_base_red
-        {
-            label = "Ruta Base en Red:";
-            browse_title = "Seleccionar carpeta base del Plan TRIMESTRAL en Red";
-            width = 50;
-            expand_x = true;
-        }
-
-        button btn_autodetectar
-        {
-            label = "Auto-detectar Ejes, Solidos (.7z/.zip/dir) y CWH (.xlsx/.csv)";
-            expand_x = true;
-        }
-    }
-
-    block blk_tr_id
-    {
-        title = "Identificacion del Plan (ej. Trim_Ene_2027)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        editbox txt_plan_nombre
-        {
-            label = "Nombre Plan:";
-            width = 35;
-            expand_x = true;
-        }
-    }
-
-    block blk_tr_loc
-    {
-        title = "1) Carpetas Locales (Trabajo diario)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        dirselector ds_trim_ejes_loc
-        {
-            label = "Ejes .arch_d / Subidor (Local):";
-            browse_title = "Seleccionar carpeta local de Ejes / Subidor";
-            width = 50;
-            expand_x = true;
-        }
-
-        dirselector ds_trim_sol_loc
-        {
-            label = "Solidos .00t (Local):";
-            browse_title = "Seleccionar carpeta local de Solidos .00t (Trimestral)";
-            width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_trim_cwh
-        {
-            label = "Planilla CWH (.xlsx / .csv):";
-            browse_title = "Seleccionar archivo CWH (.xlsx hoja BD o .csv) del Plan Trimestral";
-            wildcard = "Excel / CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Todos (*.*)|*.*";
-            width = 50;
-            expand_x = true;
-        }
-    }
-
-    block blk_tr_red
-    {
-        title = "2) Carpetas en Red (Publicacion + Backup + LOG)";
-        drawbox = true;
-        position = "skip line";
-        expand_x = true;
-        borders = 5;
-
-        dirselector ds_trim_ejes_red
-        {
-            label = "Ejes .arch_d y LOG (Red):";
-            browse_title = "Seleccionar carpeta de Red para publicar Ejes y LOG";
-            width = 50;
-            expand_x = true;
-        }
-
-        fileselector fs_trim_sol_red
-        {
-            label = "Solidos .7z/.zip o Carpeta (Red):";
-            browse_title = "Seleccionar .7z/.zip o escribir carpeta de Solidos en Red";
-            wildcard = "Comprimidos (*.7z;*.zip)|*.7z;*.zip|Todos (*.*)|*.*";
-            width = 50;
-            expand_x = true;
-        }
-    }
-
-    button ok
-    {
-        label = "Guardar Plan TRIMESTRAL";
-        default = 1;
-    }
-
-    button cancel
-    {
-        label = "Cancelar";
-    }
-}
-
-// -----------------------------------------------------------------------------
-// 11. IMPORTAR PLAN - PASO 1/2: ELEGIR PLAN (generar_inventario.lava)
-// -----------------------------------------------------------------------------
-panel imp_plan_menu
-{
-    title = "Importar Plan (1/2) - Seleccionar Plan";
-    borders = 8;
-    resizable = true;
-
-    block blk_imp_info
-    {
-        title = "Planes configurados en config_rutas.txt";
-        drawbox = true;
-        expand_x = true;
-        borders = 5;
-
-        editbox txt_info_budget { label = "BUDGET:";     readonly = true; width = 54; expand_x = true; }
-        editbox txt_info_fc     { label = "FORECAST:";   readonly = true; width = 54; expand_x = true; }
-        editbox txt_info_trim   { label = "TRIMESTRAL:"; readonly = true; width = 54; expand_x = true; }
-    }
-
-    block blk_imp_btns
-    {
-        title = "Seleccione el Plan a importar (en gris si falta configurar)";
+        title = "Acciones (nunca elimina archivos en red)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 6;
 
-        button btn_imp_budget
+        button btn_nuevo_plan  { label = "Agregar Nuevo Plan (PLAN n)";                          expand_x = true; align_left = 1; }
+        button btn_editar_plan { label = "Editar Plan Seleccionado";                             expand_x = true; align_left = 1; }
+        button btn_elim_plan   { label = "Eliminar Plan Seleccionado (registro y copia local)";  expand_x = true; align_left = 1; }
+    }
+
+    button cancel
+    {
+        label = "Volver";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 10E. CONFIGURADOR - AGREGAR / EDITAR PLAN (n) (configurador_rutas.lava)
+// -----------------------------------------------------------------------------
+panel cfg_plan_edit
+{
+    title = "Configurador - Plan (n)";
+    borders = 8;
+    resizable = true;
+
+    block blk_pe_auto
+    {
+        title = "1) Carpeta Base del Plan en Red (opcional: auto-detecta rutas)";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 5;
+
+        dirselector ds_plan_base_red
         {
-            label = "Importar Plan BUDGET (Anual)";
-            enable = "$(txt_info_budget)!Sin configurar";
+            label = "Ruta Base (01.Plan_Entregables):";
+            browse_title = "Seleccionar carpeta 01.Plan_Entregables del Plan";
+            width = 50;
             expand_x = true;
-            align_left = 1;
         }
 
-        button btn_imp_fc
+        button btn_autodetectar
         {
-            label = "Importar Plan FORECAST (Q)";
-            enable = "$(txt_info_fc)!Sin configurar";
+            label = "Auto-detectar Ejes, Solidos (.7z/.zip/dir) y CWH (.xlsx/.csv)";
             expand_x = true;
-            align_left = 1;
+        }
+    }
+
+    block blk_pe_id
+    {
+        title = "2) Clasificacion (marque UNA) y Nombre Estricto";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        checkbox chk_tipo_budget { label = "BUDGET  -> formula BUDGET_YYYY";                    initial = false; }
+        checkbox chk_tipo_fc     { label = "FC      -> formula FC_YYYY_MM (MM: 00..12)";        initial = false; }
+        checkbox chk_tipo_trim   { label = "TRIM    -> formula TRIM_YYYY_MM (MM: 00..12)";      initial = false; }
+
+        editbox txt_plan_nombre
+        {
+            label = "Nombre Plan:";
+            width = 28;
+            uppercase = true;
+            expand_x = true;
         }
 
-        button btn_imp_trim
+        statictext st_formula
         {
-            label = "Importar Plan TRIMESTRAL (MP)";
-            enable = "$(txt_info_trim)!Sin configurar";
+            value = "Ejemplos validos: BUDGET_2027 | FC_2027_03 | FC_2026_12 | TRIM_2027_01";
+            wrap = true;
+            width = 480;
+            height = 24;
+        }
+    }
+
+    block blk_pe_rutas
+    {
+        title = "3) Rutas del Plan";
+        drawbox = true;
+        position = "skip line";
+        expand_x = true;
+        borders = 5;
+
+        dirselector ds_plan_ejes_red
+        {
+            label = "Ejes .arch_d (Red):";
+            browse_title = "Seleccionar carpeta 6-Ejes del Plan (Red)";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_ejes_loc
+        {
+            label = "Ejes .arch_d Local / Subidor (opc.):";
+            browse_title = "Seleccionar carpeta local de Ejes / Subidor (tipico TRIM)";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_plan_sol_red
+        {
+            label = "Solidos .7z/.zip o Carpeta (Red):";
+            browse_title = "Seleccionar .7z/.zip o escribir carpeta de Solidos (Red)";
+            wildcard = "Comprimidos (*.7z;*.zip)|*.7z;*.zip|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+
+        dirselector ds_plan_sol_loc
+        {
+            label = "Solidos .00t (Local):";
+            browse_title = "Dejar vacio para usar <BASE_LOCAL>\\planes\\<PLAN>\\solidos";
+            width = 50;
+            expand_x = true;
+        }
+
+        fileselector fs_plan_cwh
+        {
+            label = "Planilla CWH (.xlsx / .csv):";
+            browse_title = "Seleccionar archivo CWH (.xlsx hoja BD o .csv)";
+            wildcard = "Excel / CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Todos (*.*)|*.*";
+            width = 50;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Guardar Plan";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 11. IMPORTAR PLAN - PASO 1/2: ELEGIR PLAN (n) (generar_inventario.lava)
+// -----------------------------------------------------------------------------
+panel imp_plan_menu
+{
+    title = "Importar Plan (1/2) - Seleccionar Plan (n)";
+    borders = 8;
+    resizable = true;
+
+    block blk_imp_info
+    {
+        title = "Planes configurados en config_rutas.txt (1..N)";
+        drawbox = true;
+        expand_x = true;
+        inplace_buttons = true;
+        borders = 6;
+
+        editbox txt_planes_cnt
+        {
+            label = "Planes disponibles:";
+            readonly = true;
+            width = 52;
+            expand_x = true;
+        }
+
+        combobox cmb_plan
+        {
+            label = "Plan a importar:";
+            width = 54;
+            read_only = true;
+            mandatory = true;
+            expand_x = true;
+        }
+
+        button btn_gestionar
+        {
+            label = "Configurar / Agregar Planes (PLAN n)";
             expand_x = true;
             align_left = 1;
         }
+    }
+
+    button ok
+    {
+        label = "Continuar (Elegir Pasos)";
+        default = 1;
     }
 
     button cancel

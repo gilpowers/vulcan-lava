@@ -17,7 +17,7 @@ REM   4) Se auto-actualiza a si mismo si hay cambios en el repositorio.
 REM
 REM Uso:
 REM   actualizar_superseba.bat              -> baja rama main y compila
-REM   actualizar_superseba.bat v1.3.5       -> baja tag/rama v1.3.5
+REM   actualizar_superseba.bat v2.0-estable -> baja tag/rama v2.0-estable
 REM   (Arrastrar un .zip sobre este .bat)   -> instala desde ZIP local sin red
 REM ============================================================================
 
