@@ -1,30 +1,33 @@
 # ==============================================================================
 # Nombre:      conciliar_planes.lava
-# Version:     1.1 (SuperSeba 2027 - v2.2-estable)
+# Version:     1.2 (SuperSeba 2027 - v2.2-estable)
 # Objetivo:    Conciliar Planes (Adherencia) exclusivamente sobre solidos BE
 #              (Es_BE = 1 en planes/<PLAN>/inventario_solidos.csv):
-#                1) Comparar Bloque: todos los meses con Ton_BE > 0 (+ini/ppal);
-#                   en 3D copia los solidos a carpeta local y colorea por MES
-#                   (alh.scd / respaldo indices Vulcan).
-#                2) Comparar Mes: bloques con Ton_BE > 0 en ese mes; en 3D copia
-#                   los solidos a carpeta local y colorea por BLOQUE.
+#                1) Comparar Bloque: linea de tiempo mes a mes (Ton_BE Base vs
+#                   Real, delta y estado), KPIs duales (Adherencia Estricta +
+#                   Cumplimiento Total Ton), Matriz Pivote (Plan x Mes), y 3D
+#                   en subcarpetas 01_BASE/ y 02_REAL/ coloreado a eleccion
+#                   (por Mes alh.scd o por Estado SOLO_BASE/EN_MES/SOLO_REAL).
+#                2) Comparar Mes: clasificacion real en 3 grupos sobre el mes M
+#                   (EN_MES / NO_SALIO / ENTRO) con subcaso (a donde se fue /
+#                   de donde vino), KPIs duales, Matriz Pivote (Bloque x Mes)
+#                   y 3D en subcarpetas 01_EN_MES/, 02_SOLO_BASE_NO_SALIO/ y
+#                   03_SOLO_REAL_ENTRO/ coloreado a eleccion (Estado o Bloque).
 #                3) Comparar Modelos: ranking por |Delta Ton_BE| + |Delta Mes|*1000
-#                   (Oz Au); en 3D copia el Top 15 diferencias y colorea por ESTADO.
-#              Filtro efectivo en 2 pasos (Modelo -> Bloque con Nombre_Amistoso
-#              o Mes), CSV en ayudante.data/conciliaciones/adherencia_*.csv,
-#              memoria de ultima seleccion y soporte real para todos los planes.
-# Autor/Fecha: 2026-12-28
+#                   (Oz Au), KPIs duales, Matriz Pivote (Bloque x Mes) y 3D
+#                   Top 15 diferencias/par en subcarpetas por estado.
+# Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-28] v1.0: Primera version funcional en SuperSeba 2027 v2.1.
-#   - [2026-12-28] v1.1: SuperSeba 2027 - v2.2-estable:
-#                  * Filtro efectivo por Modelo en 2 pasos + Nombre_Amistoso.
-#                  * Copia local de .00t sin alterar originales + estampado
-#                    CONC_* (vulcan::tri_attributes) + coloreado por Mes/Bloque/
-#                    Estado (alh.scd + pintar_copias_conc.py + leyenda_colores.csv).
-#                  * Carga 3D opcional en Modo 3 (Top 15 diferencias) (B.1).
-#                  * Recuerda ultima seleccion Plan Base/Cmp/CSV/3D/Modelo (B.3).
-#                  * KPIs reales para todos los planes en Modos 2 y 3 (B.4).
-#                  * CSV en conciliaciones/adherencia_<mod>_<item>_<ts>.csv (B.5).
+#   - [2026-12-28] v1.1: Filtro 2 pasos + Nombre_Amistoso, copia local .00t,
+#                  alh.scd + pintar_copias_conc.py, CSV adherencia_*.
+#   - [2026-12-29] v1.2: Rediseno conceptual de adherencia:
+#                  * Comparar Mes clasifica directamente en M: EN_MES / NO_SALIO /
+#                    ENTRO con subcaso y destino/origen temporal.
+#                  * Comparar Bloque muestra linea de tiempo mes a mes + KPIs.
+#                  * KPIs duales: Adherencia Estricta + Cumplimiento Total Ton.
+#                  * Selector de color 3D para Bloque y Mes + subcarpetas claras.
+#                  * Exportacion opcional de Matriz Pivote CSV en los 3 modos.
 # ==============================================================================
 
 use strict;
@@ -109,7 +112,6 @@ sub ordenar_bloques_num {
     return $a cmp $b;
 }
 
-# Busca y lee alh.scd si existe para mapear etiquetas de mes -> indice de color Vulcan
 sub cargar_mapa_alh_scd {
     my ($cfg_ref) = @_;
     my @candidatos;
@@ -172,16 +174,35 @@ sub cargar_mapa_alh_scd {
     return ($scd_path, \%mapa_mes);
 }
 
-my @PALETA_MESES_DEF  = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
-my @PALETA_BLOQUES    = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20);
-my %COLOR_POR_ESTADO  = (
+my @PALETA_MESES_DEF = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+my @PALETA_BLOQUES   = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20);
+
+my %COLOR_POR_ESTADO = (
+    EN_MES       => 3,  # Verde (cumple en el mes)
+    PARCIAL      => 2,  # Amarillo (mismo mes con diferencia de tonelaje)
     MISMO_MES    => 3,  # Verde
+    NO_SALIO     => 1,  # Rojo (estaba en Base en M, no sale en Real en M)
+    SOLO_BASE    => 1,  # Rojo
+    ELIMINADO    => 1,  # Rojo
+    ENTRO        => 5,  # Azul (no estaba en Base en M, entra en Real en M)
+    SOLO_REAL    => 5,  # Azul
     ADELANTADO   => 5,  # Azul
     ATRASADO     => 2,  # Amarillo
-    ELIMINADO    => 1,  # Rojo
     AGREGADO     => 4,  # Cyan
     CAMBIO_FECHA => 6,  # Magenta
     SIN_DATOS    => 7,  # Blanco/Gris
+);
+
+my %ORDEN_GRUPO_MES = (
+    EN_MES   => 1,
+    NO_SALIO => 2,
+    ENTRO    => 3,
+);
+
+my %SUBDIR_GRUPO_MES = (
+    EN_MES   => "01_EN_MES",
+    NO_SALIO => "02_SOLO_BASE_NO_SALIO",
+    ENTRO    => "03_SOLO_REAL_ENTRO",
 );
 
 sub color_idx_para_mes {
@@ -382,10 +403,12 @@ sub cargar_solidos_be_plan {
         my @m_valid = sort grep { $_ ne "SIN_FECHA" && $ms->{$_}{ton} > 0 } keys %$ms;
         if (@m_valid) {
             $por_mb{$mb}{mes_ini}  = $m_valid[0];
+            $por_mb{$mb}{mes_fin}  = $m_valid[-1];
             my @ord_ton = sort { $ms->{$b}{ton} <=> $ms->{$a}{ton} || $a cmp $b } @m_valid;
             $por_mb{$mb}{mes_ppal} = $ord_ton[0];
         } else {
             $por_mb{$mb}{mes_ini}  = "SIN_FECHA";
+            $por_mb{$mb}{mes_fin}  = "SIN_FECHA";
             $por_mb{$mb}{mes_ppal} = "SIN_FECHA";
         }
     }
@@ -412,7 +435,8 @@ sub obtener_nombre_amistoso {
     return $blk;
 }
 
-sub clasificar_estado {
+# Clasificacion global por mes principal (usada en Modo 3 Ranking Modelos)
+sub clasificar_estado_global {
     my ($has_b, $has_c, $ym_b, $ym_c) = @_;
     return ("AGREGADO", 0)  if !$has_b && $has_c;
     return ("ELIMINADO", 0) if $has_b && !$has_c;
@@ -427,6 +451,44 @@ sub clasificar_estado {
         return ("ATRASADO",   $dm) if $dm > 0;
     }
     return ($ym_b eq $ym_c ? "MISMO_MES" : "CAMBIO_FECHA", 0);
+}
+
+# Clasificacion directa en el mes M (Comparar Mes: EN_MES / NO_SALIO / ENTRO)
+sub clasificar_en_mes {
+    my ($ym_sel, $bt, $ct, $rec_b, $rec_c) = @_;
+    my $m_b = $rec_b ? ($rec_b->{mes_ppal} // "") : "";
+    my $m_c = $rec_c ? ($rec_c->{mes_ppal} // "") : "";
+    my $i_sel = ym_a_indice($ym_sel);
+
+    if ($bt > 0 && $ct > 0) {
+        my $pct = abs($ct - $bt) / $bt;
+        my $sub = ($pct <= 0.05) ? "COINCIDE" : sprintf("VARIACION_TON (%+.0f%%)", (($ct - $bt) * 100.0 / $bt));
+        my $dm  = 0;
+        return ("EN_MES", $sub, $dm, $m_b, $m_c);
+    }
+    if ($bt > 0 && $ct == 0) {
+        if (!$rec_c || $m_c eq "" || $m_c eq "SIN_FECHA") {
+            return ("NO_SALIO", "ELIMINADO (sin BE en Real)", 0, $m_b, "SIN_BE");
+        }
+        my $i_c = ym_a_indice($m_c);
+        if (defined($i_sel) && defined($i_c)) {
+            my $dm = $i_c - $i_sel;
+            my $sub = ($dm > 0) ? "ATRASO -> $m_c ($dm m)" : ($dm < 0 ? "ADELANTO -> $m_c ($dm m)" : "EN $m_c");
+            return ("NO_SALIO", $sub, $dm, $m_b, $m_c);
+        }
+        return ("NO_SALIO", "OTRO_MES -> $m_c", 0, $m_b, $m_c);
+    }
+    # bt == 0 && ct > 0
+    if (!$rec_b || $m_b eq "" || $m_b eq "SIN_FECHA") {
+        return ("ENTRO", "NUEVO (no estaba en Base)", 0, "SIN_BE", $m_c);
+    }
+    my $i_b = ym_a_indice($m_b);
+    if (defined($i_sel) && defined($i_b)) {
+        my $dm = $i_sel - $i_b;
+        my $sub = ($dm < 0) ? "ADELANTO <- $m_b ($dm m)" : ($dm > 0 ? "ATRASO <- $m_b (+$dm m)" : "DE $m_b");
+        return ("ENTRO", $sub, $dm, $m_b, $m_c);
+    }
+    return ("ENTRO", "DE $m_b", 0, $m_b, $m_c);
 }
 
 sub resolver_tri_local {
@@ -464,6 +526,7 @@ sub estampar_atributos_copia_00t {
         my $attr = vulcan::tri_attributes->new($ruta_copia);
         if ($attr && $attr->is_ok()) {
             $attr->put("CONC_MODO",      ($it->{modo}      // ""), "String");
+            $attr->put("CONC_GRUPO",     ($it->{subdir}    // ""), "String");
             $attr->put("CONC_PLAN",      ($it->{plan}      // ""), "String");
             $attr->put("CONC_MODELO",    ($it->{modelo}    // ""), "String");
             $attr->put("CONC_BLOQUE",    ($it->{bloque}    // ""), "String");
@@ -479,9 +542,6 @@ sub estampar_atributos_copia_00t {
     return $ok;
 }
 
-# Copia solidos a nueva carpeta local (sin alterar originales), estampa atributos,
-# genera leyenda_colores.csv, intenta pintar copias con Python de Vulcan si esta
-# disponible y carga las COPIAS en Vulcan.
 sub copiar_pintar_y_cargar_3d {
     my ($cfg_ref, $nombre_corrida, $modo_etq, $rutas_info_ref, $scd_path) = @_;
     return (0, "", 0, "") unless @$rutas_info_ref;
@@ -501,26 +561,33 @@ sub copiar_pintar_y_cargar_3d {
         my $orig = $it->{ruta} // "";
         next unless $orig ne "" && -f $orig;
 
+        my $sub  = $it->{subdir} // "";
+        $sub =~ s/[^A-Za-z0-9_-]+/_/g;
+        my $dir_dst = ($sub ne "") ? File::Spec->catdir($raiz_3d, $sub) : $raiz_3d;
+        eval { mkpath($dir_dst) unless -d $dir_dst; };
+
         my $pref = sanitize_file_tok($it->{prefijo} || $it->{color_key} || "SOL");
         my $pln  = sanitize_file_tok($it->{plan} || "PLAN");
         my $base = basename($orig);
         $base =~ s/[^A-Za-z0-9._-]+/_/g;
 
         my $dst_name = "${pref}_${pln}_${base}";
-        if ($vistas{$dst_name}) {
-            $vistas{$dst_name}++;
-            $dst_name =~ s/(\.00t)$/_$vistas{$dst_name}$1/i;
+        my $rel_key  = ($sub ne "") ? "$sub/$dst_name" : $dst_name;
+        if ($vistas{$rel_key}) {
+            $vistas{$rel_key}++;
+            $dst_name =~ s/(\.00t)$/_$vistas{$rel_key}$1/i;
+            $rel_key  = ($sub ne "") ? "$sub/$dst_name" : $dst_name;
         } else {
-            $vistas{$dst_name} = 1;
+            $vistas{$rel_key} = 1;
         }
-        my $dst = File::Spec->catfile($raiz_3d, $dst_name);
+        my $dst = File::Spec->catfile($dir_dst, $dst_name);
 
         if (copy($orig, $dst)) {
             $it->{modo} = $modo_etq;
             $n_attr++ if estampar_atributos_copia_00t($dst, $it);
             push @copiados, $dst;
             push @ley_rows, join(";",
-                $dst_name, $modo_etq, ($it->{plan} // ""), ($it->{modelo} // ""),
+                $rel_key, $modo_etq, $sub, ($it->{plan} // ""), ($it->{modelo} // ""),
                 ($it->{bloque} // ""), ($it->{mes} // ""), ($it->{estado} // ""),
                 ($it->{color_key} // ""), int($it->{color_idx} // 7), $orig
             );
@@ -528,12 +595,11 @@ sub copiar_pintar_y_cargar_3d {
     }
 
     if (open(my $fh, ">:encoding(UTF-8)", $ley_csv)) {
-        print $fh "Archivo_Copia;Modo;Plan;Modelo;Bloque;Mes;Estado;Color_Key;Color_Idx;Ruta_Origen\n";
+        print $fh "Archivo_Copia;Modo;Subcarpeta;Plan;Modelo;Bloque;Mes;Estado;Color_Key;Color_Idx;Ruta_Origen\n";
         print $fh "$_\n" for @ley_rows;
         close($fh);
     }
 
-    # Intentar coloreado real en disco sobre las COPIAS mediante Python de Vulcan (opcional)
     my $py_msg = "";
     if (-f $PY_COLOR && @copiados) {
         for my $py_bin ("python", "python3") {
@@ -545,7 +611,7 @@ sub copiar_pintar_y_cargar_3d {
         }
         if ($py_msg eq "") {
             $py_msg = ($n_attr > 0)
-                ? "atributos CONC_* estampados ($n_attr) + leyenda_colores.csv (aplique color en Vulcan si no dispone de SDK Python)"
+                ? "atributos CONC_* ($n_attr) + leyenda_colores.csv (sin SDK Python)"
                 : "leyenda_colores.csv lista" . ($scd_path ? " (ref: $scd_path)" : "");
         }
     }
@@ -607,12 +673,18 @@ for my $p (@planes) {
     $cache_be{ $p->{id} } = \%d;
 }
 
-# B.3: Memoria de la ultima seleccion dentro de la sesion
-my $last_base = $ids_planes[0];
-my $last_cmp  = @ids_planes >= 2 ? $ids_planes[1] : $ids_planes[0];
-my $last_csv  = 1;
-my $last_3d   = 0;
-my $last_mod  = "";
+my @OPTS_COL_BLK = ("Por Mes (alh.scd)", "Por Estado (SOLO_BASE / EN_MES / SOLO_REAL)");
+my @OPTS_COL_MES = ("Por Estado (EN_MES / NO_SALIO / ENTRO)", "Por Bloque");
+
+# Memoria de sesion
+my $last_base    = $ids_planes[0];
+my $last_cmp     = @ids_planes >= 2 ? $ids_planes[1] : $ids_planes[0];
+my $last_csv     = 1;
+my $last_piv     = 1;
+my $last_3d      = 0;
+my $last_col_blk = $OPTS_COL_BLK[0];
+my $last_col_mes = $OPTS_COL_MES[0];
+my $last_mod     = "";
 
 MAIN_LOOP: while (1) {
     my $gp = Lava::Gpan->new();
@@ -623,21 +695,33 @@ MAIN_LOOP: while (1) {
     my @cmp_opts = ("-- TODOS LOS DEMAS --", @ids_planes);
     $gp->set_string("cmb_plan_cmp.list", join("\n", @cmp_opts));
     $gp->set_string("cmb_plan_cmp.edit", grep({ $_ eq $last_cmp } @cmp_opts) ? $last_cmp : $cmp_opts[1]);
-    $gp->set_number("chk_conc_csv", $last_csv);
-    $gp->set_number("chk_conc_3d",  $last_3d);
+
+    $gp->set_number("chk_conc_csv",    $last_csv);
+    $gp->set_number("chk_conc_pivote", $last_piv);
+    $gp->set_number("chk_conc_3d",     $last_3d);
+    $gp->set_string("cmb_color_bloque.list", join("\n", @OPTS_COL_BLK));
+    $gp->set_string("cmb_color_bloque.edit", $last_col_blk);
+    $gp->set_string("cmb_color_mes.list",    join("\n", @OPTS_COL_MES));
+    $gp->set_string("cmb_color_mes.edit",    $last_col_mes);
 
     my $btn = $gp->display_panel($CGP_FILE, "conciliar_menu", "");
     last if !defined $btn || $btn eq "cancel";
 
     my $base_id = uc($gp->get_string("cmb_plan_base") // $ids_planes[0]);
     my $cmp_sel = $gp->get_string("cmb_plan_cmp") // "-- TODOS LOS DEMAS --";
-    my $do_csv  = $gp->get_number("chk_conc_csv") || 0;
-    my $do_3d   = $gp->get_number("chk_conc_3d")  || 0;
+    my $do_csv  = $gp->get_number("chk_conc_csv")    || 0;
+    my $do_piv  = $gp->get_number("chk_conc_pivote") || 0;
+    my $do_3d   = $gp->get_number("chk_conc_3d")     || 0;
+    my $col_blk = $gp->get_string("cmb_color_bloque") // $OPTS_COL_BLK[0];
+    my $col_mes = $gp->get_string("cmb_color_mes")    // $OPTS_COL_MES[0];
 
-    $last_base = $base_id;
-    $last_cmp  = $cmp_sel;
-    $last_csv  = $do_csv;
-    $last_3d   = $do_3d;
+    $last_base    = $base_id;
+    $last_cmp     = $cmp_sel;
+    $last_csv     = $do_csv;
+    $last_piv     = $do_piv;
+    $last_3d      = $do_3d;
+    $last_col_blk = $col_blk;
+    $last_col_mes = $col_mes;
 
     my @cmp_ids = ($cmp_sel eq "-- TODOS LOS DEMAS --")
         ? grep { $_ ne $base_id } @ids_planes
@@ -652,6 +736,8 @@ MAIN_LOOP: while (1) {
     my @todos_planes = ($base_id, @cmp_ids);
     my $cmp_desc = "$base_id vs " . join(", ", @cmp_ids);
     my $ts = strftime("%Y%m%d_%H%M%S", localtime);
+    my $usar_est_blk = ($col_blk =~ /Estado/i) ? 1 : 0;
+    my $usar_est_mes = ($col_mes =~ /Estado/i) ? 1 : 0;
 
     my %mods_u;
     my %meses_u;
@@ -668,13 +754,12 @@ MAIN_LOOP: while (1) {
     my @meses_ord = sort keys %meses_u;
 
     # --------------------------------------------------------------------------
-    # MODO 1: COMPARAR BLOQUE (Filtro efectivo Modelo -> Bloque + Nombre_Amistoso)
-    #         En 3D: copia local y colorea por MES (alh.scd / respaldo)
+    # MODO 1: COMPARAR BLOQUE (Linea de tiempo + Pivote Plan x Mes + 01_BASE/02_REAL)
     # --------------------------------------------------------------------------
     if ($btn eq "btn_cmp_bloque") {
         next unless @mods_ord;
         my $mod_sel = pedir_modelo_filtro(
-            "Comparar Bloque (colorea por MES)",
+            "Comparar Bloque ($col_blk)",
             $cmp_desc,
             \@mods_ord,
             $last_mod
@@ -692,15 +777,13 @@ MAIN_LOOP: while (1) {
         my %etq_a_blk;
         for my $b (@blks_mod) {
             my $etq = obtener_nombre_amistoso($mod_sel, $b, $base_id, \@todos_planes, \%cache_be);
-            if (exists $etq_a_blk{$etq}) {
-                $etq = "$b | $etq";
-            }
+            $etq = "$b | $etq" if exists $etq_a_blk{$etq};
             push @etq_blks, $etq;
             $etq_a_blk{$etq} = $b;
         }
 
         my $gp_s = Lava::Gpan->new();
-        $gp_s->set_string("txt_cs_modo",   "Comparar Bloque (todos los meses Ton_BE > 0 | color por MES)");
+        $gp_s->set_string("txt_cs_modo",   "Comparar Bloque | 3D: $col_blk");
         $gp_s->set_string("txt_cs_modelo", $mod_sel);
         $gp_s->set_string("cmb_cs_item.list", join("\n", @etq_blks));
         $gp_s->set_string("cmb_cs_item.edit", $etq_blks[0]);
@@ -722,67 +805,134 @@ MAIN_LOOP: while (1) {
         my @m_blk_ord = sort keys %meses_blk;
 
         my @csv_rows;
-        my @res_lines = ("BLOQUE: $mod_sel | $etq_sel (BE)", "Comparacion: $cmp_desc");
-        print "\n=====================================================================\n";
-        print " CONCILIACION POR BLOQUE (BE): $mod_sel | $etq_sel\n";
-        print "=====================================================================\n";
-        for my $pid (@todos_planes) {
-            my $rec = $cache_be{$pid}{por_mb}{$mb};
-            my $ini = $rec ? $rec->{mes_ini}  : "(Sin BE)";
-            my $ppa = $rec ? $rec->{mes_ppal} : "(Sin BE)";
-            my $tt  = $rec ? $rec->{ton_tot}  : 0;
-            my $oz  = $rec ? $rec->{oz_tot}   : 0;
-            printf "  %-14s | Ini: %-9s | Ppal: %-9s | Ton_BE: %9.1f | Oz_Au: %7.1f\n",
-                $pid, $ini, $ppa, $tt, $oz;
-            push @res_lines, sprintf("%s: Ini=%s Ppal=%s Ton=%.0f Oz=%.1f", $pid, $ini, $ppa, $tt, $oz);
-        }
-
+        my @piv_rows;
         my @rutas_3d;
+        my @res_lines = ("BLOQUE: $mod_sel | $etq_sel (BE)", "Comparacion: $cmp_desc");
+
+        my $cid_pri = $cmp_ids[0];
+        my ($tb_pri, $tc_pri, $tmatch_pri) = (0.0, 0.0, 0.0);
+
+        print "\n=====================================================================\n";
+        print " CONCILIACION BLOQUE (BE): $mod_sel | $etq_sel\n";
+        print "=====================================================================\n";
+        printf "  %-9s | %10s | %10s | %+10s | %s\n", "Mes", "Ton_Base", "Ton_$cid_pri", "Delta_Ton", "Estado_Mes";
+        print "  " . ("-" x 68) . "\n";
+
+        my @timeline_msg;
+        my %ya_3d_base;
+
         for my $ym (@m_blk_ord) {
-            my $col_mes = color_idx_para_mes($ym, $MAPA_ALH);
             my $bt = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
             my $bo = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{oz}  // 0;
-            if ($do_3d && $bt > 0) {
+
+            my $ct_pri = $cache_be{$cid_pri}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
+            my $est_pri = ($bt > 0 && $ct_pri > 0)
+                ? ((abs($ct_pri - $bt) / $bt <= 0.05) ? "EN_MES" : "PARCIAL")
+                : ($bt > 0 ? "SOLO_BASE" : "SOLO_REAL");
+
+            $tb_pri += $bt;
+            $tc_pri += $ct_pri;
+            $tmatch_pri += ($bt < $ct_pri ? $bt : $ct_pri) if $bt > 0 && $ct_pri > 0;
+
+            printf "  %-9s | %10.0f | %10.0f | %+10.0f | %s\n", $ym, $bt, $ct_pri, $ct_pri - $bt, $est_pri;
+            push @timeline_msg, sprintf("%s: B=%.0f R=%.0f [%s]", $ym, $bt, $ct_pri, $est_pri);
+
+            if ($do_3d && $bt > 0 && !$ya_3d_base{$ym}++) {
+                my $col_b = $usar_est_blk
+                    ? ($est_pri eq "SOLO_BASE" ? $COLOR_POR_ESTADO{SOLO_BASE} : $COLOR_POR_ESTADO{EN_MES})
+                    : color_idx_para_mes($ym, $MAPA_ALH);
+                my $ck_b  = $usar_est_blk ? ($est_pri eq "SOLO_BASE" ? "SOLO_BASE" : "EN_MES") : $ym;
                 for my $rel (@{ $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{rutas} || [] }) {
                     my $f = resolver_tri_local($plan_by_id{$base_id}{sol_local}, $rel);
                     push @rutas_3d, {
                         ruta      => $f,
+                        subdir    => "01_BASE",
                         plan      => $base_id,
                         modelo    => $mod_sel,
                         bloque    => $blk_sel,
                         mes       => $ym,
-                        estado    => "BASE",
+                        estado    => $est_pri,
                         prefijo   => $ym,
-                        color_key => $ym,
-                        color_idx => $col_mes,
+                        color_key => $ck_b,
+                        color_idx => $col_b,
                     } if $f ne "";
                 }
             }
+
             for my $cid (@cmp_ids) {
                 my $ct = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
                 my $co = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{oz}  // 0;
+                my $est_m = ($bt > 0 && $ct > 0)
+                    ? ((abs($ct - $bt) / $bt <= 0.05) ? "EN_MES" : "PARCIAL")
+                    : ($bt > 0 ? "SOLO_BASE" : "SOLO_REAL");
                 push @csv_rows, [
-                    $mod_sel, $blk_sel, $etq_sel, $ym, $base_id, $cid,
+                    $mod_sel, $blk_sel, $etq_sel, $ym, $base_id, $cid, $est_m,
                     sprintf("%.2f", $bt), sprintf("%.2f", $ct), sprintf("%.2f", $ct - $bt),
                     sprintf("%.2f", $bo), sprintf("%.2f", $co), sprintf("%.2f", $co - $bo),
                 ];
                 if ($do_3d && $ct > 0) {
+                    my $col_c = $usar_est_blk
+                        ? ($est_m eq "SOLO_REAL" ? $COLOR_POR_ESTADO{SOLO_REAL} : $COLOR_POR_ESTADO{EN_MES})
+                        : color_idx_para_mes($ym, $MAPA_ALH);
+                    my $ck_c  = $usar_est_blk ? ($est_m eq "SOLO_REAL" ? "SOLO_REAL" : "EN_MES") : $ym;
                     for my $rel (@{ $cache_be{$cid}{por_mb}{$mb}{meses}{$ym}{rutas} || [] }) {
                         my $f = resolver_tri_local($plan_by_id{$cid}{sol_local}, $rel);
                         push @rutas_3d, {
                             ruta      => $f,
+                            subdir    => "02_REAL",
                             plan      => $cid,
                             modelo    => $mod_sel,
                             bloque    => $blk_sel,
                             mes       => $ym,
-                            estado    => "CMP",
+                            estado    => $est_m,
                             prefijo   => $ym,
-                            color_key => $ym,
-                            color_idx => $col_mes,
+                            color_key => $ck_c,
+                            color_idx => $col_c,
                         } if $f ne "";
                     }
                 }
             }
+        }
+
+        # Resumen KPIs duales por plan + filas de Matriz Pivote (Plan x Mes)
+        print "\n  RESUMEN POR PLAN:\n";
+        for my $pid (@todos_planes) {
+            my $rec = $cache_be{$pid}{por_mb}{$mb};
+            my $ini = $rec ? $rec->{mes_ini}  : "(Sin BE)";
+            my $fin = $rec ? $rec->{mes_fin}  : "(Sin BE)";
+            my $ppa = $rec ? $rec->{mes_ppal} : "(Sin BE)";
+            my $tt  = $rec ? $rec->{ton_tot}  : 0.0;
+            my $oz  = $rec ? $rec->{oz_tot}   : 0.0;
+
+            my ($tmatch_p, $adh_p, $cump_p) = (0.0, 0.0, 0.0);
+            if ($pid eq $base_id) {
+                $adh_p = 100.0;
+                $cump_p = 100.0;
+            } elsif ($tb_pri > 0) {
+                for my $ym (@m_blk_ord) {
+                    my $bt = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym}{ton} // 0;
+                    my $ct = $cache_be{$pid}{por_mb}{$mb}{meses}{$ym}{ton}     // 0;
+                    $tmatch_p += ($bt < $ct ? $bt : $ct) if $bt > 0 && $ct > 0;
+                }
+                $adh_p  = $tmatch_p * 100.0 / $tb_pri;
+                $cump_p = $tt * 100.0 / $tb_pri;
+            }
+
+            printf "  %-14s | %s..%s (Ppal:%s) | Ton:%9.0f | AdhEst:%5.1f%% | Cump:%5.1f%%\n",
+                $pid, $ini, $fin, $ppa, $tt, $adh_p, $cump_p;
+            push @res_lines, sprintf("%s: %s..%s (Ppal %s) Ton=%.0f | Adh=%.1f%% Cump=%.1f%%",
+                $pid, $ini, $fin, $ppa, $tt, $adh_p, $cump_p);
+
+            my @vals_t = map { sprintf("%.2f", $rec ? ($rec->{meses}{$_}{ton} // 0) : 0) } @m_blk_ord;
+            my @vals_o = map { sprintf("%.2f", $rec ? ($rec->{meses}{$_}{oz}  // 0) : 0) } @m_blk_ord;
+            push @piv_rows, [
+                $pid, "Ton_BE", @vals_t, sprintf("%.2f", $tt),
+                $ini, $fin, $ppa, sprintf("%.1f", $adh_p), sprintf("%.1f", $cump_p)
+            ];
+            push @piv_rows, [
+                $pid, "Oz_Au", @vals_o, sprintf("%.2f", $oz),
+                $ini, $fin, $ppa, "", ""
+            ];
         }
 
         my $base_nombre = "adherencia_" . slug_archivo($mod_sel) . "_" . slug_archivo($blk_sel) . "_" . $ts;
@@ -790,27 +940,40 @@ MAIN_LOOP: while (1) {
         if ($do_csv) {
             my $cp = escribir_csv_conciliacion(
                 $base_nombre,
-                [qw(Modelo Bloque Nombre_Amistoso Mes Plan_Base Plan_Cmp Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
+                [qw(Modelo Bloque Nombre_Amistoso Mes Plan_Base Plan_Cmp Estado_Mes Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
                 \@csv_rows
             );
-            $extra_msg .= "\nCSV: $cp" if $cp ne "";
+            $extra_msg .= "\nCSV Detalle: $cp" if $cp ne "";
+        }
+        if ($do_piv) {
+            my $pp = escribir_csv_conciliacion(
+                "${base_nombre}_pivote",
+                ["Plan", "Metrica", @m_blk_ord, "Total", "Mes_Ini", "Mes_Fin", "Mes_Ppal", "Adh_Estricta_pct", "Cump_Total_pct"],
+                \@piv_rows
+            );
+            $extra_msg .= "\nCSV Pivote:  $pp" if $pp ne "";
         }
         if ($do_3d) {
-            my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, "BLOQUE_POR_MES", \@rutas_3d, $ALH_SCD_PATH);
-            $extra_msg .= "\n3D: $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
+            my $modo_3d_etq = $usar_est_blk ? "BLOQUE_POR_ESTADO" : "BLOQUE_POR_MES";
+            my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, $modo_3d_etq, \@rutas_3d, $ALH_SCD_PATH);
+            $extra_msg .= "\n3D (01_BASE / 02_REAL): $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
         }
 
-        Lava::Message(join("\n", @res_lines) . "\n\nMeses con Ton_BE > 0: " . (@m_blk_ord ? join(", ", @m_blk_ord) : "(ninguno)") . $extra_msg);
+        my $tl_lim = @timeline_msg < 8 ? scalar(@timeline_msg) : 8;
+        my $tl_txt = $tl_lim > 0 ? join("\n", @timeline_msg[0 .. $tl_lim - 1]) : "(sin meses)";
+        $tl_txt .= "\n... (" . (scalar(@timeline_msg) - $tl_lim) . " mes(es) mas en consola/CSV)" if @timeline_msg > $tl_lim;
+
+        Lava::Message(join("\n", @res_lines) . "\n\nLinea de tiempo ($base_id vs $cid_pri):\n$tl_txt" . $extra_msg);
     }
 
     # --------------------------------------------------------------------------
-    # MODO 2: COMPARAR MES (Filtro efectivo Modelo -> Mes; 3D colorea por BLOQUE)
+    # MODO 2: COMPARAR MES (EN_MES / NO_SALIO / ENTRO + KPIs duales + Pivote Blk x Mes)
     # --------------------------------------------------------------------------
     elsif ($btn eq "btn_cmp_mes") {
         next unless @meses_ord;
         my @opts_m = ("-- TODOS --", @mods_ord);
         my $mod_filt = pedir_modelo_filtro(
-            "Comparar Mes (colorea por BLOQUE)",
+            "Comparar Mes ($col_mes)",
             $cmp_desc,
             \@opts_m,
             $last_mod
@@ -818,7 +981,6 @@ MAIN_LOOP: while (1) {
         next unless defined $mod_filt;
         $last_mod = $mod_filt eq "-- TODOS --" ? "" : $mod_filt;
 
-        # Meses con Ton_BE > 0 en el filtro de Modelo seleccionado
         my %meses_f;
         for my $pid (@todos_planes) {
             if ($mod_filt eq "-- TODOS --") {
@@ -834,7 +996,7 @@ MAIN_LOOP: while (1) {
         }
 
         my $gp_s = Lava::Gpan->new();
-        $gp_s->set_string("txt_cs_modo",   "Comparar Mes (bloques Ton_BE > 0 | color por BLOQUE)");
+        $gp_s->set_string("txt_cs_modo",   "Comparar Mes | 3D: $col_mes");
         $gp_s->set_string("txt_cs_modelo", $mod_filt);
         $gp_s->set_string("cmb_cs_item.list", join("\n", @m_filt_ord));
         $gp_s->set_string("cmb_cs_item.edit", $m_filt_ord[0]);
@@ -844,21 +1006,33 @@ MAIN_LOOP: while (1) {
         my $ym_sel = $gp_s->get_string("cmb_cs_item") // $m_filt_ord[0];
 
         my %mb_set;
+        my %meses_piv_set;
         for my $pid (@todos_planes) {
             for my $mb (keys %{ $cache_be{$pid}{por_mb} }) {
                 my $rec = $cache_be{$pid}{por_mb}{$mb};
                 next if $mod_filt ne "-- TODOS --" && $rec->{modelo} ne $mod_filt;
-                $mb_set{$mb} = 1 if ($rec->{meses}{$ym_sel}{ton} // 0) > 0;
+                if (($rec->{meses}{$ym_sel}{ton} // 0) > 0) {
+                    $mb_set{$mb} = 1;
+                }
             }
         }
-
         my @mb_ord = sort {
             my ($ma, $ba) = split(/\|/, $a, 2);
             my ($mb2, $bb) = split(/\|/, $b, 2);
             ($ma cmp $mb2) || ordenar_bloques_num($ba, $bb);
         } keys %mb_set;
 
-        # Asignar color distinto por bloque
+        for my $pid (@todos_planes) {
+            for my $mb (@mb_ord) {
+                my $rec = $cache_be{$pid}{por_mb}{$mb};
+                next unless $rec;
+                for my $ym (keys %{ $rec->{meses} }) {
+                    $meses_piv_set{$ym} = 1 if $ym ne "SIN_FECHA" && $rec->{meses}{$ym}{ton} > 0;
+                }
+            }
+        }
+        my @meses_piv = sort keys %meses_piv_set;
+
         my %col_bloque;
         my $iblk = 0;
         for my $mb (@mb_ord) {
@@ -866,72 +1040,112 @@ MAIN_LOOP: while (1) {
             $iblk++;
         }
 
-        my @csv_rows;
+        my @csv_objs;
+        my @piv_rows;
         my @rutas_3d;
         my %kpi_cmp;
-        $kpi_cmp{$_} = { n_tot => 0, n_match => 0, tb => 0.0, tc => 0.0, tmatch => 0.0 } for @cmp_ids;
+        $kpi_cmp{$_} = {
+            n_base => 0, n_real => 0, n_en_mes => 0, n_no_salio => 0, n_entro => 0,
+            tb => 0.0, tc => 0.0, tmatch => 0.0
+        } for @cmp_ids;
 
+        my $cid_pri = $cmp_ids[0];
         my %ya_3d_base;
+
         for my $mb (@mb_ord) {
             my ($m, $b) = split(/\|/, $mb, 2);
             my $etq_b = obtener_nombre_amistoso($m, $b, $base_id, \@todos_planes, \%cache_be);
-            my $bt = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{ton} // 0;
-            my $bo = $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{oz}  // 0;
-            my $b_ini = $cache_be{$base_id}{por_mb}{$mb}{mes_ini} // "";
-            my $c_idx = $col_bloque{$mb} // 7;
+            my $rec_b = $cache_be{$base_id}{por_mb}{$mb};
+            my $bt    = $rec_b ? ($rec_b->{meses}{$ym_sel}{ton} // 0) : 0;
+            my $bo    = $rec_b ? ($rec_b->{meses}{$ym_sel}{oz}  // 0) : 0;
+
+            my $rec_pri = $cache_be{$cid_pri}{por_mb}{$mb};
+            my $ct_pri  = $rec_pri ? ($rec_pri->{meses}{$ym_sel}{ton} // 0) : 0;
+            my ($grp_pri) = clasificar_en_mes($ym_sel, $bt, $ct_pri, $rec_b, $rec_pri);
 
             if ($do_3d && $bt > 0 && !$ya_3d_base{$mb}++) {
-                for my $rel (@{ $cache_be{$base_id}{por_mb}{$mb}{meses}{$ym_sel}{rutas} || [] }) {
+                my $c_idx = $usar_est_mes ? ($COLOR_POR_ESTADO{$grp_pri} // 7) : ($col_bloque{$mb} // 7);
+                my $c_key = $usar_est_mes ? $grp_pri : "$m|$b";
+                my $sdir  = $SUBDIR_GRUPO_MES{$grp_pri} // "01_EN_MES";
+                for my $rel (@{ $rec_b->{meses}{$ym_sel}{rutas} || [] }) {
                     my $f = resolver_tri_local($plan_by_id{$base_id}{sol_local}, $rel);
                     push @rutas_3d, {
                         ruta      => $f,
+                        subdir    => $sdir,
                         plan      => $base_id,
                         modelo    => $m,
                         bloque    => $b,
                         mes       => $ym_sel,
-                        estado    => "BASE",
-                        prefijo   => $b,
-                        color_key => "$m|$b",
+                        estado    => $grp_pri,
+                        prefijo   => $usar_est_mes ? "${grp_pri}_$b" : $b,
+                        color_key => $c_key,
                         color_idx => $c_idx,
                     } if $f ne "";
                 }
             }
 
             for my $cid (@cmp_ids) {
-                my $ct = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{ton} // 0;
-                my $co = $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{oz}  // 0;
-                my $c_ini = $cache_be{$cid}{por_mb}{$mb}{mes_ini} // "";
-                my ($est, $dm) = clasificar_estado($bt > 0, $ct > 0, $b_ini, $c_ini);
+                my $rec_c = $cache_be{$cid}{por_mb}{$mb};
+                my $ct    = $rec_c ? ($rec_c->{meses}{$ym_sel}{ton} // 0) : 0;
+                my $co    = $rec_c ? ($rec_c->{meses}{$ym_sel}{oz}  // 0) : 0;
+                my ($grp, $sub, $dm, $mb_p, $mc_p) = clasificar_en_mes($ym_sel, $bt, $ct, $rec_b, $rec_c);
 
                 my $k = $kpi_cmp{$cid};
-                if ($bt > 0 || $ct > 0) {
-                    $k->{n_tot}++;
-                    $k->{tb} += $bt;
-                    $k->{tc} += $ct;
-                    if ($bt > 0 && $ct > 0) {
-                        $k->{n_match}++;
-                        $k->{tmatch} += ($bt < $ct ? $bt : $ct);
-                    }
+                $k->{n_base}++ if $bt > 0;
+                $k->{n_real}++ if $ct > 0;
+                $k->{tb} += $bt;
+                $k->{tc} += $ct;
+                if ($grp eq "EN_MES") {
+                    $k->{n_en_mes}++;
+                    $k->{tmatch} += ($bt < $ct ? $bt : $ct);
+                } elsif ($grp eq "NO_SALIO") {
+                    $k->{n_no_salio}++;
+                } elsif ($grp eq "ENTRO") {
+                    $k->{n_entro}++;
                 }
 
-                push @csv_rows, [
-                    $ym_sel, $m, $b, $etq_b, $base_id, $cid, $est, $dm,
-                    sprintf("%.2f", $bt), sprintf("%.2f", $ct), sprintf("%.2f", $ct - $bt),
-                    sprintf("%.2f", $bo), sprintf("%.2f", $co), sprintf("%.2f", $co - $bo),
-                ];
+                push @csv_objs, {
+                    ord_g => $ORDEN_GRUPO_MES{$grp} // 9,
+                    mod => $m, blk => $b,
+                    row => [
+                        $ym_sel, $grp, $sub, $m, $b, $etq_b, $base_id, $cid, $mb_p, $mc_p, $dm,
+                        sprintf("%.2f", $bt), sprintf("%.2f", $ct), sprintf("%.2f", $ct - $bt),
+                        sprintf("%.2f", $bo), sprintf("%.2f", $co), sprintf("%.2f", $co - $bo),
+                    ],
+                };
+
+                # Pivote Bloque x Mes (Base y Cmp)
+                if ($cid eq $cid_pri && $bt > 0) {
+                    my @vb = map { sprintf("%.2f", $rec_b ? ($rec_b->{meses}{$_}{ton} // 0) : 0) } @meses_piv;
+                    push @piv_rows, [
+                        $m, $b, $etq_b, $base_id, "BASE", $grp, $sub,
+                        sprintf("%.2f", $rec_b ? $rec_b->{ton_tot} : 0), @vb
+                    ];
+                }
+                if ($ct > 0 || ($cid eq $cid_pri && $grp eq "NO_SALIO")) {
+                    my @vc = map { sprintf("%.2f", $rec_c ? ($rec_c->{meses}{$_}{ton} // 0) : 0) } @meses_piv;
+                    push @piv_rows, [
+                        $m, $b, $etq_b, $cid, "REAL", $grp, $sub,
+                        sprintf("%.2f", $rec_c ? $rec_c->{ton_tot} : 0), @vc
+                    ];
+                }
 
                 if ($do_3d && $ct > 0) {
-                    for my $rel (@{ $cache_be{$cid}{por_mb}{$mb}{meses}{$ym_sel}{rutas} || [] }) {
+                    my $c_idx = $usar_est_mes ? ($COLOR_POR_ESTADO{$grp} // 7) : ($col_bloque{$mb} // 7);
+                    my $c_key = $usar_est_mes ? $grp : "$m|$b";
+                    my $sdir  = $SUBDIR_GRUPO_MES{$grp} // "01_EN_MES";
+                    for my $rel (@{ $rec_c->{meses}{$ym_sel}{rutas} || [] }) {
                         my $f = resolver_tri_local($plan_by_id{$cid}{sol_local}, $rel);
                         push @rutas_3d, {
                             ruta      => $f,
+                            subdir    => $sdir,
                             plan      => $cid,
                             modelo    => $m,
                             bloque    => $b,
                             mes       => $ym_sel,
-                            estado    => $est,
-                            prefijo   => $b,
-                            color_key => "$m|$b",
+                            estado    => $grp,
+                            prefijo   => $usar_est_mes ? "${grp}_$b" : $b,
+                            color_key => $c_key,
                             color_idx => $c_idx,
                         } if $f ne "";
                     }
@@ -939,18 +1153,29 @@ MAIN_LOOP: while (1) {
             }
         }
 
+        @csv_objs = sort {
+            $a->{ord_g} <=> $b->{ord_g}
+            || $a->{mod} cmp $b->{mod}
+            || ordenar_bloques_num($a->{blk}, $b->{blk})
+        } @csv_objs;
+        my @csv_rows = map { $_->{row} } @csv_objs;
+
         print "\n=====================================================================\n";
         print " CONCILIACION MES $ym_sel ($mod_filt): $cmp_desc\n";
         print "=====================================================================\n";
         my @kpi_txt;
         for my $cid (@cmp_ids) {
             my $k = $kpi_cmp{$cid};
-            my $adh_b = $k->{n_tot} > 0 ? ($k->{n_match} * 100.0 / $k->{n_tot}) : 0;
-            my $adh_t = $k->{tb}    > 0 ? ($k->{tmatch}  * 100.0 / $k->{tb})    : 0;
-            my $ln = sprintf("%s vs %s: Blk %d/%d (%.1f%%) | Ton %.0f vs %.0f (%+.0f t, Adh %.1f%%)",
-                $base_id, $cid, $k->{n_match}, $k->{n_tot}, $adh_b,
-                $k->{tb}, $k->{tc}, $k->{tc} - $k->{tb}, $adh_t);
-            print "  $ln\n";
+            my $adh_blk  = $k->{n_base} > 0 ? ($k->{n_en_mes} * 100.0 / $k->{n_base}) : 0;
+            my $adh_est  = $k->{tb}     > 0 ? ($k->{tmatch}   * 100.0 / $k->{tb})     : 0;
+            my $cump_tot = $k->{tb}     > 0 ? ($k->{tc}       * 100.0 / $k->{tb})     : 0;
+            my $ln = sprintf(
+                "%s vs %s:\n  Bloques Base=%d Real=%d | EN_MES=%d NO_SALIO=%d ENTRO=%d (Adh Blk %.1f%%)\n  Ton_BE Base=%.0f Real=%.0f (%+.0f t) | Adh Estricta=%.1f%% | Cump Total=%.1f%%",
+                $base_id, $cid, $k->{n_base}, $k->{n_real},
+                $k->{n_en_mes}, $k->{n_no_salio}, $k->{n_entro}, $adh_blk,
+                $k->{tb}, $k->{tc}, $k->{tc} - $k->{tb}, $adh_est, $cump_tot
+            );
+            print "$ln\n";
             push @kpi_txt, $ln;
         }
 
@@ -960,14 +1185,23 @@ MAIN_LOOP: while (1) {
         if ($do_csv) {
             my $cp = escribir_csv_conciliacion(
                 $base_nombre,
-                [qw(Mes Modelo Bloque Nombre_Amistoso Plan_Base Plan_Cmp Estado Delta_Meses Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
+                [qw(Mes Grupo Subcaso Modelo Bloque Nombre_Amistoso Plan_Base Plan_Cmp Mes_Base_Bloque Mes_Real_Bloque Delta_Meses Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
                 \@csv_rows
             );
-            $extra_msg .= "\nCSV: $cp" if $cp ne "";
+            $extra_msg .= "\nCSV Detalle: $cp" if $cp ne "";
+        }
+        if ($do_piv) {
+            my $pp = escribir_csv_conciliacion(
+                "${base_nombre}_pivote",
+                ["Modelo", "Bloque", "Nombre_Amistoso", "Plan", "Rol", "Grupo_Mes", "Subcaso", "Total_BE_Plan", @meses_piv],
+                \@piv_rows
+            );
+            $extra_msg .= "\nCSV Pivote:  $pp" if $pp ne "";
         }
         if ($do_3d) {
-            my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, "MES_POR_BLOQUE", \@rutas_3d, $ALH_SCD_PATH);
-            $extra_msg .= "\n3D: $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
+            my $modo_3d_etq = $usar_est_mes ? "MES_POR_ESTADO" : "MES_POR_BLOQUE";
+            my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, $modo_3d_etq, \@rutas_3d, $ALH_SCD_PATH);
+            $extra_msg .= "\n3D (01_EN_MES / 02_NO_SALIO / 03_ENTRO): $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
         }
 
         Lava::Message(
@@ -978,7 +1212,7 @@ MAIN_LOOP: while (1) {
     }
 
     # --------------------------------------------------------------------------
-    # MODO 3: COMPARAR MODELOS (Ranking multi-plan + carga 3D Top 15 por ESTADO)
+    # MODO 3: COMPARAR MODELOS (Ranking + KPIs duales + Pivote + Top 15 3D por ESTADO)
     # --------------------------------------------------------------------------
     elsif ($btn eq "btn_cmp_modelos") {
         my @opts_m = ("-- TODOS --", @mods_ord);
@@ -992,9 +1226,20 @@ MAIN_LOOP: while (1) {
         $last_mod = $mod_filt eq "-- TODOS --" ? "" : $mod_filt;
 
         my @csv_rows;
+        my @piv_rows;
         my @res_pares;
         my @rutas_3d;
         my @top_global;
+
+        my %meses_piv_set;
+        for my $pid (@todos_planes) {
+            if ($mod_filt eq "-- TODOS --") {
+                $meses_piv_set{$_} = 1 for keys %{ $cache_be{$pid}{meses} };
+            } else {
+                $meses_piv_set{$_} = 1 for keys %{ $cache_be{$pid}{meses_por_mod}{$mod_filt} };
+            }
+        }
+        my @meses_piv = sort keys %meses_piv_set;
 
         print "\n=====================================================================\n";
         print " CONCILIACION POR MODELO (BE): $cmp_desc | Filtro: $mod_filt\n";
@@ -1011,7 +1256,7 @@ MAIN_LOOP: while (1) {
             }
 
             my (@detalle, %por_mod_agg, %cnt_est);
-            my ($tb_g, $tc_g, $ob_g, $oc_g, $match_g, $tot_g) = (0, 0, 0, 0, 0, 0);
+            my ($tb_g, $tc_g, $tmatch_g, $ob_g, $oc_g, $match_g, $tot_g) = (0, 0, 0, 0, 0, 0, 0);
 
             for my $mb (keys %all_mb) {
                 my ($m, $b) = split(/\|/, $mb, 2);
@@ -1025,10 +1270,13 @@ MAIN_LOOP: while (1) {
                 my $ib = $rb ? $rb->{mes_ppal} : "";
                 my $ic = $rc ? $rc->{mes_ppal} : "";
 
-                my ($est, $dm) = clasificar_estado(defined($rb), defined($rc), $ib, $ic);
+                my ($est, $dm) = clasificar_estado_global(defined($rb), defined($rc), $ib, $ic);
                 $cnt_est{$est}++;
                 $tot_g++;
-                $match_g++ if $est eq "MISMO_MES";
+                if ($est eq "MISMO_MES") {
+                    $match_g++;
+                    $tmatch_g += ($bt < $ct ? $bt : $ct);
+                }
 
                 my $dton  = $ct - $bt;
                 my $doz   = $co - $bo;
@@ -1037,8 +1285,9 @@ MAIN_LOOP: while (1) {
                 $tb_g += $bt; $tc_g += $ct;
                 $ob_g += $bo; $oc_g += $co;
 
-                my $ag = ($por_mod_agg{$m} ||= { tb => 0, tc => 0, ob => 0, oc => 0, tot => 0, match => 0 });
+                my $ag = ($por_mod_agg{$m} ||= { tb => 0, tc => 0, tm => 0, ob => 0, oc => 0, tot => 0, match => 0 });
                 $ag->{tb} += $bt; $ag->{tc} += $ct;
+                $ag->{tm} += ($bt < $ct ? $bt : $ct) if $est eq "MISMO_MES";
                 $ag->{ob} += $bo; $ag->{oc} += $co;
                 $ag->{tot}++; $ag->{match}++ if $est eq "MISMO_MES";
 
@@ -1058,19 +1307,36 @@ MAIN_LOOP: while (1) {
                     sprintf("%.2f", $d->{bt}), sprintf("%.2f", $d->{ct}), sprintf("%.2f", $d->{dton}),
                     sprintf("%.2f", $d->{bo}), sprintf("%.2f", $d->{co}), sprintf("%.2f", $d->{doz}),
                 ];
+                if ($do_piv) {
+                    my $rb = $cache_be{$base_id}{por_mb}{ $d->{mb} };
+                    my $rc = $cache_be{$cid}{por_mb}{ $d->{mb} };
+                    if ($rb) {
+                        my @vb = map { sprintf("%.2f", $rb->{meses}{$_}{ton} // 0) } @meses_piv;
+                        push @piv_rows, [$d->{mod}, $d->{blk}, $d->{etq}, $base_id, "BASE", $d->{est}, sprintf("%.2f", $rb->{ton_tot}), @vb];
+                    }
+                    if ($rc) {
+                        my @vc = map { sprintf("%.2f", $rc->{meses}{$_}{ton} // 0) } @meses_piv;
+                        push @piv_rows, [$d->{mod}, $d->{blk}, $d->{etq}, $cid, "REAL", $d->{est}, sprintf("%.2f", $rc->{ton_tot}), @vc];
+                    }
+                }
             }
 
-            my $adh_g = $tot_g > 0 ? ($match_g * 100.0 / $tot_g) : 0;
-            print "\n--- $base_id vs $cid (Adh Mismo Mes: $match_g/$tot_g = " . sprintf("%.1f%%", $adh_g) . ") ---\n";
+            my $adh_blk  = $tot_g > 0 ? ($match_g  * 100.0 / $tot_g) : 0;
+            my $adh_est  = $tb_g  > 0 ? ($tmatch_g * 100.0 / $tb_g)  : 0;
+            my $cump_tot = $tb_g  > 0 ? ($tc_g     * 100.0 / $tb_g)  : 0;
+
+            printf "\n--- %s vs %s | AdhBlk=%.1f%% | AdhEst=%.1f%% | Cump=%.1f%% ---\n",
+                $base_id, $cid, $adh_blk, $adh_est, $cump_tot;
             for my $m (sort keys %por_mod_agg) {
                 my $a = $por_mod_agg{$m};
-                my $adh = $a->{tot} > 0 ? ($a->{match} * 100.0 / $a->{tot}) : 0;
-                printf "  %-16s | Base: %9.0f t | Cmp: %9.0f t | Delta: %+9.0f t | Adh: %5.1f%%\n",
-                    $m, $a->{tb}, $a->{tc}, $a->{tc} - $a->{tb}, $adh;
+                my $ae = $a->{tb} > 0 ? ($a->{tm} * 100.0 / $a->{tb}) : 0;
+                my $ct = $a->{tb} > 0 ? ($a->{tc} * 100.0 / $a->{tb}) : 0;
+                printf "  %-16s | Base:%9.0ft | Real:%9.0ft | dTon:%+9.0ft | AdhE:%5.1f%% | Cump:%5.1f%%\n",
+                    $m, $a->{tb}, $a->{tc}, $a->{tc} - $a->{tb}, $ae, $ct;
             }
             push @res_pares, sprintf(
-                "%s vs %s: Adh=%.1f%% (%d/%d) | M=%d Ad=%d At=%d Ag=%d El=%d | dTon=%+.0f dOz=%+.1f",
-                $base_id, $cid, $adh_g, $match_g, $tot_g,
+                "%s vs %s: AdhBlk=%.1f%% (%d/%d) | AdhEst=%.1f%% | Cump=%.1f%%\n  M=%d Ad=%d At=%d Ag=%d El=%d | dTon=%+.0f dOz=%+.1f",
+                $base_id, $cid, $adh_blk, $match_g, $tot_g, $adh_est, $cump_tot,
                 ($cnt_est{MISMO_MES} // 0), ($cnt_est{ADELANTADO} // 0),
                 ($cnt_est{ATRASADO}  // 0), ($cnt_est{AGREGADO}   // 0),
                 ($cnt_est{ELIMINADO} // 0), $tc_g - $tb_g, $oc_g - $ob_g
@@ -1085,7 +1351,6 @@ MAIN_LOOP: while (1) {
                 push @top_global, $ln if $i < 5;
             }
 
-            # B.1: Carga 3D opcional en Modo 3 (Top 15 mayores diferencias, coloreado por ESTADO)
             if ($do_3d) {
                 my $lim3d = @detalle < 15 ? scalar(@detalle) : 15;
                 for (my $i = 0; $i < $lim3d; $i++) {
@@ -1099,12 +1364,13 @@ MAIN_LOOP: while (1) {
                             my $f = resolver_tri_local($plan_by_id{$base_id}{sol_local}, $rel);
                             push @rutas_3d, {
                                 ruta      => $f,
+                                subdir    => $est,
                                 plan      => $base_id,
                                 modelo    => $d->{mod},
                                 bloque    => $d->{blk},
                                 mes       => $ym_b,
                                 estado    => $est,
-                                prefijo   => "${est}_$d->{blk}",
+                                prefijo   => $d->{blk},
                                 color_key => $est,
                                 color_idx => $col,
                             } if $f ne "";
@@ -1116,12 +1382,13 @@ MAIN_LOOP: while (1) {
                             my $f = resolver_tri_local($plan_by_id{$cid}{sol_local}, $rel);
                             push @rutas_3d, {
                                 ruta      => $f,
+                                subdir    => $est,
                                 plan      => $cid,
                                 modelo    => $d->{mod},
                                 bloque    => $d->{blk},
                                 mes       => $ym_c,
                                 estado    => $est,
-                                prefijo   => "${est}_$d->{blk}",
+                                prefijo   => $d->{blk},
                                 color_key => $est,
                                 color_idx => $col,
                             } if $f ne "";
@@ -1142,7 +1409,15 @@ MAIN_LOOP: while (1) {
                 [qw(Plan_Base Plan_Cmp Modelo Bloque Nombre_Amistoso Estado Mes_Ppal_Base Mes_Ppal_Cmp Delta_Meses Ton_BE_Base Ton_BE_Cmp Delta_Ton Oz_Au_Base Oz_Au_Cmp Delta_Oz)],
                 \@csv_rows
             );
-            $extra_msg .= "\nCSV: $cp" if $cp ne "";
+            $extra_msg .= "\nCSV Detalle: $cp" if $cp ne "";
+        }
+        if ($do_piv) {
+            my $pp = escribir_csv_conciliacion(
+                "${base_nombre}_pivote",
+                ["Modelo", "Bloque", "Nombre_Amistoso", "Plan", "Rol", "Estado", "Total_BE", @meses_piv],
+                \@piv_rows
+            );
+            $extra_msg .= "\nCSV Pivote:  $pp" if $pp ne "";
         }
         if ($do_3d) {
             my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, "MODELOS_POR_ESTADO", \@rutas_3d, $ALH_SCD_PATH);

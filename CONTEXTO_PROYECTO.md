@@ -27,20 +27,19 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
      4. **Geología** (`geologia_generico.lava` `v2.0`): **3 checkboxes** (`Canaletas`, `Sondajes`, `Estructuras Mayores` por `mtime`) y **2 botones** (`Actualizar` / `Actualizar y Cargar`).
      5. **Puntos CSV:** `Tarugos` y `Q_Barton` (`importar_csv_generico.lava`).
    - **`Visualizar Bloque`** (`visualizar_por_bloque.lava` `v4.2`): recarga `config_rutas.txt` en cada ciclo, lista **únicamente planes en `PLANES_LISTA` con `inventario_bloques.csv`**, sin fantasmas. Incluye limpieza sin `"*"`, auto-importación `.dwg`, log de tiempos, cortes `VIEW_SEC_CREATE`, Geología `±50 m` y avances on-demand.
-   - **`Conciliar Planes (Adherencia)`** (`conciliar_planes.lava` `v1.1` + `pintar_copias_conc.py` `v1.0`): opera exclusivamente sobre **sólidos `BE`** (`Es_BE = 1` en `planes/<PLAN>/inventario_solidos.csv`) de `2..N` planes importados.
+   - **`Conciliar Planes (Adherencia)`** (`conciliar_planes.lava` `v1.2` + `pintar_copias_conc.py` `v1.0`): opera exclusivamente sobre **sólidos `BE`** (`Es_BE = 1` en `planes/<PLAN>/inventario_solidos.csv`) de `2..N` planes importados.
      - **Filtro efectivo en 2 pasos (`conciliar_sel_mod` → `conciliar_sel`):** elige primero `Modelo` y luego muestra únicamente los **bloques de ese modelo con `Nombre_Amistoso`** (orden numérico por `BK`) o los **meses con `Ton_BE > 0`** en ese modelo.
-     - **Memoria de sesión:** recuerda última selección de `Plan Base`, `Comparar con`, checkboxes `CSV` / `3D` y `Modelo`.
-     - **KPIs multi-plan reales (`-- TODOS LOS DEMAS --`):** calcula e informa adherencia para **todos** los planes comparados en Modos 2 y 3 (no solo el primero).
-     - **CSV en subcarpeta dedicada (`ayudante.data/conciliaciones/`):**
-       - Modo 1 (`Comparar Bloque`): `adherencia_<modelo>_<bloque>_<timestamp>.csv` (ej. `adherencia_fantasma_bk_1_20261228_144500.csv`).
-       - Modo 2 (`Comparar Mes`): `adherencia_<modelo>_<YYYY-MM>_<timestamp>.csv` (ej. `adherencia_peumo_2027-01_20261228_144500.csv`).
-       - Modo 3 (`Comparar Modelos`): `adherencia_modelos_<modelo>_<base>_vs_<cmp>_<timestamp>.csv`.
-     - **Copia local + coloreado 3D (NUNCA altera los `.00t` originales):**
-       - Copia a `<BASE_LOCAL>\conciliaciones\<corrida>\` (o `ayudante.data\conciliaciones\3d_<corrida>\`).
-       - **Modo 1 (`Comparar Bloque`):** colorea por **MES** (lee `alh.scd` si está configurado/localizable; respaldo `1..12`).
-       - **Modo 2 (`Comparar Mes`):** colorea por **BLOQUE** (paleta contrastada por bloque).
-       - **Modo 3 (`Comparar Modelos`):** copia Top 15 mayores diferencias/par y colorea por **ESTADO** (`MISMO_MES=3`, `ADELANTADO=5`, `ATRASADO=2`, `ELIMINADO=1`, `AGREGADO=4`).
-       - Estampa atributos `CONC_*` en la copia vía `vulcan::tri_attributes`, genera `leyenda_colores.csv`, intenta aplicar color en disco con `pintar_copias_conc.py` (`maptek.vulcan.triangulation.set_colour`) si hay Python SDK de Vulcan disponible, y carga siempre las **copias** en Vulcan.
+     - **Memoria de sesión:** recuerda última selección de `Plan Base`, `Comparar con`, checkboxes `CSV` / `Matriz Pivote` / `3D`, selectores de color y `Modelo`.
+     - **KPIs duales en todos los modos:** **`Adherencia Estricta`** (`sum(min(Ton_Base, Ton_Real) en EN_MES) / sum(Ton_Base)`, sin que reemplazos inflen el indicador) + **`Cumplimiento Total Ton`** (`sum(Ton_Real) / sum(Ton_Base)`) + adherencia por bloques.
+     - **CSV detalle + Matriz Pivote opcional (`ayudante.data/conciliaciones/`):**
+       - Modo 1 (`Comparar Bloque`): `adherencia_<mod>_<blk>_<ts>.csv` (línea de tiempo mes a mes: `EN_MES`/`PARCIAL`/`SOLO_BASE`/`SOLO_REAL`) + `_pivote.csv` (`Plan × Mes`).
+       - Modo 2 (`Comparar Mes`): `adherencia_<mod>_<YYYY-MM>_<ts>.csv` (3 grupos directos sobre `M`: **`EN_MES`**, **`NO_SALIO`**, **`ENTRO`** con subcaso destino/origen) + `_pivote.csv` (`Bloque × Mes`).
+       - Modo 3 (`Comparar Modelos`): `adherencia_modelos_<mod>_<base>_vs_<cmp>_<ts>.csv` (ranking `|ΔTon| + |ΔMeses|*1000`) + `_pivote.csv` (`Bloque × Mes`).
+     - **Copia local en subcarpetas + coloreado 3D opcional (NUNCA altera `.00t` originales):**
+       - Modo 1 (`Comparar Bloque`): subcarpetas **`01_BASE/`** y **`02_REAL/`**; color elegible (**`Por Mes (alh.scd)`** o **`Por Estado (SOLO_BASE/EN_MES/SOLO_REAL)`**).
+       - Modo 2 (`Comparar Mes`): subcarpetas **`01_EN_MES/`**, **`02_SOLO_BASE_NO_SALIO/`**, **`03_SOLO_REAL_ENTRO/`**; color elegible (**`Por Estado`** o **`Por Bloque`**).
+       - Modo 3 (`Comparar Modelos`): Top 15 diferencias/par en subcarpetas por estado (`MISMO_MES`, `ADELANTADO`, `ATRASADO`, `AGREGADO`, `ELIMINADO`).
+       - Estampa atributos `CONC_*` (`vulcan::tri_attributes`), genera `leyenda_colores.csv` (rutas relativas con subcarpeta) e invoca `pintar_copias_conc.py` si hay SDK Python de Vulcan.
 3. **Bloque `Crear` (Escribe en la red / BD compartida — SIEMPRE con LOG):**
    - **`Modificar un Diseno`** (`subidor.lava` `v2.7`): opera exclusivamente sobre **`PLAN_ACTUAL` (solo `TRIM`)**, exige pertenencia/prefijo `<PLAN_ACTUAL>_` al detectar la layer en Vulcan, archiva `.arch_d` (`ignore`), diff `POLHED`, backup y `log_cambios.csv`.
    - *Futuro:* **`Cepedeitor (Auditar Bloques)`** (`fut_cepedeitor`), **`Onimus Prime (Asociacion Geologica)`** (`fut_onimus`), **`NailBox (Revision Geomecanica)`** (`fut_nailbox`), **`Alvarito (Generar Plan)`** (`fut_alvarito`).

@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.3 (SuperSeba 2027 - v2.2-estable)
+// Version:     2.4 (SuperSeba 2027 - v2.2-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -10,12 +10,10 @@
 //   - [2026-12-27] v1.15-v1.22: Multi-plan, SuperSeba, bloques, paneles fut_*,
 //                  cfg_bienvenida, imp_plan 2 pasos, Efemeride, vis_plan.
 //   - [2026-12-28] v1.23-v2.2: v1.3.5, v2.0, v2.0r1 y v2.1-estable.
-//   - [2026-12-28] v2.3: SuperSeba 2027 - v2.2-estable:
-//                  * ayudante_menu: efemerides en ventana de 10 dias (-2 a +7).
-//                  * cfg_plan_edit: separa Nombre Sugerido (readonly + Copiar)
-//                    vs Nombre del Plan (editable 3 partes + Actualizar Locales).
-//                  * conciliar_menu / conciliar_sel_mod / conciliar_sel: filtro
-//                    efectivo por Modelo + Nombre_Amistoso y carga 3D por copia.
+//   - [2026-12-28] v2.3: v2.2-estable (efemerides 10d, Nombre Sugerido/Plan,
+//                  filtro efectivo conciliar en 2 pasos).
+//   - [2026-12-29] v2.4: conciliar_menu incorpora seleccion de modo de color 3D
+//                  (Bloque y Mes) + checkbox de Matriz Pivote CSV.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -164,14 +162,36 @@ panel conciliar_menu
 
         checkbox chk_conc_csv
         {
-            label = "Exportar CSV (ayudante.data\\conciliaciones\\adherencia_*.csv)";
+            label = "Exportar CSV detalle (ayudante.data\\conciliaciones\\adherencia_*.csv)";
+            initial = true;
+        }
+
+        checkbox chk_conc_pivote
+        {
+            label = "Exportar Matriz Pivote CSV (Bloque x Mes / Plan x Mes)";
             initial = true;
         }
 
         checkbox chk_conc_3d
         {
-            label = "Carga 3D en Vulcan (copia local y coloreado sin alterar originales)";
+            label = "Carga 3D en Vulcan (copias en subcarpetas sin alterar originales)";
             initial = false;
+        }
+
+        combobox cmb_color_bloque
+        {
+            label = "Color 3D (Bloque):";
+            width = 45;
+            read_only = true;
+            expand_x = true;
+        }
+
+        combobox cmb_color_mes
+        {
+            label = "Color 3D (Mes):";
+            width = 45;
+            read_only = true;
+            expand_x = true;
         }
     }
 
@@ -184,9 +204,9 @@ panel conciliar_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_cmp_bloque  { label = "Comparar Bloque (colorea por mes alh.scd / todos los meses Ton_BE > 0)"; expand_x = true; align_left = 1; }
-        button btn_cmp_mes     { label = "Comparar Mes (colorea por bloque / bloques con Ton_BE > 0)";            expand_x = true; align_left = 1; }
-        button btn_cmp_modelos { label = "Comparar Modelos (ranking + colorea por estado en 3D)";                  expand_x = true; align_left = 1; }
+        button btn_cmp_bloque  { label = "Comparar Bloque (01_BASE / 02_REAL + linea de tiempo mes a mes)";     expand_x = true; align_left = 1; }
+        button btn_cmp_mes     { label = "Comparar Mes (01_EN_MES / 02_NO_SALIO / 03_ENTRO + KPIs adherencia)"; expand_x = true; align_left = 1; }
+        button btn_cmp_modelos { label = "Comparar Modelos (ranking + Top 15 diferencias 3D por estado)";       expand_x = true; align_left = 1; }
     }
 
     button cancel
