@@ -14,7 +14,7 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
   - `ayudante.lava` (`v5.4`, **`SuperSeba 2027 - v2.3-estable`**): Orquestador con **ventana de Efemérides de 10 días (`-2` a `+7` días)**, bloques `Configurar → Visualizar → Crear`, 100% GPAN.
   - `actualizar_superseba.bat`: Actualizador 1-clic desde GitHub sin Git ni token (PowerShell) + copia de `.lava`/`.py`/`.gpan` + compilador GPAN (Vulcan 11) + auto-actualización.
   - **`ayudante.data/`**: Módulos `.lava`, helper `.py`, GPAN y calendarios:
-    - `ayudante_paneles.gpan` (`v2.5`) + `ayudante_paneles.cgp` *(recompilar en Windows con `actualizar_superseba.bat`)* + `calendario_eventos.csv` *(+ `calendario_personal.csv` local del usuario)*.
+    - `ayudante_paneles.gpan` (`v2.5`) *(se compila a `ayudante_paneles.cgp` en Windows con `actualizar_superseba.bat`)* + `calendario_eventos.csv` *(+ `calendario_personal.csv` local del usuario)*.
     - `configurador_rutas.lava` (`v4.3`): `cfg_plan_edit` con **`Nombre Sugerido` (readonly + `Copiar a Nombre del Plan`)** vs **`Nombre del Plan` (editable 3 partes + `Actualizar Carpetas Locales`)**, **estado de importación** en Lista de Planes y **migración de carpetas locales** al renombrar.
     - `actualizar_planes.lava` (`v1.7`): **`Descargar / Pull (desde la Red)`** con selector de **Plan**, sincronización a `ejes.tri`/`solidos.tri` (`utime`), carga en Vulcan desde copia local y vista de últimos 10 registros de `log_cambios.csv`.
     - `subidor.lava` (`v2.8`): **`Publicar / Push (hacia la Red)`** con selector de **Plan**, `Nombre_Amistoso`, **chequeo de conflicto**, archivado temporal seguro, preview diff `POLHED`, backup `_vN`, sync `utime` y log extendido con `Plan` y `Modelo`.
@@ -22,6 +22,6 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
     - `generar_inventario.lava` (`v4.2`): `$::IMP_PLAN_AUTO`, bbox XYZ desde `.arch_d`, cotas automáticas `(zmin-zmax)` sin sólidos `BE`, `planes/planes_index.csv`, `RESUMEN_<PLAN>`.
     - `visualizar_por_bloque.lava` (`v4.2`): selector dinámico **`PLAN (n)`** recargado en cada ciclo, sin planes fantasma, auto-import `.dwg`, cortes `VIEW_SEC_CREATE` y log de tiempos.
     - `actualizar_cavidades.lava` (`v1.4`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v2.0`, 3 checkboxes + `Estructuras Mayores` por `mtime`), `importar_csv_generico.lava` (`v1.7`).
-- **`ejemplos/`**: Scripts de referencia (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `nuevo_sol.py`, `cortes_y_mas.lava`, `lista_budget.txt`).
+- **`ejemplos/`**: Scripts de referencia vigentes (`megajoint.lava`, `limpiador.py`, `interpretar_arch_d.py`, `compila_sabana_v6.3.py`, `cortes_y_mas.lava`).
 - **`documentacion/`**: Documentación oficial HTML de Maptek Vulcan (`File_html/File/Lava/`, `Macro/`, `Python/` y `View_html/View/CreateSection.htm`).
 - **`.agents/rules/`**: Reglas de desarrollo (`lava-vulcan.md`).

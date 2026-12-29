@@ -49,8 +49,8 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
 - **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
-- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (o `scripts\actualizar_superseba.bat v2.2-estable`), que baja desde GitHub vía PowerShell sin token, copia `.lava`/`.py`/`.gpan`/`.cgp`/`calendario_eventos.csv`, conserva `config_rutas.txt`/`calendario_personal.csv`/logs/`planes/`, compila `ayudante_paneles.gpan` (`v2.3`) → `.cgp` dentro de `ayudante.data\` con `pc.exe` y se auto-actualiza si cambió.
-- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v2.0-estable`, `v2.0r1-estable`, `v2.1-estable`, *(próximo: `v2.2-estable`)*.
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (o `scripts\actualizar_superseba.bat v2.3-estable`), que baja desde GitHub vía PowerShell sin token, copia `.lava`/`.py`/`.gpan`/`calendario_eventos.csv`, conserva `config_rutas.txt`/`calendario_personal.csv`/logs/`planes/`, compila `ayudante_paneles.gpan` (`v2.5`) → `.cgp` dentro de `ayudante.data\` con `pc.exe` y se auto-actualiza si cambió.
+- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v2.0-estable`, `v2.0r1-estable`, `v2.1-estable`, `v2.3-estable`.
 
 ---
 
@@ -63,10 +63,11 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Compilar y validar `v2.2-estable` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (recompila `ayudante_paneles.gpan` `v2.3` → `.cgp` con `pc.exe`) y validar:
-   - Menú `SuperSeba 2027 - v2.2-estable`: **efemérides en ventana de 10 días (`-2` a `+7`)** en `lst_efemerides` + resumen de hoy en `txt_efemeride`.
+1. **Compilar y validar `v2.3-estable` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (recompila `ayudante_paneles.gpan` `v2.5` → `.cgp` con `pc.exe`) y validar:
+   - Menú `SuperSeba 2027 - v2.3-estable`: **efemérides en ventana de 10 días (`-2` a `+7`)** en `lst_efemerides` + resumen de hoy en `txt_efemeride`.
    - `Gestionar Planes`: estado de importación en cada plan (`[IMP OK | YYYY-MM-DD]`), **`Nombre Sugerido` (readonly + `Copiar a Nombre del Plan`)** vs **`Nombre del Plan` (3 partes + `Actualizar Carpetas Locales`)** respetando `FC_2026_09` tras `Auto-detectar`, y migración de carpetas locales al renombrar.
-   - `Conciliar Planes (Adherencia)`: filtro en 2 pasos (`Modelo` → `Bloque` con `Nombre_Amistoso` / `Mes`), nombres CSV `adherencia_<mod>_<blk|mes>_<ts>.csv` en `ayudante.data/conciliaciones/`, memoria de selección, KPIs multi-plan, y copia local + coloreado (`Mes` / `Bloque` / `Estado`) sin alterar `.00t` originales.
+   - `Descargar / Pull` y `Publicar / Push` multi-plan (chequeo de conflictos en red y log por modelo).
+   - `Conciliar Planes (Adherencia)`: filtro en 2 pasos (`Modelo` → `Bloque` con `Nombre_Amistoso` / `Mes`), grupos `EN_MES`/`NO_SALIO`/`ENTRO`, KPIs duales, CSV detalle + Matriz Pivote en `ayudante.data/conciliaciones/`, memoria de selección, y copia local en subcarpetas + coloreado (`Mes` / `Bloque` / `Estado`) sin alterar `.00t` originales.
    - Verificar en Vulcan 11 si `pintar_copias_conc.py` encuentra `maptek.vulcan.triangulation` (y si no, validar el fallback de atributos `CONC_*` + `leyenda_colores.csv`).
 2. **`Cepedeitor (Auditar Bloques)`:** recorredor interactivo de `(SIN_BLOQUE)` con sugerencia XYZ y herramientas de diseño.
 3. **`Onimus Prime (Asociación Geológica)`:** curaduría geológica por bloque en CSV compartido (`08_ESTRUCTURAS_MAYORES`, sondajes, canaletas, vetas, fallas, diques).

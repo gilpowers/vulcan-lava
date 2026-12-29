@@ -1,7 +1,7 @@
 # ==============================================================================
 # .gitignore - vulcan-lava
 # Excluye binarios pesados, copias de red local y datos masivos.
-# Mantiene codigo fuente, reglas, inventarios CSV, GPAN compilado y docs clave.
+# Mantiene codigo fuente, reglas, fuente GPAN (.gpan) y docs clave.
 # ==============================================================================
 
 # 1. Red simulada local (copia de red laboral)
@@ -58,3 +58,12 @@ scripts/SuperSeba_*.zip
 scripts/dist/
 Thumbs.db
 .DS_Store
+
+# 12. Datos generados en ejecucion local y binario GPAN compilado
+scripts/ayudante.data/reportes_bloques/
+scripts/ayudante.data/planes/
+scripts/ayudante.data/conciliaciones/
+scripts/ayudante.data/inventario_*.csv
+scripts/ayudante.data/calendario_personal.csv
+scripts/ayudante.data/ayudante_paneles.cgp
+*.pdf
