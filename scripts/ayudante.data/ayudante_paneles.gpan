@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.4 (SuperSeba 2027 - v2.2-estable)
+// Version:     2.5 (SuperSeba 2027 - v2.3-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -12,8 +12,11 @@
 //   - [2026-12-28] v1.23-v2.2: v1.3.5, v2.0, v2.0r1 y v2.1-estable.
 //   - [2026-12-28] v2.3: v2.2-estable (efemerides 10d, Nombre Sugerido/Plan,
 //                  filtro efectivo conciliar en 2 pasos).
-//   - [2026-12-29] v2.4: conciliar_menu incorpora seleccion de modo de color 3D
-//                  (Bloque y Mes) + checkbox de Matriz Pivote CSV.
+//   - [2026-12-29] v2.4: conciliar_menu (color 3D Bloque/Mes + Matriz Pivote).
+//   - [2026-12-29] v2.5: SuperSeba 2027 - v2.3-estable:
+//                  * Renombra Descargar / Pull (desde la Red) y Publicar / Push
+//                    (hacia la Red).
+//                  * Agrega selectores de Plan (planes_sel_plan y subidor_plan).
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -21,7 +24,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v2.2-estable";
+    title = "SuperSeba 2027 - v2.3-estable";
     borders = 8;
     resizable = true;
 
@@ -98,7 +101,7 @@ panel ayudante_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_subidor    { label = "Modificar un Diseno (.arch_d + Backup + Log)";             expand_x = true; align_left = 1; }
+        button btn_subidor    { label = "Publicar / Push (hacia la Red: .arch_d + Backup + Log)";    expand_x = true; align_left = 1; }
         button btn_cepedeitor { label = "Cepedeitor (Auditar Bloques)";                             expand_x = true; align_left = 1; }
         button btn_onimus     { label = "Onimus Prime (Asociacion Geologica)";                      expand_x = true; align_left = 1; }
         button btn_nailbox    { label = "NailBox (Revision Geomecanica)";                           expand_x = true; align_left = 1; }
@@ -448,12 +451,12 @@ panel act_red_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_planes    { label = "Plan Actual - Trimestral (.arch_d + Solidos + ejes.tri + Log)"; expand_x = true; align_left = 1; }
-        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                                     expand_x = true; align_left = 1; }
-        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)";            expand_x = true; align_left = 1; }
-        button btn_geol      { label = "Geologia (Canaletas / Sondajes / Estructuras Mayores)";         expand_x = true; align_left = 1; }
-        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                           expand_x = true; align_left = 1; }
-        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                                          expand_x = true; align_left = 1; }
+        button btn_planes    { label = "Descargar / Pull (desde la Red: .arch_d + Solidos + Log)"; expand_x = true; align_left = 1; }
+        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                                expand_x = true; align_left = 1; }
+        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)";       expand_x = true; align_left = 1; }
+        button btn_geol      { label = "Geologia (Canaletas / Sondajes / Estructuras Mayores)";    expand_x = true; align_left = 1; }
+        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                      expand_x = true; align_left = 1; }
+        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                                     expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -463,17 +466,17 @@ panel act_red_menu
 }
 
 // -----------------------------------------------------------------------------
-// 1C. ACTUALIZAR PLANES (.arch_d) - SELECCION DE MODELO (actualizar_planes.lava)
+// 1C. DESCARGAR / PULL (desde la Red) - PASO 1/2: PLAN (actualizar_planes.lava)
 // -----------------------------------------------------------------------------
-panel planes_sel
+panel planes_sel_plan
 {
-    title = "Actualizar Plan Actual (.arch_d + Solidos)";
+    title = "Descargar / Pull (1/2) - Seleccionar Plan";
     borders = 8;
     resizable = true;
 
-    block blk_planes
+    block blk_planes_p
     {
-        title = "Seleccione Modelo o todos los .arch_d";
+        title = "Seleccione el Plan a descargar desde la Red hacia Local";
         drawbox = true;
         expand_x = true;
         borders = 6;
@@ -481,6 +484,52 @@ panel planes_sel
         editbox txt_plan_actual
         {
             label = "Plan Actual:";
+            readonly = true;
+            width = 40;
+            expand_x = true;
+        }
+
+        combobox cmb_plan_target
+        {
+            label = "Plan a descargar:";
+            width = 45;
+            read_only = true;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Continuar";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 1D. DESCARGAR / PULL (desde la Red) - PASO 2/2: MODELO (actualizar_planes.lava)
+// -----------------------------------------------------------------------------
+panel planes_sel
+{
+    title = "Descargar / Pull (2/2) - Modelo / .arch_d";
+    borders = 8;
+    resizable = true;
+
+    block blk_planes
+    {
+        title = "Seleccione Modelo o todos los .arch_d del Plan";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_plan_actual
+        {
+            label = "Plan seleccionado:";
             readonly = true;
             width = 40;
             expand_x = true;
@@ -496,7 +545,7 @@ panel planes_sel
 
         combobox cmb_plan
         {
-            label = "Modelo / Plan:";
+            label = "Modelo / .arch_d:";
             width = 45;
             mandatory = true;
             expand_x = true;
@@ -505,13 +554,13 @@ panel planes_sel
 
     button ok
     {
-        label = "Actualizar y Ver Log";
+        label = "Descargar (Pull) y Ver Log";
         default = 1;
     }
 
     button cancel
     {
-        label = "Cancelar";
+        label = "Volver";
     }
 }
 
@@ -739,17 +788,17 @@ panel vis_bloque
 }
 
 // -----------------------------------------------------------------------------
-// 4. SUBIDOR - PASO 1: MODELO (subidor.lava)
+// 4A. PUBLICAR / PUSH (hacia la Red) - PASO 1/3: PLAN (subidor.lava)
 // -----------------------------------------------------------------------------
-panel subidor_modelo
+panel subidor_plan
 {
-    title = "Subidor de Modelos (1/2) - Modelo";
+    title = "Publicar / Push (1/3) - Seleccionar Plan";
     borders = 8;
     resizable = true;
 
-    block blk_sub1
+    block blk_sub0
     {
-        title = "Paso 1/2 - Seleccione el Modelo a subir";
+        title = "Paso 1/3 - Seleccione el Plan a publicar hacia la Red";
         drawbox = true;
         expand_x = true;
         borders = 6;
@@ -757,6 +806,60 @@ panel subidor_modelo
         editbox txt_plan_actual
         {
             label = "Plan Actual:";
+            readonly = true;
+            width = 35;
+            expand_x = true;
+        }
+
+        editbox txt_usuario
+        {
+            label = "Usuario:";
+            readonly = true;
+            width = 35;
+            expand_x = true;
+        }
+
+        combobox cmb_plan_target
+        {
+            label = "Plan a actualizar:";
+            width = 40;
+            read_only = true;
+            mandatory = true;
+            expand_x = true;
+        }
+    }
+
+    button ok
+    {
+        label = "Siguiente";
+        default = 1;
+    }
+
+    button cancel
+    {
+        label = "Cancelar";
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 4B. PUBLICAR / PUSH (hacia la Red) - PASO 2/3: MODELO (subidor.lava)
+// -----------------------------------------------------------------------------
+panel subidor_modelo
+{
+    title = "Publicar / Push (2/3) - Modelo";
+    borders = 8;
+    resizable = true;
+
+    block blk_sub1
+    {
+        title = "Paso 2/3 - Seleccione el Modelo a publicar";
+        drawbox = true;
+        expand_x = true;
+        borders = 6;
+
+        editbox txt_plan_actual
+        {
+            label = "Plan seleccionado:";
             readonly = true;
             width = 30;
             expand_x = true;
@@ -787,16 +890,16 @@ panel subidor_modelo
 
     button cancel
     {
-        label = "Cancelar";
+        label = "Volver";
     }
 }
 
 // -----------------------------------------------------------------------------
-// 5. SUBIDOR - PASO 2: BLOQUE Y MOTIVO (subidor.lava)
+// 5. PUBLICAR / PUSH (hacia la Red) - PASO 3/3: BLOQUE Y MOTIVO (subidor.lava)
 // -----------------------------------------------------------------------------
 panel subidor_bloque
 {
-    title = "Subidor de Modelos (2/2) - Bloque y Motivo";
+    title = "Publicar / Push (3/3) - Bloque y Motivo";
     borders = 8;
     resizable = true;
 

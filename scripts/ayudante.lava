@@ -1,19 +1,19 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     5.3 (SuperSeba 2027 - v2.2-estable)
+# Version:     5.4 (SuperSeba 2027 - v2.3-estable)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
 #              vulcan-lava. Muestra efemerides en ventana de 10 dias (-2 dias
 #              atras a +7 dias adelante) combinando calendario_eventos.csv
 #              (general) + calendario_personal.csv (personal) y ejecuta modulos.
-# Autor/Fecha: 2026-12-28
+# Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, configurador nativo y
 #                  limpieza de $!/$@.
 #   - [2026-12-27] v3.7-v4.1: SuperSeba 2027, Efemeride, Vulcan 11, FMT_4.
-#   - [2026-12-28] v4.2-v5.2: v1.3.5, v2.0, v2.0r1 y v2.1-estable.
-#   - [2026-12-28] v5.3: SuperSeba 2027 - v2.2-estable:
-#                  * Efemerides en ventana de 10 dias (-2 a +7 dias desde hoy)
-#                    en listbox cronologico + resumen del dia en txt_efemeride.
+#   - [2026-12-28] v4.2-v5.3: v1.3.5, v2.0, v2.0r1, v2.1 y v2.2-estable.
+#   - [2026-12-29] v5.4: SuperSeba 2027 - v2.3-estable:
+#                  * Descargar / Pull (desde la Red) y Publicar / Push (hacia
+#                    la Red) con selector de Plan y chequeo de conflicto.
 # ==============================================================================
 
 use strict;

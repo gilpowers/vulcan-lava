@@ -1,19 +1,28 @@
 # ==============================================================================
 # Nombre:      subidor.lava
-# Version:     2.7 (SuperSeba 2027 - v2.1-estable)
-# Objetivo:    Elegir Modelo desde inventario del PLAN_ACTUAL (solo TRIM),
-#              detectar su layer cargada exigiendo pertenencia a PLAN_ACTUAL,
-#              archivarla a .arch_d (FILES_DESIGN_ARCHIVE), elegir Bloque y
-#              Motivo, respaldar version previa (_vN), comparar POLHED y
-#              registrar en log_cambios.csv.
-# Autor/Fecha: 2026-12-28
+# Version:     2.8 (SuperSeba 2027 - v2.3-estable)
+# Objetivo:    Publicar / Push (hacia la Red) para cualquier plan registrado
+#              (preselecciona PLAN_ACTUAL si existe):
+#                1) Elegir Plan (combobox cmb_plan_target en subidor_plan)
+#                2) Elegir Modelo (subidor_modelo) y detectar layer en Vulcan
+#                3) Elegir Bloque (con Nombre_Amistoso) y Motivo (subidor_bloque)
+#                4) Archivar a temporal seguro (sin borrar copia local previa),
+#                   chequear conflicto en red (mtime + ultimo log ajeno),
+#                   mostrar resumen diff POLHED (+/*/-) y confirmar subida,
+#                   respaldar version previa (_vN), sincronizar utime y
+#                   registrar en log_cambios.csv (incluyendo Plan y Modelo).
+# Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v2.5: Flujo GPAN, FILES_DESIGN_ARCHIVE (ignore).
-#   - [2026-12-28] v2.6: SuperSeba 2027 - v2.0r1-estable (PLAN n).
-#   - [2026-12-28] v2.7: SuperSeba 2027 - v2.1-estable:
-#                  * Opera exclusivamente sobre PLAN_ACTUAL (solo TRIM).
-#                  * Lee planes/<PLAN_ACTUAL>/inventario_bloques.csv y exige
-#                    prefijo/registro del plan al detectar la layer en Vulcan.
+#   - [2026-12-28] v2.6-v2.7: PLAN n, PLAN_ACTUAL (TRIM) y validacion prefijo.
+#   - [2026-12-29] v2.8: SuperSeba 2027 - v2.3-estable (Publicar / Push):
+#                  * Combobox para elegir cualquier plan registrado (default
+#                    PLAN_ACTUAL) en 3 pasos (Plan -> Modelo -> Bloque/Motivo).
+#                  * Chequeo previo de conflicto en red (mtime + log_cambios).
+#                  * Archivado seguro a archivo temporal (no borra copia local
+#                    si FILES_DESIGN_ARCHIVE se cancela o falla).
+#                  * Preview diff POLHED + confirmacion + sync utime.
+#                  * Log retrocompatible extendido con columnas Plan y Modelo.
 # ==============================================================================
 
 use strict;
@@ -29,70 +38,44 @@ use Cwd qw(getcwd);
 use POSIX qw(strftime);
 
 # ==============================================================================
-# CONFIGURACION (Estrictamente sobre PLAN_ACTUAL de tipo TRIM)
+# CONFIGURACION Y LISTA DE PLANES REGISTRADOS
 # ==============================================================================
 my $DATA_DIR   = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR = dirname($DATA_DIR);
+my $cgp_file   = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
+
+if (!-e $cgp_file) {
+    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
+    return 1 if caller;
+    exit 0;
+}
 
 my %RAW_CFG;
-my %CONFIG = (
-    SUBIDOR_ORIGEN_DIR => "",
-    EJES_ARCHD_DIR     => "",
-    INVENTARIO_BLOQUES => "",
-    INVENTARIO_OBJETOS => "",
-);
-
 my $archivo_config = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
 if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)) {
     while (my $line = <$fh_cfg>) {
         $line =~ s/^\s+|\s+$//g;
         next if $line eq "" || $line =~ /^#/;
-        if ($line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/) {
-            $RAW_CFG{$1} = $2;
-        }
+        $RAW_CFG{$1} = $2 if $line =~ /^([A-Za-z0-9_]+)\s*=\s*(.*)$/;
     }
     close($fh_cfg);
 }
 
-my @planes_cfg = grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
-my @trims_cfg  = sort grep {
-    my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
-    $t eq "TRIM" || /^TRIM_/i;
-} @planes_cfg;
+my @planes_cfg = sort grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+if (!@planes_cfg) {
+    Lava::Error(
+        "No hay planes registrados en config_rutas.txt.\n\n" .
+        "Abra 'Configurar -> Gestionar Planes' para agregar al menos un plan."
+    );
+    return 1 if caller;
+    exit 0;
+}
 
 my $PLAN_ACTUAL = uc($RAW_CFG{PLAN_ACTUAL} // "");
 $PLAN_ACTUAL =~ s/^\s+|\s+$//g;
-if ($PLAN_ACTUAL ne "" && !grep { $_ eq $PLAN_ACTUAL } @trims_cfg) {
-    $PLAN_ACTUAL = "";
-}
-if ($PLAN_ACTUAL eq "" && scalar(@trims_cfg) == 1) {
-    $PLAN_ACTUAL = $trims_cfg[0];
-}
-
-if ($PLAN_ACTUAL eq "") {
-    Lava::Error(
-        "No hay un Plan Actual (TRIM) definido para Subidor.\n\n" .
-        "Abra 'Configurar -> Gestionar Planes', seleccione un plan de tipo TRIM\n" .
-        "(nunca BUDGET ni FC) y presione 'Marcar como Plan Actual (solo TRIM)'."
-    );
-    return 1 if caller;
-    exit 0;
-}
-
-my $PLAN_DIR = File::Spec->catdir($DATA_DIR, "planes", $PLAN_ACTUAL);
-$CONFIG{SUBIDOR_ORIGEN_DIR} = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_LOCAL"} // "";
-$CONFIG{EJES_ARCHD_DIR}     = $RAW_CFG{"PLAN_${PLAN_ACTUAL}_EJES_RED"}   // "";
-$CONFIG{INVENTARIO_BLOQUES} = File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv");
-$CONFIG{INVENTARIO_OBJETOS} = File::Spec->catfile($PLAN_DIR, "inventario_objetos.csv");
-if (!-f $CONFIG{INVENTARIO_BLOQUES}) {
-    Lava::Error(
-        "El Plan Actual '$PLAN_ACTUAL' no tiene inventario importado:\n" .
-        "$CONFIG{INVENTARIO_BLOQUES}\n\n" .
-        "Importe el plan primero desde 'Gestionar Planes -> Re-importar'."
-    );
-    return 1 if caller;
-    exit 0;
-}
+my $plan_def = ($PLAN_ACTUAL ne "" && grep { $_ eq $PLAN_ACTUAL } @planes_cfg)
+    ? $PLAN_ACTUAL
+    : $planes_cfg[0];
 
 # ==============================================================================
 # SUBRUTINAS
@@ -152,21 +135,24 @@ sub extraer_polheds {
 
 sub leer_bloques_por_modelo {
     my ($ruta) = @_;
-    my %bloques; # $bloques{$modelo}{$bloque_uc} = 1
+    my %bloques; # $bloques{$modelo}{$bloque_uc} = $nombre_amistoso
     return %bloques unless -f $ruta;
 
     open(my $fh, "<:encoding(UTF-8)", $ruta) or return %bloques;
-    my $header = <$fh>; # omitir cabecera
+    my $header = <$fh>;
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
         my @cols = split(/;/, $line, -1);
         my $modelo = $cols[0] // "";
         my $bloque = $cols[1] // "";
-        $modelo =~ s/^\s+|\s+$//g;
-        $bloque =~ s/^\s+|\s+$//g;
+        my $nom_am = $cols[10] // "";
+        $_ =~ s/^\s+|\s+$//g for ($modelo, $bloque, $nom_am);
         next if $modelo eq "" || $bloque eq "";
-        $bloques{$modelo}{uc($bloque)} = 1;
+        my $b_uc = uc($bloque);
+        my $etq  = ($nom_am ne "" && uc($nom_am) =~ /\Q$b_uc\E/i) ? $nom_am
+                 : ($nom_am ne "" ? "$b_uc - $nom_am" : $b_uc);
+        $bloques{$modelo}{$b_uc} = $etq;
     }
     close($fh);
     return %bloques;
@@ -189,289 +175,389 @@ sub normalizar_modelo {
 
 sub detectar_cambios_polhed {
     my ($ruta_anterior, $ruta_nueva) = @_;
-    return ("(Archivo nuevo)") unless -f $ruta_anterior;
+    return (["(Archivo nuevo)"], 0, 0, 0) unless -f $ruta_anterior;
 
     my %ant = extraer_polheds($ruta_anterior);
     my %nvo = extraer_polheds($ruta_nueva);
 
-    my @cambiados;
+    my (@cambiados, $n_add, $n_mod, $n_del) = ((), 0, 0, 0);
     foreach my $k (sort keys %nvo) {
         if (!exists $ant{$k}) {
             push @cambiados, "+$k";
+            $n_add++;
         } elsif ($ant{$k} ne $nvo{$k}) {
             push @cambiados, "*$k";
+            $n_mod++;
         }
     }
     foreach my $k (sort keys %ant) {
         if (!exists $nvo{$k}) {
             push @cambiados, "-$k";
+            $n_del++;
         }
     }
-    return @cambiados ? @cambiados : ("(Sin cambios geometricos en POLHED)");
+    return (\@cambiados, $n_add, $n_mod, $n_del) if @cambiados;
+    return (["(Sin cambios geometricos en POLHED)"], 0, 0, 0);
 }
 
-# ==============================================================================
-# 1. CARGAR INVENTARIO DE BLOQUES Y PANEL 1 (MODELO)
-# ==============================================================================
-my %bloques_por_modelo = leer_bloques_por_modelo($CONFIG{INVENTARIO_BLOQUES});
-my @modelos_inv        = sort keys %bloques_por_modelo;
-
-if (!@modelos_inv) {
-    Lava::Error("No se encontraron modelos en el inventario de bloques:\n$CONFIG{INVENTARIO_BLOQUES}");
-    exit 0;
-}
-
-my $usuario  = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido");
-my $cgp_file = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
-
-if (!-e $cgp_file) {
-    Lava::Error("Falta compilar paneles GPAN. Ejecute actualizar_superseba.bat.");
-    exit 0;
-}
-
-my $modelo_sel = $modelos_inv[0];
-my $gp1 = new Lava::Gpan();
-$gp1->set_string("txt_plan_actual", $PLAN_ACTUAL);
-$gp1->set_string("txt_usuario",     $usuario);
-$gp1->set_string("cmb_modelo.list", join("\n", @modelos_inv));
-$gp1->set_string("cmb_modelo.edit", $modelo_sel);
-my $btn1 = $gp1->display_panel($cgp_file, "subidor_modelo", "");
-exit 0 unless defined $btn1 && $btn1 eq "ok";
-$modelo_sel = $gp1->get_string("cmb_modelo");
-
-if (!exists $bloques_por_modelo{$modelo_sel}) {
-    Lava::Error("El modelo '$modelo_sel' no existe en el inventario de '$PLAN_ACTUAL'.");
-    exit 0;
-}
-
-# ==============================================================================
-# 2. DETECTAR LAYER CARGADA EN VULCAN (AISLADA A PLAN_ACTUAL) Y .arch_d DESTINO
-# ==============================================================================
-my %layers_plan_actual;
-if (-f $CONFIG{INVENTARIO_OBJETOS} && open(my $fh_lo, "<:encoding(UTF-8)", $CONFIG{INVENTARIO_OBJETOS})) {
-    my $hdr_lo = <$fh_lo>;
-    while (my $ln = <$fh_lo>) {
-        $ln =~ s/[\r\n]+$//;
-        next if $ln eq "";
-        my (undef, $ly) = split(/;/, $ln, 3);
-        $layers_plan_actual{ uc($ly) } = 1 if defined($ly) && $ly ne "";
+sub ultimo_log_archivo {
+    my ($ruta_log, $archivo_sel) = @_;
+    return "" unless -f $ruta_log;
+    my $ultimo = "";
+    if (open(my $fh, "<:encoding(UTF-8)", $ruta_log)) {
+        my $hdr = <$fh>;
+        while (my $ln = <$fh>) {
+            $ln =~ s/[\r\n]+$//;
+            next if $ln eq "";
+            my @c = split(/;/, $ln, -1);
+            next unless lc($c[2] // "") eq lc($archivo_sel);
+            $ultimo = sprintf("%s | %s | %s | Motivo: %s",
+                ($c[0] // ""), ($c[1] // ""), ($c[3] // ""), ($c[5] // ""));
+        }
+        close($fh);
     }
-    close($fh_lo);
+    return $ultimo;
 }
 
-my $pref_plan_uc = uc($PLAN_ACTUAL) . "_";
-my $layer_lp     = "";
-my $layer_fallback = "";
-my %layers_vistas;
-
-for (my $s = new Lava::Selection("by layer", "*"); $s->has_more(); $s->next()) {
-    my $ly = $s->layer();
-    next if !defined $ly || $ly eq "" || $layers_vistas{$ly};
-    $layers_vistas{$ly} = 1;
-
-    my $ly_uc = uc($ly);
-    my $pertenece_plan = (exists $layers_plan_actual{$ly_uc})
-                      || (index($ly_uc, $pref_plan_uc) == 0);
-    next unless $pertenece_plan;
-
-    my $ly_sin_pref = $ly;
-    $ly_sin_pref =~ s/^\Q${PLAN_ACTUAL}\E_//i;
-    next unless normalizar_modelo($ly_sin_pref, \@modelos_inv) eq $modelo_sel
-             || normalizar_modelo($ly, \@modelos_inv) eq $modelo_sel;
-
-    my $attr = $s->attributes();
-    if ($attr && grep { lc($_) eq "lp" } $attr->get_templates()) {
-        $layer_lp = $ly;
-        last;
-    } elsif ($layer_fallback eq "") {
-        $layer_fallback = $ly;
-    }
+sub confirmar_si_no {
+    my ($titulo, $texto) = @_;
+    my $p = Lava::Panel->new();
+    $p->text($texto);
+    return $p->execute($titulo) ? 1 : 0;
 }
 
-my $layer_real = ($layer_lp ne "") ? $layer_lp : $layer_fallback;
-if ($layer_real eq "") {
-    Lava::Error(
-        "No se encontro una layer del Plan Actual '$PLAN_ACTUAL' cargada en Vulcan\n" .
-        "para el modelo '$modelo_sel'.\n\n" .
-        "Cargue la layer correspondiente (prefijo ${PLAN_ACTUAL}_) desde 'Visualizar Bloque'\n" .
-        "o 'Actualizar desde la Red -> Plan Actual' antes de ejecutar el Subidor."
+my $usuario = limpiar_csv($ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido");
+
+# ==============================================================================
+# 1. PASO 1/3: ELEGIR PLAN (PUSH)
+# ==============================================================================
+PLAN_LOOP: while (1) {
+    my $gp0 = Lava::Gpan->new();
+    $gp0->set_string("txt_plan_actual", $PLAN_ACTUAL ne "" ? $PLAN_ACTUAL : "(Sin definir)");
+    $gp0->set_string("txt_usuario",     $usuario);
+    $gp0->set_string("cmb_plan_target.list", join("\n", @planes_cfg));
+    $gp0->set_string("cmb_plan_target.edit", $plan_def);
+    my $btn0 = $gp0->display_panel($cgp_file, "subidor_plan", "");
+    last PLAN_LOOP unless defined $btn0 && $btn0 eq "ok";
+
+    my $PLAN_SEL = uc($gp0->get_string("cmb_plan_target") // $plan_def);
+    $PLAN_SEL =~ s/^\s+|\s+$//g;
+    $plan_def = $PLAN_SEL;
+
+    my $PLAN_DIR = File::Spec->catdir($DATA_DIR, "planes", $PLAN_SEL);
+    my %CONFIG = (
+        SUBIDOR_ORIGEN_DIR => $RAW_CFG{"PLAN_${PLAN_SEL}_EJES_LOCAL"} // "",
+        EJES_ARCHD_DIR     => $RAW_CFG{"PLAN_${PLAN_SEL}_EJES_RED"}   // "",
+        INVENTARIO_BLOQUES => File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv"),
+        INVENTARIO_OBJETOS => File::Spec->catfile($PLAN_DIR, "inventario_objetos.csv"),
     );
-    exit 0;
-}
 
-my $archivo_sel = "";
-if (-d $CONFIG{EJES_ARCHD_DIR} && opendir(my $dh_dst, $CONFIG{EJES_ARCHD_DIR})) {
-    my @existentes = sort grep {
-        -f File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $_) && /\.arch_d$/i
-    } readdir($dh_dst);
-    closedir($dh_dst);
+    if (!-f $CONFIG{INVENTARIO_BLOQUES}) {
+        Lava::Error(
+            "El plan '$PLAN_SEL' no tiene inventario importado:\n" .
+            "$CONFIG{INVENTARIO_BLOQUES}\n\n" .
+            "Importelo primero desde 'Gestionar Planes -> Re-importar'."
+        );
+        next PLAN_LOOP;
+    }
 
-    foreach my $f (@existentes) {
-        if (normalizar_modelo($f, \@modelos_inv) eq $modelo_sel) {
-            $archivo_sel = $f;
+    my %bloques_por_modelo = leer_bloques_por_modelo($CONFIG{INVENTARIO_BLOQUES});
+    my @modelos_inv        = sort keys %bloques_por_modelo;
+    if (!@modelos_inv) {
+        Lava::Error("No se encontraron modelos en el inventario de '$PLAN_SEL'.");
+        next PLAN_LOOP;
+    }
+
+    # ==========================================================================
+    # 2. PASO 2/3: ELEGIR MODELO Y DETECTAR LAYER DEL PLAN EN VULCAN
+    # ==========================================================================
+    my $modelo_sel = $modelos_inv[0];
+    my $gp1 = Lava::Gpan->new();
+    $gp1->set_string("txt_plan_actual", $PLAN_SEL . ($PLAN_SEL eq $PLAN_ACTUAL ? " (Plan Actual)" : ""));
+    $gp1->set_string("txt_usuario",     $usuario);
+    $gp1->set_string("cmb_modelo.list", join("\n", @modelos_inv));
+    $gp1->set_string("cmb_modelo.edit", $modelo_sel);
+    my $btn1 = $gp1->display_panel($cgp_file, "subidor_modelo", "");
+    next PLAN_LOOP unless defined $btn1 && $btn1 eq "ok";
+    $modelo_sel = $gp1->get_string("cmb_modelo");
+
+    if (!exists $bloques_por_modelo{$modelo_sel}) {
+        Lava::Error("El modelo '$modelo_sel' no existe en el inventario de '$PLAN_SEL'.");
+        next PLAN_LOOP;
+    }
+
+    my %layers_plan_sel;
+    if (-f $CONFIG{INVENTARIO_OBJETOS} && open(my $fh_lo, "<:encoding(UTF-8)", $CONFIG{INVENTARIO_OBJETOS})) {
+        my $hdr_lo = <$fh_lo>;
+        while (my $ln = <$fh_lo>) {
+            $ln =~ s/[\r\n]+$//;
+            next if $ln eq "";
+            my (undef, $ly) = split(/;/, $ln, 3);
+            $layers_plan_sel{ uc($ly) } = 1 if defined($ly) && $ly ne "";
+        }
+        close($fh_lo);
+    }
+
+    my $pref_plan_uc   = uc($PLAN_SEL) . "_";
+    my $layer_lp       = "";
+    my $layer_fallback = "";
+    my %layers_vistas;
+
+    for (my $s = Lava::Selection->new("by layer", "*"); $s->has_more(); $s->next()) {
+        my $ly = $s->layer();
+        next if !defined $ly || $ly eq "" || $layers_vistas{$ly};
+        $layers_vistas{$ly} = 1;
+
+        my $ly_uc = uc($ly);
+        my $pertenece_plan = (exists $layers_plan_sel{$ly_uc})
+                          || (index($ly_uc, $pref_plan_uc) == 0);
+        next unless $pertenece_plan;
+
+        my $ly_sin_pref = $ly;
+        $ly_sin_pref =~ s/^\Q${PLAN_SEL}\E_//i;
+        next unless normalizar_modelo($ly_sin_pref, \@modelos_inv) eq $modelo_sel
+                 || normalizar_modelo($ly, \@modelos_inv) eq $modelo_sel;
+
+        my $attr = $s->attributes();
+        if ($attr && grep { lc($_) eq "lp" } $attr->get_templates()) {
+            $layer_lp = $ly;
             last;
+        } elsif ($layer_fallback eq "") {
+            $layer_fallback = $ly;
         }
     }
-}
-$archivo_sel = lc($layer_real) . ".arch_d" if $archivo_sel eq "";
 
-my @bloques_disp = sort keys %{ $bloques_por_modelo{$modelo_sel} };
-if (!@bloques_disp) {
-    Lava::Error("El modelo '$modelo_sel' no tiene bloques registrados en el inventario.");
-    exit 0;
-}
-
-# --- Panel 2: Seleccion de Bloque del modelo y Motivo (Usuario solo lectura) ---
-my $bloque = $bloques_disp[0];
-my $motivo = "";
-
-my $gp2 = new Lava::Gpan();
-$gp2->set_string("txt_usuario", $usuario);
-$gp2->set_string("txt_archivo", "$layer_real -> $archivo_sel");
-$gp2->set_string("txt_modelo",  $modelo_sel);
-$gp2->set_string("cmb_bloque.list", join("\n", @bloques_disp));
-$gp2->set_string("cmb_bloque.edit", $bloque);
-$gp2->set_string("txt_motivo", "");
-my $btn2 = $gp2->display_panel($cgp_file, "subidor_bloque", "");
-exit 0 unless defined $btn2 && $btn2 eq "ok";
-$bloque = $gp2->get_string("cmb_bloque");
-$motivo = $gp2->get_string("txt_motivo");
-
-$bloque = uc(limpiar_csv($bloque));
-$motivo = limpiar_csv($motivo);
-
-if ($motivo eq "") {
-    Lava::Error("Debe ingresar un motivo del cambio para registrar la actualizacion.");
-    exit 0;
-}
-
-# ==============================================================================
-# 3. ARCHIVAR LAYER DESDE VULCAN, RESPALDAR, COMPARAR POLHED Y SUBIR
-# ==============================================================================
-mkpath($CONFIG{SUBIDOR_ORIGEN_DIR}) unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
-mkpath($CONFIG{EJES_ARCHD_DIR})     unless -d $CONFIG{EJES_ARCHD_DIR};
-
-my $ruta_origen  = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel);
-my $ruta_destino = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     $archivo_sel);
-my $log_cambios  = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     "log_cambios.csv");
-
-# Limpiar posible .arch_d previo en cwd (evita dialogo de sobrescritura en Vulcan)
-my $cwd_actual = getcwd();
-my @cand_cwd = (
-    File::Spec->catfile($cwd_actual, uc($layer_real) . ".ARCH_D"),
-    File::Spec->catfile($cwd_actual, $layer_real . ".ARCH_D"),
-    File::Spec->catfile($cwd_actual, lc($layer_real) . ".arch_d"),
-    File::Spec->catfile($cwd_actual, $layer_real . ".arch_d"),
-    File::Spec->catfile($cwd_actual, uc($layer_real) . ".arch_d"),
-);
-foreach my $c (@cand_cwd) {
-    unlink $c if -e $c;
-}
-unlink $ruta_origen if -e $ruta_origen;
-
-# Asegurar que los objetos de la layer sean seleccionables en pantalla
-my $objs_layer = 0;
-for (my $s = new Lava::Selection("by layer", $layer_real); $s->has_more(); $s->next()) {
-    Lava::Object_Visibility($s->id(), 1);
-    $objs_layer++;
-}
-
-print "[SUBIDOR DEBUG] cwd=$cwd_actual | layer=$layer_real | objs=$objs_layer | destino=$ruta_destino\n";
-
-SetActiveWindow("PRIMARY");
-RunMenu("FILES_DESIGN_ARCHIVE", "ignore",
-    sub {
-        PanelResults("archivePanel",
-            "button_pressed"           => "ok",
-            "archiveSetup"             => "selLayer",
-            "support_extended_colours" => "1",
-            "inputArchFile"            => "",
-            "archiveVer"               => "ver8"
+    my $layer_real = ($layer_lp ne "") ? $layer_lp : $layer_fallback;
+    if ($layer_real eq "") {
+        Lava::Error(
+            "No se encontro una layer del plan '$PLAN_SEL' cargada en Vulcan\n" .
+            "para el modelo '$modelo_sel'.\n\n" .
+            "Cargue la layer correspondiente (prefijo ${PLAN_SEL}_) desde 'Visualizar Bloque'\n" .
+            "o 'Descargar / Pull (desde la Red)' antes de publicar."
         );
-    },
-    sub { SelectObjects($layer_real, "*", "*", "*"); },
-    sub {
-        PanelResults("archivePanel",
-            "button_pressed"           => "cancel",
-            "archiveSetup"             => "selLayer",
-            "support_extended_colours" => "1",
-            "inputArchFile"            => "",
-            "archiveVer"               => "ver8"
-        );
-    },
-    "FINISH"
-);
-
-# Buscar el .arch_d recien generado en cwd y moverlo a SUBIDOR_ORIGEN_DIR
-my $generado_cwd = "";
-foreach my $c (@cand_cwd) {
-    if (-f $c) {
-        $generado_cwd = $c;
-        last;
+        next PLAN_LOOP;
     }
-}
 
-if ($generado_cwd eq "") {
-    Lava::Error(
-        "FILES_DESIGN_ARCHIVE termino pero no se encontro el .arch_d en el directorio de trabajo:\n" .
-        "$cwd_actual\nEsperado: " . lc($layer_real) . ".arch_d"
+    my $archivo_sel = "";
+    if (-d $CONFIG{EJES_ARCHD_DIR} && opendir(my $dh_dst, $CONFIG{EJES_ARCHD_DIR})) {
+        my @existentes = sort grep {
+            -f File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $_) && /\.arch_d$/i
+        } readdir($dh_dst);
+        closedir($dh_dst);
+
+        foreach my $f (@existentes) {
+            if (normalizar_modelo($f, \@modelos_inv) eq $modelo_sel) {
+                $archivo_sel = $f;
+                last;
+            }
+        }
+    }
+    $archivo_sel = lc($layer_real) . ".arch_d" if $archivo_sel eq "";
+
+    # ==========================================================================
+    # 3. PASO 3/3: BLOQUE (CON NOMBRE AMISTOSO) Y MOTIVO
+    # ==========================================================================
+    my @b_keys = sort keys %{ $bloques_por_modelo{$modelo_sel} };
+    if (!@b_keys) {
+        Lava::Error("El modelo '$modelo_sel' no tiene bloques registrados en el inventario.");
+        next PLAN_LOOP;
+    }
+    my @etq_blks;
+    my %etq_a_blk;
+    for my $bk (@b_keys) {
+        my $etq = $bloques_por_modelo{$modelo_sel}{$bk} || $bk;
+        $etq = "$bk | $etq" if exists $etq_a_blk{$etq};
+        push @etq_blks, $etq;
+        $etq_a_blk{$etq} = $bk;
+    }
+
+    my $gp2 = Lava::Gpan->new();
+    $gp2->set_string("txt_usuario", $usuario);
+    $gp2->set_string("txt_archivo", "[$PLAN_SEL] $layer_real -> $archivo_sel");
+    $gp2->set_string("txt_modelo",  $modelo_sel);
+    $gp2->set_string("cmb_bloque.list", join("\n", @etq_blks));
+    $gp2->set_string("cmb_bloque.edit", $etq_blks[0]);
+    $gp2->set_string("txt_motivo", "");
+    my $btn2 = $gp2->display_panel($cgp_file, "subidor_bloque", "");
+    next PLAN_LOOP unless defined $btn2 && $btn2 eq "ok";
+
+    my $etq_sel = $gp2->get_string("cmb_bloque") // $etq_blks[0];
+    my $bloque  = uc(limpiar_csv($etq_a_blk{$etq_sel} // $etq_sel));
+    my $motivo  = limpiar_csv($gp2->get_string("txt_motivo") // "");
+    if ($motivo eq "") {
+        Lava::Error("Debe ingresar un motivo del cambio para registrar la publicacion.");
+        next PLAN_LOOP;
+    }
+
+    # ==========================================================================
+    # 4. CHEQUEO PREVIO DE CONFLICTO EN RED (mtime + ultimo log ajeno)
+    # ==========================================================================
+    mkpath($CONFIG{SUBIDOR_ORIGEN_DIR}) unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
+    mkpath($CONFIG{EJES_ARCHD_DIR})     unless -d $CONFIG{EJES_ARCHD_DIR};
+
+    my $ruta_local   = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel);
+    my $ruta_destino = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     $archivo_sel);
+    my $log_cambios  = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     "log_cambios.csv");
+
+    if (-f $ruta_destino && -f $ruta_local) {
+        my $mt_red = (stat($ruta_destino))[9] || 0;
+        my $mt_loc = (stat($ruta_local))[9]   || 0;
+        if ($mt_red > ($mt_loc + 2)) {
+            my $f_red = strftime("%Y-%m-%d %H:%M:%S", localtime($mt_red));
+            my $f_loc = strftime("%Y-%m-%d %H:%M:%S", localtime($mt_loc));
+            my $ult   = ultimo_log_archivo($log_cambios, $archivo_sel);
+            my $msg_conf =
+                "ATENCION - CONFLICTO DETECTADO EN LA RED!\n\n" .
+                "El archivo '$archivo_sel' ($PLAN_SEL) fue modificado en la red\n" .
+                "despues de su ultima copia local:\n" .
+                "- Fecha en Red:   $f_red\n" .
+                "- Fecha en Local: $f_loc\n" .
+                ($ult ne "" ? "- Ultimo log:     $ult\n" : "") .
+                "\nSe recomienda cancelar y ejecutar primero 'Descargar / Pull'.\n" .
+                "Presione OK SOLO si desea continuar y archivar de todos modos.";
+            next PLAN_LOOP unless confirmar_si_no("Conflicto en Red - $archivo_sel", $msg_conf);
+        }
+    }
+
+    # ==========================================================================
+    # 5. ARCHIVADO SEGURO A TEMPORAL (NO BORRA COPIA LOCAL PREVIA)
+    # ==========================================================================
+    my $cwd_actual = getcwd();
+    my @cand_cwd = (
+        File::Spec->catfile($cwd_actual, uc($layer_real) . ".ARCH_D"),
+        File::Spec->catfile($cwd_actual, $layer_real . ".ARCH_D"),
+        File::Spec->catfile($cwd_actual, lc($layer_real) . ".arch_d"),
+        File::Spec->catfile($cwd_actual, $layer_real . ".arch_d"),
+        File::Spec->catfile($cwd_actual, uc($layer_real) . ".arch_d"),
     );
-    exit 0;
-}
+    unlink $_ for grep { -e $_ } @cand_cwd;
 
-if (!move($generado_cwd, $ruta_origen)) {
-    Lava::Error("No se pudo mover el archivo archivado:\n$generado_cwd\nhacia:\n$ruta_origen");
-    exit 0;
-}
-
-print "[SUBIDOR DEBUG] Archivado OK: $generado_cwd -> $ruta_origen\n";
-
-my @cambios = detectar_cambios_polhed($ruta_destino, $ruta_origen);
-my $backup_nombre = "(Sin version previa)";
-
-if (-f $ruta_destino) {
-    my $ruta_backup = generar_ruta_backup($CONFIG{EJES_ARCHD_DIR}, $archivo_sel);
-    if (!copy($ruta_destino, $ruta_backup)) {
-        Lava::Error("No se pudo respaldar la version anterior en:\n$ruta_backup");
-        exit 0;
+    my $objs_layer = 0;
+    for (my $s = Lava::Selection->new("by layer", $layer_real); $s->has_more(); $s->next()) {
+        Lava::Object_Visibility($s->id(), 1);
+        $objs_layer++;
     }
-    $backup_nombre = basename($ruta_backup);
+
+    print "[PUSH DEBUG] plan=$PLAN_SEL | cwd=$cwd_actual | layer=$layer_real | objs=$objs_layer | destino=$ruta_destino\n";
+
+    SetActiveWindow("PRIMARY");
+    RunMenu("FILES_DESIGN_ARCHIVE", "ignore",
+        sub {
+            PanelResults("archivePanel",
+                "button_pressed"           => "ok",
+                "archiveSetup"             => "selLayer",
+                "support_extended_colours" => "1",
+                "inputArchFile"            => "",
+                "archiveVer"               => "ver8"
+            );
+        },
+        sub { SelectObjects($layer_real, "*", "*", "*"); },
+        sub {
+            PanelResults("archivePanel",
+                "button_pressed"           => "cancel",
+                "archiveSetup"             => "selLayer",
+                "support_extended_colours" => "1",
+                "inputArchFile"            => "",
+                "archiveVer"               => "ver8"
+            );
+        },
+        "FINISH"
+    );
+
+    my $generado_cwd = "";
+    foreach my $c (@cand_cwd) {
+        if (-f $c) { $generado_cwd = $c; last; }
+    }
+    if ($generado_cwd eq "") {
+        Lava::Error(
+            "FILES_DESIGN_ARCHIVE termino pero no se encontro el .arch_d en:\n$cwd_actual\n" .
+            "Su copia local previa ($ruta_local) NO fue alterada."
+        );
+        next PLAN_LOOP;
+    }
+
+    # Mover primero a un archivo temporal para comparar POLHED y confirmar ANTES de tocar red o local
+    my $ruta_tmp = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, "${archivo_sel}.tmp_push");
+    unlink $ruta_tmp if -e $ruta_tmp;
+    if (!move($generado_cwd, $ruta_tmp)) {
+        Lava::Error("No se pudo mover el archivo archivado a temporal:\n$ruta_tmp");
+        next PLAN_LOOP;
+    }
+
+    my ($cambios_ref, $n_add, $n_mod, $n_del) = detectar_cambios_polhed($ruta_destino, $ruta_tmp);
+    my @cambios = @$cambios_ref;
+
+    my $msg_prev =
+        "Confirmar Publicar / Push hacia la Red:\n\n" .
+        "- Plan:    $PLAN_SEL\n" .
+        "- Modelo:  $modelo_sel\n" .
+        "- Archivo: $archivo_sel\n" .
+        "- Bloque:  $bloque\n" .
+        "- Cambios: +$n_add nuevos | *$n_mod modificados | -$n_del eliminados\n" .
+        "- Motivo:  $motivo\n\n" .
+        (-f $ruta_destino ? "Se creara backup previo en carpeta backup\\.\n" : "Archivo nuevo en la red.\n") .
+        "Presione OK para publicar o Cancelar para abortar.";
+    if (!confirmar_si_no("Confirmar Push - $PLAN_SEL", $msg_prev)) {
+        unlink $ruta_tmp;
+        Lava::Message("Publicacion cancelada. No se modifico la red ni su copia local.");
+        last PLAN_LOOP;
+    }
+
+    my $backup_nombre = "(Sin version previa)";
+    if (-f $ruta_destino) {
+        my $ruta_backup = generar_ruta_backup($CONFIG{EJES_ARCHD_DIR}, $archivo_sel);
+        if (!copy($ruta_destino, $ruta_backup)) {
+            unlink $ruta_tmp;
+            Lava::Error("No se pudo respaldar la version anterior en:\n$ruta_backup");
+            next PLAN_LOOP;
+        }
+        $backup_nombre = basename($ruta_backup);
+    }
+
+    if (!copy($ruta_tmp, $ruta_destino)) {
+        unlink $ruta_tmp;
+        Lava::Error("Error al publicar el archivo hacia la red:\n$ruta_destino");
+        next PLAN_LOOP;
+    }
+
+    # Actualizar copia local y sincronizar mtime (utime) con el archivo recien publicado en red
+    unlink $ruta_local if -e $ruta_local;
+    move($ruta_tmp, $ruta_local);
+    my $mt_pub = (stat($ruta_destino))[9] || time();
+    utime($mt_pub, $mt_pub, $ruta_local) if -f $ruta_local;
+
+    # ==========================================================================
+    # 6. REGISTRAR EN log_cambios.csv (retrocompatible + columnas Plan y Modelo)
+    # ==========================================================================
+    my $escribir_header = !-e $log_cambios;
+    open(my $fh_log, ">>:encoding(UTF-8)", $log_cambios)
+        or die "No se pudo escribir en $log_cambios: $!\n";
+
+    print $fh_log "Fecha_Hora;Usuario;Archivo;Bloque;Objetos_Modificados;Motivo;Backup;Plan;Modelo\n" if $escribir_header;
+
+    my $fecha_hora = strftime("%Y-%m-%d %H:%M:%S", localtime);
+    my $resumen_obj = join(", ", @cambios);
+    if (length($resumen_obj) > 300) {
+        $resumen_obj = scalar(@cambios) . " objetos: " . substr($resumen_obj, 0, 280) . "...";
+    }
+
+    print $fh_log join(";",
+        $fecha_hora, $usuario, $archivo_sel, $bloque, $resumen_obj, $motivo, $backup_nombre, $PLAN_SEL, $modelo_sel
+    ) . "\n";
+    close($fh_log);
+
+    Lava::Message(
+        "Publicar / Push completado con exito:\n" .
+        "- Plan:     $PLAN_SEL\n" .
+        "- Modelo:   $modelo_sel\n" .
+        "- Layer:    $layer_real\n" .
+        "- Archivo:  $archivo_sel\n" .
+        "- Bloque:   $bloque\n" .
+        "- Backup:   $backup_nombre\n" .
+        "- Cambios:  +$n_add | *$n_mod | -$n_del (" . scalar(@cambios) . " detalle)\n" .
+        "- Log:      $log_cambios"
+    );
+    last PLAN_LOOP;
 }
-
-if (!copy($ruta_origen, $ruta_destino)) {
-    Lava::Error("Error al copiar el archivo nuevo hacia:\n$ruta_destino");
-    exit 0;
-}
-
-# ==============================================================================
-# 4. REGISTRAR EN log_cambios.csv (misma carpeta de ejes en red)
-# ==============================================================================
-my $escribir_header = !-e $log_cambios;
-open(my $fh_log, ">>:encoding(UTF-8)", $log_cambios)
-    or die "No se pudo escribir en $log_cambios: $!\n";
-
-print $fh_log "Fecha_Hora;Usuario;Archivo;Bloque;Objetos_Modificados;Motivo;Backup\n" if $escribir_header;
-
-my $fecha_hora = strftime("%Y-%m-%d %H:%M:%S", localtime);
-my $resumen_obj = join(", ", @cambios);
-if (length($resumen_obj) > 300) {
-    $resumen_obj = scalar(@cambios) . " objetos: " . substr($resumen_obj, 0, 280) . "...";
-}
-
-print $fh_log join(";",
-    $fecha_hora, $usuario, $archivo_sel, $bloque, $resumen_obj, $motivo, $backup_nombre
-) . "\n";
-close($fh_log);
-
-Lava::Message(
-    "Subida completada con exito:\n" .
-    "- Plan Actual: $PLAN_ACTUAL\n" .
-    "- Layer:       $layer_real\n" .
-    "- Archivo:     $archivo_sel\n" .
-    "- Bloque:      $bloque\n" .
-    "- Backup:      $backup_nombre\n" .
-    "- Cambios:     " . scalar(@cambios) . " objeto(s) detectado(s)\n" .
-    "- Log:         $log_cambios"
-);
 
 1;

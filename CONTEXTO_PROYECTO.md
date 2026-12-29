@@ -1,11 +1,11 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.2-estable`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.3-estable`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
 ---
 
 ## 1. Filosofía Operativa y Bloques de `SuperSeba 2027`
-`SuperSeba 2027` (`scripts/ayudante.lava` `v5.3`) muestra arriba el resumen de hoy + una **ventana de efemérides de 10 días (`-2` días atrás a `+7` días adelante)** en `listbox` cronológico combinando **2 calendarios** (`ayudante.data/calendario_eventos.csv` general + `ayudante.data/calendario_personal.csv` personal), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`) y una regla estricta sobre la red:
+`SuperSeba 2027` (`scripts/ayudante.lava` `v5.4`) muestra arriba el resumen de hoy + una **ventana de efemérides de 10 días (`-2` días atrás a `+7` días adelante)** en `listbox` cronológico combinando **2 calendarios** (`ayudante.data/calendario_eventos.csv` general + `ayudante.data/calendario_personal.csv` personal), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`) y una regla estricta sobre la red:
 
 1. **Bloque `Configurar`:**
    - **`Configurador de Rutas`** (`configurador_rutas.lava` `v4.3`, modo `RUTAS`):
@@ -21,7 +21,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
      - **Migración segura al renombrar:** al cambiar el nombre de un plan existente, intenta migrar `ayudante.data/planes/<OLD>` → `<NEW>` (actualizando `plan_meta.txt`) y `<BASE_LOCAL>\planes\<OLD>` → `<NEW>`, informando el resultado.
 2. **Bloque `Visualizar` (Solo local — NUNCA modifica la red; 3 botones):**
    - **`Actualizar desde la Red`** (`act_red_menu`):
-     1. **Plan Actual - Trimestral** (`actualizar_planes.lava` `v1.6`): opera exclusivamente sobre **`PLAN_ACTUAL`**, sincroniza `.00t` y `ejes.tri` local + últimos 10 registros de `log_cambios.csv`.
+     1. **`Descargar / Pull (desde la Red)`** (`actualizar_planes.lava` `v1.7`): selector **`combobox` de Plan** (preselecciona `PLAN_ACTUAL`, soporta cualquier plan registrado) en 2 pasos (`planes_sel_plan` → `planes_sel`), sincroniza `.arch_d` → `ejes.tri` y `.00t` → `solidos.tri` (`utime`), carga en Vulcan desde la **copia local** y muestra últimos 10 registros de `log_cambios.csv` filtrados por archivo/modelo.
      2. **Topografías 2027 R5** (`topos_2027_r5.lava`).
      3. **Cavidades `.00t`** (`actualizar_cavidades.lava` `v1.4`).
      4. **Geología** (`geologia_generico.lava` `v2.0`): **3 checkboxes** (`Canaletas`, `Sondajes`, `Estructuras Mayores` por `mtime`) y **2 botones** (`Actualizar` / `Actualizar y Cargar`).
@@ -41,7 +41,7 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
        - Modo 3 (`Comparar Modelos`): Top 15 diferencias/par en subcarpetas por estado (`MISMO_MES`, `ADELANTADO`, `ATRASADO`, `AGREGADO`, `ELIMINADO`).
        - Estampa atributos `CONC_*` (`vulcan::tri_attributes`), genera `leyenda_colores.csv` (rutas relativas con subcarpeta) e invoca `pintar_copias_conc.py` si hay SDK Python de Vulcan.
 3. **Bloque `Crear` (Escribe en la red / BD compartida — SIEMPRE con LOG):**
-   - **`Modificar un Diseno`** (`subidor.lava` `v2.7`): opera exclusivamente sobre **`PLAN_ACTUAL` (solo `TRIM`)**, exige pertenencia/prefijo `<PLAN_ACTUAL>_` al detectar la layer en Vulcan, archiva `.arch_d` (`ignore`), diff `POLHED`, backup y `log_cambios.csv`.
+   - **`Publicar / Push (hacia la Red)`** (`subidor.lava` `v2.8`): selector **`combobox` de Plan** (preselecciona `PLAN_ACTUAL`, soporta cualquier plan registrado) en 3 pasos (`subidor_plan` → `subidor_modelo` → `subidor_bloque` con `Nombre_Amistoso`), exige layer del plan seleccionado, **chequeo previo de conflicto en red (`mtime` + último log ajeno)**, archivado seguro a temporal, preview diff `POLHED` (`+`/`*`/`-`) + confirmación, backup `_vN`, sync `utime` y log en `log_cambios.csv` extendido con `Plan` y `Modelo`.
    - *Futuro:* **`Cepedeitor (Auditar Bloques)`** (`fut_cepedeitor`), **`Onimus Prime (Asociacion Geologica)`** (`fut_onimus`), **`NailBox (Revision Geomecanica)`** (`fut_nailbox`), **`Alvarito (Generar Plan)`** (`fut_alvarito`).
 4. **Motor de Importación e Inventario** (`generar_inventario.lava` `v4.2`): soporta `$::IMP_PLAN_AUTO` (respeta exactamente el `Nombre del Plan` del usuario en carpetas y layers `<PLAN>_<MODELO>` / `RESUMEN_<PLAN>`), extrae `bbox` XYZ de polilíneas `.arch_d` y rellena cotas automáticas `(zmin-zmax)` cuando no hay sólidos `BE`.
 
