@@ -36,10 +36,18 @@ if not "%~1"=="" (
     )
 )
 
+set "VER_ACTUAL=(no instalada)"
+if exist "%SCRIPT_DIR%ayudante.lava" (
+    for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "$m = Select-String -Path '%SCRIPT_DIR%ayudante.lava' -Pattern '^#\s*Version:\s*(.+)$' | Select-Object -First 1; if ($m) { $m.Matches[0].Groups[1].Value.Trim() }"`) do (
+        set "VER_ACTUAL=%%V"
+    )
+)
+
 echo ============================================================================
 echo  SuperSeba - Actualizador desde GitHub (sin Git) + Compilador GPAN
 echo ============================================================================
 echo  Carpeta destino: %SCRIPT_DIR%
+echo  Version actual:  %VER_ACTUAL%
 if defined LOCAL_ZIP (
     echo  Modo:            ZIP local ^(arrastrar y soltar^)
     echo  Archivo:         %LOCAL_ZIP%
@@ -108,10 +116,21 @@ if not defined SRC_SCRIPTS (
     goto :cleanup_fail
 )
 
+REM Leer la version nueva del asistente desde el paquete descargado
+set "VER_NUEVA=(desconocida)"
+for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "$m = Select-String -Path '%SRC_SCRIPTS%\ayudante.lava' -Pattern '^#\s*Version:\s*(.+)$' | Select-Object -First 1; if ($m) { $m.Matches[0].Groups[1].Value.Trim() }"`) do (
+    set "VER_NUEVA=%%V"
+)
+echo.
+echo  Actualizando asistente:
+echo    De: %VER_ACTUAL%
+echo    A:  %VER_NUEVA%
+echo.
+
 REM ----------------------------------------------------------------------------
 REM [2/3] Actualizar codigo fuente sin tocar configuracion ni inventarios locales
 REM ----------------------------------------------------------------------------
-echo [2/3] Actualizando scripts ^(conservando config_rutas.txt, calendario_personal.csv, planes y logs^)...
+echo [2/3] Actualizando scripts a %VER_NUEVA% ^(conservando config_rutas.txt, calendario_personal.csv, planes y logs^)...
 if not exist "%DATA_DIR%" mkdir "%DATA_DIR%" >nul
 
 copy /y "%SRC_SCRIPTS%\ayudante.lava" "%SCRIPT_DIR%" >nul
@@ -177,7 +196,8 @@ if exist "%SRC_SCRIPTS%\actualizar_superseba.bat" (
 
 echo.
 echo ============================================================================
-echo  [OK] SuperSeba actualizado y listo para usar en Maptek Vulcan 11.
+echo  [OK] SuperSeba actualizado a: %VER_NUEVA%
+echo       Listo para usar en Maptek Vulcan 11.
 echo       Tus archivos config_rutas.txt, calendario_personal.csv, planes\ y
 echo       logs NO fueron modificados.
 echo ============================================================================
