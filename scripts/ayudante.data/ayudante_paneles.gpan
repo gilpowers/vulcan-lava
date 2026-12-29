@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.6 (SuperSeba 2027 - v2.5-estable)
+// Version:     2.7 (SuperSeba 2027 - v2.6-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -13,13 +13,14 @@
 //   - [2026-12-28] v2.3: v2.2-estable (efemerides 10d, Nombre Sugerido/Plan,
 //                  filtro efectivo conciliar en 2 pasos).
 //   - [2026-12-29] v2.4: conciliar_menu (color 3D Bloque/Mes + Matriz Pivote).
-//   - [2026-12-29] v2.5: SuperSeba 2027 - v2.3-estable:
-//                  * Renombra Descargar / Pull (desde la Red) y Publicar / Push
-//                    (hacia la Red).
-//                  * Agrega selectores de Plan (planes_sel_plan y subidor_plan).
-//   - [2026-12-29] v2.6: SuperSeba 2027 - v2.5-estable:
-//                  * Calendarios en formato TXT (Fecha,Tipo_Fecha,Nombre: H/R/P).
-//                  * Ensancha txt_efemeride y lst_efemerides para titulos H.
+//   - [2026-12-29] v2.5: Selectores de Plan (descargar_plan / publicar_plan).
+//   - [2026-12-29] v2.6: Calendarios en formato TXT (H/R/P).
+//   - [2026-12-29] v2.7: SuperSeba 2027 - v2.6-estable:
+//                  * Reemplaza lst_efemerides (listbox) por statictext multilinea.
+//                  * Agrega tildes en panel principal para validar encoding.
+//                  * Renombra paneles Descargar / Publicar (sin Pull/Push).
+//                  * Elimina Nombre Sugerido, Editar Plan y Re-importar Plan.
+//                  * Actualiza etiqueta local a <PLAN>_cwh_bd.csv.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -27,7 +28,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v2.5-estable";
+    title = "SuperSeba 2027 - v2.6-estable";
     borders = 8;
     resizable = true;
 
@@ -47,7 +48,7 @@ panel ayudante_menu
 
         editbox txt_efemeride
         {
-            label = "Efemeride hoy:";
+            label = "Efeméride hoy:";
             readonly = true;
             width = 76;
             expand_x = true;
@@ -55,22 +56,24 @@ panel ayudante_menu
 
         statictext st_efem_win
         {
-            value = "Ventana de efemerides (-2 dias atras a +7 dias adelante = 10 dias):";
+            value = "Próximas efemérides (próximos 7 días):";
             highlight = true;
             width = 560;
         }
 
-        listbox lst_efemerides
+        statictext st_efem_lista
         {
-            readonly = true;
-            sort = false;
-            width = 92;
+            value = "$(efemerides_txt)";
+            wrap = true;
+            width = 560;
+            height = 115;
+            expand_x = true;
         }
     }
 
     block blk_menu_3
     {
-        title = "Configurar";
+        title = "Configuración";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -78,37 +81,37 @@ panel ayudante_menu
         borders = 6;
 
         button btn_cfg        { label = "Configurador de Rutas (Bienvenida / Red / Local)";    expand_x = true; align_left = 1; }
-        button btn_planes_mgr { label = "Gestionar Planes (Lista / Agregar e Importar)";       expand_x = true; align_left = 1; }
+        button btn_planes_mgr { label = "Gestión de Planes (Lista / Agregar e Importar)";      expand_x = true; align_left = 1; }
     }
 
     block blk_menu_1
     {
-        title = "Visualizar";
+        title = "Visualización";
         drawbox = true;
         position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 6;
 
-        button btn_act_red  { label = "Actualizar desde la Red (Plan - Topografias - Cavidades - Geologia - CSV)"; expand_x = true; align_left = 1; }
+        button btn_act_red  { label = "Actualizar desde la Red (Plan - Topografías - Cavidades - Geología - CSV)"; expand_x = true; align_left = 1; }
         button btn_vis      { label = "Visualizar Bloque";                                                         expand_x = true; align_left = 1; }
         button btn_comparar { label = "Conciliar Planes (Adherencia)";                                             expand_x = true; align_left = 1; }
     }
 
     block blk_menu_2
     {
-        title = "Crear";
+        title = "Creación";
         drawbox = true;
         position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 6;
 
-        button btn_subidor    { label = "Publicar / Push (hacia la Red: .arch_d + Backup + Log)";    expand_x = true; align_left = 1; }
-        button btn_cepedeitor { label = "Cepedeitor (Auditar Bloques)";                             expand_x = true; align_left = 1; }
-        button btn_onimus     { label = "Onimus Prime (Asociacion Geologica)";                      expand_x = true; align_left = 1; }
-        button btn_nailbox    { label = "NailBox (Revision Geomecanica)";                           expand_x = true; align_left = 1; }
-        button btn_gen_plan   { label = "Alvarito (Generar Plan)";                                  expand_x = true; align_left = 1; }
+        button btn_publicar   { label = "Publicar (hacia la Red: .arch_d + Backup + Log)";    expand_x = true; align_left = 1; }
+        button btn_cepedeitor { label = "Cepedeitor (Auditar Bloques)";                       expand_x = true; align_left = 1; }
+        button btn_onimus     { label = "Onimus Prime (Asociación Geológica)";                expand_x = true; align_left = 1; }
+        button btn_nailbox    { label = "NailBox (Revisión Geomecánica)";                     expand_x = true; align_left = 1; }
+        button btn_gen_plan   { label = "Alvarito (Generar Plan)";                            expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -454,12 +457,12 @@ panel act_red_menu
         inplace_buttons = true;
         borders = 6;
 
-        button btn_planes    { label = "Descargar / Pull (desde la Red: .arch_d + Solidos + Log)"; expand_x = true; align_left = 1; }
-        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                                expand_x = true; align_left = 1; }
-        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)";       expand_x = true; align_left = 1; }
-        button btn_geol      { label = "Geologia (Canaletas / Sondajes / Estructuras Mayores)";    expand_x = true; align_left = 1; }
-        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                      expand_x = true; align_left = 1; }
-        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                                     expand_x = true; align_left = 1; }
+        button btn_descargar { label = "Descargar (desde la Red: .arch_d estandarizado + Solidos + Log)"; expand_x = true; align_left = 1; }
+        button btn_topos     { label = "Topografias 2027 R5 (DWG)";                                         expand_x = true; align_left = 1; }
+        button btn_cavidades { label = "Cavidades .00t (nuevo_sol Lava + Inventario Local)";                expand_x = true; align_left = 1; }
+        button btn_geol      { label = "Geologia (Canaletas / Sondajes / Estructuras Mayores)";             expand_x = true; align_left = 1; }
+        button btn_tarugos   { label = "Puntos CSV: Tarugos";                                               expand_x = true; align_left = 1; }
+        button btn_qbarton   { label = "Puntos CSV: Q_Barton";                                              expand_x = true; align_left = 1; }
     }
 
     button cancel
@@ -469,11 +472,11 @@ panel act_red_menu
 }
 
 // -----------------------------------------------------------------------------
-// 1C. DESCARGAR / PULL (desde la Red) - PASO 1/2: PLAN (actualizar_planes.lava)
+// 1C. DESCARGAR (desde la Red) - PASO 1/2: PLAN (descargar.lava)
 // -----------------------------------------------------------------------------
-panel planes_sel_plan
+panel descargar_plan
 {
-    title = "Descargar / Pull (1/2) - Seleccionar Plan";
+    title = "Descargar (1/2) - Seleccionar Plan";
     borders = 8;
     resizable = true;
 
@@ -515,17 +518,17 @@ panel planes_sel_plan
 }
 
 // -----------------------------------------------------------------------------
-// 1D. DESCARGAR / PULL (desde la Red) - PASO 2/2: MODELO (actualizar_planes.lava)
+// 1D. DESCARGAR (desde la Red) - PASO 2/2: MODELO (descargar.lava)
 // -----------------------------------------------------------------------------
-panel planes_sel
+panel descargar_sel
 {
-    title = "Descargar / Pull (2/2) - Modelo / .arch_d";
+    title = "Descargar (2/2) - Modelo / .arch_d";
     borders = 8;
     resizable = true;
 
     block blk_planes
     {
-        title = "Seleccione Modelo o todos los .arch_d del Plan";
+        title = "Seleccione Modelo o todos los .arch_d del Plan (layer estandarizada)";
         drawbox = true;
         expand_x = true;
         borders = 6;
@@ -557,7 +560,7 @@ panel planes_sel
 
     button ok
     {
-        label = "Descargar (Pull) y Ver Log";
+        label = "Descargar y Ver Log";
         default = 1;
     }
 
@@ -791,11 +794,11 @@ panel vis_bloque
 }
 
 // -----------------------------------------------------------------------------
-// 4A. PUBLICAR / PUSH (hacia la Red) - PASO 1/3: PLAN (subidor.lava)
+// 4A. PUBLICAR (hacia la Red) - PASO 1/3: PLAN (publicar.lava)
 // -----------------------------------------------------------------------------
-panel subidor_plan
+panel publicar_plan
 {
-    title = "Publicar / Push (1/3) - Seleccionar Plan";
+    title = "Publicar (1/3) - Seleccionar Plan";
     borders = 8;
     resizable = true;
 
@@ -824,7 +827,7 @@ panel subidor_plan
 
         combobox cmb_plan_target
         {
-            label = "Plan a actualizar:";
+            label = "Plan a publicar:";
             width = 40;
             read_only = true;
             mandatory = true;
@@ -845,11 +848,11 @@ panel subidor_plan
 }
 
 // -----------------------------------------------------------------------------
-// 4B. PUBLICAR / PUSH (hacia la Red) - PASO 2/3: MODELO (subidor.lava)
+// 4B. PUBLICAR (hacia la Red) - PASO 2/3: MODELO (publicar.lava)
 // -----------------------------------------------------------------------------
-panel subidor_modelo
+panel publicar_modelo
 {
-    title = "Publicar / Push (2/3) - Modelo";
+    title = "Publicar (2/3) - Modelo";
     borders = 8;
     resizable = true;
 
@@ -898,11 +901,11 @@ panel subidor_modelo
 }
 
 // -----------------------------------------------------------------------------
-// 5. PUBLICAR / PUSH (hacia la Red) - PASO 3/3: BLOQUE Y MOTIVO (subidor.lava)
+// 5. PUBLICAR (hacia la Red) - PASO 3/3: BLOQUE Y MOTIVO (publicar.lava)
 // -----------------------------------------------------------------------------
-panel subidor_bloque
+panel publicar_bloque
 {
-    title = "Publicar / Push (3/3) - Bloque y Motivo";
+    title = "Publicar (3/3) - Bloque y Motivo";
     borders = 8;
     resizable = true;
 
@@ -1565,8 +1568,6 @@ panel cfg_planes_menu
         borders = 6;
 
         button btn_nuevo_plan  { label = "Agregar e Importar Plan (PLAN n)";                       expand_x = true; align_left = 1; }
-        button btn_editar_plan { label = "Editar Plan Seleccionado";                               expand_x = true; align_left = 1; }
-        button btn_reimp_plan  { label = "Re-importar Plan Seleccionado";                          expand_x = true; align_left = 1; }
         button btn_set_actual  { label = "Marcar como Plan Actual (solo TRIM)";                    expand_x = true; align_left = 1; }
         button btn_elim_plan   { label = "Eliminar Plan Seleccionado (local + layers DGD)";        expand_x = true; align_left = 1; }
     }
@@ -1578,7 +1579,7 @@ panel cfg_planes_menu
 }
 
 // -----------------------------------------------------------------------------
-// 10E. CONFIGURADOR - AGREGAR / EDITAR PLAN (n) (configurador_rutas.lava)
+// 10E. CONFIGURADOR - AGREGAR PLAN (n) (configurador_rutas.lava)
 // -----------------------------------------------------------------------------
 panel cfg_plan_edit
 {
@@ -1586,33 +1587,10 @@ panel cfg_plan_edit
     borders = 8;
     resizable = true;
 
-    block blk_pe_sugerido
-    {
-        title = "1) Nombre Sugerido (desde Red - no editable)";
-        drawbox = true;
-        expand_x = true;
-        inplace_buttons = true;
-        borders = 5;
-
-        editbox txt_plan_sugerido
-        {
-            label = "Nombre Sugerido:";
-            readonly = true;
-            width = 26;
-        }
-
-        button btn_copiar_sugerido
-        {
-            label = "Copiar a Nombre del Plan";
-            position = "same line";
-        }
-    }
-
     block blk_pe_nombre
     {
-        title = "2) Nombre del Plan (editable en 3 partes - gobierna carpetas y layers)";
+        title = "1) Nombre del Plan (editable en 3 partes - gobierna carpetas y layers)";
         drawbox = true;
-        position = "skip line";
         expand_x = true;
         inplace_buttons = true;
         borders = 5;
@@ -1677,7 +1655,7 @@ panel cfg_plan_edit
 
     block blk_pe_ruta
     {
-        title = "3) Carpeta Origen con Autodeteccion (Red)";
+        title = "2) Carpeta Origen con Autodeteccion (Red)";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -1694,7 +1672,7 @@ panel cfg_plan_edit
 
         button btn_autodetectar
         {
-            label = "Auto-detectar Solidos / Ejes / CWH y Nombre Sugerido";
+            label = "Auto-detectar Solidos / Ejes / CWH";
             expand_x = true;
         }
 
@@ -1727,7 +1705,7 @@ panel cfg_plan_edit
 
     block blk_pe_loc
     {
-        title = "4) Carpetas Locales segun Nombre del Plan";
+        title = "3) Carpetas Locales segun Nombre del Plan";
         drawbox = true;
         position = "skip line";
         expand_x = true;
@@ -1751,8 +1729,8 @@ panel cfg_plan_edit
 
         fileselector fs_plan_cwh_loc
         {
-            label = "CWH local (cwh.csv):";
-            browse_title = "Archivo local cwh.csv del Plan";
+            label = "CWH local (<PLAN>_cwh_bd.csv):";
+            browse_title = "Archivo local <PLAN>_cwh_bd.csv del Plan";
             wildcard = "CSV (*.csv)|*.csv|Todos (*.*)|*.*";
             width = 50;
             expand_x = true;

@@ -17,7 +17,7 @@ REM   4) Se auto-actualiza a si mismo si hay cambios en el repositorio.
 REM
 REM Uso:
 REM   actualizar_superseba.bat              -> baja rama main y compila
-REM   actualizar_superseba.bat v2.5-estable -> baja tag/rama v2.5-estable
+REM   actualizar_superseba.bat v2.6-estable -> baja tag/rama v2.6-estable
 REM   (Arrastrar un .zip sobre este .bat)   -> instala desde ZIP local sin red
 REM ============================================================================
 
@@ -141,6 +141,8 @@ if exist "%SRC_SCRIPTS%\ayudante.data\*.gpan"                 copy /y "%SRC_SCRI
 if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  copy /y "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.txt" copy /y "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.txt" "%DATA_DIR%\" >nul
 if exist "%DATA_DIR%\calendario_eventos.csv" del /f /q "%DATA_DIR%\calendario_eventos.csv" >nul
+if exist "%DATA_DIR%\actualizar_planes.lava"  del /f /q "%DATA_DIR%\actualizar_planes.lava" >nul
+if exist "%DATA_DIR%\subidor.lava"            del /f /q "%DATA_DIR%\subidor.lava" >nul
 
 echo [OK] Archivos actualizados desde %SRC_SCRIPTS%
 

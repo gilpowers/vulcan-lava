@@ -1,24 +1,22 @@
 # ==============================================================================
 # Nombre:      generar_inventario.lava
-# Version:     4.2 (SuperSeba 2027 - v2.1-estable)
+# Version:     4.3 (SuperSeba 2027 - v2.6-estable)
 # Objetivo:    Importar Plan Oficial PLAN (n) en 2 paneles GPAN (imp_plan_menu
 #              -> imp_plan_opts), 100% estable en Maptek Vulcan 11:
 #                1) Importar ejes (.arch_d renombrados a <PLAN>_<MODELO> con
 #                   FMT_4 y copia local en ejes.tri)
 #                2) Importar solidos (.7z/.zip/carpeta Red -> solidos.tri)
-#                3) Importar CWH (.csv/.xlsx hoja BD -> CWH_BD.csv + cwh.csv)
+#                3) Importar CWH (.csv/.xlsx hoja BD -> <PLAN>_cwh_bd.csv)
 #                4) Crear inventario (cotas automaticas desde polilineas/bbox),
 #                   indice planes_index.csv y RESUMEN_<PLAN>
-# Autor/Fecha: 2026-12-28
+# Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v1.8: Escaneo .00t, cavidades, layers, CWH y bbox XYZ.
 #   - [2026-12-27] v2.0-v3.3: Multi-plan, 2 paneles, .arch_d FMT_4, .7z/.zip.
-#   - [2026-12-28] v4.0-v4.1: v2.0-estable y v2.0r1-estable.
-#   - [2026-12-28] v4.2: SuperSeba 2027 - v2.1-estable:
-#                  * Soporta $::IMP_PLAN_AUTO desde Gestionar Planes.
-#                  * Extrae bbox XYZ de polilineas .arch_d ($s->coordinates()).
-#                  * Rellena Base_Z/Techo_Z/Topos/Nombre_Amistoso (solo cotas)
-#                    desde bbox cuando no existen solidos BE.
+#   - [2026-12-28] v4.0-v4.2: v2.0, v2.0r1, v2.1-estable (bbox XYZ/cotas).
+#   - [2026-12-29] v4.3: SuperSeba 2027 - v2.6-estable:
+#                  * Guarda copia CWH como <PLAN>_cwh_bd.csv en ayudante.data y
+#                    en carpeta local del plan (ej. FC_2026_09_cwh_bd.csv).
 # ==============================================================================
 
 use strict;
@@ -1145,7 +1143,7 @@ while (1) {
     $SOL_RED       = $CFG{"PLAN_${SLOT}_SOLIDOS_RED"}   || "";
     $SOL_LOCAL     = $CFG{"PLAN_${SLOT}_SOLIDOS_LOCAL"} || File::Spec->catdir($raiz_def, "solidos.tri");
     $CWH_SRC       = $CFG{"PLAN_${SLOT}_CWH_CSV"}       || "";
-    $CWH_LOCAL_CFG = $CFG{"PLAN_${SLOT}_CWH_LOCAL"}     || File::Spec->catfile($raiz_def, "cwh.csv");
+    $CWH_LOCAL_CFG = $CFG{"PLAN_${SLOT}_CWH_LOCAL"}     || File::Spec->catfile($raiz_def, "${SLOT}_cwh_bd.csv");
 
     my $gp2 = Lava::Gpan->new();
     $gp2->set_string("txt_plan_sel",  "$PLAN_NOMBRE ($PLAN_TIPO)");
@@ -1188,7 +1186,7 @@ my $REP_PLAN_DIR = File::Spec->catdir($PLAN_DIR, "reportes_bloques");
 mkpath($REP_PLAN_DIR) unless -d $REP_PLAN_DIR;
 
 my $LOG_PLAN    = File::Spec->catfile($PLAN_DIR, "importar_plan.log");
-my $CWH_LOCAL   = File::Spec->catfile($PLAN_DIR, "CWH_BD.csv");
+my $CWH_LOCAL   = File::Spec->catfile($PLAN_DIR, "${SLOT}_cwh_bd.csv");
 my $INV_SOLIDOS = File::Spec->catfile($PLAN_DIR, "inventario_solidos.csv");
 my $INV_OBJETOS = File::Spec->catfile($PLAN_DIR, "inventario_objetos.csv");
 my $INV_BLOQUES = File::Spec->catfile($PLAN_DIR, "inventario_bloques.csv");
@@ -1221,7 +1219,7 @@ if ($DO_SOLIDOS) {
 }
 
 # ==============================================================================
-# PASO 3: IMPORTAR CWH (.csv o .xlsx HOJA BD -> CWH_BD.csv + cwh.csv)
+# PASO 3: IMPORTAR CWH (.csv o .xlsx HOJA BD -> <PLAN>_cwh_bd.csv)
 # ==============================================================================
 if ($DO_CWH) {
     my ($ok_cwh, $msg_cwh) = convertir_cwh_a_csv($CWH_SRC, $CWH_LOCAL);

@@ -1,11 +1,11 @@
 # ==============================================================================
-# Nombre:      subidor.lava
-# Version:     2.8 (SuperSeba 2027 - v2.3-estable)
-# Objetivo:    Publicar / Push (hacia la Red) para cualquier plan registrado
+# Nombre:      publicar.lava
+# Version:     2.9 (SuperSeba 2027 - v2.6-estable)
+# Objetivo:    Publicar (hacia la Red) para cualquier plan registrado
 #              (preselecciona PLAN_ACTUAL si existe):
-#                1) Elegir Plan (combobox cmb_plan_target en subidor_plan)
-#                2) Elegir Modelo (subidor_modelo) y detectar layer en Vulcan
-#                3) Elegir Bloque (con Nombre_Amistoso) y Motivo (subidor_bloque)
+#                1) Elegir Plan (combobox cmb_plan_target en publicar_plan)
+#                2) Elegir Modelo (publicar_modelo) y detectar layer en Vulcan
+#                3) Elegir Bloque (con Nombre_Amistoso) y Motivo (publicar_bloque)
 #                4) Archivar a temporal seguro (sin borrar copia local previa),
 #                   chequear conflicto en red (mtime + ultimo log ajeno),
 #                   mostrar resumen diff POLHED (+/*/-) y confirmar subida,
@@ -15,14 +15,12 @@
 # Changelog:
 #   - [2026-12-26] v1.0-v2.5: Flujo GPAN, FILES_DESIGN_ARCHIVE (ignore).
 #   - [2026-12-28] v2.6-v2.7: PLAN n, PLAN_ACTUAL (TRIM) y validacion prefijo.
-#   - [2026-12-29] v2.8: SuperSeba 2027 - v2.3-estable (Publicar / Push):
-#                  * Combobox para elegir cualquier plan registrado (default
-#                    PLAN_ACTUAL) en 3 pasos (Plan -> Modelo -> Bloque/Motivo).
-#                  * Chequeo previo de conflicto en red (mtime + log_cambios).
-#                  * Archivado seguro a archivo temporal (no borra copia local
-#                    si FILES_DESIGN_ARCHIVE se cancela o falla).
-#                  * Preview diff POLHED + confirmacion + sync utime.
-#                  * Log retrocompatible extendido con columnas Plan y Modelo.
+#   - [2026-12-29] v2.8: Selector de cualquier plan, conflicto, diff POLHED.
+#   - [2026-12-29] v2.9: SuperSeba 2027 - v2.6-estable:
+#                  * Renombrado de subidor.lava -> publicar.lava y paneles
+#                    publicar_plan / publicar_modelo / publicar_bloque.
+#                  * Compatibilidad mtime con copia local estandarizada
+#                    (<PLAN>_<MODELO>.arch_d) descargada por descargar.lava.
 # ==============================================================================
 
 use strict;
@@ -237,7 +235,7 @@ PLAN_LOOP: while (1) {
     $gp0->set_string("txt_usuario",     $usuario);
     $gp0->set_string("cmb_plan_target.list", join("\n", @planes_cfg));
     $gp0->set_string("cmb_plan_target.edit", $plan_def);
-    my $btn0 = $gp0->display_panel($cgp_file, "subidor_plan", "");
+    my $btn0 = $gp0->display_panel($cgp_file, "publicar_plan", "");
     last PLAN_LOOP unless defined $btn0 && $btn0 eq "ok";
 
     my $PLAN_SEL = uc($gp0->get_string("cmb_plan_target") // $plan_def);
@@ -256,7 +254,7 @@ PLAN_LOOP: while (1) {
         Lava::Error(
             "El plan '$PLAN_SEL' no tiene inventario importado:\n" .
             "$CONFIG{INVENTARIO_BLOQUES}\n\n" .
-            "Importelo primero desde 'Gestionar Planes -> Re-importar'."
+            "Agreguelo e importelo desde 'Gestionar Planes'."
         );
         next PLAN_LOOP;
     }
@@ -277,7 +275,7 @@ PLAN_LOOP: while (1) {
     $gp1->set_string("txt_usuario",     $usuario);
     $gp1->set_string("cmb_modelo.list", join("\n", @modelos_inv));
     $gp1->set_string("cmb_modelo.edit", $modelo_sel);
-    my $btn1 = $gp1->display_panel($cgp_file, "subidor_modelo", "");
+    my $btn1 = $gp1->display_panel($cgp_file, "publicar_modelo", "");
     next PLAN_LOOP unless defined $btn1 && $btn1 eq "ok";
     $modelo_sel = $gp1->get_string("cmb_modelo");
 
@@ -333,7 +331,7 @@ PLAN_LOOP: while (1) {
             "No se encontro una layer del plan '$PLAN_SEL' cargada en Vulcan\n" .
             "para el modelo '$modelo_sel'.\n\n" .
             "Cargue la layer correspondiente (prefijo ${PLAN_SEL}_) desde 'Visualizar Bloque'\n" .
-            "o 'Descargar / Pull (desde la Red)' antes de publicar."
+            "o 'Descargar (desde la Red)' antes de publicar."
         );
         next PLAN_LOOP;
     }
@@ -378,7 +376,7 @@ PLAN_LOOP: while (1) {
     $gp2->set_string("cmb_bloque.list", join("\n", @etq_blks));
     $gp2->set_string("cmb_bloque.edit", $etq_blks[0]);
     $gp2->set_string("txt_motivo", "");
-    my $btn2 = $gp2->display_panel($cgp_file, "subidor_bloque", "");
+    my $btn2 = $gp2->display_panel($cgp_file, "publicar_bloque", "");
     next PLAN_LOOP unless defined $btn2 && $btn2 eq "ok";
 
     my $etq_sel = $gp2->get_string("cmb_bloque") // $etq_blks[0];
@@ -395,9 +393,12 @@ PLAN_LOOP: while (1) {
     mkpath($CONFIG{SUBIDOR_ORIGEN_DIR}) unless -d $CONFIG{SUBIDOR_ORIGEN_DIR};
     mkpath($CONFIG{EJES_ARCHD_DIR})     unless -d $CONFIG{EJES_ARCHD_DIR};
 
-    my $ruta_local   = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel);
-    my $ruta_destino = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     $archivo_sel);
-    my $log_cambios  = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR},     "log_cambios.csv");
+    my $ruta_local_std = File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, "$layer_real.arch_d");
+    my $ruta_local     = (-f $ruta_local_std)
+        ? $ruta_local_std
+        : File::Spec->catfile($CONFIG{SUBIDOR_ORIGEN_DIR}, $archivo_sel);
+    my $ruta_destino   = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $archivo_sel);
+    my $log_cambios    = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
 
     if (-f $ruta_destino && -f $ruta_local) {
         my $mt_red = (stat($ruta_destino))[9] || 0;
@@ -413,7 +414,7 @@ PLAN_LOOP: while (1) {
                 "- Fecha en Red:   $f_red\n" .
                 "- Fecha en Local: $f_loc\n" .
                 ($ult ne "" ? "- Ultimo log:     $ult\n" : "") .
-                "\nSe recomienda cancelar y ejecutar primero 'Descargar / Pull'.\n" .
+                "\nSe recomienda cancelar y ejecutar primero 'Descargar (desde la Red)'.\n" .
                 "Presione OK SOLO si desea continuar y archivar de todos modos.";
             next PLAN_LOOP unless confirmar_si_no("Conflicto en Red - $archivo_sel", $msg_conf);
         }
@@ -488,7 +489,7 @@ PLAN_LOOP: while (1) {
     my @cambios = @$cambios_ref;
 
     my $msg_prev =
-        "Confirmar Publicar / Push hacia la Red:\n\n" .
+        "Confirmar Publicar hacia la Red:\n\n" .
         "- Plan:    $PLAN_SEL\n" .
         "- Modelo:  $modelo_sel\n" .
         "- Archivo: $archivo_sel\n" .
@@ -497,7 +498,7 @@ PLAN_LOOP: while (1) {
         "- Motivo:  $motivo\n\n" .
         (-f $ruta_destino ? "Se creara backup previo en carpeta backup\\.\n" : "Archivo nuevo en la red.\n") .
         "Presione OK para publicar o Cancelar para abortar.";
-    if (!confirmar_si_no("Confirmar Push - $PLAN_SEL", $msg_prev)) {
+    if (!confirmar_si_no("Confirmar Publicar - $PLAN_SEL", $msg_prev)) {
         unlink $ruta_tmp;
         Lava::Message("Publicacion cancelada. No se modifico la red ni su copia local.");
         last PLAN_LOOP;
@@ -547,7 +548,7 @@ PLAN_LOOP: while (1) {
     close($fh_log);
 
     Lava::Message(
-        "Publicar / Push completado con exito:\n" .
+        "Publicar completado con exito:\n" .
         "- Plan:     $PLAN_SEL\n" .
         "- Modelo:   $modelo_sel\n" .
         "- Layer:    $layer_real\n" .

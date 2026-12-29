@@ -1,11 +1,11 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     5.5 (SuperSeba 2027 - v2.5-estable)
+# Version:     5.6 (SuperSeba 2027 - v2.6-estable)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
-#              vulcan-lava. Muestra efemerides en ventana de 10 dias (-2 dias
-#              atras a +7 dias adelante) combinando calendario_eventos.txt
-#              (general) + calendario_personal.txt (personal) con tipos H/R/P
-#              y ejecuta modulos.
+#              vulcan-lava. Muestra efemerides de hoy y los proximos 7 dias
+#              combinando calendario_eventos.txt (general) +
+#              calendario_personal.txt (personal) con tipos H/R/P en
+#              statictext multilinea y ejecuta modulos.
 # Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, configurador nativo y
@@ -13,14 +13,15 @@
 #   - [2026-12-27] v3.7-v4.1: SuperSeba 2027, Efemeride, Vulcan 11, FMT_4.
 #   - [2026-12-28] v4.2-v5.3: v1.3.5, v2.0, v2.0r1, v2.1 y v2.2-estable.
 #   - [2026-12-29] v5.4: SuperSeba 2027 - v2.3-estable:
-#                  * Descargar / Pull (desde la Red) y Publicar / Push (hacia
-#                    la Red) con selector de Plan y chequeo de conflicto.
+#                  * Descargar (desde la Red) y Publicar (hacia la Red) con
+#                    selector de Plan y chequeo de conflicto.
 #   - [2026-12-29] v5.5: SuperSeba 2027 - v2.5-estable:
 #                  * Calendarios migrados a formato TXT (Fecha,Tipo_Fecha,Nombre)
-#                    con tipos H (historico anual + anios transcurridos),
-#                    R (recurrente anual) y P (puntual de un solo anio).
-#                  * Migracion automatica de calendario_personal.csv antiguo a
-#                    calendario_personal.txt si aun no existe el .txt.
+#                    con tipos H/R/P y migracion automatica de .csv antiguo.
+#   - [2026-12-29] v5.6: SuperSeba 2027 - v2.6-estable:
+#                  * Efemerides en statictext multilinea (solo hoy + 7 dias).
+#                  * Recorte automatico de textos muy largos.
+#                  * Modulos renombrados: descargar.lava y publicar.lava.
 # ==============================================================================
 
 use strict;
@@ -145,9 +146,20 @@ sub leer_eventos_txt_fecha {
     close($fh);
 }
 
+sub recortar_texto_efemeride {
+    my ($txt, $max_len) = @_;
+    $max_len = 74 unless defined $max_len && $max_len > 10;
+    return "" unless defined $txt;
+    $txt =~ s/^\s+|\s+$//g;
+    return $txt if length($txt) <= $max_len;
+    my $corte = substr($txt, 0, $max_len - 3);
+    $corte =~ s/\s+\S*$// if $corte =~ /\s/;
+    $corte =~ s/[\s,;:\-\(]+$//;
+    return ($corte ne "" ? $corte : substr($txt, 0, $max_len - 3)) . "...";
+}
+
 sub obtener_efemerides_ventana {
-    my ($dias_atras, $dias_adelante) = @_;
-    $dias_atras    = 2 unless defined $dias_atras;
+    my ($dias_adelante) = @_;
     $dias_adelante = 7 unless defined $dias_adelante;
 
     migrar_calendario_personal_legacy();
@@ -160,7 +172,7 @@ sub obtener_efemerides_ventana {
     my @lista_win;
     my ($f_ini, $f_fin) = ("", "");
 
-    for my $off (-$dias_atras .. $dias_adelante) {
+    for my $off (0 .. $dias_adelante) {
         my $t = $mediodia_hoy + ($off * 86400);
         my (undef, undef, undef, $d, $m, $y) = localtime($t);
         my $dd    = sprintf("%02d", $d);
@@ -168,20 +180,20 @@ sub obtener_efemerides_ventana {
         my $yyyy  = $y + 1900;
         my $yy    = sprintf("%02d", $yyyy % 100);
         my $f_txt = "$dd/$meses[$m]/$yy";
-        $f_ini = "$dd/$meses[$m]" if $off == -$dias_atras;
-        $f_fin = "$dd/$meses[$m]" if $off ==  $dias_adelante;
+        $f_ini = "$dd/$meses[$m]" if $off == 0;
+        $f_fin = "$dd/$meses[$m]" if $off == $dias_adelante;
 
         my @evs;
         leer_eventos_txt_fecha($CAL_PERSONAL_FILE, $dd, $mm, $yyyy, "[Personal]", \@evs);
         leer_eventos_txt_fecha($CAL_FILE,          $dd, $mm, $yyyy, "",           \@evs);
 
+        @evs = map { recortar_texto_efemeride($_, 74) } @evs;
         @hoy_ev = @evs if $off == 0;
         next unless @evs;
 
-        my $tag = ($off == 0)  ? "[HOY]"
-                : ($off == -1) ? "[AYER]"
-                : ($off == 1)  ? "[MANANA]"
-                : sprintf("[%+dd]", $off);
+        my $tag = ($off == 0) ? "[HOY]"
+                : ($off == 1) ? "[MA\x{00D1}ANA]"
+                : sprintf("[+%dd]", $off);
 
         for my $ev (@evs) {
             push @lista_win, sprintf("%-8s %s | %s", $tag, $f_txt, $ev);
@@ -191,10 +203,10 @@ sub obtener_efemerides_ventana {
     my $f_hoy = sprintf("%02d/%s/%02d", $hd, $meses[$hm], ($hy + 1900) % 100);
     my $resumen_hoy = @hoy_ev
         ? "- " . join(" | ", @hoy_ev) . " ($f_hoy)"
-        : "Sin eventos hoy ($f_hoy) | " . scalar(@lista_win) . " en ventana $f_ini - $f_fin";
+        : "Sin eventos hoy ($f_hoy) | " . scalar(@lista_win) . " en pr\x{00F3}ximos $dias_adelante d\x{00ED}as ($f_ini - $f_fin)";
 
     if (!@lista_win) {
-        push @lista_win, "Sin eventos entre $f_ini y $f_fin (-$dias_atras/+$dias_adelante dias)";
+        push @lista_win, "Sin eventos entre $f_ini y $f_fin (pr\x{00F3}ximos $dias_adelante d\x{00ED}as)";
     }
 
     return ($resumen_hoy, \@lista_win);
@@ -230,19 +242,21 @@ my %PANELES_FUTUROS = (
 );
 
 my %DIRECTOS = (
-    "btn_subidor"  => "subidor.lava",
+    "btn_publicar" => "publicar.lava",
     "btn_vis"      => "visualizar_por_bloque.lava",
     "btn_comparar" => "conciliar_planes.lava",
     "btn_inv"      => "generar_inventario.lava",
 );
 
-my ($efemeride_hoy, $efemerides_win) = obtener_efemerides_ventana(2, 7);
+my ($efemeride_hoy, $efemerides_win) = obtener_efemerides_ventana(7);
+my $efemerides_txt = join("\n", @$efemerides_win);
 
 while (1) {
     my $gpan = Lava::Gpan->new();
-    $gpan->set_string("txt_usuario",         $usuario);
-    $gpan->set_string("txt_efemeride",       $efemeride_hoy);
-    $gpan->set_string("lst_efemerides.list", join("\n", @$efemerides_win));
+    $gpan->set_string("txt_usuario",           $usuario);
+    $gpan->set_string("txt_efemeride",         $efemeride_hoy);
+    $gpan->set_string("global.efemerides_txt", $efemerides_txt);
+    $gpan->set_string("st_efem_lista",         $efemerides_txt);
     my $btn = $gpan->display_panel($CGP_FILE, "ayudante_menu", "");
     last if !defined $btn || $btn eq "cancel";
 
@@ -271,7 +285,7 @@ while (1) {
         }
         else {
             my %SUB_RED = (
-                "btn_planes"    => "actualizar_planes.lava",
+                "btn_descargar" => "descargar.lava",
                 "btn_topos"     => "topos_2027_r5.lava",
                 "btn_cavidades" => "actualizar_cavidades.lava",
                 "btn_geol"      => "geologia_generico.lava",

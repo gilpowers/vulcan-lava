@@ -1,24 +1,25 @@
 # ==============================================================================
-# Nombre:      actualizar_planes.lava
-# Version:     1.7 (SuperSeba 2027 - v2.3-estable)
-# Objetivo:    Descargar / Pull (desde la Red hacia Local) para cualquier plan
+# Nombre:      descargar.lava
+# Version:     1.8 (SuperSeba 2027 - v2.6-estable)
+# Objetivo:    Descargar (desde la Red hacia Local) para cualquier plan
 #              registrado (preselecciona PLAN_ACTUAL si existe):
-#                1) Elegir Plan (combobox cmb_plan_target en planes_sel_plan)
-#                2) Elegir Modelo / .arch_d o -- TODOS -- (planes_sel)
-#                3) Sincronizar .arch_d -> ejes.tri local y .00t -> solidos.tri
+#                1) Elegir Plan (combobox cmb_plan_target en descargar_plan)
+#                2) Elegir Modelo / .arch_d o -- TODOS -- (descargar_sel)
+#                3) Sincronizar .arch_d -> ejes.tri local con nombre de layer
+#                   estandarizado (<PLAN>_<MODELO>) y .00t -> solidos.tri
 #                   preservando mtime (utime)
-#                4) Cargar .arch_d en Vulcan desde la COPIA LOCAL (ejes.tri)
+#                4) Cargar .arch_d estandarizado en Vulcan desde COPIA LOCAL
 #                5) Mostrar ultimos 10 registros de log_cambios.csv del modelo
 # Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v1.3: Modulo GPAN planes_sel, sincronizacion y log.
 #   - [2026-12-27] v1.4: Prioriza plan en curso Trimestral y crea carpeta local.
 #   - [2026-12-28] v1.5-v1.6: PLAN_ACTUAL (TRIM) y sincronizacion ejes.tri.
-#   - [2026-12-29] v1.7: SuperSeba 2027 - v2.3-estable (Descargar / Pull):
-#                  * Combobox para elegir cualquier plan registrado (default
-#                    PLAN_ACTUAL) en 2 pasos (Plan -> Modelo / .arch_d).
-#                  * Carga .arch_d en Vulcan desde la copia local (ejes.tri).
-#                  * Muestra ultimos 10 cambios de log_cambios.csv del modelo.
+#   - [2026-12-29] v1.7: Selector de cualquier plan registrado y carga local.
+#   - [2026-12-29] v1.8: SuperSeba 2027 - v2.6-estable:
+#                  * Renombrado de actualizar_planes.lava -> descargar.lava.
+#                  * Importa layers con nombre estandarizado (<PLAN>_<MODELO>)
+#                    reescribiendo cabecera FMT_4 Layer:/LAYHED: al copiar.
 # ==============================================================================
 
 use strict;
@@ -106,6 +107,72 @@ sub normalizar_modelo {
     return "";
 }
 
+sub truncar_40 {
+    my ($s) = @_;
+    return "" unless defined $s;
+    return length($s) > 40 ? substr($s, 0, 40) : $s;
+}
+
+sub sanitizar_id {
+    my ($s) = @_;
+    $s =~ s/[^A-Za-z0-9_]+/_/g;
+    $s =~ s/_+/_/g;
+    $s =~ s/^_+|_+$//g;
+    return $s;
+}
+
+sub detectar_modelo_estandar {
+    my ($nombre) = @_;
+    my $limpio = lc($nombre // "");
+    $limpio =~ s/\.arch_d$//i;
+    $limpio =~ s/[\s_\-]+//g;
+
+    return "Alhue_Core"   if $limpio =~ /alhue/;
+    return "Fantasma"     if $limpio =~ /fantasma/;
+    return "Las_Pataguas" if $limpio =~ /patagua/;
+    return "Maqui_Clavo"  if $limpio =~ /maqui/;
+    return "Marisol"      if $limpio =~ /marisol/;
+    return "Mina_Este"    if $limpio =~ /minaeste/;
+    return "Peumo"        if $limpio =~ /peumo/;
+    return "PVSur"        if $limpio =~ /pvsur/;
+    return "Roble"        if $limpio =~ /roble/;
+    return "Tribuna"      if $limpio =~ /tribuna/;
+    return "";
+}
+
+sub copiar_archd_con_nombre_layer {
+    my ($src_file, $dst_file, $nuevo_layer) = @_;
+    open(my $in,  "<:raw", $src_file) or return 0;
+    open(my $out, ">:raw", $dst_file) or do { close($in); return 0; };
+    my $ln_num = 0;
+    my $lay_40 = sprintf("%-40s", substr($nuevo_layer // "", 0, 40));
+    while (my $ln = <$in>) {
+        $ln_num++;
+        if ($ln_num <= 40 && $ln =~ /^(Layer:|LAYHED:)(\s*)/i) {
+            my $kw  = $1;
+            my $eol = "";
+            if ($ln =~ /(\r?\n)$/) {
+                $eol = $1;
+                $ln  = substr($ln, 0, length($ln) - length($eol));
+            }
+            my $pref = sprintf("%-8s", $kw);
+            if (length($ln) >= 48) {
+                # Formato FMT_4 ancho fijo: col 0..7 keyword, col 8..47 layer (40), col 48+ metadatos
+                my $resto = substr($ln, 48);
+                $ln = $pref . $lay_40 . $resto . $eol;
+            } elsif ($ln =~ /^(?:Layer:|LAYHED:)\s*\S+(.*)$/i) {
+                $ln = $pref . $lay_40 . $1 . $eol;
+            } else {
+                $ln = $pref . $lay_40 . $eol;
+            }
+        }
+        print $out $ln;
+    }
+    close($in);
+    close($out);
+    return 1;
+}
+
 sub sincronizar_solidos_dir {
     my ($src_dir, $dst_dir) = @_;
     my ($copiados, $omitidos, $errores) = (0, 0, 0);
@@ -187,7 +254,7 @@ PLAN_LOOP: while (1) {
     $gp_p->set_string("txt_plan_actual", $PLAN_ACTUAL ne "" ? $PLAN_ACTUAL : "(Sin definir)");
     $gp_p->set_string("cmb_plan_target.list", join("\n", @planes_cfg));
     $gp_p->set_string("cmb_plan_target.edit", $plan_def);
-    my $btn_p = $gp_p->display_panel($cgp_file, "planes_sel_plan", "");
+    my $btn_p = $gp_p->display_panel($cgp_file, "descargar_plan", "");
     last PLAN_LOOP unless defined $btn_p && $btn_p eq "ok";
 
     my $PLAN_SEL = uc($gp_p->get_string("cmb_plan_target") // $plan_def);
@@ -225,7 +292,7 @@ PLAN_LOOP: while (1) {
     my @opciones_combo = ("-- TODOS --");
 
     foreach my $f (@archivos) {
-        my $mod = normalizar_modelo($f, \@modelos_inv);
+        my $mod = detectar_modelo_estandar($f) || normalizar_modelo($f, \@modelos_inv);
         my $etq = ($mod ne "") ? "$mod ($f)" : $f;
         $etiqueta_a_archivo{$etq} = $f;
         push @opciones_combo, $etq;
@@ -237,7 +304,7 @@ PLAN_LOOP: while (1) {
     $gp->set_string("txt_info", scalar(@archivos) . " archivo(s) .arch_d en red");
     $gp->set_string("cmb_plan.list", join("\n", @opciones_combo));
     $gp->set_string("cmb_plan.edit", $sel);
-    my $btn = $gp->display_panel($cgp_file, "planes_sel", "");
+    my $btn = $gp->display_panel($cgp_file, "descargar_sel", "");
     next PLAN_LOOP unless defined $btn && $btn eq "ok";
     $sel = $gp->get_string("cmb_plan");
 
@@ -252,34 +319,59 @@ PLAN_LOOP: while (1) {
     }
 
     # ==========================================================================
-    # 2. SINCRONIZAR .arch_d HACIA ejes.tri LOCAL Y CARGAR DESDE COPIA LOCAL
+    # 2. SINCRONIZAR .arch_d CON NOMBRE ESTANDAR (<PLAN>_<MODELO>) Y CARGAR
     # ==========================================================================
-    my $resumen_ejes_loc = "";
+    my $pref_plan = sanitizar_id(uc($PLAN_SEL || "PLAN"));
+    my $tmp_base  = $ENV{TEMP} || $ENV{TMP} || $DATA_DIR;
+    my $tmp_dir   = File::Spec->catdir($tmp_base, "SuperSeba_descargar_$$");
+    my $usa_tmp   = ($CONFIG{EJES_LOCAL} eq "");
+    mkpath($tmp_dir) if $usa_tmp && !-d $tmp_dir;
+    mkpath($CONFIG{EJES_LOCAL}) if !$usa_tmp && !-d $CONFIG{EJES_LOCAL};
+
+    my ($ej_c, $ej_o, $ej_e) = (0, 0, 0);
     my @rutas_cargar;
-    if ($CONFIG{EJES_LOCAL} ne "") {
-        mkpath($CONFIG{EJES_LOCAL}) unless -d $CONFIG{EJES_LOCAL};
-        my ($ej_c, $ej_o, $ej_e) = (0, 0, 0);
-        foreach my $f (@elegidos) {
-            my $src = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
-            my $dst = File::Spec->catfile($CONFIG{EJES_LOCAL},     $f);
-            my $ms  = (stat($src))[9] || 0;
-            my $md  = (-f $dst) ? ((stat($dst))[9] || 0) : -1;
-            if (!-f $dst || $ms > $md) {
-                if (copy($src, $dst)) {
-                    utime($ms, $ms, $dst) if $ms > 0;
-                    $ej_c++;
-                } else {
-                    $ej_e++;
-                }
-            } else {
-                $ej_o++;
-            }
-            push @rutas_cargar, (-f $dst ? $dst : $src);
+    my @layers_std;
+    my %mapa_cargados;
+    my %mapa_modelos;
+
+    foreach my $f (@elegidos) {
+        my $src = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
+        my $mod = detectar_modelo_estandar($f) || normalizar_modelo($f, \@modelos_inv);
+        my $lay_std;
+        if ($mod ne "") {
+            $lay_std = truncar_40($pref_plan . "_" . uc($mod));
+            $mapa_modelos{ lc($mod) } = 1;
+        } else {
+            (my $b = $f) =~ s/\.arch_d$//i;
+            $lay_std = truncar_40(sanitizar_id(uc($b)));
         }
-        $resumen_ejes_loc = "\nEjes local (ejes.tri): $ej_c actualizados, $ej_o sin cambios, $ej_e errores.";
-    } else {
-        @rutas_cargar = map { File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $_) } @elegidos;
+
+        my $dst_dir = $usa_tmp ? $tmp_dir : $CONFIG{EJES_LOCAL};
+        my $dst     = File::Spec->catfile($dst_dir, "$lay_std.arch_d");
+        my $ms      = (stat($src))[9] || 0;
+        my $md      = (-f $dst) ? ((stat($dst))[9] || 0) : -1;
+
+        if (!-f $dst || $ms > $md || $usa_tmp) {
+            if (copiar_archd_con_nombre_layer($src, $dst, $lay_std)) {
+                utime($ms, $ms, $dst) if $ms > 0;
+                $ej_c++;
+            } else {
+                $ej_e++;
+                $dst = $src;
+            }
+        } else {
+            $ej_o++;
+        }
+
+        push @rutas_cargar, $dst;
+        push @layers_std,   $lay_std;
+        $mapa_cargados{ lc($f) }               = 1;
+        $mapa_cargados{ lc("$lay_std.arch_d") } = 1;
     }
+
+    my $resumen_ejes_loc = $usa_tmp
+        ? "\nEjes estandarizados (temp): $ej_c preparados, $ej_e errores."
+        : "\nEjes local (ejes.tri): $ej_c actualizados, $ej_o sin cambios, $ej_e errores.";
 
     SetActiveWindow("PRIMARY");
     RunMenu("FILES_DESIGN_LDARCH", "abort",
@@ -315,7 +407,7 @@ PLAN_LOOP: while (1) {
             closedir($dhs);
         } else {
             foreach my $f (@elegidos) {
-                my $m = normalizar_modelo($f, \@modelos_inv);
+                my $m = detectar_modelo_estandar($f) || normalizar_modelo($f, \@modelos_inv);
                 $modelos_sync{$m} = 1 if $m ne "";
             }
         }
@@ -335,17 +427,12 @@ PLAN_LOOP: while (1) {
     # ==========================================================================
     # 4. MOSTRAR ULTIMOS 10 REGISTROS DE log_cambios.csv FILTRADOS
     # ==========================================================================
-    my %mapa_cargados = map { lc($_) => 1 } @elegidos;
-    my %mapa_modelos;
-    for my $f (@elegidos) {
-        my $m = normalizar_modelo($f, \@modelos_inv);
-        $mapa_modelos{ lc($m) } = 1 if $m ne "";
-    }
     my $ruta_log   = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
     my @lineas_log = leer_ultimos_cambios($ruta_log, \%mapa_cargados, \%mapa_modelos, 10);
 
     Lava::Message(
-        "Descargar / Pull completado [$PLAN_SEL]: " . scalar(@elegidos) . " archivo(s) .arch_d cargado(s) desde local." .
+        "Descargar completado [$PLAN_SEL]: " . scalar(@elegidos) . " archivo(s) .arch_d cargado(s).\n" .
+        "Layers estandarizadas: " . join(", ", @layers_std) .
         $resumen_ejes_loc .
         $resumen_solidos . "\n\n" .
         "Ultimos registros en log_cambios.csv (max. 10):\n" .

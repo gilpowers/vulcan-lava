@@ -1,16 +1,17 @@
 # ==============================================================================
 # Nombre:      visualizar_por_bloque.lava
-# Version:     4.2 (SuperSeba 2027 - v2.1-estable)
+# Version:     4.3 (SuperSeba 2027 - v2.6-estable)
 # Objetivo:    Visualizador integral dinamico PLAN (n) y de alta velocidad:
-#              elige cualquier plan configurado e importado (1..N), Modelo,
-#              Bloque, limpia pantalla sin escaneo "*" y carga Lineas, Solidos,
-#              Cavidades, Topos (.dwg auto), Geologia y Cortes.
-# Autor/Fecha: 2026-12-28
+#              elige cualquier plan configurado e importado (1..N), Modelo
+#              (o -- TODOS --), Bloque (o -- TODOS --), limpia pantalla sin
+#              escaneo "*" y carga Lineas, Solidos, Cavidades, Topos, Geologia
+#              y Cortes.
+# Autor/Fecha: 2026-12-29
 # Changelog:
-#   - [2026-12-28] v4.2: SuperSeba 2027 - v2.1-estable:
-#                  * Recarga config_rutas.txt en cada ciclo de PLAN_LOOP.
-#                  * Filtra estrictamente PLANES_LISTA + inventario_bloques.csv
-#                    y limpia carpetas huerfanas/legacy en ayudante.data/planes/.
+#   - [2026-12-29] v4.3: SuperSeba 2027 - v2.6-estable:
+#                  * Agrega opcion "-- TODOS --" en combobox de Modelo (2/3)
+#                    y Bloque (3/3) con bbox/metricas combinadas.
+#   - [2026-12-28] v4.2: Recarga config_rutas.txt y filtra PLANES_LISTA.
 #   - [2026-12-28] v4.1: SuperSeba 2027 - v2.0r1-estable.
 #   - [2026-12-28] v4.0: SuperSeba 2027 - v2.0-estable (selector PLAN n).
 #   - [2026-12-27] v3.0-v3.1: SuperSeba 2027 - v1.3.3-v1.3.5.
@@ -983,6 +984,8 @@ my ($PLAN_SLOT, $PLAN_NOMBRE, $modelo_sel, $bloque_sel, $etq_sel);
 my ($chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
     $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, $corte_sel);
 my (%inv, @modelos, $info_blk);
+my ($es_todos_mod, $es_todos_blk) = (0, 0);
+my (@modelos_obj, %blks_por_mod_obj);
 
 PLAN_LOOP: while (1) {
     @planes_imp  = listar_planes_importados();
@@ -1033,40 +1036,60 @@ PLAN_LOOP: while (1) {
         exit 0;
     }
 
+    $es_todos_mod     = 0;
+    $es_todos_blk     = 0;
+    @modelos_obj      = ();
+    %blks_por_mod_obj = ();
+
     MOD_LOOP: while (1) {
+        my @opciones_mod = ("-- TODOS --", @modelos);
         $modelo_sel = $modelos[0];
         my $gp_mod = Lava::Gpan->new();
         $gp_mod->set_string("txt_plan", "$PLAN_NOMBRE ($PLAN_SLOT)");
-        $gp_mod->set_string("cmb_modelo.list", join("\n", @modelos));
+        $gp_mod->set_string("cmb_modelo.list", join("\n", @opciones_mod));
         $gp_mod->set_string("cmb_modelo.edit", $modelo_sel);
         my $btn_mod = $gp_mod->display_panel($cgp_file, "vis_modelo", "");
         if (!defined($btn_mod) || $btn_mod ne "ok") {
             next PLAN_LOOP if $tiene_slots;
             exit 0;
         }
-        $modelo_sel = $gp_mod->get_string("cmb_modelo");
+        $modelo_sel   = $gp_mod->get_string("cmb_modelo") // $modelos[0];
+        $es_todos_mod = ($modelo_sel eq "-- TODOS --") ? 1 : 0;
 
-        my @bloques = sort {
-            my ($na) = ($a =~ /(\d+)/);
-            my ($nb) = ($b =~ /(\d+)/);
-            if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
-            return $a cmp $b;
-        } keys %{ $inv{$modelo_sel} };
-
+        my @bloques;
         my @etiquetas_bloque;
         my %etiqueta_a_bloque;
-        foreach my $b (@bloques) {
-            my $etq = $inv{$modelo_sel}{$b}{nombre_amistoso} || $b;
-            push @etiquetas_bloque, $etq;
-            $etiqueta_a_bloque{$etq} = $b;
+        my $txt_mod_info;
+
+        if ($es_todos_mod) {
+            @etiquetas_bloque = ("-- TODOS --");
+            my $n_blk_tot = 0;
+            $n_blk_tot += scalar(keys %{ $inv{$_} }) for @modelos;
+            $txt_mod_info = "TODOS (" . scalar(@modelos) . " modelos, $n_blk_tot bloques)";
+            $etq_sel      = "-- TODOS --";
+        } else {
+            @bloques = sort {
+                my ($na) = ($a =~ /(\d+)/);
+                my ($nb) = ($b =~ /(\d+)/);
+                if (defined $na && defined $nb) { return ($na <=> $nb) || ($a cmp $b); }
+                return $a cmp $b;
+            } keys %{ $inv{$modelo_sel} };
+
+            @etiquetas_bloque = ("-- TODOS --");
+            foreach my $b (@bloques) {
+                my $etq = $inv{$modelo_sel}{$b}{nombre_amistoso} || $b;
+                push @etiquetas_bloque, $etq;
+                $etiqueta_a_bloque{$etq} = $b;
+            }
+            $txt_mod_info = "$modelo_sel (" . scalar(@bloques) . " bloques)";
+            $etq_sel      = @bloques ? $etiquetas_bloque[1] : "-- TODOS --";
         }
 
-        $etq_sel = $etiquetas_bloque[0];
         my @opciones_corte = ("Sin corte", "Planta (Horizontal)", "Longitudinal (2 puntos)");
 
         my $gp_blk = Lava::Gpan->new();
         $gp_blk->set_string("txt_plan",   "$PLAN_NOMBRE ($PLAN_SLOT)");
-        $gp_blk->set_string("txt_modelo", "$modelo_sel (" . scalar(@bloques) . " bloques)");
+        $gp_blk->set_string("txt_modelo", $txt_mod_info);
         $gp_blk->set_string("cmb_bloque.list", join("\n", @etiquetas_bloque));
         $gp_blk->set_string("cmb_bloque.edit", $etq_sel);
         $gp_blk->set_number("chk_limpiar",    1);
@@ -1083,8 +1106,9 @@ PLAN_LOOP: while (1) {
         my $btn_blk = $gp_blk->display_panel($cgp_file, "vis_bloque", "");
         next MOD_LOOP if !defined($btn_blk) || $btn_blk ne "ok";
 
-        $etq_sel       = $gp_blk->get_string("cmb_bloque");
-        $bloque_sel    = $etiqueta_a_bloque{$etq_sel} // $etq_sel;
+        $etq_sel       = $gp_blk->get_string("cmb_bloque") // "-- TODOS --";
+        $es_todos_blk  = ($es_todos_mod || $etq_sel eq "-- TODOS --") ? 1 : 0;
+        $bloque_sel    = $es_todos_blk ? "-- TODOS --" : ($etiqueta_a_bloque{$etq_sel} // $etq_sel);
         $chk_limpiar   = $gp_blk->get_number("chk_limpiar")    || 0;
         $chk_lineas    = $gp_blk->get_number("chk_lineas")     || 0;
         $chk_solidos   = $gp_blk->get_number("chk_solidos")    || 0;
@@ -1095,7 +1119,53 @@ PLAN_LOOP: while (1) {
         $chk_sondajes  = $gp_blk->get_number("chk_sondajes")   || 0;
         $es_actualizar = $gp_blk->get_number("chk_actualizar") || 0;
         $corte_sel     = $gp_blk->get_string("cmb_corte");
-        $info_blk      = $inv{$modelo_sel}{$bloque_sel};
+
+        @modelos_obj = $es_todos_mod ? @modelos : ($modelo_sel);
+        %blks_por_mod_obj = ();
+        for my $m (@modelos_obj) {
+            my @bs = $es_todos_blk ? sort(keys %{ $inv{$m} }) : ($bloque_sel);
+            $blks_por_mod_obj{$m} = \@bs;
+        }
+
+        if (!$es_todos_mod && !$es_todos_blk) {
+            $info_blk = $inv{$modelo_sel}{$bloque_sel};
+        } else {
+            my %comb = (
+                nombre_amistoso => $es_todos_mod ? "TODOS LOS MODELOS" : "TODOS ($modelo_sel)",
+                topos           => {},
+                cavs            => {},
+                m_des           => 0,
+                m_prep          => 0,
+                t_dr            => 0,
+                t_be            => 0,
+                oz_au           => 0,
+                min_x           => "", max_x => "",
+                min_y           => "", max_y => "",
+                min_z           => "", max_z => "",
+            );
+            for my $m (@modelos_obj) {
+                for my $b (@{ $blks_por_mod_obj{$m} }) {
+                    my $ib = $inv{$m}{$b} or next;
+                    $comb{topos}{$_} = 1 for keys %{ $ib->{topos} // {} };
+                    $comb{cavs}{$_}  = 1 for keys %{ $ib->{cavs}  // {} };
+                    $comb{m_des}  += ($ib->{m_des}  || 0);
+                    $comb{m_prep} += ($ib->{m_prep} || 0);
+                    $comb{t_dr}   += ($ib->{t_dr}   || 0);
+                    $comb{t_be}   += ($ib->{t_be}   || 0);
+                    $comb{oz_au}  += ($ib->{oz_au}  || 0);
+                    for my $ax (qw(x y z)) {
+                        my ($mn, $mx) = ($ib->{"min_$ax"} // "", $ib->{"max_$ax"} // "");
+                        if ($mn ne "") {
+                            $comb{"min_$ax"} = ($comb{"min_$ax"} eq "" || $mn < $comb{"min_$ax"}) ? $mn : $comb{"min_$ax"};
+                        }
+                        if ($mx ne "") {
+                            $comb{"max_$ax"} = ($comb{"max_$ax"} eq "" || $mx > $comb{"max_$ax"}) ? $mx : $comb{"max_$ax"};
+                        }
+                    }
+                }
+            }
+            $info_blk = \%comb;
+        }
         last PLAN_LOOP;
     }
 }
@@ -1103,7 +1173,7 @@ PLAN_LOOP: while (1) {
 my @resumen_log;
 abrir_log_vis();
 my $t_total = ahora_seg();
-log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v4.1 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
+log_vis(sprintf("--- Inicio visualizar_por_bloque.lava v4.3 (Plan=%s [%s], Modelo=%s, Bloque=%s, limpiar=%d, lineas=%d, sol=%d, cav=%d, av=%d, topos=%d, can=%d, sond=%d, act=%d, corte=%s) ---",
     $PLAN_NOMBRE, $PLAN_SLOT, $modelo_sel, $bloque_sel,
     $chk_limpiar, $chk_lineas, $chk_solidos, $chk_cavs, $chk_avances,
     $chk_topos, $chk_canaletas, $chk_sondajes, $es_actualizar, ($corte_sel || "Sin corte")
@@ -1120,16 +1190,19 @@ if ($chk_limpiar) {
 }
 
 # ==============================================================================
-# 3. LINEAS DEL PROYECTO (CARGA DIRECTA DESDE INVENTARIO, SIN ESCANEO GLOBAL "*")
+# 3. LINEAS DEL PROYECTO (SOPORTA MODELO/BLOQUE UNICO O -- TODOS --)
 # ==============================================================================
 if ($chk_lineas) {
     my $t0 = ahora_seg();
+    my %mod_obj_set = map { $_ => 1 } @modelos_obj;
+
     if ($es_actualizar && $CONFIG{EJES_ARCHD_DIR} ne "" && -d $CONFIG{EJES_ARCHD_DIR}) {
         opendir(my $dh, $CONFIG{EJES_ARCHD_DIR});
         while (my $f = readdir($dh)) {
             next unless $f =~ /\.arch_d$/i;
             (my $base = $f) =~ s/\.arch_d$//i;
-            if (normalizar_modelo($base, \@modelos) eq $modelo_sel) {
+            my $m_hit = normalizar_modelo($base, \@modelos);
+            if ($m_hit ne "" && exists $mod_obj_set{$m_hit}) {
                 my $arch_path = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, $f);
                 RunMenu("FILES_DESIGN_LDARCH", "ignore",
                     sub { PanelResults("Select Archive Files",
@@ -1156,39 +1229,50 @@ if ($chk_lineas) {
                         push @resumen_log, "Ultimos cambios ($f):\n  * " . join("\n  * ", @ult);
                     }
                 }
-                last;
+                last unless $es_todos_mod;
             }
         }
         closedir($dh);
     }
 
-    # Paso rapido: obtener nombre exacto de layer directo desde inventario_objetos.csv
-    my $layer_objetivo = buscar_layer_modelo_en_inventario($CONFIG{INVENTARIO_OBJETOS}, $modelo_sel);
-    my $esta_cargada   = 0;
+    my $vis_tot = 0;
+    my $lays_ok = 0;
+    my @lays_falt;
 
-    if ($layer_objetivo ne "") {
-        if (!$chk_limpiar) {
-            for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
-                $esta_cargada = 1;
-                last;
-            }
-        }
-        if (!$esta_cargada) {
-            cargar_layers_dgd($layer_objetivo);
-            for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
-                $esta_cargada = 1;
-                last;
-            }
-        }
-    }
+    for my $m_act (@modelos_obj) {
+        my $layer_objetivo = buscar_layer_modelo_en_inventario($CONFIG{INVENTARIO_OBJETOS}, $m_act);
+        my $esta_cargada   = 0;
 
-    # Respaldo liviano SIN escaneo global "*": prueba nombres candidatos conocidos
-    if (!$esta_cargada) {
-        my $ya_probado_lc = lc($layer_objetivo // "");
-        my @candidatas = candidatas_layer_modelo($modelo_sel, $PLAN_NOMBRE, $CONFIG{EJES_ARCHD_DIR}, \@modelos);
-        foreach my $cand (@candidatas) {
-            next if lc($cand) eq $ya_probado_lc;
+        if ($layer_objetivo ne "") {
             if (!$chk_limpiar) {
+                for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+                    $esta_cargada = 1;
+                    last;
+                }
+            }
+            if (!$esta_cargada) {
+                cargar_layers_dgd($layer_objetivo);
+                for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+                    $esta_cargada = 1;
+                    last;
+                }
+            }
+        }
+
+        if (!$esta_cargada) {
+            my $ya_probado_lc = lc($layer_objetivo // "");
+            my @candidatas = candidatas_layer_modelo($m_act, $PLAN_NOMBRE, $CONFIG{EJES_ARCHD_DIR}, \@modelos);
+            foreach my $cand (@candidatas) {
+                next if lc($cand) eq $ya_probado_lc;
+                if (!$chk_limpiar) {
+                    for (my $s = Lava::Selection->new("by layer", $cand); $s->has_more(); $s->next()) {
+                        $layer_objetivo = $cand;
+                        $esta_cargada   = 1;
+                        last;
+                    }
+                    last if $esta_cargada;
+                }
+                cargar_layers_dgd($cand);
                 for (my $s = Lava::Selection->new("by layer", $cand); $s->has_more(); $s->next()) {
                     $layer_objetivo = $cand;
                     $esta_cargada   = 1;
@@ -1196,24 +1280,22 @@ if ($chk_lineas) {
                 }
                 last if $esta_cargada;
             }
-            cargar_layers_dgd($cand);
-            for (my $s = Lava::Selection->new("by layer", $cand); $s->has_more(); $s->next()) {
-                $layer_objetivo = $cand;
-                $esta_cargada   = 1;
-                last;
-            }
-            last if $esta_cargada;
         }
-    }
 
-    if (!$esta_cargada || $layer_objetivo eq "") {
-        push @resumen_log, "Lineas: layer de '$modelo_sel' no encontrada en DGD (importe ejes primero)";
-        marcar_etapa("lineas_ejes", $t0, "no_encontrada=$modelo_sel");
-    } else {
-        # Aislar bloque solo dentro de $layer_objetivo, cacheando template/atributo
+        if (!$esta_cargada || $layer_objetivo eq "") {
+            push @lays_falt, $m_act;
+            next;
+        }
+
+        $lays_ok++;
         my ($tpl_cache, $attr_cache);
         my $vis_cnt = 0;
         for (my $s = Lava::Selection->new("by layer", $layer_objetivo); $s->has_more(); $s->next()) {
+            if ($es_todos_blk) {
+                Lava::Object_Visibility($s->id(), 0);
+                $vis_cnt++;
+                next;
+            }
             my $attr = $s->attributes();
             next unless $attr;
             if (!defined $tpl_cache) {
@@ -1233,8 +1315,16 @@ if ($chk_lineas) {
             Lava::Object_Visibility($s->id(), $modo_vis);
             $vis_cnt++ if $modo_vis == 0;
         }
-        push @resumen_log, "Lineas visibles ($layer_objetivo | $bloque_sel): $vis_cnt";
-        marcar_etapa("lineas_ejes", $t0, "layer=$layer_objetivo, visibles=$vis_cnt");
+        $vis_tot += $vis_cnt;
+    }
+
+    if ($lays_ok == 0) {
+        push @resumen_log, "Lineas: layers no encontradas en DGD para: " . join(", ", @lays_falt);
+        marcar_etapa("lineas_ejes", $t0, "no_encontrada=$modelo_sel");
+    } else {
+        my $falt_txt = @lays_falt ? " (faltantes: " . join(", ", @lays_falt) . ")" : "";
+        push @resumen_log, "Lineas visibles ($modelo_sel | $bloque_sel): $vis_tot en $lays_ok layer(s)$falt_txt";
+        marcar_etapa("lineas_ejes", $t0, "layers=$lays_ok, visibles=$vis_tot");
     }
 }
 
@@ -1247,28 +1337,34 @@ if ($chk_solidos || $chk_cavs) {
 
     my @rutas_cargar;
     my @faltantes;
+    my %rutas_vistas;
 
     my $base_sol_local = ($CONFIG{SOLIDOS_LOCAL} ne "") ? $CONFIG{SOLIDOS_LOCAL} : $CONFIG{SOLIDOS_DIR};
     my $base_cav_local = ($CONFIG{CAVIDADES_LOCAL} ne "") ? $CONFIG{CAVIDADES_LOCAL} : $CONFIG{CAVIDADES_DIR};
 
     if ($chk_solidos && -e $CONFIG{INVENTARIO_SOLIDOS}) {
         my $sol_act = 0;
-        foreach my $rel (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $modelo_sel, $bloque_sel)) {
-            my $ruta_loc = resolver_ruta_tri($rel, $base_sol_local);
-            if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && $CONFIG{SOLIDOS_DIR} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
-                my $ruta_red = resolver_ruta_tri($rel, $CONFIG{SOLIDOS_DIR});
-                if (-f $ruta_red) {
-                    my $mt_r = (stat($ruta_red))[9] || 0;
-                    my $mt_l = (-f $ruta_loc) ? ((stat($ruta_loc))[9] || 0) : -1;
-                    if (!-f $ruta_loc || $mt_r > $mt_l) {
-                        my $dir_p = dirname($ruta_loc);
-                        mkpath($dir_p) unless -d $dir_p;
-                        $sol_act++ if copy($ruta_red, $ruta_loc);
+        for my $m_act (@modelos_obj) {
+            for my $b_act (@{ $blks_por_mod_obj{$m_act} }) {
+                foreach my $rel (leer_rutas_solidos_bloque($CONFIG{INVENTARIO_SOLIDOS}, $m_act, $b_act)) {
+                    my $ruta_loc = resolver_ruta_tri($rel, $base_sol_local);
+                    next if $rutas_vistas{ lc($ruta_loc) }++;
+                    if ($es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "" && $CONFIG{SOLIDOS_DIR} ne "" && -d $CONFIG{SOLIDOS_DIR}) {
+                        my $ruta_red = resolver_ruta_tri($rel, $CONFIG{SOLIDOS_DIR});
+                        if (-f $ruta_red) {
+                            my $mt_r = (stat($ruta_red))[9] || 0;
+                            my $mt_l = (-f $ruta_loc) ? ((stat($ruta_loc))[9] || 0) : -1;
+                            if (!-f $ruta_loc || $mt_r > $mt_l) {
+                                my $dir_p = dirname($ruta_loc);
+                                mkpath($dir_p) unless -d $dir_p;
+                                $sol_act++ if copy($ruta_red, $ruta_loc);
+                            }
+                        }
                     }
+                    if (-f $ruta_loc) { push @rutas_cargar, $ruta_loc; }
+                    else              { push @faltantes,    $ruta_loc; }
                 }
             }
-            if (-f $ruta_loc) { push @rutas_cargar, $ruta_loc; }
-            else              { push @faltantes,    $ruta_loc; }
         }
         push @resumen_log, "Solidos actualizados a local: $sol_act" if $es_actualizar && $CONFIG{SOLIDOS_LOCAL} ne "";
     }
@@ -1278,8 +1374,11 @@ if ($chk_solidos || $chk_cavs) {
         foreach my $cname (sort keys %{ $info_blk->{cavs} }) {
             my $rel_c = $mapa_cav{$cname} // "";
             my $rc    = ($rel_c ne "") ? resolver_ruta_tri($rel_c, $base_cav_local) : "";
-            if ($rc ne "" && -f $rc) { push @rutas_cargar, $rc; }
-            else                     { push @faltantes,    ($rc ne "" ? $rc : $cname); }
+            if ($rc ne "" && -f $rc) {
+                push @rutas_cargar, $rc unless $rutas_vistas{ lc($rc) }++;
+            } else {
+                push @faltantes, ($rc ne "" ? $rc : $cname);
+            }
         }
     }
 
