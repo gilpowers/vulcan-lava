@@ -12,6 +12,6 @@
    - Leer rutas configurables desde `%CONFIG` con soporte de archivo externo `config_rutas.txt` (`CLAVE=VALOR`).
 5. **Geología y Sondajes:** No filtrar sondajes por coordenadas de collares (`vulcan::isisdb`); usar el filtro espacial `"Extents"` de `GEOL_DRILL_LOAD` sobre la traza 3D.
 6. **Estructura del proyecto:**
-   - `scripts/`: `ayudante.lava`, `actualizar_superseba.bat` y `ayudante.data/` (módulos `.lava`, `pintar_copias_conc.py`, `ayudante_paneles.gpan`, `calendario_eventos.csv`). Los inventarios CSV, `reportes_bloques/`, `planes/` y `conciliaciones/` se generan en ejecución local y no se versionan.
+   - `scripts/`: `ayudante.lava`, `actualizar_superseba.bat` y `ayudante.data/` (módulos `.lava`, `pintar_copias_conc.py`, `ayudante_paneles.gpan`, `calendario_eventos.txt`). Los inventarios CSV, `reportes_bloques/`, `planes/` y `conciliaciones/` se generan en ejecución local y no se versionan.
    - `ejemplos/`: scripts de referencia vigentes (`megajoint.lava`, `macro_basicos/cortes_y_mas.lava`, `python/ayudante_archived/`, `python/compila_reporte_csv/`).
    - `documentacion/File_html/`: ayuda oficial de `File.chm` descompilada.

@@ -1,10 +1,10 @@
 # ==============================================================================
 # Nombre:      configurador_rutas.lava
-# Version:     4.3 (SuperSeba 2027 - v2.2-estable)
+# Version:     4.4 (SuperSeba 2027 - v2.5-estable)
 # Objetivo:    Configurador dinamico PLAN (n) nativo en Lava + GPAN para
 #              administrar scripts/config_rutas.txt:
 #                - Bienvenida (arbol local geo/cavidades/planes, cumpleanos en
-#                  calendario_personal.csv y auto-deteccion Geologia en red)
+#                  calendario_personal.txt y auto-deteccion Geologia en red)
 #                - Carpetas Globales (Red y Local: Topos, Cavidades, Geologia, CSV)
 #                - Gestionar Planes (directo desde menu principal): Lista de
 #                  Planes con estado de importacion + Editar / Re-importar /
@@ -12,7 +12,7 @@
 #                  Importar (Nombre Sugerido readonly vs Nombre del Plan en 3
 #                  partes + Copiar + Actualizar Carpetas Locales).
 #                - Vinculos Simbolicos (mklink /J)
-# Autor/Fecha: 2026-12-28
+# Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v2.3: Prototipo, paneles planos, orden Geologia.
 #   - [2026-12-27] v3.0-v3.3: Multi-plan fijo, Bienvenida, auto-deteccion.
@@ -23,6 +23,10 @@
 #                    nunca sobrescribe la seleccion manual del usuario.
 #                  * Estado de importacion en Lista de Planes (A.1).
 #                  * Migracion segura de carpeta local al renombrar plan (A.2).
+#   - [2026-12-29] v4.4: SuperSeba 2027 - v2.5-estable:
+#                  * Calendario personal migrado a calendario_personal.txt
+#                    (Fecha,Tipo_Fecha,Nombre): guarda R (DD/MM) o H (DD/MM/AAAA).
+#                  * Migra calendario_personal.csv antiguo si aun existe.
 # ==============================================================================
 
 use strict;
@@ -38,7 +42,8 @@ my $DATA_DIR          = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR        = dirname($DATA_DIR);
 my $CGP_FILE          = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
 my $CONFIG_PATH       = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
-my $CAL_PERSONAL_FILE = File::Spec->catfile($DATA_DIR, "calendario_personal.csv");
+my $CAL_PERSONAL_FILE = File::Spec->catfile($DATA_DIR, "calendario_personal.txt");
+my $CAL_PERSONAL_OLD  = File::Spec->catfile($DATA_DIR, "calendario_personal.csv");
 my $PLANES_LOCAL_DIR  = File::Spec->catdir($DATA_DIR, "planes");
 my $PLANES_INDEX_CSV  = File::Spec->catfile($PLANES_LOCAL_DIR, "planes_index.csv");
 
@@ -643,6 +648,40 @@ sub auto_detectar_plan_desde_base {
 # ==============================================================================
 # CALENDARIO PERSONAL: GUARDAR CUMPLEANOS EN PRIMERA CONFIGURACION
 # ==============================================================================
+sub migrar_calendario_personal_legacy {
+    return if -f $CAL_PERSONAL_FILE || !-f $CAL_PERSONAL_OLD;
+    return unless open(my $in, "<:encoding(UTF-8)", $CAL_PERSONAL_OLD);
+    my @out_lines = ("Fecha,Tipo_Fecha,Nombre");
+    my $primera = 1;
+    while (my $ln = <$in>) {
+        $ln =~ s/^\x{FEFF}//;
+        $ln =~ s/[\r\n]+$//;
+        next if $ln =~ /^\s*$/ || $ln =~ /^#/;
+        if ($primera && $ln =~ /^Fecha\s*[;,]/i) {
+            $primera = 0;
+            next;
+        }
+        $primera = 0;
+        my ($fecha, $tipo, $desc) = split(/;/, $ln, 3);
+        next unless defined $fecha && defined $desc;
+        $_ =~ s/^\s+|\s+$//g for ($fecha, $tipo, $desc);
+        next if $desc eq "";
+        my $t_code = "R";
+        if ($fecha =~ m{^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$}) {
+            $t_code = ($tipo =~ /cumple|hist|hito|aniv/i) ? "H" : "P";
+        }
+        if ($desc =~ /[",]/) {
+            $desc =~ s/"/""/g;
+            $desc = "\"$desc\"";
+        }
+        push @out_lines, "$fecha,$t_code,$desc";
+    }
+    close($in);
+    return unless open(my $out, ">:encoding(UTF-8)", $CAL_PERSONAL_FILE);
+    print $out "$_\n" for @out_lines;
+    close($out);
+}
+
 sub guardar_cumpleanos_personal {
     my ($cumple_raw) = @_;
     $cumple_raw =~ s/^\s+|\s+$//g;
@@ -651,29 +690,47 @@ sub guardar_cumpleanos_personal {
     if ($cumple_raw !~ m{^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$}) {
         return (0, "Formato de cumpleanos invalido ('$cumple_raw'). Use DD/MM o DD/MM/AAAA.");
     }
-    my ($dd, $mm) = ($1 + 0, $2 + 0);
+    my ($dd, $mm, $yy_raw) = ($1 + 0, $2 + 0, $3 // "");
     if ($dd < 1 || $dd > 31 || $mm < 1 || $mm > 12) {
         return (0, "Fecha de cumpleanos fuera de rango ('$cumple_raw'). Use DD/MM o DD/MM/AAAA.");
     }
-    my $fecha_rec = sprintf("%02d/%02d", $dd, $mm);
+
+    my ($fecha_ev, $tipo_ev);
+    if ($yy_raw ne "") {
+        $yy_raw = "20$yy_raw" if length($yy_raw) == 2;
+        $fecha_ev = sprintf("%02d/%02d/%04d", $dd, $mm, $yy_raw + 0);
+        $tipo_ev  = "H"; # Historico: repite anualmente y muestra anios transcurridos
+    } else {
+        $fecha_ev = sprintf("%02d/%02d", $dd, $mm);
+        $tipo_ev  = "R"; # Recurrente: repite anualmente
+    }
+
     my $usuario   = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "Usuario";
-    my $linea_cum = "$fecha_rec;Cumpleanos;Feliz cumpleanos $usuario!";
+    my $desc      = "Feliz cumpleanos $usuario!";
+    if ($desc =~ /[",]/) {
+        $desc =~ s/"/""/g;
+        $desc = "\"$desc\"";
+    }
+    my $linea_cum = "$fecha_ev,$tipo_ev,$desc";
+
+    migrar_calendario_personal_legacy();
 
     if (!-f $CAL_PERSONAL_FILE) {
         open(my $fh, ">:encoding(UTF-8)", $CAL_PERSONAL_FILE)
             or return (0, "No se pudo crear $CAL_PERSONAL_FILE: $!");
-        print $fh "Fecha;Tipo;Descripcion\n";
+        print $fh "Fecha,Tipo_Fecha,Nombre\n";
         print $fh "$linea_cum\n";
         close($fh);
-        return (1, "Calendario personal creado con tu cumpleanos ($fecha_rec).");
+        return (1, "Calendario personal creado con tu cumpleanos ($fecha_ev, $tipo_ev).");
     }
 
     my @lineas;
     my $ya_esta = 0;
     if (open(my $fh, "<:encoding(UTF-8)", $CAL_PERSONAL_FILE)) {
         while (my $ln = <$fh>) {
+            $ln =~ s/^\x{FEFF}//;
             $ln =~ s/[\r\n]+$//;
-            if ($ln =~ /^[^;]+;Cumpleanos;/i) {
+            if ($ln =~ /^[^,]+,[HRP],\"?Feliz cumpleanos \Q$usuario\E!/i) {
                 $ln = $linea_cum;
                 $ya_esta = 1;
             }
@@ -681,13 +738,14 @@ sub guardar_cumpleanos_personal {
         }
         close($fh);
     }
+    unshift @lineas, "Fecha,Tipo_Fecha,Nombre" unless @lineas && $lineas[0] =~ /^Fecha\s*,/i;
     push @lineas, $linea_cum unless $ya_esta;
 
     open(my $out, ">:encoding(UTF-8)", $CAL_PERSONAL_FILE)
         or return (0, "No se pudo actualizar $CAL_PERSONAL_FILE: $!");
     print $out "$_\n" for @lineas;
     close($out);
-    return (1, $ya_esta ? "Cumpleanos actualizado ($fecha_rec) en calendario_personal.csv." : "Cumpleanos agregado ($fecha_rec) a calendario_personal.csv.");
+    return (1, $ya_esta ? "Cumpleanos actualizado ($fecha_ev, $tipo_ev) en calendario_personal.txt." : "Cumpleanos agregado ($fecha_ev, $tipo_ev) a calendario_personal.txt.");
 }
 
 # ==============================================================================

@@ -1,6 +1,6 @@
 // =============================================================================
 // Nombre:      ayudante_paneles.gpan
-// Version:     2.5 (SuperSeba 2027 - v2.3-estable)
+// Version:     2.6 (SuperSeba 2027 - v2.5-estable)
 // Objetivo:    Especificacion GPAN consolidada para la suite SuperSeba 2027.
 //              Compilar con actualizar_superseba.bat -> ayudante_paneles.cgp
 //              Version oficial laboral: Maptek Vulcan 11 (compatible Vulcan 12).
@@ -17,6 +17,9 @@
 //                  * Renombra Descargar / Pull (desde la Red) y Publicar / Push
 //                    (hacia la Red).
 //                  * Agrega selectores de Plan (planes_sel_plan y subidor_plan).
+//   - [2026-12-29] v2.6: SuperSeba 2027 - v2.5-estable:
+//                  * Calendarios en formato TXT (Fecha,Tipo_Fecha,Nombre: H/R/P).
+//                  * Ensancha txt_efemeride y lst_efemerides para titulos H.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
@@ -24,7 +27,7 @@
 // -----------------------------------------------------------------------------
 panel ayudante_menu
 {
-    title = "SuperSeba 2027 - v2.3-estable";
+    title = "SuperSeba 2027 - v2.5-estable";
     borders = 8;
     resizable = true;
 
@@ -46,7 +49,7 @@ panel ayudante_menu
         {
             label = "Efemeride hoy:";
             readonly = true;
-            width = 52;
+            width = 76;
             expand_x = true;
         }
 
@@ -54,14 +57,14 @@ panel ayudante_menu
         {
             value = "Ventana de efemerides (-2 dias atras a +7 dias adelante = 10 dias):";
             highlight = true;
-            width = 460;
+            width = 560;
         }
 
         listbox lst_efemerides
         {
             readonly = true;
             sort = false;
-            width = 62;
+            width = 92;
         }
     }
 
@@ -1292,10 +1295,10 @@ panel cfg_bienvenida
 
         statictext st_bv_cumple
         {
-            value = "Se guardara como primer evento en ayudante.data\\calendario_personal.csv (no se sobrescribe al actualizar SuperSeba).";
+            value = "Se guardara en ayudante.data\\calendario_personal.txt (DD/MM=R recurrente, DD/MM/AAAA=H historico con edad; no se sobrescribe al actualizar SuperSeba).";
             wrap = true;
             width = 500;
-            height = 38;
+            height = 42;
         }
     }
 

@@ -1,10 +1,11 @@
 # ==============================================================================
 # Nombre:      ayudante.lava
-# Version:     5.4 (SuperSeba 2027 - v2.3-estable)
+# Version:     5.5 (SuperSeba 2027 - v2.5-estable)
 # Objetivo:    Menu principal orquestador (SuperSeba 2027) de la suite
 #              vulcan-lava. Muestra efemerides en ventana de 10 dias (-2 dias
-#              atras a +7 dias adelante) combinando calendario_eventos.csv
-#              (general) + calendario_personal.csv (personal) y ejecuta modulos.
+#              atras a +7 dias adelante) combinando calendario_eventos.txt
+#              (general) + calendario_personal.txt (personal) con tipos H/R/P
+#              y ejecuta modulos.
 # Autor/Fecha: 2026-12-29
 # Changelog:
 #   - [2026-12-26] v1.0-v3.6: Prototipo, GPAN-only, configurador nativo y
@@ -14,6 +15,12 @@
 #   - [2026-12-29] v5.4: SuperSeba 2027 - v2.3-estable:
 #                  * Descargar / Pull (desde la Red) y Publicar / Push (hacia
 #                    la Red) con selector de Plan y chequeo de conflicto.
+#   - [2026-12-29] v5.5: SuperSeba 2027 - v2.5-estable:
+#                  * Calendarios migrados a formato TXT (Fecha,Tipo_Fecha,Nombre)
+#                    con tipos H (historico anual + anios transcurridos),
+#                    R (recurrente anual) y P (puntual de un solo anio).
+#                  * Migracion automatica de calendario_personal.csv antiguo a
+#                    calendario_personal.txt si aun no existe el .txt.
 # ==============================================================================
 
 use strict;
@@ -27,31 +34,112 @@ use Time::Local qw(timelocal);
 my $SCRIPT_DIR        = dirname(File::Spec->rel2abs(__FILE__));
 my $DATA_DIR          = File::Spec->catdir($SCRIPT_DIR, "ayudante.data");
 my $CGP_FILE          = File::Spec->catfile($DATA_DIR, "ayudante_paneles.cgp");
-my $CAL_FILE          = File::Spec->catfile($DATA_DIR, "calendario_eventos.csv");
-my $CAL_PERSONAL_FILE = File::Spec->catfile($DATA_DIR, "calendario_personal.csv");
+my $CAL_FILE          = File::Spec->catfile($DATA_DIR, "calendario_eventos.txt");
+my $CAL_PERSONAL_FILE = File::Spec->catfile($DATA_DIR, "calendario_personal.txt");
+my $CAL_PERSONAL_OLD  = File::Spec->catfile($DATA_DIR, "calendario_personal.csv");
 my $usuario           = $ENV{USERNAME} || $ENV{USER} || eval { getpwuid($<) } || "desconocido";
 
-sub leer_eventos_csv_fecha {
+sub migrar_calendario_personal_legacy {
+    return if -f $CAL_PERSONAL_FILE || !-f $CAL_PERSONAL_OLD;
+    return unless open(my $in, "<:encoding(UTF-8)", $CAL_PERSONAL_OLD);
+    my @out_lines = ("Fecha,Tipo_Fecha,Nombre");
+    my $primera = 1;
+    while (my $ln = <$in>) {
+        $ln =~ s/^\x{FEFF}//;
+        $ln =~ s/[\r\n]+$//;
+        next if $ln =~ /^\s*$/ || $ln =~ /^#/;
+        if ($primera && $ln =~ /^Fecha\s*[;,]/i) {
+            $primera = 0;
+            next;
+        }
+        $primera = 0;
+        my ($fecha, $tipo, $desc) = split(/;/, $ln, 3);
+        next unless defined $fecha && defined $desc;
+        $_ =~ s/^\s+|\s+$//g for ($fecha, $tipo, $desc);
+        next if $desc eq "";
+        my $t_code = "R";
+        if ($fecha =~ m{^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$}) {
+            $t_code = ($tipo =~ /cumple|hist|hito|aniv/i) ? "H" : "P";
+        }
+        if ($desc =~ /[",]/) {
+            $desc =~ s/"/""/g;
+            $desc = "\"$desc\"";
+        }
+        push @out_lines, "$fecha,$t_code,$desc";
+    }
+    close($in);
+    return unless open(my $out, ">:encoding(UTF-8)", $CAL_PERSONAL_FILE);
+    print $out "$_\n" for @out_lines;
+    close($out);
+}
+
+sub limpiar_campo_txt {
+    my ($v) = @_;
+    return "" unless defined $v;
+    $v =~ s/^\s+|\s+$//g;
+    if ($v =~ /^"(.*)"$/) {
+        $v = $1;
+        $v =~ s/""/"/g;
+    }
+    $v =~ s/^\s+|\s+$//g;
+    return $v;
+}
+
+sub leer_eventos_txt_fecha {
     my ($ruta, $dd, $mm, $yyyy, $prefijo, $out_ref) = @_;
     return unless defined $ruta && -f $ruta;
     return unless open(my $fh, "<:encoding(UTF-8)", $ruta);
-    my $hdr = <$fh>;
+    my $primera = 1;
     while (my $ln = <$fh>) {
         $ln =~ s/^\x{FEFF}//;
         $ln =~ s/[\r\n]+$//;
         next if $ln =~ /^\s*$/ || $ln =~ /^#/;
-        my ($fecha, $tipo, $desc) = split(/;/, $ln, 3);
-        next unless defined $fecha && defined $desc;
-        $fecha =~ s/^\s+|\s+$//g;
-        $desc  =~ s/^\s+|\s+$//g;
-        next if $desc eq "";
+        if ($primera && $ln =~ /^Fecha\s*,/i) {
+            $primera = 0;
+            next;
+        }
+        $primera = 0;
+
+        my ($fecha_raw, $tipo_raw, $desc_raw) = split(/,/, $ln, 3);
+        my $fecha = limpiar_campo_txt($fecha_raw);
+        my $tipo  = uc(limpiar_campo_txt($tipo_raw));
+        my $desc  = limpiar_campo_txt($desc_raw);
+        next if $fecha eq "" || $desc eq "";
 
         if ($fecha =~ m{^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$}) {
             my ($fd, $fm, $fy) = (sprintf("%02d", $1), sprintf("%02d", $2), $3 // "");
             $fy = "20$fy" if length($fy) == 2;
-            if ($fd eq $dd && $fm eq $mm && ($fy eq "" || $fy eq "$yyyy")) {
-                push @$out_ref, ($prefijo ne "" ? "$prefijo $desc" : $desc);
+            next unless $fd eq $dd && $fm eq $mm;
+
+            my $texto_ev = "";
+            if ($tipo eq "H") {
+                # Historico: d-m-y, se repite anualmente y muestra anios transcurridos
+                next if $fy eq "" || $yyyy < $fy;
+                my $anios = $yyyy - $fy;
+                if ($anios == 1) {
+                    $texto_ev = "$desc (1 a\x{00F1}o)";
+                } elsif ($anios > 1) {
+                    $texto_ev = "$desc ($anios a\x{00F1}os)";
+                } else {
+                    $texto_ev = $desc;
+                }
             }
+            elsif ($tipo eq "R") {
+                # Recurrente: d-m, se repite anualmente
+                $texto_ev = $desc;
+            }
+            elsif ($tipo eq "P") {
+                # Puntual: d-m-y, solo ocurre en ese anio
+                next if $fy eq "" || "$fy" ne "$yyyy";
+                $texto_ev = $desc;
+            }
+            else {
+                # Respaldo defensivo para entradas manuales sin bandera valida
+                next if $fy ne "" && "$fy" ne "$yyyy";
+                $texto_ev = $desc;
+            }
+
+            push @$out_ref, ($prefijo ne "" ? "$prefijo $texto_ev" : $texto_ev);
         }
     }
     close($fh);
@@ -61,6 +149,8 @@ sub obtener_efemerides_ventana {
     my ($dias_atras, $dias_adelante) = @_;
     $dias_atras    = 2 unless defined $dias_atras;
     $dias_adelante = 7 unless defined $dias_adelante;
+
+    migrar_calendario_personal_legacy();
 
     my @meses = qw(ene feb mar abr may jun jul ago sep oct nov dic);
     my (undef, undef, undef, $hd, $hm, $hy) = localtime();
@@ -82,8 +172,8 @@ sub obtener_efemerides_ventana {
         $f_fin = "$dd/$meses[$m]" if $off ==  $dias_adelante;
 
         my @evs;
-        leer_eventos_csv_fecha($CAL_PERSONAL_FILE, $dd, $mm, $yyyy, "[Personal]", \@evs);
-        leer_eventos_csv_fecha($CAL_FILE,          $dd, $mm, $yyyy, "",           \@evs);
+        leer_eventos_txt_fecha($CAL_PERSONAL_FILE, $dd, $mm, $yyyy, "[Personal]", \@evs);
+        leer_eventos_txt_fecha($CAL_FILE,          $dd, $mm, $yyyy, "",           \@evs);
 
         @hoy_ev = @evs if $off == 0;
         next unless @evs;

@@ -10,14 +10,14 @@ REM Que hace:
 REM   1) Descarga el ultimo snapshot desde GitHub (rama main por defecto, sin
 REM      token ni Git instalado). Tambien acepta arrastrar y soltar un .zip.
 REM   2) Actualiza ayudante.lava y ayudante.data\*.lava/.gpan/.cgp y
-REM      calendario_eventos.csv SIN tocar config_rutas.txt, rutas.txt,
-REM      calendario_personal.csv, logs ni inventarios/planes.
+REM      calendario_eventos.txt SIN tocar config_rutas.txt, rutas.txt,
+REM      calendario_personal.txt, calendario_personal.csv, logs ni planes.
 REM   3) Compila ayudante.data\ayudante_paneles.gpan -> .cgp con pc.exe.
 REM   4) Se auto-actualiza a si mismo si hay cambios en el repositorio.
 REM
 REM Uso:
 REM   actualizar_superseba.bat              -> baja rama main y compila
-REM   actualizar_superseba.bat v2.3-estable -> baja tag/rama v2.3-estable
+REM   actualizar_superseba.bat v2.5-estable -> baja tag/rama v2.5-estable
 REM   (Arrastrar un .zip sobre este .bat)   -> instala desde ZIP local sin red
 REM ============================================================================
 
@@ -130,7 +130,7 @@ echo.
 REM ----------------------------------------------------------------------------
 REM [2/3] Actualizar codigo fuente sin tocar configuracion ni inventarios locales
 REM ----------------------------------------------------------------------------
-echo [2/3] Actualizando scripts a %VER_NUEVA% ^(conservando config_rutas.txt, calendario_personal.csv, planes y logs^)...
+echo [2/3] Actualizando scripts a %VER_NUEVA% ^(conservando config_rutas.txt, calendario_personal.txt, planes y logs^)...
 if not exist "%DATA_DIR%" mkdir "%DATA_DIR%" >nul
 
 copy /y "%SRC_SCRIPTS%\ayudante.lava" "%SCRIPT_DIR%" >nul
@@ -139,7 +139,8 @@ if exist "%SRC_SCRIPTS%\ayudante.data\*.lava"                 copy /y "%SRC_SCRI
 if exist "%SRC_SCRIPTS%\ayudante.data\*.py"                   copy /y "%SRC_SCRIPTS%\ayudante.data\*.py"                   "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\*.gpan"                 copy /y "%SRC_SCRIPTS%\ayudante.data\*.gpan"                 "%DATA_DIR%\" >nul
 if exist "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  copy /y "%SRC_SCRIPTS%\ayudante.data\*.cgp"                  "%DATA_DIR%\" >nul
-if exist "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" copy /y "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.csv" "%DATA_DIR%\" >nul
+if exist "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.txt" copy /y "%SRC_SCRIPTS%\ayudante.data\calendario_eventos.txt" "%DATA_DIR%\" >nul
+if exist "%DATA_DIR%\calendario_eventos.csv" del /f /q "%DATA_DIR%\calendario_eventos.csv" >nul
 
 echo [OK] Archivos actualizados desde %SRC_SCRIPTS%
 
@@ -198,7 +199,7 @@ echo.
 echo ============================================================================
 echo  [OK] SuperSeba actualizado a: %VER_NUEVA%
 echo       Listo para usar en Maptek Vulcan 11.
-echo       Tus archivos config_rutas.txt, calendario_personal.csv, planes\ y
+echo       Tus archivos config_rutas.txt, calendario_personal.txt, planes\ y
 echo       logs NO fueron modificados.
 echo ============================================================================
 echo.

@@ -64,6 +64,7 @@ scripts/ayudante.data/reportes_bloques/
 scripts/ayudante.data/planes/
 scripts/ayudante.data/conciliaciones/
 scripts/ayudante.data/inventario_*.csv
+scripts/ayudante.data/calendario_personal.txt
 scripts/ayudante.data/calendario_personal.csv
 scripts/ayudante.data/ayudante_paneles.cgp
 *.pdf

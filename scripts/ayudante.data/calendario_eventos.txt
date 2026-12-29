@@ -1,0 +1,73 @@
+Fecha,Tipo_Fecha,Nombre
+01/01,R,Año Nuevo
+08/01/1949,H,Promulgación del Voto Femenino Pleno
+28/01,R,Día Mundial por la Reducción de CO2
+02/02,R,Día Internacional de los Humedales
+12/02/1818,H,Firma de la Independencia de Chile
+27/02/2010,H,Terremoto y Tsunami 27F
+04/03,R,Día Mundial de la Ingeniería para el Desarrollo Sostenible
+05/03,R,Día Mundial de la Eficiencia Energética
+11/03/1990,H,Retorno a la Democracia
+21/03,R,Día Nacional de los Glaciares
+22/03,R,Día Mundial del Agua
+26/03/2027,P,Viernes Santo 2027
+27/03/2027,P,Sábado Santo 2027
+30/03,R,Día Internacional de Cero Desechos
+30/03/2029,P,Viernes Santo 2029
+31/03/2023,H,Panamerican Silver adquiere de Yamana Gold e Incorporación de Minera Florida
+31/03/2029,P,Sábado Santo 2029
+05/04/1818,H,Batalla de Maipú
+14/04/2028,P,Viernes Santo 2028
+15/04/2028,P,Sábado Santo 2028
+19/04/2030,P,Viernes Santo 2030
+20/04/2030,P,Sábado Santo 2030
+22/04,R,Día de la Tierra
+28/04,R,Día Mundial de la Seguridad y Salud en el Trabajo
+01/05,R,Día Nacional del Trabajo
+14/05,R,Día Nacional de la Ingeniería
+21/05,R,Día de las Glorias Navales
+05/06,R,Día Mundial del Medio Ambiente
+20/06/2028,P,Día Nacional de los Pueblos Indígenas 2028
+20/06/2029,P,Día Nacional de los Pueblos Indígenas 2029
+21/06/2027,P,Día Nacional de los Pueblos Indígenas 2027
+21/06/2030,P,Día Nacional de los Pueblos Indígenas 2030
+26/06/2028,P,San Pedro y San Pablo 2028
+28/06/2027,P,San Pedro y San Pablo 2027
+29/06/2030,P,San Pedro y San Pablo 2030
+02/07/2029,P,San Pedro y San Pablo 2029
+07/07,R,Día de la Conservación del Suelo
+11/07/1971,H,Nacionalización del Cobre (Día de la Dignidad Nacional)
+16/07,R,Día de la Virgen del Carmen
+05/08/2010,H,Derrumbe Mina San José
+10/08,R,Día del Minero (San Lorenzo)
+15/08,R,Asunción de la Virgen
+07/09,R,Día Internacional del Aire Limpio por un Cielo Azul
+16/09,R,Día Internacional de la Preservación de la Capa de Ozono
+17/09/2027,P,Feriado Adicional de Fiestas Patrias 2027
+17/09/2029,P,Feriado Adicional de Fiestas Patrias 2029
+18/09,R,Independencia Nacional (Fiestas Patrias)
+19/09,R,Día de las Glorias del Ejército
+20/09/2030,P,Feriado Adicional de Fiestas Patrias 2030
+02/10,R,Día Nacional del Medio Ambiente
+09/10/2028,P,Encuentro de Dos Mundos 2028
+10/10,R,Día Mundial de la Salud Mental
+11/10/2027,P,Encuentro de Dos Mundos 2027
+12/10/2030,P,Encuentro de Dos Mundos 2030
+13/10/2010,H,Rescate de los 33 Mineros (Operación San Lorenzo)
+14/10,R,"Día Mundial de la Normalización (ISO 9001, 14001, 45001)"
+15/10/2029,P,Encuentro de Dos Mundos 2029
+17/10,R,Día del Geólogo en Chile
+24/10,R,Día Internacional contra el Cambio Climático
+27/10/2028,P,Día de las Iglesias Evangélicas y Protestantes 2028
+31/10/2027,P,Día de las Iglesias Evangélicas y Protestantes 2027
+31/10/2030,P,Día de las Iglesias Evangélicas y Protestantes 2030
+01/11,R,Día de Todos los Santos
+02/11/2029,P,Día de las Iglesias Evangélicas y Protestantes 2029
+12/11,R,Día Mundial de la Calidad
+27/11,R,Cumpleaños Cesar Aguilera
+05/12,R,Día Mundial de los Suelos
+08/12,R,Inmaculada Concepción
+11/12,R,Día Internacional de las Montañas
+25/12,R,Navidad
+27/12/2026,H,Lanzamiento SuperSeba
+31/12/2007,H,Adquisición de Meridian Gold por Yamana Gold (Minera Florida y El Peñón)

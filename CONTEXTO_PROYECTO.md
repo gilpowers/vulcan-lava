@@ -1,17 +1,17 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.3-estable`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.5-estable`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
 ---
 
 ## 1. Filosofía Operativa y Bloques de `SuperSeba 2027`
-`SuperSeba 2027` (`scripts/ayudante.lava` `v5.4`) muestra arriba el resumen de hoy + una **ventana de efemérides de 10 días (`-2` días atrás a `+7` días adelante)** en `listbox` cronológico combinando **2 calendarios** (`ayudante.data/calendario_eventos.csv` general + `ayudante.data/calendario_personal.csv` personal), opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`) y una regla estricta sobre la red:
+`SuperSeba 2027` (`scripts/ayudante.lava` `v5.5`) muestra arriba el resumen de hoy + una **ventana de efemérides de 10 días (`-2` días atrás a `+7` días adelante)** en `listbox` cronológico combinando **2 calendarios TXT** (`Fecha,Tipo_Fecha,Nombre`: `ayudante.data/calendario_eventos.txt` general + `ayudante.data/calendario_personal.txt` personal, con migración automática desde `.csv`). Soporta 3 tipos: **`H`** (histórico `d-m-y`, anual con `(N años)`), **`R`** (recurrente `d-m`, anual) y **`P`** (puntual `d-m-y`, solo ese año). Opera con **3 bloques ordenados** (`Configurar → Visualizar → Crear`) y una regla estricta sobre la red:
 
 1. **Bloque `Configurar`:**
-   - **`Configurador de Rutas`** (`configurador_rutas.lava` `v4.3`, modo `RUTAS`):
-     - **`Bienvenida (Asistente)`** (`cfg_bienvenida`): crea árbol local (`geo\01_BD_CANALETAS`, `geo\02_BD_SONDAJES`, `geo\08_ESTRUCTURAS_MAYORES`, `cavidades\`, `planes\`), **pide cumpleaños** (`calendario_personal.csv`) y auto-detecta Geología en red.
+   - **`Configurador de Rutas`** (`configurador_rutas.lava` `v4.4`, modo `RUTAS`):
+     - **`Bienvenida (Asistente)`** (`cfg_bienvenida`): crea árbol local (`geo\01_BD_CANALETAS`, `geo\02_BD_SONDAJES`, `geo\08_ESTRUCTURAS_MAYORES`, `cavidades\`, `planes\`), **pide cumpleaños** (`calendario_personal.txt`: `DD/MM`=`R`, `DD/MM/AAAA`=`H`) y auto-detecta Geología en red.
      - **`Carpetas en RED`** (`cfg_red`), **`Carpetas Locales`** (`cfg_local`) y **`Vínculos Simbólicos`** (`mklink /J`).
-   - **`Gestionar Planes`** (`configurador_rutas.lava` `v4.3`, modo `PLANES` directo):
+   - **`Gestionar Planes`** (`configurador_rutas.lava` `v4.4`, modo `PLANES` directo):
      - **`Lista de Planes`** (`cfg_planes_menu`): muestra **`PLAN_ACTUAL` (solo `TRIM`, nunca `BUDGET` ni `FC`)**, **estado de importación** en cada ítem (`[IMP OK | YYYY-MM-DD]`, `[SOLO SOLIDOS]`, `[SOLO BLOQ]`, `[SIN IMPORTAR]`) y conteo de planes listos para `Conciliar BE`. Permite **Agregar e Importar**, **Editar**, **Re-importar**, **Marcar como Plan Actual (solo TRIM)** y **Eliminar** (limpieza integral local + layers DGD, sin tocar la red).
      - **`Agregar e Importar Plan`** (`cfg_plan_edit` en 4 bloques, prioridad estricta al nombre del usuario):
        1. **`Nombre Sugerido`** (`readonly = true`, poblado por `Auto-detectar` desde Red) + botón **`Copiar a Nombre del Plan`** (`btn_copiar_sugerido`).
@@ -49,8 +49,8 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 
 ## 2. Distribución, Compilación y Versión Oficial de Vulcan
 - **Versión oficial en entorno laboral:** **Maptek Vulcan 11** (compatible también con Vulcan 12).
-- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (o `scripts\actualizar_superseba.bat v2.3-estable`), que baja desde GitHub vía PowerShell sin token, copia `.lava`/`.py`/`.gpan`/`calendario_eventos.csv`, conserva `config_rutas.txt`/`calendario_personal.csv`/logs/`planes/`, compila `ayudante_paneles.gpan` (`v2.5`) → `.cgp` dentro de `ayudante.data\` con `pc.exe` y se auto-actualiza si cambió.
-- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v2.0-estable`, `v2.0r1-estable`, `v2.1-estable`, `v2.3-estable`.
+- **En PC laboral con Maptek Vulcan 11 (sin Git):** ejecutar **`scripts\actualizar_superseba.bat`** (o `scripts\actualizar_superseba.bat v2.5-estable`), que baja desde GitHub vía PowerShell sin token, copia `.lava`/`.py`/`.gpan`/`calendario_eventos.txt` (y limpia `calendario_eventos.csv` obsoleto), conserva `config_rutas.txt`/`calendario_personal.txt`/logs/`planes/`, compila `ayudante_paneles.gpan` (`v2.6`) → `.cgp` dentro de `ayudante.data\` con `pc.exe` y se auto-actualiza si cambió.
+- **Tags en GitHub:** `v1.0-estable`, `v1.2`, `v1.3`, `v1.3.1`, `v1.3.2`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v2.0-estable`, `v2.0r1-estable`, `v2.1-estable`, `v2.3-estable`, `v2.5-estable`.
 
 ---
 
@@ -63,8 +63,8 @@ Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualqui
 ---
 
 ## 4. Lista de Pendientes (Hoja de Ruta)
-1. **Compilar y validar `v2.3-estable` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (recompila `ayudante_paneles.gpan` `v2.5` → `.cgp` con `pc.exe`) y validar:
-   - Menú `SuperSeba 2027 - v2.3-estable`: **efemérides en ventana de 10 días (`-2` a `+7`)** en `lst_efemerides` + resumen de hoy en `txt_efemeride`.
+1. **Compilar y validar `v2.5-estable` en Maptek Vulcan 11:** ejecutar `scripts\actualizar_superseba.bat` (recompila `ayudante_paneles.gpan` `v2.6` → `.cgp` con `pc.exe`) y validar:
+   - Menú `SuperSeba 2027 - v2.5-estable`: **efemérides TXT (`Fecha,Tipo_Fecha,Nombre`) en ventana de 10 días (`-2` a `+7`)** en `lst_efemerides` (tipos `H` con años entre paréntesis, `R` anual, `P` puntual solo su año) + migración de `calendario_personal.csv` → `.txt`.
    - `Gestionar Planes`: estado de importación en cada plan (`[IMP OK | YYYY-MM-DD]`), **`Nombre Sugerido` (readonly + `Copiar a Nombre del Plan`)** vs **`Nombre del Plan` (3 partes + `Actualizar Carpetas Locales`)** respetando `FC_2026_09` tras `Auto-detectar`, y migración de carpetas locales al renombrar.
    - `Descargar / Pull` y `Publicar / Push` multi-plan (chequeo de conflictos en red y log por modelo).
    - `Conciliar Planes (Adherencia)`: filtro en 2 pasos (`Modelo` → `Bloque` con `Nombre_Amistoso` / `Mes`), grupos `EN_MES`/`NO_SALIO`/`ENTRO`, KPIs duales, CSV detalle + Matriz Pivote en `ayudante.data/conciliaciones/`, memoria de selección, y copia local en subcarpetas + coloreado (`Mes` / `Bloque` / `Estado`) sin alterar `.00t` originales.
