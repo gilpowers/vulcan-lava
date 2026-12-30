@@ -256,6 +256,76 @@ sub leer_config_txt {
     return %vals;
 }
 
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
 sub actualizar_indice_planes_csv {
     return unless -d $PLANES_LOCAL_DIR;
     my @filas;
@@ -275,7 +345,7 @@ sub actualizar_indice_planes_csv {
             }
             my $pid = $m{PLAN_ID} || $m{NOMBRE} || $m{SLOT} || $sub;
             my $tip = $m{TIPO}    || (($pid =~ /^(BUDGET|FC|TRIM)/i) ? uc($1) : "OTRO");
-            push @filas, join(";",
+            push @filas, csv_row_coma(
                 $pid, $tip, ($m{FECHA} // ""), ($m{USUARIO} // ""),
                 ($m{SOLIDOS} // 0), ($m{LINEAS} // 0), ($m{REPORTES} // 0), $pdir
             );
@@ -283,7 +353,7 @@ sub actualizar_indice_planes_csv {
         closedir($dh);
     }
     if (open(my $out, ">:encoding(UTF-8)", $PLANES_INDEX_CSV)) {
-        print $out "PLAN_ID;TIPO;FECHA;USUARIO;SOLIDOS;LINEAS;REPORTES;PLAN_DIR\n";
+        print $out "PLAN_ID,TIPO,FECHA,USUARIO,SOLIDOS,LINEAS,REPORTES,PLAN_DIR\n";
         print $out "$_\n" for @filas;
         close($out);
     }
@@ -434,10 +504,11 @@ sub recolectar_layers_de_plan {
     my $inv_obj = File::Spec->catfile($pdir, "inventario_objetos.csv");
     if (-f $inv_obj && open(my $fh, "<:encoding(UTF-8)", $inv_obj)) {
         my $hdr = <$fh>;
+        my $delim = csv_detect_delim($hdr);
         while (my $ln = <$fh>) {
             $ln =~ s/[\r\n]+$//;
             next if $ln eq "";
-            my (undef, $ly) = split(/;/, $ln, 3);
+            my (undef, $ly) = csv_split_linea($ln, $delim);
             $vistas{$ly} = 1 if defined $ly && $ly ne "";
         }
         close($fh);

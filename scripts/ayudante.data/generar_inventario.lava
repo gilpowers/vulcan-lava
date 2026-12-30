@@ -1038,6 +1038,76 @@ sub describir_plan_n {
     return ("[$tipo] $pid ($estado)", $tipo);
 }
 
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
 sub actualizar_indice_planes_csv {
     return unless -d $PLANES_LOCAL_DIR;
     my @filas;
@@ -1057,7 +1127,7 @@ sub actualizar_indice_planes_csv {
             }
             my $pid = $m{PLAN_ID} || $m{NOMBRE} || $m{SLOT} || $sub;
             my $tip = $m{TIPO}    || (($pid =~ /^(BUDGET|FC|TRIM)/i) ? uc($1) : "OTRO");
-            push @filas, join(";",
+            push @filas, csv_row_coma(
                 $pid, $tip, ($m{FECHA} // ""), ($m{USUARIO} // ""),
                 ($m{SOLIDOS} // 0), ($m{LINEAS} // 0), ($m{REPORTES} // 0), $pdir
             );
@@ -1065,7 +1135,7 @@ sub actualizar_indice_planes_csv {
         closedir($dh);
     }
     if (open(my $out, ">:encoding(UTF-8)", $PLANES_INDEX_CSV)) {
-        print $out "PLAN_ID;TIPO;FECHA;USUARIO;SOLIDOS;LINEAS;REPORTES;PLAN_DIR\n";
+        print $out "PLAN_ID,TIPO,FECHA,USUARIO,SOLIDOS,LINEAS,REPORTES,PLAN_DIR\n";
         print $out "$_\n" for @filas;
         close($out);
     }
@@ -1342,10 +1412,10 @@ if ($DO_INV) {
     my @cols_tri = sort keys %claves_tri_attrs;
     open(my $out_sol, ">:encoding(UTF-8)", $INV_SOLIDOS)
         or die "No se pudo crear $INV_SOLIDOS: $!\n";
-    print $out_sol join(";", "Modelo", "Year", "Mes", "Archivo", "Ruta_Completa", "Es_BE", "Base_Z", "Techo_Z", @cols_tri) . "\n";
+    print $out_sol csv_row_coma("Modelo", "Year", "Mes", "Archivo", "Ruta_Completa", "Es_BE", "Base_Z", "Techo_Z", @cols_tri) . "\n";
     foreach my $row (@filas_solidos) {
         my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_tri;
-        print $out_sol join(";",
+        print $out_sol csv_row_coma(
             $row->{modelo}, $row->{year}, $row->{mes}, $row->{archivo},
             $row->{ruta}, $row->{es_be}, $row->{base_z}, $row->{techo_z}, @vals_attr
         ) . "\n";
@@ -1362,10 +1432,11 @@ if ($DO_INV) {
         : File::Spec->catfile($DATA_DIR, "inventario_cavidades.csv");
     if (-f $inv_cav_file && open(my $in_cav, "<:encoding(UTF-8)", $inv_cav_file)) {
         my $hdr = <$in_cav>;
+        my $delim_cav = csv_detect_delim($hdr);
         while (my $line = <$in_cav>) {
             $line =~ s/[\r\n]+$//;
             next if $line eq "";
-            my @c = split(/;/, $line, -1);
+            my @c = csv_split_linea($line, $delim_cav);
             next unless @c >= 8;
             push @cavidades, {
                 nombre => $c[0], ruta => $c[1],
@@ -1482,10 +1553,10 @@ if ($DO_INV) {
     my @cols_obj = sort keys %claves_obj_attrs;
     open(my $out_obj, ">:encoding(UTF-8)", $INV_OBJETOS)
         or die "No se pudo crear $INV_OBJETOS: $!\n";
-    print $out_obj join(";", "Modelo", "Layer", "Object_Name", "Description", "Group", "Feature", "Value", @cols_obj) . "\n";
+    print $out_obj csv_row_coma("Modelo", "Layer", "Object_Name", "Description", "Group", "Feature", "Value", @cols_obj) . "\n";
     foreach my $row (@filas_objetos) {
         my @vals_attr = map { defined($row->{attrs}{$_}) ? $row->{attrs}{$_} : "" } @cols_obj;
-        print $out_obj join(";",
+        print $out_obj csv_row_coma(
             $row->{modelo}, $row->{layer}, $row->{obj_name}, $row->{desc},
             $row->{group}, $row->{feature}, $row->{value}, @vals_attr
         ) . "\n";
@@ -1619,11 +1690,11 @@ if ($DO_INV) {
     # Escritura de inventario_bloques.csv, inventario_mensual_bloques.csv y reportes livianos
     open(my $out_blk, ">:encoding(UTF-8)", $INV_BLOQUES)
         or die "No se pudo crear $INV_BLOQUES: $!\n";
-    print $out_blk "Modelo;Bloque;Vetas;Cant_Lineas;Cant_Solidos;Base_Z;Techo_Z;Topos_Sugeridas;Cavidades_00t;Bloques_Asociados;Nombre_Amistoso;Veta_Principal;Nivel_Inf;Nivel_Sup;Fecha_Metros_Ini;Fecha_Metros_Fin;Fecha_Solidos_Ini;Fecha_Solidos_Fin;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU;Archivo_Reporte;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z\n";
+    print $out_blk "Modelo,Bloque,Vetas,Cant_Lineas,Cant_Solidos,Base_Z,Techo_Z,Topos_Sugeridas,Cavidades_00t,Bloques_Asociados,Nombre_Amistoso,Veta_Principal,Nivel_Inf,Nivel_Sup,Fecha_Metros_Ini,Fecha_Metros_Fin,Fecha_Solidos_Ini,Fecha_Solidos_Fin,Metros_Des,Metros_Prep,Ton_DR,Ton_BE,OZ_AU,Archivo_Reporte,Min_X,Max_X,Min_Y,Max_Y,Min_Z,Max_Z\n";
 
     open(my $out_men, ">:encoding(UTF-8)", $INV_MENSUAL)
         or die "No se pudo crear $INV_MENSUAL: $!\n";
-    print $out_men "Modelo;Bloque;Nombre_Amistoso;Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
+    print $out_men "Modelo,Bloque,Nombre_Amistoso,Anio,Mes,Mes_Filtro,Metros_Des,Metros_Prep,Ton_DR,Ton_BE,OZ_AU\n";
 
     my ($rep_creados, $blk_sin_cwh) = (0, 0);
 
@@ -1689,17 +1760,17 @@ if ($DO_INV) {
                 $arch_rep = sanitizar_nombre_archivo("$modelo-$blk-${veta_p}_${rango}") . ".csv";
                 my $ruta_rep = File::Spec->catfile($REP_PLAN_DIR, $arch_rep);
                 if (open(my $fh_r, ">:encoding(UTF-8)", $ruta_rep)) {
-                    print $fh_r "Anio;Mes;Mes_Filtro;Metros_Des;Metros_Prep;Ton_DR;Ton_BE;OZ_AU\n";
+                    print $fh_r "Anio,Mes,Mes_Filtro,Metros_Des,Metros_Prep,Ton_DR,Ton_BE,OZ_AU\n";
                     foreach my $ym (sort keys %{ $cwh_mensual{$k} }) {
                         my $mm = $cwh_mensual{$k}{$ym};
-                        my $row_m = join(";",
+                        my @cols_m = (
                             $mm->{anio}, $mm->{mes}, $mm->{mes_f},
                             sprintf("%.2f", $mm->{m_des}), sprintf("%.2f", $mm->{m_prep}),
                             sprintf("%.2f", $mm->{t_dr}),  sprintf("%.2f", $mm->{t_be}),
                             sprintf("%.2f", $mm->{oz_au})
                         );
-                        print $fh_r "$row_m\n";
-                        print $out_men "$modelo;$blk;$nombre_am;$row_m\n";
+                        print $fh_r csv_row_coma(@cols_m) . "\n";
+                        print $out_men csv_row_coma($modelo, $blk, $nombre_am, @cols_m) . "\n";
                     }
                     close($fh_r);
                     $rep_creados++;
@@ -1742,7 +1813,7 @@ if ($DO_INV) {
             my $fs_ini = $bi ? ($bi->{f_sol_ini} || $bi->{ym_sol_ini} || "") : "";
             my $fs_fin = $bi ? ($bi->{f_sol_fin} || $bi->{ym_sol_fin} || "") : "";
 
-            print $out_blk join(";",
+            print $out_blk csv_row_coma(
                 $modelo, $blk, $vetas, $lineas, $solidos, $min_z, $max_z, $topos, $cavs_str, "",
                 $nombre_am, $veta_p, $n_inf, $n_sup,
                 $fm_ini, $fm_fin, $fs_ini, $fs_fin,
@@ -1802,10 +1873,11 @@ if ($DO_INV) {
 if ($DO_LAYER) {
     if (!%puntos_por_mina && -f $INV_BLOQUES && open(my $fh_ib, "<:encoding(UTF-8)", $INV_BLOQUES)) {
         my $hdr = <$fh_ib>;
+        my $delim_ib = csv_detect_delim($hdr);
         while (my $ln = <$fh_ib>) {
             $ln =~ s/[\r\n]+$//;
             next if $ln eq "";
-            my @c = split(/;/, $ln, -1);
+            my @c = csv_split_linea($ln, $delim_ib);
             next unless @c >= 30;
             my ($mod, $blk, $nom, $veta) = ($c[0], $c[1], $c[10], $c[11]);
             my ($t_dr, $t_be, $oz)       = ($c[20] || 0, $c[21] || 0, $c[22] || 0);

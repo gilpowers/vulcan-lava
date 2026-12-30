@@ -1,11 +1,11 @@
-# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.6-estable`)
+# Contexto y Estado del Proyecto `vulcan-lava` — **`SuperSeba 2027`** (`v2.7-estable`)
 
 Documento maestro para retomar el desarrollo en **Antigravity Web** o en cualquier sesión nueva partiendo directamente desde GitHub (`https://github.com/gilpowers/vulcan-lava`).
 
 ---
 
 ## 1. Filosofía Operativa y Bloques de `SuperSeba 2027`
-`SuperSeba 2027` (`scripts/ayudante.lava` `v5.6`) muestra arriba el resumen de hoy + las **efemérides de hoy y los próximos 7 días (`0..+7`)** en **`statictext` multilínea** (`wrap = true`, `value = "$(efemerides_txt)"`, con recorte automático de textos largos) combinando **2 calendarios TXT** (`Fecha,Tipo_Fecha,Nombre`: `ayudante.data/calendario_eventos.txt` general + `ayudante.data/calendario_personal.txt` personal, con migración automática desde `.csv`). Soporta 3 tipos: **`H`** (histórico `d-m-y`, anual con `(N años)`), **`R`** (recurrente `d-m`, anual) y **`P`** (puntual `d-m-y`, solo ese año). El menú principal incluye tildes UTF-8 para validar su tolerancia en Vulcan 11. Opera con **3 bloques ordenados** (`Configuración → Visualización → Creación`) y una regla estricta sobre la red:
+`SuperSeba 2027` (`scripts/ayudante.lava` `v5.7`) muestra arriba el resumen de hoy + los **3 próximos eventos** en **3 `editbox` `readonly`** (`txt_efem_1..3`, ya que `statictext` no resuelve `$(var)` desde Perl en Vulcan 11) combinando **2 calendarios TXT** (`Fecha,Tipo_Fecha,Nombre`: `ayudante.data/calendario_eventos.txt` general + `ayudante.data/calendario_personal.txt` personal, con migración automática desde `.csv`). Todos los CSV generados usan separador **`,`** (RFC-4180) y los lectores toleran `,` y `;`. Opera con **3 bloques ordenados** (`Configuración → Visualización → Creación`) y una regla estricta sobre la red:
 
 1. **Bloque `Configuración`:**
    - **`Configurador de Rutas`** (`configurador_rutas.lava` `v4.5`, modo `RUTAS`):

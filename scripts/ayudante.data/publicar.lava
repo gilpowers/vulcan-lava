@@ -59,11 +59,17 @@ if (-e $archivo_config && open(my $fh_cfg, "<:encoding(UTF-8)", $archivo_config)
     close($fh_cfg);
 }
 
-my @planes_cfg = sort grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+my @todos_planes_cfg = sort grep { $_ ne "" } map { uc($_) } split(/[,;\s]+/, ($RAW_CFG{PLANES_LISTA} // ""));
+my @planes_cfg = grep {
+    my $t = uc($RAW_CFG{"PLAN_${_}_TIPO"} // "");
+    $t eq "TRIM" || $_ =~ /^TRIM_/i;
+} @todos_planes_cfg;
+
 if (!@planes_cfg) {
     Lava::Error(
-        "No hay planes registrados en config_rutas.txt.\n\n" .
-        "Abra 'Configurar -> Gestionar Planes' para agregar al menos un plan."
+        "No hay planes TRIM registrados en config_rutas.txt.\n\n" .
+        "Publicar opera solo sobre planes TRIM (no BUDGET ni FC).\n" .
+        "Abra 'Configuración -> Gestión de Planes' para agregar un plan TRIM."
     );
     return 1 if caller;
     exit 0;
@@ -78,6 +84,76 @@ my $plan_def = ($PLAN_ACTUAL ne "" && grep { $_ eq $PLAN_ACTUAL } @planes_cfg)
 # ==============================================================================
 # SUBRUTINAS
 # ==============================================================================
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
 sub limpiar_csv {
     my ($val) = @_;
     return "" unless defined $val;
@@ -138,10 +214,11 @@ sub leer_bloques_por_modelo {
 
     open(my $fh, "<:encoding(UTF-8)", $ruta) or return %bloques;
     my $header = <$fh>;
+    my $delim = csv_detect_delim($header);
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my @cols = split(/;/, $line, -1);
+        my @cols = csv_split_linea($line, $delim);
         my $modelo = $cols[0] // "";
         my $bloque = $cols[1] // "";
         my $nom_am = $cols[10] // "";
@@ -204,10 +281,11 @@ sub ultimo_log_archivo {
     my $ultimo = "";
     if (open(my $fh, "<:encoding(UTF-8)", $ruta_log)) {
         my $hdr = <$fh>;
+        my $delim = csv_detect_delim($hdr);
         while (my $ln = <$fh>) {
             $ln =~ s/[\r\n]+$//;
             next if $ln eq "";
-            my @c = split(/;/, $ln, -1);
+            my @c = csv_split_linea($ln, $delim);
             next unless lc($c[2] // "") eq lc($archivo_sel);
             $ultimo = sprintf("%s | %s | %s | Motivo: %s",
                 ($c[0] // ""), ($c[1] // ""), ($c[3] // ""), ($c[5] // ""));
@@ -287,10 +365,11 @@ PLAN_LOOP: while (1) {
     my %layers_plan_sel;
     if (-f $CONFIG{INVENTARIO_OBJETOS} && open(my $fh_lo, "<:encoding(UTF-8)", $CONFIG{INVENTARIO_OBJETOS})) {
         my $hdr_lo = <$fh_lo>;
+        my $delim_lo = csv_detect_delim($hdr_lo);
         while (my $ln = <$fh_lo>) {
             $ln =~ s/[\r\n]+$//;
             next if $ln eq "";
-            my (undef, $ly) = split(/;/, $ln, 3);
+            my (undef, $ly) = csv_split_linea($ln, $delim_lo);
             $layers_plan_sel{ uc($ly) } = 1 if defined($ly) && $ly ne "";
         }
         close($fh_lo);
@@ -531,10 +610,16 @@ PLAN_LOOP: while (1) {
     # 6. REGISTRAR EN log_cambios.csv (retrocompatible + columnas Plan y Modelo)
     # ==========================================================================
     my $escribir_header = !-e $log_cambios;
+    my $log_delim = ",";
+    if (!$escribir_header && open(my $fh_chk, "<:encoding(UTF-8)", $log_cambios)) {
+        my $h_ex = <$fh_chk>;
+        close($fh_chk);
+        $log_delim = csv_detect_delim($h_ex) if defined $h_ex;
+    }
     open(my $fh_log, ">>:encoding(UTF-8)", $log_cambios)
         or die "No se pudo escribir en $log_cambios: $!\n";
 
-    print $fh_log "Fecha_Hora;Usuario;Archivo;Bloque;Objetos_Modificados;Motivo;Backup;Plan;Modelo\n" if $escribir_header;
+    print $fh_log "Fecha_Hora,Usuario,Archivo,Bloque,Objetos_Modificados,Motivo,Backup,Plan,Modelo\n" if $escribir_header;
 
     my $fecha_hora = strftime("%Y-%m-%d %H:%M:%S", localtime);
     my $resumen_obj = join(", ", @cambios);
@@ -542,9 +627,12 @@ PLAN_LOOP: while (1) {
         $resumen_obj = scalar(@cambios) . " objetos: " . substr($resumen_obj, 0, 280) . "...";
     }
 
-    print $fh_log join(";",
-        $fecha_hora, $usuario, $archivo_sel, $bloque, $resumen_obj, $motivo, $backup_nombre, $PLAN_SEL, $modelo_sel
-    ) . "\n";
+    my @log_cols = ($fecha_hora, $usuario, $archivo_sel, $bloque, $resumen_obj, $motivo, $backup_nombre, $PLAN_SEL, $modelo_sel);
+    if ($log_delim eq ",") {
+        print $fh_log csv_row_coma(@log_cols) . "\n";
+    } else {
+        print $fh_log join(";", @log_cols) . "\n";
+    }
     close($fh_log);
 
     Lava::Message(

@@ -149,15 +149,86 @@ sub normalizar_modelo {
     return $nombre;
 }
 
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
 sub leer_inventario_bloques {
     my ($ruta) = @_;
     my %datos;
     open(my $fh, "<:encoding(UTF-8)", $ruta) or return %datos;
     my $header = <$fh>;
+    my $delim = csv_detect_delim($header);
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my @cols = split(/;/, $line, -1);
+        my @cols = csv_split_linea($line, $delim);
         my ($modelo, $bloque, $topos_str, $cavs_str) = ($cols[0] // "", $cols[1] // "", $cols[7] // "", $cols[8] // "");
         next if $modelo eq "" || $bloque eq "" || $bloque eq "(SIN_BLOQUE)";
 
@@ -237,10 +308,11 @@ sub imprimir_reporte_bloque_consola {
 
     if ($ruta_rep ne "" && -f $ruta_rep && open(my $fh, "<:encoding(UTF-8)", $ruta_rep)) {
         my $hdr = <$fh>;
+        my $delim = csv_detect_delim($hdr);
         while (my $line = <$fh>) {
             $line =~ s/[\r\n]+$//;
             next if $line eq "";
-            my @c = split(/;/, $line, -1);
+            my @c = csv_split_linea($line, $delim);
             my $per = formatear_mmm_yy(($c[0] // "") . "-" . ($c[1] // ""));
             printf "%-14s | %9.2f | %9.2f | %10.2f | %10.2f | %10.2f\n",
                 $per,
@@ -296,7 +368,8 @@ sub leer_rutas_solidos_bloque {
     open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return @rutas_rel;
     my $header_line = <$fh>;
     $header_line =~ s/[\r\n]+$// if defined $header_line;
-    my @headers = split(/;/, $header_line // "", -1);
+    my $delim = csv_detect_delim($header_line);
+    my @headers = csv_split_linea($header_line // "", $delim);
 
     my $idx_bloque = -1;
     for (my $i = 0; $i < @headers; $i++) {
@@ -313,7 +386,7 @@ sub leer_rutas_solidos_bloque {
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my @cols = split(/;/, $line, -1);
+        my @cols = csv_split_linea($line, $delim);
         my $mod  = $cols[0] // "";
         my $ruta = $cols[4] // "";
         my $blk  = $cols[$idx_bloque] // "";
@@ -330,10 +403,11 @@ sub leer_mapa_cavidades {
     my %mapa;
     open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return %mapa;
     my $header = <$fh>;
+    my $delim = csv_detect_delim($header);
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my @cols = split(/;/, $line, -1);
+        my @cols = csv_split_linea($line, $delim);
         if (defined $cols[0] && defined $cols[1] && $cols[1] ne "") {
             $mapa{$cols[0]} = $cols[1];
         }
@@ -633,10 +707,11 @@ sub buscar_layer_modelo_en_inventario {
     return "" unless defined $ruta_csv && -f $ruta_csv;
     open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return "";
     my $hdr = <$fh>;
+    my $delim = csv_detect_delim($hdr);
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my ($mod, $ly) = split(/;/, $line, 3);
+        my ($mod, $ly) = csv_split_linea($line, $delim);
         if (defined $mod && defined $ly && $mod eq $modelo_obj && $ly ne "") {
             close($fh);
             return $ly;
@@ -757,7 +832,7 @@ sub actualizar_indice_planes_vis {
             next unless -f $meta_f;
             my %m = leer_plan_meta($sub);
             next unless %m;
-            push @filas, join(";",
+            push @filas, csv_row_coma(
                 ($m{PLAN_ID} || $m{NOMBRE} || $sub),
                 ($m{TIPO} || "PLAN"),
                 ($m{FECHA} // ""),
@@ -771,7 +846,7 @@ sub actualizar_indice_planes_vis {
         closedir($dh);
     }
     if (open(my $out, ">:encoding(UTF-8)", $idx_csv)) {
-        print $out "PLAN_ID;TIPO;FECHA;USUARIO;SOLIDOS;LINEAS;REPORTES;PLAN_DIR\n";
+        print $out "PLAN_ID,TIPO,FECHA,USUARIO,SOLIDOS,LINEAS,REPORTES,PLAN_DIR\n";
         print $out "$_\n" for @filas;
         close($out);
     }
@@ -846,10 +921,11 @@ sub leer_layers_de_inv_objetos {
     return unless defined $ruta_csv && -f $ruta_csv;
     open(my $fh, "<:encoding(UTF-8)", $ruta_csv) or return;
     my $hdr = <$fh>;
+    my $delim = csv_detect_delim($hdr);
     while (my $line = <$fh>) {
         $line =~ s/[\r\n]+$//;
         next if $line eq "";
-        my (undef, $ly) = split(/;/, $line, 3);
+        my (undef, $ly) = csv_split_linea($line, $delim);
         if (defined $ly && $ly ne "") {
             $seen_ref->{$ly} = 1;
         }
@@ -1214,10 +1290,11 @@ if ($chk_lineas) {
                 my $log_csv = File::Spec->catfile($CONFIG{EJES_ARCHD_DIR}, "log_cambios.csv");
                 if (-f $log_csv && open(my $fh_l, "<:encoding(UTF-8)", $log_csv)) {
                     my $hl = <$fh_l>;
+                    my $delim_l = csv_detect_delim($hl);
                     my @hist;
                     while (my $ln = <$fh_l>) {
                         $ln =~ s/[\r\n]+$//;
-                        my @c = split(/;/, $ln, -1);
+                        my @c = csv_split_linea($ln, $delim_l);
                         if (defined $c[2] && lc($c[2]) eq lc($f)) {
                             push @hist, "$c[0] | $c[1] | $c[3] | " . ($c[5] // "");
                         }

@@ -28,6 +28,77 @@ use File::Path qw(mkpath);
 use File::Spec;
 use File::Basename qw(dirname basename);
 
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
+
 my $DATA_DIR    = dirname(File::Spec->rel2abs(__FILE__));
 my $SCRIPT_DIR  = dirname($DATA_DIR);
 my $CONFIG_PATH = File::Spec->catfile($SCRIPT_DIR, "config_rutas.txt");
@@ -237,10 +308,11 @@ my %MODELOS_VALIDOS = map { $_ => 1 } qw(
 my $inv_blk_ref = File::Spec->catfile($DATA_DIR, "inventario_bloques.csv");
 if (-f $inv_blk_ref && open(my $fhb, "<:encoding(UTF-8)", $inv_blk_ref)) {
     my $hdr = <$fhb>;
+    my $delim_b = csv_detect_delim($hdr);
     while (my $ln = <$fhb>) {
         $ln =~ s/[\r\n]+$//;
         next if $ln eq "";
-        my ($m) = split(/;/, $ln, 2);
+        my ($m) = csv_split_linea($ln, $delim_b);
         my $nm = normalizar_subcarpeta($m // "");
         $MODELOS_VALIDOS{$nm} = 1 if $nm ne "" && $nm !~ /(?:backup|chimenea|sinpirque|superficie)/;
     }
@@ -501,12 +573,13 @@ if ($actualizar_inv) {
     my $fuente_cache = (-f $inv_local) ? $inv_local : ((-f $inv_mirror) ? $inv_mirror : "");
     if ($fuente_cache ne "" && open(my $in, "<:encoding(UTF-8)", $fuente_cache)) {
         my $hdr = <$in>;
+        my $delim_c = csv_detect_delim($hdr);
         while (my $ln = <$in>) {
             $ln =~ s/[\r\n]+$//;
             next if $ln eq "";
-            my @c = split(/;/, $ln, -1);
+            my @c = csv_split_linea($ln, $delim_c);
             next unless @c >= 8;
-            $cache_inv{ lc($c[1]) } = $ln;
+            $cache_inv{ lc($c[1]) } = csv_row_coma(@c[0..7]);
         }
         close($in);
     }
@@ -516,7 +589,7 @@ if ($actualizar_inv) {
     @todos_00t = sort @todos_00t;
 
     my ($reusados, $calculados) = (0, 0);
-    my @lineas_out = ("Archivo;Ruta_Completa;Min_X;Max_X;Min_Y;Max_Y;Min_Z;Max_Z");
+    my @lineas_out = ("Archivo,Ruta_Completa,Min_X,Max_X,Min_Y,Max_Y,Min_Z,Max_Z");
 
     foreach my $ruta (@todos_00t) {
         my $rel   = File::Spec->abs2rel($ruta, $cav_loc_cfg);
@@ -529,7 +602,7 @@ if ($actualizar_inv) {
         } else {
             my @bb = obtener_bbox_xyz($ruta);
             if (@bb) {
-                push @lineas_out, join(";",
+                push @lineas_out, csv_row_coma(
                     basename($ruta), $rel,
                     sprintf("%.2f", $bb[0]), sprintf("%.2f", $bb[1]),
                     sprintf("%.2f", $bb[2]), sprintf("%.2f", $bb[3]),

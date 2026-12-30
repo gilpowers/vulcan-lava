@@ -32,7 +32,10 @@ def main():
 
     pintados = 0
     with open(leyenda, "r", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh, delimiter=";")
+        hdr = fh.readline()
+        delim = ";" if hdr.count(";") > hdr.count(",") else ","
+        fh.seek(0)
+        reader = csv.DictReader(fh, delimiter=delim)
         for row in reader:
             nombre = (row.get("Archivo_Copia") or "").strip()
             idx_raw = (row.get("Color_Idx") or "").strip()

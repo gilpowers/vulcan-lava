@@ -1,33 +1,24 @@
 # ==============================================================================
 # Nombre:      conciliar_planes.lava
-# Version:     1.2 (SuperSeba 2027 - v2.2-estable)
-# Objetivo:    Conciliar Planes (Adherencia) exclusivamente sobre solidos BE
+# Version:     1.3 (SuperSeba 2027 - v2.7-estable)
+# Objetivo:    Conciliar Planes (Adherencia) exclusivamente sobre solidos BENCH
 #              (Es_BE = 1 en planes/<PLAN>/inventario_solidos.csv):
-#                1) Comparar Bloque: linea de tiempo mes a mes (Ton_BE Base vs
-#                   Real, delta y estado), KPIs duales (Adherencia Estricta +
-#                   Cumplimiento Total Ton), Matriz Pivote (Plan x Mes), y 3D
-#                   en subcarpetas 01_BASE/ y 02_REAL/ coloreado a eleccion
-#                   (por Mes alh.scd o por Estado SOLO_BASE/EN_MES/SOLO_REAL).
-#                2) Comparar Mes: clasificacion real en 3 grupos sobre el mes M
-#                   (EN_MES / NO_SALIO / ENTRO) con subcaso (a donde se fue /
-#                   de donde vino), KPIs duales, Matriz Pivote (Bloque x Mes)
-#                   y 3D en subcarpetas 01_EN_MES/, 02_SOLO_BASE_NO_SALIO/ y
-#                   03_SOLO_REAL_ENTRO/ coloreado a eleccion (Estado o Bloque).
-#                3) Comparar Modelos: ranking por |Delta Ton_BE| + |Delta Mes|*1000
-#                   (Oz Au), KPIs duales, Matriz Pivote (Bloque x Mes) y 3D
-#                   Top 15 diferencias/par en subcarpetas por estado.
-# Autor/Fecha: 2026-12-29
+#                1) Comparar Bloque: linea de tiempo mes a mes, KPIs duales,
+#                   Matriz Pivote (Plan x Mes con Modelo/Bloque/Nombre) y 3D.
+#                2) Comparar Mes: 3 grupos (EN_MES / NO_SALIO / ENTRO), KPIs,
+#                   Matriz Pivote (Bloque x Mes) y 3D.
+#                3) Comparar Modelos: ranking |Delta Ton| + |Delta Mes|*1000,
+#                   KPIs, Matriz Pivote y Top 15 3D por estado.
+# Autor/Fecha: 2026-12-30
 # Changelog:
-#   - [2026-12-28] v1.0: Primera version funcional en SuperSeba 2027 v2.1.
-#   - [2026-12-28] v1.1: Filtro 2 pasos + Nombre_Amistoso, copia local .00t,
-#                  alh.scd + pintar_copias_conc.py, CSV adherencia_*.
-#   - [2026-12-29] v1.2: Rediseno conceptual de adherencia:
-#                  * Comparar Mes clasifica directamente en M: EN_MES / NO_SALIO /
-#                    ENTRO con subcaso y destino/origen temporal.
-#                  * Comparar Bloque muestra linea de tiempo mes a mes + KPIs.
-#                  * KPIs duales: Adherencia Estricta + Cumplimiento Total Ton.
-#                  * Selector de color 3D para Bloque y Mes + subcarpetas claras.
-#                  * Exportacion opcional de Matriz Pivote CSV en los 3 modos.
+#   - [2026-12-28] v1.0-v1.1: Filtro 2 pasos, 3D, alh.scd, adherencia_*.
+#   - [2026-12-29] v1.2: EN_MES/NO_SALIO/ENTRO, KPIs duales, Matriz Pivote.
+#   - [2026-12-30] v1.3: SuperSeba 2027 - v2.7-estable:
+#                  * Textos "Solidos BE" -> "Solidos BENCH".
+#                  * CSV pivote de Comparar Bloque incluye Modelo/Bloque/Nombre.
+#                  * Boton "Abrir carpeta" en conciliar_menu y al finalizar.
+#                  * Todos los CSV de salida separados por "," (RFC-4180) y
+#                    lectores compatibles con "," y ";".
 # ==============================================================================
 
 use strict;
@@ -100,6 +91,101 @@ sub sanitize_file_tok {
     $s =~ s/_+/_/g;
     $s =~ s/^_+|_+$//g;
     return $s ne "" ? $s : "X";
+}
+
+sub csv_escape_field {
+    my ($v) = @_;
+    $v = "" unless defined $v;
+    if ($v =~ /[",\r\n]/) {
+        $v =~ s/"/""/g;
+        return "\"$v\"";
+    }
+    return $v;
+}
+
+sub csv_row_coma {
+    return join(",", map { csv_escape_field($_) } @_);
+}
+
+sub csv_detect_delim {
+    my ($hdr) = @_;
+    return ";" unless defined $hdr;
+    my $n_semi = () = $hdr =~ /;/g;
+    my $n_coma = () = $hdr =~ /,/g;
+    return ($n_semi > $n_coma) ? ";" : ",";
+}
+
+sub csv_split_linea {
+    my ($ln, $delim) = @_;
+    $delim = "," unless defined $delim && $delim ne "";
+    $ln = "" unless defined $ln;
+    $ln =~ s/[\r\n]+$//;
+    my @out;
+    my $len = length($ln);
+    my $i = 0;
+    while ($i <= $len) {
+        if ($i < $len && substr($ln, $i, 1) eq '"') {
+            my $val = "";
+            $i++;
+            while ($i < $len) {
+                my $ch = substr($ln, $i, 1);
+                if ($ch eq '"') {
+                    if ($i + 1 < $len && substr($ln, $i + 1, 1) eq '"') {
+                        $val .= '"';
+                        $i += 2;
+                    } else {
+                        $i++;
+                        last;
+                    }
+                } else {
+                    $val .= $ch;
+                    $i++;
+                }
+            }
+            push @out, $val;
+            $i++ if $i < $len && substr($ln, $i, 1) eq $delim;
+            last if $i == $len;
+        } else {
+            my $pos = index($ln, $delim, $i);
+            if ($pos < 0) {
+                push @out, substr($ln, $i);
+                last;
+            } else {
+                push @out, substr($ln, $i, $pos - $i);
+                $i = $pos + 1;
+                if ($i == $len) {
+                    push @out, "";
+                    last;
+                }
+            }
+        }
+    }
+    return @out;
+}
+
+sub abrir_carpeta_windows {
+    my ($ruta) = @_;
+    return unless defined $ruta && $ruta ne "";
+    eval { mkpath($ruta) unless -d $ruta; };
+    return unless -d $ruta;
+    (my $win = $ruta) =~ s{/}{\\}g;
+    system(qq{start "" explorer "$win"});
+}
+
+sub ofrecer_abrir_carpeta {
+    my ($dir_csv, $dir_3d) = @_;
+    my $abrir_csv = ($dir_csv && -d $dir_csv) ? 1 : 0;
+    my $abrir_3d  = ($dir_3d  && -d $dir_3d)  ? 1 : 0;
+    return unless $abrir_csv || $abrir_3d;
+
+    my $p = Lava::Panel->new();
+    $p->text("Archivos de conciliacion generados.\nMarque las carpetas que desea abrir (Cancel para continuar):");
+    $p->logical_button("Abrir carpeta CSV ($dir_csv)", \$abrir_csv) if $dir_csv;
+    $p->logical_button("Abrir carpeta 3D ($dir_3d)",   \$abrir_3d)  if $dir_3d;
+    return unless $p->execute("Abrir carpeta de resultados");
+
+    abrir_carpeta_windows($dir_csv) if $abrir_csv && $dir_csv;
+    abrir_carpeta_windows($dir_3d)  if $abrir_3d  && $dir_3d;
 }
 
 sub ordenar_bloques_num {
@@ -271,7 +357,8 @@ sub cargar_nombres_amistosos {
     close($fh), return %nombres unless defined $hdr_line;
     $hdr_line =~ s/^\x{FEFF}//;
     $hdr_line =~ s/[\r\n]+$//;
-    my @hdr = split(/;/, $hdr_line, -1);
+    my $delim = csv_detect_delim($hdr_line);
+    my @hdr = csv_split_linea($hdr_line, $delim);
     my %col;
     for (my $i = 0; $i < @hdr; $i++) {
         my $k = uc($hdr[$i] // "");
@@ -285,7 +372,7 @@ sub cargar_nombres_amistosos {
     while (my $ln = <$fh>) {
         $ln =~ s/[\r\n]+$//;
         next if $ln eq "";
-        my @c = split(/;/, $ln, -1);
+        my @c = csv_split_linea($ln, $delim);
         my $mod = $c[$i_mod] // "";
         my $blk = $c[$i_blk] // "";
         my $nom = $c[$i_nom] // "";
@@ -338,7 +425,8 @@ sub cargar_solidos_be_plan {
     close($fh), return () unless defined $hdr_line;
     $hdr_line =~ s/^\x{FEFF}//;
     $hdr_line =~ s/[\r\n]+$//;
-    my @hdr = split(/;/, $hdr_line, -1);
+    my $delim = csv_detect_delim($hdr_line);
+    my @hdr = csv_split_linea($hdr_line, $delim);
     my %col;
     for (my $i = 0; $i < @hdr; $i++) {
         my $k = uc($hdr[$i] // "");
@@ -359,7 +447,7 @@ sub cargar_solidos_be_plan {
     while (my $ln = <$fh>) {
         $ln =~ s/[\r\n]+$//;
         next if $ln eq "";
-        my @c = split(/;/, $ln, -1);
+        my @c = csv_split_linea($ln, $delim);
         my $es_be = ($c[$i_be] // "0") + 0;
         next unless $es_be == 1;
 
@@ -508,9 +596,9 @@ sub escribir_csv_conciliacion {
     eval { mkpath($CONC_DIR) unless -d $CONC_DIR; };
     my $path = File::Spec->catfile($CONC_DIR, "${nombre_sin_ext}.csv");
     if (open(my $fh, ">:encoding(UTF-8)", $path)) {
-        print $fh join(";", @$headers_ref) . "\n";
+        print $fh csv_row_coma(@$headers_ref) . "\n";
         for my $r (@$rows_ref) {
-            print $fh join(";", @$r) . "\n";
+            print $fh csv_row_coma(@$r) . "\n";
         }
         close($fh);
         return $path;
@@ -586,7 +674,7 @@ sub copiar_pintar_y_cargar_3d {
             $it->{modo} = $modo_etq;
             $n_attr++ if estampar_atributos_copia_00t($dst, $it);
             push @copiados, $dst;
-            push @ley_rows, join(";",
+            push @ley_rows, csv_row_coma(
                 $rel_key, $modo_etq, $sub, ($it->{plan} // ""), ($it->{modelo} // ""),
                 ($it->{bloque} // ""), ($it->{mes} // ""), ($it->{estado} // ""),
                 ($it->{color_key} // ""), int($it->{color_idx} // 7), $orig
@@ -595,7 +683,7 @@ sub copiar_pintar_y_cargar_3d {
     }
 
     if (open(my $fh, ">:encoding(UTF-8)", $ley_csv)) {
-        print $fh "Archivo_Copia;Modo;Subcarpeta;Plan;Modelo;Bloque;Mes;Estado;Color_Key;Color_Idx;Ruta_Origen\n";
+        print $fh "Archivo_Copia,Modo,Subcarpeta,Plan,Modelo,Bloque,Mes,Estado,Color_Key,Color_Idx,Ruta_Origen\n";
         print $fh "$_\n" for @ley_rows;
         close($fh);
     }
@@ -706,6 +794,11 @@ MAIN_LOOP: while (1) {
 
     my $btn = $gp->display_panel($CGP_FILE, "conciliar_menu", "");
     last if !defined $btn || $btn eq "cancel";
+
+    if ($btn eq "btn_abrir_carp") {
+        abrir_carpeta_windows($CONC_DIR);
+        next;
+    }
 
     my $base_id = uc($gp->get_string("cmb_plan_base") // $ids_planes[0]);
     my $cmp_sel = $gp->get_string("cmb_plan_cmp") // "-- TODOS LOS DEMAS --";
@@ -926,17 +1019,18 @@ MAIN_LOOP: while (1) {
             my @vals_t = map { sprintf("%.2f", $rec ? ($rec->{meses}{$_}{ton} // 0) : 0) } @m_blk_ord;
             my @vals_o = map { sprintf("%.2f", $rec ? ($rec->{meses}{$_}{oz}  // 0) : 0) } @m_blk_ord;
             push @piv_rows, [
-                $pid, "Ton_BE", @vals_t, sprintf("%.2f", $tt),
+                $mod_sel, $blk_sel, $etq_sel, $pid, "Ton_BE", @vals_t, sprintf("%.2f", $tt),
                 $ini, $fin, $ppa, sprintf("%.1f", $adh_p), sprintf("%.1f", $cump_p)
             ];
             push @piv_rows, [
-                $pid, "Oz_Au", @vals_o, sprintf("%.2f", $oz),
+                $mod_sel, $blk_sel, $etq_sel, $pid, "Oz_Au", @vals_o, sprintf("%.2f", $oz),
                 $ini, $fin, $ppa, "", ""
             ];
         }
 
         my $base_nombre = "adherencia_" . slug_archivo($mod_sel) . "_" . slug_archivo($blk_sel) . "_" . $ts;
         my $extra_msg = "";
+        my $dir3d_out = "";
         if ($do_csv) {
             my $cp = escribir_csv_conciliacion(
                 $base_nombre,
@@ -948,7 +1042,7 @@ MAIN_LOOP: while (1) {
         if ($do_piv) {
             my $pp = escribir_csv_conciliacion(
                 "${base_nombre}_pivote",
-                ["Plan", "Metrica", @m_blk_ord, "Total", "Mes_Ini", "Mes_Fin", "Mes_Ppal", "Adh_Estricta_pct", "Cump_Total_pct"],
+                ["Modelo", "Bloque", "Nombre_Amistoso", "Plan", "Metrica", @m_blk_ord, "Total", "Mes_Ini", "Mes_Fin", "Mes_Ppal", "Adh_Estricta_pct", "Cump_Total_pct"],
                 \@piv_rows
             );
             $extra_msg .= "\nCSV Pivote:  $pp" if $pp ne "";
@@ -956,6 +1050,7 @@ MAIN_LOOP: while (1) {
         if ($do_3d) {
             my $modo_3d_etq = $usar_est_blk ? "BLOQUE_POR_ESTADO" : "BLOQUE_POR_MES";
             my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, $modo_3d_etq, \@rutas_3d, $ALH_SCD_PATH);
+            $dir3d_out = $dir3d;
             $extra_msg .= "\n3D (01_BASE / 02_REAL): $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
         }
 
@@ -964,6 +1059,7 @@ MAIN_LOOP: while (1) {
         $tl_txt .= "\n... (" . (scalar(@timeline_msg) - $tl_lim) . " mes(es) mas en consola/CSV)" if @timeline_msg > $tl_lim;
 
         Lava::Message(join("\n", @res_lines) . "\n\nLinea de tiempo ($base_id vs $cid_pri):\n$tl_txt" . $extra_msg);
+        ofrecer_abrir_carpeta(($do_csv || $do_piv) ? $CONC_DIR : "", $dir3d_out);
     }
 
     # --------------------------------------------------------------------------
@@ -1182,6 +1278,7 @@ MAIN_LOOP: while (1) {
         my $mod_slug = ($mod_filt eq "-- TODOS --") ? "todos" : slug_archivo($mod_filt);
         my $base_nombre = "adherencia_${mod_slug}_${ym_sel}_${ts}";
         my $extra_msg = "";
+        my $dir3d_out = "";
         if ($do_csv) {
             my $cp = escribir_csv_conciliacion(
                 $base_nombre,
@@ -1201,6 +1298,7 @@ MAIN_LOOP: while (1) {
         if ($do_3d) {
             my $modo_3d_etq = $usar_est_mes ? "MES_POR_ESTADO" : "MES_POR_BLOQUE";
             my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, $modo_3d_etq, \@rutas_3d, $ALH_SCD_PATH);
+            $dir3d_out = $dir3d;
             $extra_msg .= "\n3D (01_EN_MES / 02_NO_SALIO / 03_ENTRO): $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
         }
 
@@ -1209,6 +1307,7 @@ MAIN_LOOP: while (1) {
             join("\n", @kpi_txt) .
             $extra_msg
         );
+        ofrecer_abrir_carpeta(($do_csv || $do_piv) ? $CONC_DIR : "", $dir3d_out);
     }
 
     # --------------------------------------------------------------------------
@@ -1403,6 +1502,7 @@ MAIN_LOOP: while (1) {
         my $base_nombre = "adherencia_modelos_${mod_slug}_" . slug_archivo($base_id) . "_vs_${cmp_slug}_${ts}";
 
         my $extra_msg = "";
+        my $dir3d_out = "";
         if ($do_csv) {
             my $cp = escribir_csv_conciliacion(
                 $base_nombre,
@@ -1421,17 +1521,19 @@ MAIN_LOOP: while (1) {
         }
         if ($do_3d) {
             my ($n3d, $dir3d, $ncop, $py_msg) = copiar_pintar_y_cargar_3d(\%CFG, $base_nombre, "MODELOS_POR_ESTADO", \@rutas_3d, $ALH_SCD_PATH);
+            $dir3d_out = $dir3d;
             $extra_msg .= "\n3D (Top 15 dif/par): $ncop copia(s) en $dir3d ($n3d cargados; $py_msg)";
         }
 
         my $top_lim = @top_global < 6 ? scalar(@top_global) : 6;
         Lava::Message(
-            "Conciliacion Modelos BE (Filtro: $mod_filt)\n" .
+            "Conciliacion Modelos BENCH (Filtro: $mod_filt)\n" .
             join("\n", @res_pares) .
             "\n\nTop diferencias (detalle completo en consola):\n" .
             join("\n", @top_global[0 .. $top_lim - 1]) .
             $extra_msg
         );
+        ofrecer_abrir_carpeta(($do_csv || $do_piv) ? $CONC_DIR : "", $dir3d_out);
     }
 }
 
