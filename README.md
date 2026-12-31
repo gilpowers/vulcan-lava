@@ -20,7 +20,7 @@ Suite modular en **Lava (Perl de Maptek Vulcan) + GPAN** para planificación min
     - `configurador_rutas.lava` (`v4.5`): `cfg_bienvenida`, `cfg_plan_edit` en 3 bloques, Lista de Planes simplificada, `<PLAN>_cwh_bd.csv`.
     - `descargar.lava` (`v1.9`): **`Descargar`** restringido a planes **`TRIM`**, layers estandarizadas `<PLAN>_<MODELO>` (`FMT_4`), sync `utime` y últimos 10 logs.
     - `publicar.lava` (`v3.0`): **`Publicar`** restringido a planes **`TRIM`**, chequeo de conflicto, diff `POLHED`, backup `_vN`, sync `utime` y `log_cambios.csv` (`,`).
-    - `conciliar_planes.lava` (`v1.3`) + `pintar_copias_conc.py` (`v1.0`): `(Solidos BENCH)`, pivote de bloque con `Modelo`/`Bloque`/`Nombre_Amistoso`, botón **`Abrir carpeta`** en menú principal y al finalizar, CSV con `,` (RFC-4180).
+    - `conciliar_planes.lava` (`v1.4`) + `pintar_copias_conc.py` (`v1.0`): `(Solidos BENCH)`, comparativas por **`Mes_Ini`** (`Peak_Prod` solo informativo), pivote de bloque con `Modelo`/`Bloque`/`Nombre_Amistoso`, botón **`Abrir carpeta`**, CSV con `,` (RFC-4180).
     - `generar_inventario.lava` (`v4.3`): `<PLAN>_cwh_bd.csv`, inventarios CSV con `,` (RFC-4180), `RESUMEN_<PLAN>`.
     - `visualizar_por_bloque.lava` (`v4.3`): selector **`PLAN (n)`** con `-- TODOS --` en `Modelo` (2/3) y `Bloque` (3/3).
     - `actualizar_cavidades.lava` (`v1.4`), `topos_2027_r5.lava` (`v5.3`), `geologia_generico.lava` (`v2.0`), `importar_csv_generico.lava` (`v1.7`).
